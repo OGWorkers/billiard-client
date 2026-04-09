@@ -1,0 +1,122 @@
+.player-card {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  min-width: var(--podium-card-min);
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-surface-soft) 92%, transparent), color-mix(in srgb, var(--color-surface-deep) 98%, transparent));
+  border: 1px solid var(--alpha-gold-20);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.player-card--rank-1 {
+  transform: translateY(var(--podium-first-offset));
+  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-gold) 18%, transparent), var(--shadow-soft);
+}
+
+.player-card--rank-2,
+.player-card--rank-3 {
+  transform: translateY(var(--podium-side-offset));
+}
+
+.player-card--rank-2 {
+  border-color: color-mix(in srgb, var(--color-white) 42%, transparent);
+}
+
+.player-card--rank-3 {
+  border-color: color-mix(in srgb, #c5845b 48%, transparent);
+}
+
+.player-card:hover {
+  transform: translateY(var(--move-player-hover));
+  border-color: var(--alpha-gold-40);
+}
+
+.player-card__badge {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  padding: 4px var(--header-link-pad-x);
+  border-radius: var(--radius-pill);
+  background: var(--alpha-gold-22);
+  color: var(--color-gold);
+  font-size: var(--badge-font-size);
+}
+
+.player-card--rank-1 .player-card__badge {
+  background: color-mix(in srgb, var(--color-gold) 42%, transparent);
+}
+
+.player-card--rank-2 .player-card__badge {
+  background: color-mix(in srgb, var(--color-white) 26%, transparent);
+  color: color-mix(in srgb, var(--color-white) 86%, var(--color-text) 14%);
+}
+
+.player-card--rank-3 .player-card__badge {
+  background: color-mix(in srgb, #c5845b 30%, transparent);
+  color: #f2c7a7;
+}
+
+.player-card__avatar {
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--alpha-gold-35);
+}
+
+.player-card__name {
+  margin: var(--space-sm) 0 var(--header-link-pad-y);
+  font-family: var(--font-title);
+  color: var(--color-text);
+}
+
+.player-card__score {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.player-card__pedestal {
+  margin: var(--space-md) calc(var(--space-lg) * -1) calc(var(--space-lg) * -1);
+  border-top: 1px solid var(--alpha-gold-20);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface-soft) 78%, transparent),
+    color-mix(in srgb, var(--color-surface-deep) 95%, transparent)
+  );
+}
+
+.player-card__pedestal--rank-1 {
+  height: var(--podium-first-height);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-gold) 30%, transparent),
+    color-mix(in srgb, var(--color-surface-deep) 95%, transparent)
+  );
+}
+
+.player-card__pedestal--rank-2 {
+  height: var(--podium-second-height);
+  background: linear-gradient(180deg, rgba(225, 229, 232, 0.22), color-mix(in srgb, var(--color-surface-deep) 95%, transparent));
+}
+
+.player-card__pedestal--rank-3 {
+  height: var(--podium-third-height);
+  background: linear-gradient(180deg, rgba(197, 132, 91, 0.26), color-mix(in srgb, var(--color-surface-deep) 95%, transparent));
+}
+
+@media (max-width: 780px) {
+  .player-card--rank-1,
+  .player-card--rank-2,
+  .player-card--rank-3 {
+    transform: none;
+  }
+}

@@ -1,0 +1,49 @@
+.gender-filter {
+  position: relative;
+  width: 100%;
+}
+
+.gender-filter__label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.gender-filter__trigger {
+  width: 100%;
+  padding: var(--input-pad-y) var(--input-pad-x);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--alpha-gold-24);
+  background: color-mix(in srgb, var(--color-surface-deep) 90%, transparent);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.gender-filter__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+  border: 1px solid var(--alpha-gold-20);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  z-index: 20;
+}
+
+.gender-filter__option {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  text-align: left;
+  padding: 10px var(--input-pad-x);
+  cursor: pointer;
+}
+
+.gender-filter__option:hover,
+.gender-filter__option--active {
+  background: var(--alpha-accent-14);
+  color: var(--color-gold);
+}

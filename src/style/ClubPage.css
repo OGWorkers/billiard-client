@@ -1,0 +1,191 @@
+.club-page {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.club-page__back {
+  display: inline-block;
+  margin-bottom: var(--space-md);
+  color: var(--color-accent-soft);
+  font-weight: 600;
+  transition: color var(--transition-base);
+}
+
+.club-page__back:hover {
+  color: var(--color-gold);
+}
+
+.club-page__hero {
+  display: grid;
+  grid-template-columns: minmax(200px, 380px) 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--alpha-gold-20);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-lg);
+  overflow: hidden;
+}
+
+.club-page__cover {
+  margin: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--alpha-gold-16);
+}
+
+.club-page__cover-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  aspect-ratio: 4 / 3;
+}
+
+.club-page__title {
+  margin: 0 0 var(--space-sm);
+  font-family: var(--font-title);
+  font-size: clamp(26px, 4vw, 34px);
+  color: var(--color-gold);
+}
+
+.club-page__text {
+  margin: 0 0 var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.club-page__text strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.club-page__phone {
+  display: inline-block;
+  margin-top: var(--space-sm);
+  color: var(--color-accent-soft);
+  font-weight: 600;
+}
+
+.club-page__phone:hover {
+  color: var(--color-gold);
+}
+
+.club-page__manager {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-md);
+  align-items: center;
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--alpha-gold-20);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.club-page__manager-photo {
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--alpha-gold-16);
+  flex-shrink: 0;
+}
+
+.club-page__manager-img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.club-page__manager-label {
+  margin: 0 0 var(--space-xs);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.club-page__manager-name {
+  margin: 0;
+  font-size: 20px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.club-page__tournaments {
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  border: 1px solid var(--alpha-gold-20);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-lg);
+}
+
+.club-page__tournaments h2 {
+  margin: 0 0 var(--space-md);
+  font-family: var(--font-title);
+  font-size: 22px;
+  color: var(--color-gold);
+}
+
+.club-page__tournaments-intro {
+  margin: 0 0 var(--space-md);
+  color: var(--color-text-muted);
+}
+
+.club-page__tournament-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.club-page__tournament {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-md);
+  align-items: baseline;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--alpha-white-06);
+}
+
+.club-page__tournament:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.club-page__tournament-name {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.club-page__tournament-meta {
+  margin: var(--space-xs) 0 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.club-page__tournament-role {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-accent-soft);
+  font-weight: 600;
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .club-page__hero {
+    grid-template-columns: 1fr;
+  }
+
+  .club-page__tournament {
+    grid-template-columns: 1fr;
+    gap: var(--space-xs);
+  }
+
+  .club-page__tournament-role {
+    text-align: left;
+  }
+}

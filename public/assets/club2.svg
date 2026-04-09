@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300">
+  <rect width="800" height="300" fill="#1d4ed8" />
+  <rect x="110" y="50" width="580" height="200" rx="18" fill="#1e3a8a" />
+  <circle cx="260" cy="140" r="30" fill="#dbeafe" />
+  <circle cx="540" cy="170" r="30" fill="#dbeafe" />
+  <text x="400" y="170" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="34" fill="#dbeafe">
+    Elite Cue Club
+  </text>
+</svg>

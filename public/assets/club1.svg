@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300">
+  <rect width="800" height="300" fill="#0f766e" />
+  <rect x="90" y="45" width="620" height="210" rx="16" fill="#134e4a" />
+  <circle cx="220" cy="150" r="36" fill="#f0fdfa" />
+  <circle cx="580" cy="150" r="36" fill="#f0fdfa" />
+  <text x="400" y="168" text-anchor="middle" font-family="Segoe UI, sans-serif" font-size="36" fill="#f0fdfa">
+    Royal Billiards
+  </text>
+</svg>
