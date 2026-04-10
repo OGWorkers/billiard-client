@@ -1,8 +1,6 @@
 "use client";
 import Checkbox from "@/app/components/Сheckbox";
-import Footer from "@/app/components/Footer";
-import Header from "@/app/components/Header";
-import Input from "@/app/components/input";
+import Input from "@/app/components/Input";
 import PrimaryButton from "@/app/components/PrimaryButton";
 
 export default function MainPage() {
