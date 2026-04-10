@@ -91,54 +91,56 @@ export default function ClubDetailPage() {
 
         {club && (
           <div className="club-page">
-            <section className="club-page__hero" aria-labelledby="club-page-title">
-              <figure className="club-page__cover">
-                <Image
-                  className="club-page__cover-img"
-                  src={club.img}
-                  alt={club.name}
-                  width={640}
-                  height={420}
-                  sizes="(max-width: 720px) 100vw, 380px"
-                  priority
-                />
-              </figure>
-              <div>
-                <h1 id="club-page-title" className="club-page__title">
-                  {club.name}
-                </h1>
-                <p className="club-page__text">
-                  <strong>Город:</strong> {club.city}
-                </p>
-                <p className="club-page__text">
-                  <strong>Адрес:</strong> {club.address}
-                </p>
-                <p className="club-page__text">
-                  <strong>Столов:</strong> {club.tables}
-                </p>
-                <a className="club-page__phone" href={`tel:${club.phone.replace(/\s+/g, "")}`}>
-                  {club.phone}
-                </a>
-              </div>
-            </section>
+            <div className="club-page__top">
+              <section className="club-page__hero" aria-labelledby="club-page-title">
+                <figure className="club-page__cover">
+                  <Image
+                    className="club-page__cover-img"
+                    src={club.img}
+                    alt={club.name}
+                    width={640}
+                    height={420}
+                    sizes="(max-width: 720px) 100vw, 380px"
+                    priority
+                  />
+                </figure>
+                <div className="club-page__facts">
+                  <h1 id="club-page-title" className="club-page__title">
+                    {club.name}
+                  </h1>
+                  <p className="club-page__text">
+                    <strong>Город:</strong> {club.city}
+                  </p>
+                  <p className="club-page__text">
+                    <strong>Адрес:</strong> {club.address}
+                  </p>
+                  <p className="club-page__text">
+                    <strong>Столов:</strong> {club.tables}
+                  </p>
+                  <a className="club-page__phone" href={`tel:${club.phone.replace(/\s+/g, "")}`}>
+                    {club.phone}
+                  </a>
+                </div>
+              </section>
 
-            <section className="club-page__manager" aria-labelledby="club-manager-heading">
-              <div className="club-page__manager-photo">
-                <Image
-                  className="club-page__manager-img"
-                  src={club.manager.photo}
-                  alt={club.manager.fullName}
-                  width={120}
-                  height={120}
-                />
-              </div>
-              <div>
-                <p id="club-manager-heading" className="club-page__manager-label">
-                  Руководитель клуба
-                </p>
-                <p className="club-page__manager-name">{club.manager.fullName}</p>
-              </div>
-            </section>
+              <section className="club-page__manager-block" aria-labelledby="club-manager-heading">
+                <div className="club-page__manager-photo">
+                  <Image
+                    className="club-page__manager-img"
+                    src={club.manager.photo}
+                    alt={club.manager.fullName}
+                    width={200}
+                    height={200}
+                  />
+                </div>
+                <div className="club-page__manager-text">
+                  <p id="club-manager-heading" className="club-page__manager-label">
+                    Руководитель клуба
+                  </p>
+                  <p className="club-page__manager-name">{club.manager.fullName}</p>
+                </div>
+              </section>
+            </div>
 
             <section className="club-page__tournaments" aria-labelledby="club-tournaments-heading">
               <h2 id="club-tournaments-heading">Недавние турниры</h2>

@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+html {
+  overflow-x: hidden;
+}
+
 html,
 body {
   margin: 0;
@@ -37,6 +41,66 @@ a {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(var(--clubs-col-min), 1fr));
   gap: var(--space-lg);
+}
+
+.clubs-map-block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-md);
+  margin: 0 0 var(--space-lg);
+}
+
+/* Во всю ширину экрана без 100vw (иначе появляется горизонтальный скролл из‑за полосы прокрутки) */
+.clubs-map-block--full {
+  display: block;
+  width: calc(100% + 2 * var(--space-lg));
+  max-width: none;
+  margin-left: calc(-1 * var(--space-lg));
+  margin-right: calc(-1 * var(--space-lg));
+  margin-top: var(--space-xl);
+}
+
+.clubs-map-block--full .clubs-map {
+  border-radius: 0;
+  border-left: none;
+  border-right: none;
+  min-height: 520px;
+}
+
+.clubs-map {
+  width: 100%;
+  min-height: 400px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--alpha-white-06);
+  box-shadow: var(--shadow-soft);
+  background: var(--color-surface-soft);
+}
+
+.clubs-map-info {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--alpha-white-06);
+  background: linear-gradient(180deg, var(--color-surface-soft) 0%, var(--color-surface-deep) 100%);
+  padding: var(--space-md);
+}
+
+.clubs-map-info__title {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-gold);
+  font-family: var(--font-title);
+  font-size: 24px;
+}
+
+.clubs-map-info__line {
+  margin: 0 0 10px;
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.clubs-map-info__placeholder {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
 }
 
 .rating-top3 {
@@ -85,11 +149,11 @@ a {
   gap: var(--space-md);
   flex: 1 1 auto;
   min-width: 0;
-  max-width: min(600px, 54vw);
+  max-width: min(750px, 68vw);
 }
 
 .rating-toolbar__left--clubs {
-  max-width: min(640px, 72vw);
+  max-width: min(800px, 72vw);
 }
 
 .rating-toolbar__left .search-input {
@@ -110,9 +174,9 @@ a {
 }
 
 .rating-toolbar__left .gender-filter {
-  flex: 0 1 220px;
-  min-width: 160px;
-  max-width: 240px;
+  flex: 0 1 275px;
+  min-width: 200px;
+  max-width: 300px;
 }
 
 .rating-toolbar__left .gender-filter__trigger {
@@ -199,6 +263,18 @@ a {
 }
 
 @media (max-width: 960px) {
+  .clubs-map-block:not(.clubs-map-block--full) {
+    grid-template-columns: 1fr;
+  }
+
+  .clubs-map {
+    min-height: 340px;
+  }
+
+  .clubs-map-block--full .clubs-map {
+    min-height: 400px;
+  }
+
   .rating-toolbar {
     flex-wrap: wrap;
   }

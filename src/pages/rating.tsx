@@ -4,6 +4,7 @@ import PlayerCard from "@/ui/PlayerCard";
 import PlayerTable from "@/ui/PlayerTable";
 import SearchInput from "@/ui/SearchInput";
 import GenderFilter from "@/ui/GenderFilter";
+import DisciplineFilter, { type Discipline } from "@/ui/DisciplineFilter";
 
 type Rating = {
   id: number;
@@ -17,48 +18,89 @@ type Rating = {
   winRate: string;
   change: "up" | "down" | "same";
   gender: "male" | "female";
+  discipline: Discipline;
 };
 
 type ApiPayload = {
   ratings: Rating[];
 };
 
+/** Интервал опроса /api/data (мс). 0 — только первая загрузка. Задаётся в .env: NEXT_PUBLIC_RATING_POLL_MS */
+const RATING_POLL_MS =
+  typeof process.env.NEXT_PUBLIC_RATING_POLL_MS === "string"
+    ? Number(process.env.NEXT_PUBLIC_RATING_POLL_MS)
+    : process.env.NODE_ENV === "development"
+      ? 4000
+      : 15000;
+
 export default function RatingPage() {
   const [players, setPlayers] = useState<Rating[]>([]);
   const [query, setQuery] = useState("");
   const [gender, setGender] = useState<"male" | "female">("male");
+  const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    async function loadData() {
+    let cancelled = false;
+
+    async function loadData(silent: boolean) {
+      if (!silent) {
+        setIsLoading(true);
+        setError(null);
+      }
+
       try {
-        const response = await fetch("/api/data");
+        const response = await fetch(`/api/data?t=${Date.now()}`, { cache: "no-store" });
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`);
         }
 
         const data: ApiPayload = await response.json();
-        setPlayers(data.ratings);
+        if (!cancelled) {
+          setPlayers(data.ratings);
+          if (!silent) {
+            setError(null);
+          }
+        }
       } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : "Не удалось загрузить рейтинг.");
+        if (!cancelled && !silent) {
+          setError(loadError instanceof Error ? loadError.message : "Не удалось загрузить рейтинг.");
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled && !silent) {
+          setIsLoading(false);
+        }
       }
     }
 
-    void loadData();
+    void loadData(false);
+
+    if (!RATING_POLL_MS || Number.isNaN(RATING_POLL_MS) || RATING_POLL_MS < 0) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const timer = window.setInterval(() => void loadData(true), RATING_POLL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
   }, []);
 
   const filteredPlayers = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return players.filter((item) => {
-      const byGender = item.gender === gender;
-      const byName = normalized ? item.player.toLowerCase().includes(normalized) : true;
-      return byGender && byName;
-    });
-  }, [players, query, gender]);
+    return players
+      .filter((item) => {
+        const byGender = item.gender === gender;
+        const byDiscipline = item.discipline === discipline;
+        const byName = normalized ? item.player.toLowerCase().includes(normalized) : true;
+        return byGender && byDiscipline && byName;
+      })
+      .sort((a, b) => b.score - a.score || a.id - b.id);
+  }, [players, query, gender, discipline]);
 
   const pageSize = 40;
   const totalPages = Math.max(1, Math.ceil(filteredPlayers.length / pageSize));
@@ -66,7 +108,7 @@ export default function RatingPage() {
 
   useEffect(() => {
     setPage(1);
-  }, [query, gender]);
+  }, [query, gender, discipline]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -111,6 +153,7 @@ export default function RatingPage() {
           <div className="rating-toolbar__left">
             <SearchInput value={query} onChange={setQuery} />
             <GenderFilter value={gender} onChange={setGender} />
+            <DisciplineFilter value={discipline} onChange={setDiscipline} />
           </div>
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />

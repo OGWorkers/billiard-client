@@ -13,6 +13,7 @@ type Rating = {
   winRate: string;
   change: "up" | "down" | "same";
   gender: "male" | "female";
+  discipline: "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
 };
 
 type PlayerTableProps = {
@@ -39,7 +40,7 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
             <th>Игрок</th>
             <th>Откуда</th>
             <th>Рейтинг</th>
-            <th>Звание</th>
+            <th>Звание/разряд</th>
             <th>Победы</th>
             <th>Матчи</th>
             <th>% побед</th>

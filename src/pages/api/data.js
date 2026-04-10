@@ -51,7 +51,7 @@ function buildClubTournaments(clubId) {
   }));
 }
 
-const clubs = Array.from({ length: 15 }, (_, index) => {
+const clubs = Array.from({ length: 50 }, (_, index) => {
   const id = index + 1;
   const city = clubCities[index % clubCities.length];
   return {
@@ -106,15 +106,70 @@ const locations = [
   "Нижний Новгород",
 ];
 
-const changes = ["up", "up", "same", "down", "up", "same", "down", "up", "same", "down", "up", "same", "down", "up", "same"];
+/**
+ * Рейтинги игроков (id 1…45) — явные данные: очки, прошлая отсечка, матчи и победы.
+ * previousScore — на прошлой отсечё (столбец «Изм.»); winRate считается из wins/matches.
+ */
+const RATING_SCORES = [
+  2400, 2578, 2557, 2536, 2515, 2494, 2473, 2452, 2431, 2410, 2389, 2368, 2347, 2326, 2305, 2284, 2263, 2242, 2221, 2200, 2179,
+  2158, 2137, 2116, 2095, 2074, 2053, 2032, 2011, 1990, 1969, 1948, 1927, 1906, 1885, 1864, 1843, 1822, 1801, 1780, 1759, 1738,
+  1717, 1696, 1675,
+];
 
-const genders = ["male", "female"];
+const RATING_PREVIOUS_SCORES = [
+  2509, 2596, 2485, 2572, 2461, 2548, 2437, 2524, 2413, 2500, 2389, 2278, 2365, 2254, 2341, 2230, 2317, 2206, 2293, 2182, 2269,
+  2158, 2047, 2134, 2023, 2110, 1999, 2086, 1975, 2062, 1951, 2038, 1927, 1816, 1903, 1792, 1879, 1768, 1855, 1744, 1831, 1720,
+  1807, 1696, 1585,
+];
 
-const ratings = Array.from({ length: 45 }, (_, index) => {
+/** Матчи и победы (id 1…45) — правьте числа здесь; wins ≤ matches, winRate считается ниже. */
+const RATING_MATCHES = [
+  26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88,
+  90, 92, 94, 96, 98, 100, 102, 104, 106, 108, 110, 112, 114,
+];
+
+const RATING_WINS = [
+  14, 15, 16, 17, 18, 18, 19, 20, 21, 25, 26, 27, 28, 28, 29, 30, 30, 31, 31, 32, 33, 39, 40, 41, 41, 42, 42, 43, 43, 44, 44, 44,
+  45, 54, 54, 54, 55, 55, 55, 56, 56, 56, 56, 56, 57,
+];
+
+/** Сравнение места в рейтинге по полу и дисциплине: текущий score vs прошлый previousScore. */
+function assignRatingChanges(rows) {
+  const groups = new Map();
+  for (const r of rows) {
+    const key = `${r.gender}|${r.discipline}`;
+    if (!groups.has(key)) {
+      groups.set(key, []);
+    }
+    groups.get(key).push(r);
+  }
+
+  for (const [, cohort] of groups) {
+    const byCurrent = [...cohort].sort((a, b) => b.score - a.score || a.id - b.id);
+    const byPrevious = [...cohort].sort((a, b) => b.previousScore - a.previousScore || a.id - b.id);
+    const currentRank = new Map(byCurrent.map((r, i) => [r.id, i + 1]));
+    const previousRank = new Map(byPrevious.map((r, i) => [r.id, i + 1]));
+
+    for (const r of cohort) {
+      const cr = currentRank.get(r.id);
+      const pr = previousRank.get(r.id);
+      if (cr < pr) {
+        r.change = "up";
+      } else if (cr > pr) {
+        r.change = "down";
+      } else {
+        r.change = "same";
+      }
+    }
+  }
+}
+
+const ratingsRaw = Array.from({ length: 45 }, (_, index) => {
   const id = index + 1;
-  const score = 2620 - id * 21;
-  const matches = 24 + id * 2;
-  const wins = Math.max(8, Math.floor(matches * (0.5 + ((45 - id) % 12) * 0.008)));
+  const score = RATING_SCORES[index];
+  const previousScore = RATING_PREVIOUS_SCORES[index];
+  const matches = RATING_MATCHES[index];
+  const wins = RATING_WINS[index];
   const winRate = `${Math.round((wins / matches) * 100)}%`;
 
   return {
@@ -123,14 +178,20 @@ const ratings = Array.from({ length: 45 }, (_, index) => {
     avatar: `https://picsum.photos/seed/avatar-${id}/120/120`,
     location: locations[index % locations.length],
     score,
+    previousScore,
     title: titles[index % titles.length],
     wins,
     matches,
     winRate,
-    change: changes[index % changes.length],
-    gender: genders[index % genders.length],
+    /** Все 45 в одной ветке рейтинга (как фильтры по умолчанию: мужской + Снукер), иначе в каждой паре пол×дисциплина только ~12 человек. */
+    gender: "male",
+    discipline: "Снукер",
   };
 });
+
+assignRatingChanges(ratingsRaw);
+
+const ratings = ratingsRaw.map(({ previousScore: _previousScore, ...rest }) => rest);
 
 const playerProfiles = ratings.map((item, index) => {
   const age = 22 + (index % 11);
@@ -140,6 +201,7 @@ const playerProfiles = ratings.map((item, index) => {
     id: item.id,
     fullName: item.player,
     shortName: item.player,
+    avatar: item.avatar,
     countryCode: "RU",
     country: "Россия",
     city: item.location,
@@ -147,9 +209,7 @@ const playerProfiles = ratings.map((item, index) => {
     birthYear,
     rankTitle: item.title,
     gender: item.gender,
-    tournamentsCount: 18 + index,
-    supportNotice:
-      'Это платный контент, чтобы получить доступ перейдите по ссылке "Поддержать проект".',
+    discipline: item.discipline,
     gameRatings: [
       {
         game: "Снукер",

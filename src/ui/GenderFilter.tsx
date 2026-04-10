@@ -8,8 +8,8 @@ type GenderFilterProps = {
 };
 
 const labels: Record<Gender, string> = {
-  male: "Мужской",
-  female: "Женский",
+  male: "Мужская",
+  female: "Женская",
 };
 
 export default function GenderFilter({ value, onChange }: GenderFilterProps) {
@@ -48,7 +48,7 @@ export default function GenderFilter({ value, onChange }: GenderFilterProps) {
               setOpen(false);
             }}
           >
-            Мужской
+            Мужская
           </button>
           <button
             type="button"
@@ -58,7 +58,7 @@ export default function GenderFilter({ value, onChange }: GenderFilterProps) {
               setOpen(false);
             }}
           >
-            Женский
+            Женская
           </button>
         </div>
       )}

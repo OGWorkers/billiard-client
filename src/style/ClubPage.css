@@ -15,11 +15,19 @@
   color: var(--color-gold);
 }
 
+.club-page__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(345px, 460px);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
 .club-page__hero {
   display: grid;
   grid-template-columns: minmax(200px, 380px) 1fr;
   gap: var(--space-lg);
   align-items: start;
+  min-width: 0;
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   border: 1px solid var(--alpha-gold-20);
   border-radius: var(--radius-md);
@@ -30,6 +38,7 @@
 
 .club-page__cover {
   margin: 0;
+  line-height: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--alpha-gold-16);
@@ -39,8 +48,13 @@
   width: 100%;
   height: auto;
   display: block;
+  vertical-align: top;
   object-fit: cover;
   aspect-ratio: 4 / 3;
+}
+
+.club-page__facts {
+  min-width: 0;
 }
 
 .club-page__title {
@@ -71,43 +85,55 @@
   color: var(--color-gold);
 }
 
-.club-page__manager {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--space-md);
+.club-page__manager-block {
+  display: flex;
+  flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-md);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
   border: 1px solid var(--alpha-gold-20);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-lg) var(--space-xl) var(--space-xl);
 }
 
 .club-page__manager-photo {
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
   overflow: hidden;
   border: 1px solid var(--alpha-gold-16);
   flex-shrink: 0;
+  box-shadow: var(--shadow-soft);
 }
 
 .club-page__manager-img {
   display: block;
-  width: 120px;
-  height: 120px;
+  width: 200px;
+  height: 200px;
   object-fit: cover;
 }
 
+.club-page__manager-text {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
 .club-page__manager-label {
-  margin: 0 0 var(--space-xs);
-  font-size: 13px;
-  letter-spacing: 0.04em;
+  margin: 0 0 var(--space-sm);
+  font-size: 12px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-text-muted);
 }
 
 .club-page__manager-name {
   margin: 0;
-  font-size: 20px;
+  font-size: clamp(17px, 2.2vw, 21px);
+  line-height: 1.35;
   color: var(--color-text);
   font-weight: 600;
 }
@@ -173,6 +199,18 @@
   font-weight: 600;
   text-align: right;
   white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .club-page__top {
+    grid-template-columns: 1fr;
+  }
+
+  .club-page__hero,
+  .club-page__manager-block {
+    height: auto;
+    min-height: 0;
+  }
 }
 
 @media (max-width: 720px) {
