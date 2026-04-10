@@ -1,0 +1,34 @@
+[
+  {
+    "id": "created-5064b15e-8085-4685-ae23-a633c3b2703f",
+    "title": "бла бла ба",
+    "format": "",
+    "category": "",
+    "billiardType": "",
+    "discipline": "",
+    "organizer": "",
+    "address": "",
+    "city": "авфыаыф",
+    "club": "афвыафыва",
+    "startDate": "2026-04-09T17:24:00.000Z",
+    "endDate": "2026-04-19T17:25:00.000Z",
+    "playersCount": 10,
+    "prizeKzt": 1000000
+  },
+  {
+    "title": "5435345",
+    "format": "Индивидуальный",
+    "category": "Национальный",
+    "billiardType": "Пирамида",
+    "discipline": "Свободная пирамида",
+    "organizer": "gfdsgfsdg",
+    "address": "gfsdgfdsg gfsd",
+    "city": "gfsdgdsgfds ",
+    "club": "gfdsgdsgds",
+    "startDate": "2026-04-10T03:56:00.000Z",
+    "endDate": "2026-04-24T03:56:00.000Z",
+    "playersCount": 64,
+    "prizeKzt": 666666666,
+    "id": "created-a97e71e5-a2e1-4bfc-b085-209f4778ebf9"
+  }
+]

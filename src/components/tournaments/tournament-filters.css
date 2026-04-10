@@ -1,0 +1,27 @@
+.tournament-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.tournament-filters__button {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.5rem 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tournament-filters__button:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary-soft);
+}
+
+.tournament-filters__button_active {
+  color: var(--color-primary-strong);
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}

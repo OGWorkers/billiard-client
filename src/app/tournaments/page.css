@@ -1,0 +1,43 @@
+.tournaments-page {
+  width: min(1120px, 100% - 2rem);
+  margin: 2rem auto 2.5rem;
+  display: grid;
+  gap: 1.2rem;
+}
+
+.tournaments-page__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.tournaments-page__title {
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  color: var(--color-text);
+}
+
+.tournaments-page__create-button {
+  border: none;
+  border-radius: 0.8rem;
+  min-height: 2.85rem;
+  padding: 0 1rem;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tournaments-page__list {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.tournaments-page__empty {
+  border: 1px dashed var(--color-border);
+  border-radius: 0.8rem;
+  padding: 1rem;
+  color: var(--color-text-secondary);
+}

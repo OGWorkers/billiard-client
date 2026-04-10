@@ -1,0 +1,133 @@
+.create-tournament-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.create-tournament-modal__content {
+  width: min(920px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  background: var(--color-surface);
+  border-radius: 1rem;
+  border: 1px solid var(--color-border);
+  padding: 1.25rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.create-tournament-modal__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.create-tournament-modal__title {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.create-tournament-modal__close {
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.create-tournament-modal__form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.create-tournament-modal__field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.create-tournament-modal__field_wide {
+  grid-column: 1 / -1;
+}
+
+.create-tournament-modal__label {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+
+.create-tournament-modal__input {
+  min-height: 2.6rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--color-text);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-tournament-modal__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.create-tournament-modal__input:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  outline: none;
+}
+
+.create-tournament-modal__select {
+  min-height: 2.6rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  border-radius: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.create-tournament-modal__select:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+  outline: none;
+}
+
+.create-tournament-modal__select:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.create-tournament-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+}
+
+.create-tournament-modal__submit {
+  border: none;
+  border-radius: 0.75rem;
+  min-height: 2.8rem;
+  padding: 0 1.1rem;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.create-tournament-modal__submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 820px) {
+  .create-tournament-modal__form {
+    grid-template-columns: 1fr;
+  }
+}
