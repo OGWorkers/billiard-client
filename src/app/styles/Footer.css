@@ -65,7 +65,6 @@
 /* hover эффект */
 .footer__col a:hover {
   color: var(--color-gold);
-  transform: translateX(4px);
 }
 
 /* низ */
