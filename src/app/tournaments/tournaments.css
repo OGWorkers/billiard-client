@@ -1,13 +1,104 @@
-.tournamet-container {
-    background-color: #000;
-    height: 100vh;
-    width: 100vw;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    color: #fff;
-    font-size: 24px;
-    font-weight: bold;
-    text-align: center;
+.tournaments-page {
+  min-height: 100vh;
+  padding: var(--space-xl);
+}
+
+.tournaments-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.tournaments-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.tournaments-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.tournaments-table {
+  min-width: 1020px;
+}
+
+.tournaments-table__row td {
+  vertical-align: middle;
+}
+
+.tournaments-table__status {
+  width: 130px;
+}
+
+.tournaments-table__datetime {
+  width: 180px;
+}
+
+.tournaments-table__participants {
+  width: 120px;
+}
+
+.tournaments-table__details {
+  width: 130px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.status-badge--active {
+  background: color-mix(in srgb, #25bd6f 22%, transparent);
+  color: #7df2b0;
+}
+
+.status-badge--finished {
+  background: color-mix(in srgb, #71717a 24%, transparent);
+  color: #d4d4d8;
+}
+
+.status-badge--soon {
+  background: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  color: #ffd38a;
+}
+
+.tournament-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.tournament-create-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.tournament-create-form__field {
+  min-width: 0;
+}
+
+.tournament-create-form__field--full {
+  grid-column: 1 / -1;
+}
+
+.tournament-create-form__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-xs);
+}
+
+@media (max-width: 860px) {
+  .tournament-create-form__grid {
+    grid-template-columns: 1fr;
+  }
 }

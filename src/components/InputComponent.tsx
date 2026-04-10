@@ -5,10 +5,12 @@ import "@/styles/Input.css";
 interface InputProps {
   label?: string;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number" | "date";
+  type?: "text" | "email" | "password" | "number" | "date" | "datetime-local";
   value?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
+  className?: string;
+  fieldClassName?: string;
 }
 
 export default function Input({
@@ -18,12 +20,14 @@ export default function Input({
   value,
   onChange,
   disabled = false,
+  className,
+  fieldClassName,
 }: InputProps) {
   return (
-    <label className="app-input">
+    <label className={`app-input ${className ?? ""}`.trim()}>
       {label ? <span className="app-input__label">{label}</span> : null}
       <input
-        className="app-input__field"
+        className={`app-input__field ${fieldClassName ?? ""}`.trim()}
         type={type}
         placeholder={placeholder}
         value={value ?? ""}
