@@ -1,3 +1,5 @@
+"use client";
+
 import "@/app/styles/Input.css";
 
 interface InputProps {
@@ -5,6 +7,7 @@ interface InputProps {
   placeholder?: string;
   type?: "text" | "email" | "password" | "number";
   value?: string;
+  onChange?: (value: string) => void;
 }
 
 export default function Input({
@@ -12,6 +15,7 @@ export default function Input({
   placeholder,
   type = "text",
   value,
+  onChange,
 }: InputProps) {
   return (
     <label className="app-input">
@@ -20,7 +24,8 @@ export default function Input({
         className="app-input__field"
         type={type}
         placeholder={placeholder}
-        defaultValue={value}
+        value={value ?? ""}
+        onChange={(event) => onChange?.(event.target.value)}
       />
     </label>
   );

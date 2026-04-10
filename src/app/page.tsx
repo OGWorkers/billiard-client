@@ -1,3 +1,4 @@
+"use client";
 import Checkbox from "@/app/components/checkbox";
 import Footer from "@/app/components/footer";
 import Header from "@/app/components/header";
