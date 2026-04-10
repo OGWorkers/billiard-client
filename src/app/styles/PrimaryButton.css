@@ -1,0 +1,11 @@
+.primary-button {
+    border: none;
+    border-radius: 0.8rem;
+    min-height: 2.85rem;
+    padding: 0 1rem;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 700;
+    cursor: pointer;
+    width: 160px;
+}
