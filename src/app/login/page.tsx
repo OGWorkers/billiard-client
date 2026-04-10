@@ -22,10 +22,7 @@ export default function LoginPage() {
         try {
             setError("");
 
-            const user = await userService.login({
-                email,
-                password,
-            });
+            const user = await userService.login({ email, password, });
 
             setUser(user);
 

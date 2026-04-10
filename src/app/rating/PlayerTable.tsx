@@ -3,58 +3,44 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import DataTable, { type TableColumn } from "../../components/DataTable";
+import { User } from "@/types/user";
 
-type Rating = {
-  id: number;
-  player: string;
-  avatar: string;
-  location: string;
-  score: number;
-  title: string;
-  wins: number;
-  matches: number;
-  winRate: string;
-  change: "up" | "down" | "same";
-  gender: "male" | "female";
-  discipline: "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
-};
+// const changeSymbolMap: Record<Rating["change"], string> = {
+//   up: "↑",
+//   down: "↓",
+//   same: "•",
+// };
 
 type PlayerTableProps = {
-  players: Rating[];
+  players: User[];
   offset?: number;
-};
-
-const changeSymbolMap: Record<Rating["change"], string> = {
-  up: "↑",
-  down: "↓",
-  same: "•",
 };
 
 export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
   const router = useRouter();
-  const columns: Array<TableColumn<Rating>> = [
+  const columns: Array<TableColumn<User>> = [
     { key: "index", header: "#", render: (_, index) => offset + index + 1 },
     {
       key: "change",
       header: "Изм.",
-      render: (item) => <span className={`table-change table-change--${item.change}`}>{changeSymbolMap[item.change]}</span>,
+      render: (item) => <span className={`table-change table-change--same`}>•</span>,
     },
     {
       key: "player",
       header: "Игрок",
       render: (item) => (
         <div className="player-table__user">
-          <Image src={item.avatar} alt={item.player} width={34} height={34} />
-          <span className="player-table__link">{item.player}</span>
+          <Image src={`https://picsum.photos/seed/avatar-${item.id + 1}/120/120`} alt={item.firstName} width={34} height={34} />
+          <span className="player-table__link">{item.firstName}</span>
         </div>
       ),
     },
-    { key: "location", header: "Откуда", render: (item) => item.location },
-    { key: "score", header: "Рейтинг", render: (item) => item.score },
-    { key: "title", header: "Звание/разряд", render: (item) => item.title },
-    { key: "wins", header: "Победы", render: (item) => item.wins },
-    { key: "matches", header: "Матчи", render: (item) => item.matches },
-    { key: "winRate", header: "% побед", render: (item) => item.winRate },
+    { key: "location", header: "Откуда", render: (item) => item.city },
+    { key: "score", header: "Рейтинг", render: (item) => item.rating },
+    // { key: "title", header: "Звание/разряд", render: (item) => item.title },
+    // { key: "wins", header: "Победы", render: (item) => item.wins },
+    // { key: "matches", header: "Матчи", render: (item) => item.matches },
+    // { key: "winRate", header: "% побед", render: (item) => item.winRate },
   ];
 
   return (
@@ -65,7 +51,7 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
       tableClassName="player-table"
       rowClassName="player-table__row"
       onRowClick={(row) => void router.push(`/rating/${row.id}`)}
-      rowAriaLabel={(row) => `Открыть профиль ${row.player}`}
+      rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
     />
   );
 }

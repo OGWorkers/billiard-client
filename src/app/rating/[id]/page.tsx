@@ -54,6 +54,8 @@ const genderLabels: Record<PlayerProfile["gender"], string> = {
   female: "Женский",
 };
 
+
+// TODO: Константин уберите это дерьмо пж  ↓ и [id] ПАПКУ
 export default function PlayerPage() {
   const params = useParams<{ id: string }>();
   const profiles = useMemo(() => getTempDataResponse().playerProfiles as PlayerProfile[], []);

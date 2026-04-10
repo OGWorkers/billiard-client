@@ -33,4 +33,8 @@ export type User = {
     city: string;
 
     rating: number;
+
+    birthDate: string;
+    createdAt: string;
+    updatedAt: string;
 };

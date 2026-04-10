@@ -8,133 +8,93 @@ import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import Pagination from "@/components/Pagination";
 import "./rating.css";
+import { User } from "@/types/user";
+import { userService } from "@/services/userService";
 
-type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
-type Gender = "male" | "female";
+// type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
+// type Gender = "male" | "female";
 
-const disciplineOptions: SelectOption[] = [
-  { value: "Снукер", label: "Снукер" },
-  { value: "Пирамида", label: "Пирамида" },
-  { value: "Пул", label: "Пул" },
-  { value: "Китайский бильярд", label: "Китайский бильярд" },
-];
+// const disciplineOptions: SelectOption[] = [
+//   { value: "Снукер", label: "Снукер" },
+//   { value: "Пирамида", label: "Пирамида" },
+//   { value: "Пул", label: "Пул" },
+//   { value: "Китайский бильярд", label: "Китайский бильярд" },
+// ];
 
-const genderLabels: Record<Gender, string> = {
-  male: "Мужская",
-  female: "Женская",
-};
+// const genderLabels: Record<Gender, string> = {
+//   male: "Мужская",
+//   female: "Женская",
+// };
 
-const genderOptions: SelectOption[] = [
-  { value: "male", label: genderLabels.male },
-  { value: "female", label: genderLabels.female },
-];
+// const genderOptions: SelectOption[] = [
+//   { value: "male", label: genderLabels.male },
+//   { value: "female", label: genderLabels.female },
+// ];
 
-type Rating = {
-  id: number;
-  player: string;
-  avatar: string;
-  location: string;
-  score: number;
-  title: string;
-  wins: number;
-  matches: number;
-  winRate: string;
-  change: "up" | "down" | "same";
-  gender: "male" | "female";
-  discipline: Discipline;
-};
-
-type ApiPayload = {
-  ratingPage: {
-    page: number;
-    pageSize: number;
-    total: number;
-    totalPages: number;
-    podiumOrder: Array<{ player: Rating; rank: number }>;
-    ratings: Rating[];
-  };
-};
-
-const RATING_POLL_MS =
-  typeof process.env.NEXT_PUBLIC_RATING_POLL_MS === "string"
-    ? Number(process.env.NEXT_PUBLIC_RATING_POLL_MS)
-    : process.env.NODE_ENV === "development"
-      ? 4000
-      : 15000;
-
+// const RATING_POLL_MS =
+//   typeof process.env.NEXT_PUBLIC_RATING_POLL_MS === "string"
+//     ? Number(process.env.NEXT_PUBLIC_RATING_POLL_MS)
+//     : process.env.NODE_ENV === "development"
+//       ? 4000
+//       : 15000;
 
 export default function RatingPage() {
-  const [players, setPlayers] = useState<Rating[]>([]);
+  const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
-  const [gender, setGender] = useState<Gender>("male");
-  const [discipline, setDiscipline] = useState<Discipline>("Снукер");
+  // const [gender, setGender] = useState<Gender>("male");
+  // const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-  const [podiumOrder, setPodiumOrder] = useState<Array<{ player: Rating; rank: number }>>([]);
+  const [podiumOrder, setPodiumOrder] = useState<Array<{ player: User; rank: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const pageSize = 40;
-  const ratingQueryKey = useMemo(
-    () => ({ query, gender, discipline, page, pageSize }),
-    [query, gender, discipline, page, pageSize],
-  );
+  // const ratingQueryKey = useMemo(
+  //   () => ({ query, gender, discipline, page, pageSize }),
+  //   [query, gender, discipline, page, pageSize],
+  // );
 
   useEffect(() => {
     let cancelled = false;
 
-    function loadData(silent: boolean) {
-      if (!silent) {
-        setIsLoading(true);
-        setError(null);
-      }
+    const loadData = async () => {
+      setIsLoading(true);
+      setError(null);
 
       try {
-        const data = getTempDataResponse({
-          q: ratingQueryKey.query,
-          gender: ratingQueryKey.gender,
-          discipline: ratingQueryKey.discipline,
-          page: ratingQueryKey.page,
-          pageSize: ratingQueryKey.pageSize,
-        }) as unknown as ApiPayload;
+        const data = await userService.getAll();
+
+        if (cancelled) return;
+
+        // сортировка по rating (убывание)
+        const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+
+        setPlayers(sorted);
+        setTotalPages(Math.ceil(sorted.length / pageSize));
+        setPage(1);
+        setPodiumOrder(sorted.slice(0, 3).map((player, index) => ({ player, rank: index + 1, })));
+      } catch (err) {
         if (!cancelled) {
-          setPlayers(data.ratingPage.ratings);
-          setTotalPages(data.ratingPage.totalPages);
-          setPodiumOrder(data.ratingPage.podiumOrder);
-          setPage(data.ratingPage.page);
-          if (!silent) {
-            setError(null);
-          }
-        }
-      } catch (loadError) {
-        if (!cancelled && !silent) {
-          setError(loadError instanceof Error ? loadError.message : "Не удалось загрузить рейтинг.");
+          setError(err instanceof Error ? err.message : "Ошибка загрузки");
         }
       } finally {
-        if (!cancelled && !silent) {
+        if (!cancelled) {
           setIsLoading(false);
         }
       }
-    }
+    };
 
-    loadData(false);
+    loadData();
 
-    if (!RATING_POLL_MS || Number.isNaN(RATING_POLL_MS) || RATING_POLL_MS < 0) {
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    const timer = window.setInterval(() => loadData(true), RATING_POLL_MS);
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
     };
-  }, [ratingQueryKey]);
+  }, []);
 
-  useEffect(() => {
-    setPage(1);
-  }, [query, gender, discipline]);
+  // useEffect(() => {
+  //   setPage(1);
+  // }, [query, gender, discipline]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -164,7 +124,7 @@ export default function RatingPage() {
               label="Поиск игрока по ФИО"
               placeholder="Введите ФИО..."
             />
-            <SelectDropdown
+            {/* <SelectDropdown
               label="Категория"
               value={gender}
               options={genderOptions}
@@ -178,7 +138,7 @@ export default function RatingPage() {
               options={disciplineOptions}
               onChange={(nextValue) => setDiscipline(nextValue as Discipline)}
               ariaLabel="Фильтр дисциплины"
-            />
+            /> */}
           </div>
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
