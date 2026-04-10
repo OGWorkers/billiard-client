@@ -1,10 +1,20 @@
 .primary-button {
     border: none;
-    border-radius: 0.8rem;
+    border-radius: var(--radius-sm);
     min-height: 2.85rem;
     padding: 0 1rem;
-    background: var(--color-primary);
+    background: var(--color-accent);
     color: var(--color-white);
     font-weight: 700;
     cursor: pointer;
+    transition: background var(--transition-base), box-shadow var(--transition-base);
+}
+
+.primary-button:hover {
+    background: var(--color-accent-soft);
+}
+
+.primary-button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
 }

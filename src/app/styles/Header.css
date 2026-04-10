@@ -1,0 +1,15 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--alpha-header-bg);
+  border-bottom: 1px solid var(--alpha-gold-20);
+  color: var(--color-text);
+}
+
+.header__logo {
+  font-size: var(--header-logo-size);
+  font-weight: 700;
+  color: var(--color-gold);
+}

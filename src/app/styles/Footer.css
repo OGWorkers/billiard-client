@@ -1,0 +1,20 @@
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-surface-deep);
+  border-top: 1px solid var(--alpha-gold-16);
+  color: var(--color-text);
+  margin-top: auto;
+}
+
+.footer__logo {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-gold);
+}
+
+.footer__placeholder {
+  color: var(--color-text-muted);
+}

@@ -1,27 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --color-primary: #1f7a5a;
+  --color-bg: #07140f;
+  --color-bg-highlight: #143024;
+  --color-surface: #0d2119;
+  --color-surface-soft: #132c22;
+  --color-surface-deep: #0b1c16;
+  --color-accent: #1f8d64;
+  --color-accent-soft: #2ca678;
+  --color-text: #e7efe8;
+  --color-text-muted: #aec3b5;
+  --color-white: #ffffff;
+  --color-gold: #d6b46f;
+  --color-black: #000000;
+  --color-success: #4dc57f;
+  --color-danger: #df6f74;
+
+  --alpha-header-bg: rgba(7, 20, 15, 0.88);
+  --alpha-gold-16: rgba(214, 180, 111, 0.16);
+  --alpha-gold-20: rgba(214, 180, 111, 0.2);
+  --alpha-gold-22: rgba(214, 180, 111, 0.22);
+  --alpha-gold-24: rgba(214, 180, 111, 0.24);
+  --alpha-gold-35: rgba(214, 180, 111, 0.35);
+  --alpha-gold-40: rgba(214, 180, 111, 0.4);
+  --alpha-accent-14: rgba(31, 141, 100, 0.14);
+  --alpha-accent-15: rgba(44, 166, 120, 0.15);
+  --alpha-accent-16: rgba(31, 141, 100, 0.16);
+  --alpha-white-06: rgba(255, 255, 255, 0.06);
+
+  --font-main: "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-title: "Georgia", "Times New Roman", serif;
+
+  --header-height: 76px;
+  --page-title-size: 40px;
+  --header-logo-size: 24px;
+  --table-font-size: 14px;
+  --badge-font-size: 12px;
+  --avatar-size-sm: 34px;
+  --avatar-size-md: 74px;
+  --club-image-height: 170px;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 18px;
+  --space-lg: 28px;
+  --space-xl: 40px;
+
+  --header-link-pad-y: 6px;
+  --header-link-pad-x: 10px;
+  --table-cell-pad-y: 14px;
+  --table-cell-pad-x: 12px;
+  --input-pad-y: 12px;
+  --input-pad-x: 14px;
+
+  --layout-max-width: 1240px;
+  --player-table-min-width: 900px;
+  --search-max-width: 440px;
+  --rating-search-field-width: 344px;
+  --rating-toolbar-label-slot: calc(1.15em + var(--space-xs));
+  --rating-page-btn-min-width: 48px;
+  --rating-page-btn-pad-x: 13px;
+  --rating-page-btn-font-size: 15px;
+  --toolbar-control-height: 44px;
+  --clubs-col-min: 260px;
+  --rating-col-min: 240px;
+  --podium-card-min: 220px;
+  --podium-first-offset: -20px;
+  --podium-side-offset: 18px;
+  --podium-first-height: 82px;
+  --podium-second-height: 62px;
+  --podium-third-height: 52px;
+
+  --move-card-hover: -6px;
+  --move-player-hover: -5px;
+
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 18px 36px rgba(0, 0, 0, 0.44);
+  --focus-ring: 0 0 0 4px rgba(44, 166, 120, 0.15);
+  --transition-base: 0.25s ease;
+  --blur-header: blur(10px);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.card {
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-16);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-lg);
 }
