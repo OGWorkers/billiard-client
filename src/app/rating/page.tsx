@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
-import Input from "@/components/Input";
+import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import Pagination from "@/components/Pagination";
 import "./rating.css";

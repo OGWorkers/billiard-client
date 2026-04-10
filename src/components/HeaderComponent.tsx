@@ -12,7 +12,7 @@ const navItems = [
   { href: "/profile", label: "Личный кабинет" },
 ];
 
-export default function Header() {
+export default function Header2() {
   return (
     <header className="header">
       <div className="header__logo">ЛОГОТИП</div>
