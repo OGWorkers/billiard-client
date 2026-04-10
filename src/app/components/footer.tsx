@@ -3,8 +3,50 @@ import "@/app/styles/Footer.css";
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer__logo">ЛОГОТИП</div>
-      <div className="footer__placeholder">Подвал</div>
+      <div className="footer__container">
+        
+        {/* ЛОГО + описание */}
+        <div className="footer__brand">
+          <div className="footer__logo">BILLIARD HUB</div>
+          <p className="footer__desc">
+            Платформа для игроков: турниры, рейтинги, клубы и маркет.
+          </p>
+        </div>
+
+        {/* Навигация */}
+        <div className="footer__columns">
+          <div className="footer__col">
+            <p className="footer__title">Платформа</p>
+            <a>Турниры</a>
+            <a>Рейтинг</a>
+            <a>Клубы</a>
+          </div>
+
+          <div className="footer__col">
+            <p className="footer__title">Маркет</p>
+            <a>Объявления</a>
+            <a>Продажа киев</a>
+            <a>Аксессуары</a>
+          </div>
+
+          <div className="footer__col">
+            <p className="footer__title">Аккаунт</p>
+            <a>Профиль</a>
+            <a>Мои турниры</a>
+            <a>Настройки</a>
+          </div>
+        </div>
+      </div>
+
+      {/* Низ */}
+      <div className="footer__bottom">
+        <p>© 2026  Hub</p>
+        <div className="footer__socials">
+          <span>Telegram</span>
+          <span>Instagram</span>
+          <span>VK</span>
+        </div>
+      </div>
     </footer>
   );
 }

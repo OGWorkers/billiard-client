@@ -1,20 +1,116 @@
 .footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: var(--space-sm) var(--space-lg);
   background: var(--color-surface-deep);
   border-top: 1px solid var(--alpha-gold-16);
-  color: var(--color-text);
   margin-top: auto;
 }
 
+/* контейнер */
+.footer__container {
+  max-width: var(--layout-max-width);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+
+  display: flex;
+  justify-content: space-between;
+  gap: 60px;
+  flex-wrap: wrap;
+}
+
+/* бренд */
+.footer__brand {
+  max-width: 260px;
+}
+
 .footer__logo {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-gold);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+
+.footer__desc {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+/* колонки */
+.footer__columns {
+  display: flex;
+  gap: 60px;
+}
+
+.footer__col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer__title {
+  color: var(--color-white);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+/* ссылки */
+.footer__col a {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: var(--transition-base);
+  position: relative;
+}
+
+/* hover эффект */
+.footer__col a:hover {
+  color: var(--color-gold);
+  transform: translateX(4px);
+}
+
+/* низ */
+.footer__bottom {
+  border-top: 1px solid var(--alpha-gold-16);
+  padding: var(--space-md) var(--space-lg);
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+/* соцсети */
+.footer__socials {
+  display: flex;
+  gap: 16px;
+}
+
+.footer__socials span {
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.footer__socials span:hover {
   color: var(--color-gold);
 }
 
-.footer__placeholder {
-  color: var(--color-text-muted);
+/* адаптив */
+@media (max-width: 768px) {
+  .footer__container {
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .footer__columns {
+    flex-wrap: wrap;
+    gap: 30px;
+  }
+
+  .footer__bottom {
+    flex-direction: column;
+    gap: 10px;
+    text-align: center;
+  }
 }
