@@ -83,7 +83,7 @@
   --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34);
   --shadow-card-hover: 0 18px 36px rgba(0, 0, 0, 0.44);
   --focus-ring: 0 0 0 4px rgba(44, 166, 120, 0.15);
-  --transition-base: 0.25s ease;
+  --transition-base: 0.3s ease;
   --blur-header: blur(10px);
 }
 
