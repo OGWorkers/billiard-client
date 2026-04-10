@@ -2,6 +2,7 @@
 
 import "@/styles/Header.css";
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 const navItems = [
@@ -21,10 +22,40 @@ function navLinkClass(pathname: string, href: string) {
 
 export default function Header2() {
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return;
+    }
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   return (
-    <header className="header">
-      <div className="header__inner">
+    <header className={`header${menuOpen ? " header--menu-open" : ""}`}>
+      <button
+        type="button"
+        className="header__backdrop"
+        aria-label="Закрыть меню"
+        tabIndex={menuOpen ? 0 : -1}
+        onClick={() => setMenuOpen(false)}
+      />
+      <div className="header__shell">
         <Link href="/" className="header__brand">
           <span className="header__brand-mark" aria-hidden />
           <span className="header__brand-text">
@@ -33,28 +64,50 @@ export default function Header2() {
           </span>
         </Link>
 
-        <nav className="header__nav" aria-label="Основное меню">
-          <div className="header__nav-scroll">
-            <ul className="header__nav-list">
-              {navItems.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} className={navLinkClass(pathname, item.href)}>
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </nav>
+        <div
+          className="header__mid"
+          id="header-main-nav"
+          onClick={(e) => {
+            const a = (e.target as HTMLElement).closest("a[href]");
+            if (a) {
+              setMenuOpen(false);
+            }
+          }}
+        >
+          <nav className="header__nav" aria-label="Основное меню">
+            <div className="header__nav-scroll">
+              <ul className="header__nav-list">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className={navLinkClass(pathname, item.href)}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
 
-        <div className="header__actions">
-          <Link href="/login" className="header__btn header__btn--ghost">
-            Войти
-          </Link>
-          <Link href="/register" className="header__btn header__btn--accent">
-            Регистрация
-          </Link>
+          <div className="header__actions">
+            <Link href="/login" className="header__btn header__btn--ghost">
+              Войти
+            </Link>
+            <Link href="/register" className="header__btn header__btn--accent">
+              Регистрация
+            </Link>
+          </div>
         </div>
+
+        <button
+          type="button"
+          className="header__menu-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="header-main-nav"
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <span className="header__menu-toggle-bars" aria-hidden />
+          <span className="header__visually-hidden">{menuOpen ? "Закрыть меню" : "Открыть меню"}</span>
+        </button>
       </div>
     </header>
   );
