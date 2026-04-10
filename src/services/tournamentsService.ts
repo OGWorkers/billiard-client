@@ -27,6 +27,23 @@ class TournamentService {
     const data = await res.json();
     return data;
   }
+
+  async getById(id: number): Promise<Tournament | null> {
+    const res = await fetch(`${API_URL}/${id}`, {
+      method: "GET",
+    });
+
+    if (res.status === 404) {
+      return null;
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить турнир");
+    }
+
+    return res.json();
+  }
 }
 
 export const tournamentService = new TournamentService();
