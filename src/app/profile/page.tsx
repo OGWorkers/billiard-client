@@ -1,14 +1,13 @@
 "use client";
 
 import PlayerProfileView from "@/components/PlayerProfileView";
-import PrimaryButton from "@/components/PrimaryButton";
 import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import "../rating/rating.css";
 
 export default function ProfilePage() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);
@@ -33,7 +32,7 @@ export default function ProfilePage() {
 
   return (
     <main className="page-shell profile-page">
-      <PlayerProfileView player={user} />
+      <PlayerProfileView player={user} fullAccount />
     </main>
   );
 }

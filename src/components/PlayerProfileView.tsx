@@ -26,18 +26,35 @@ function formatGender(g: string): string {
   return g;
 }
 
+function formatIso(iso: string, time?: boolean): string {
+  if (!iso?.trim()) return "—";
+  const t = Date.parse(iso);
+  if (!Number.isFinite(t)) return iso;
+  const d = new Date(t);
+  return time ? d.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : d.toLocaleDateString("ru-RU");
+}
+
 type PlayerProfileViewProps = {
   player: User;
+  /** Полный личный кабинет: контакты, даты, служебные поля */
+  fullAccount?: boolean;
 };
 
-export default function PlayerProfileView({ player }: PlayerProfileViewProps) {
+export default function PlayerProfileView({ player, fullAccount }: PlayerProfileViewProps) {
   const profileMeta = useMemo(() => {
-    return [
+    const base = [
       { label: "Пол", value: formatGender(player.gender) },
       { label: "Город", value: player.city || "—" },
       { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
     ];
-  }, [player]);
+    if (!fullAccount) return base;
+    return [
+      ...base,
+      { label: "Email", value: player.email || "—" },
+      { label: "Телефон", value: player.phone || "—" },
+      // { label: "Дата рождения", value: formatIso(player.birthDate) },
+    ];
+  }, [player, fullAccount]);
 
   const ratingRows: RatingRow[] = useMemo(() => {
     return [
