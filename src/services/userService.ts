@@ -38,11 +38,27 @@ class UserService {
   }
 
   async getAll(): Promise<User[]> {
-    const res = await fetch("api/players", {
-      method: "GET",
-    });
-    const data = await res.json();
-    return data;
+    const res = await fetch("/api/players");
+  
+    if (!res.ok) {
+      throw new Error("Не удалось загрузить игроков");
+    }
+  
+    return res.json();
+  }
+  
+  async getById(id: number): Promise<User | null> {
+    const res = await fetch(`/api/players/${id}`);
+  
+    if (res.status === 404) {
+      return null;
+    }
+  
+    if (!res.ok) {
+      throw new Error("Не удалось загрузить игрока");
+    }
+  
+    return res.json();
   }
 }
 

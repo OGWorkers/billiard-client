@@ -3,78 +3,106 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
-import { getTempDataResponse } from "@/tempdata/route";
+import { useEffect, useMemo, useState } from "react";
 import DataTable, { type TableColumn } from "@/components/DataTable";
 import InfoCard from "@/components/InfoCard";
 import ProfileMetaList from "@/components/ProfileMetaList";
+import { userService } from "@/services/userService";
+import type { User } from "@/types/user";
 import "../rating.css";
-
-type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
 
 type RatingRow = {
   system: string;
-  place: number;
   points: number;
-  matches: number;
-  wins: number;
+  matches: string;
+  wins: string;
   winRate: string;
 };
 
-type GameRating = {
-  game: string;
-  mode: string;
-  rows: RatingRow[];
-};
+function formatFullName(u: User): string {
+  return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
+}
 
-type PlayerVideo = {
-  title: string;
-  author: string;
-};
+function formatGender(g: string): string {
+  const key = g.trim().toLowerCase();
+  if (key === "male" || key === "m" || key === "мужской") return "Мужской";
+  if (key === "female" || key === "f" || key === "женский") return "Женский";
+  return g;
+}
 
-type PlayerProfile = {
-  id: number;
-  fullName: string;
-  shortName: string;
-  avatar: string;
-  countryCode: string;
-  country: string;
-  city: string;
-  age: number;
-  birthYear: number;
-  rankTitle: string;
-  gender: "male" | "female";
-  discipline: Discipline;
-  gameRatings: GameRating[];
-  videos: PlayerVideo[];
-};
-
-const genderLabels: Record<PlayerProfile["gender"], string> = {
-  male: "Мужской",
-  female: "Женский",
-};
-
-
-// TODO: Константин уберите это дерьмо пж  ↓ и [id] ПАПКУ
 export default function PlayerPage() {
   const params = useParams<{ id: string }>();
-  const profiles = useMemo(() => getTempDataResponse().playerProfiles as PlayerProfile[], []);
-
   const profileId = params.id != null ? Number(params.id) : NaN;
-  const player = useMemo(() => {
-    if (!Number.isFinite(profileId)) {
-      return undefined;
-    }
-    return profiles.find((item) => item.id === profileId);
-  }, [profiles, profileId]);
-  const profileMeta = player
-    ? [
-        { label: "Пол", value: genderLabels[player.gender] },
-        { label: "Дисциплина в рейтинге", value: player.discipline },
-        { label: "Возраст", value: `${player.age} лет (${player.birthYear} г.р.)` },
-        { label: "Звание", value: player.rankTitle },
-      ]
-    : [];
+
+  const [player, setPlayer] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const load = async () => {
+      if (!Number.isFinite(profileId)) {
+        setIsLoading(false);
+        setPlayer(null);
+        setError(null);
+        return;
+      }
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const data = await userService.getAll();
+        if (cancelled) return;
+
+        const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+        const found = sorted.find((u) => u.id === profileId);
+        setPlayer(found ?? null);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Ошибка загрузки");
+          setPlayer(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [profileId]);
+
+  const profileMeta = useMemo(() => {
+    if (!player) return [];
+    return [
+      { label: "Пол", value: formatGender(player.gender) },
+      { label: "Город", value: player.city || "—" },
+      { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
+    ];
+  }, [player]);
+
+  const ratingRows: RatingRow[] = useMemo(() => {
+    if (!player) return [];
+    return [
+      {
+        system: "Общий рейтинг",
+        points: player.rating ?? 0,
+        matches: "—",
+        wins: "—",
+        winRate: "—",
+      },
+    ];
+  }, [player]);
+
+  const avatarSrc = player
+    ? `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`
+    : "";
 
   return (
     <main className="page-shell">
@@ -82,62 +110,43 @@ export default function PlayerPage() {
         ← К рейтингу
       </Link>
 
-      {!player && <p className="status-text status-text--error">Игрок не найден.</p>}
+      {isLoading && <p className="status-text">Загрузка профиля...</p>}
+      {error && <p className="status-text status-text--error">{error}</p>}
+      {!isLoading && !error && !player && (
+        <p className="status-text status-text--error">Игрок не найден.</p>
+      )}
 
       {player && (
         <section className="player-profile">
           <div className="player-profile__layout">
+            <div className="player-profile__ratings-col">
+              <h2 className="player-profile__section-title">Рейтинги</h2>
+              <InfoCard className="player-profile__rating-card" title="Сводка" subtitle=" — общий рейтинг">
+                <DataTable
+                  rows={ratingRows}
+                  columns={ratingColumns}
+                  getRowKey={(row) => row.system}
+                  tableClassName="player-profile__table"
+                />
+              </InfoCard>
+            </div>
+
             <aside className="player-profile__player">
               <div className="player-profile__avatar-wrap">
                 <Image
                   className="player-profile__avatar"
-                  src={player.avatar}
-                  alt={player.fullName}
-                  width={140}
-                  height={140}
-                  sizes="140px"
+                  src={avatarSrc}
+                  alt={formatFullName(player)}
+                  fill
+                  sizes="(max-width: 960px) 100vw, min(320px, 100vw)"
                   priority
                 />
               </div>
-              <h1 className="player-profile__name">{player.fullName}</h1>
-              <p className="player-profile__geo">
-                <span className="player-profile__geo-code">{player.countryCode}</span>
-                {" · "}
-                {player.country}, {player.city}
-              </p>
+              <h1 className="player-profile__name">{formatFullName(player)}</h1>
 
               <ProfileMetaList items={profileMeta} className="player-profile__meta" />
             </aside>
-
-            <div className="player-profile__ratings-col">
-              <h2 className="player-profile__section-title">Рейтинги</h2>
-              {player.gameRatings.map((group) => (
-                <InfoCard key={group.game} className="player-profile__rating-card" title={group.game} subtitle={` — ${group.mode}`}>
-                  <DataTable
-                    rows={group.rows}
-                    columns={ratingColumns}
-                    getRowKey={(row) => row.system}
-                    tableClassName="player-profile__table"
-                  />
-                </InfoCard>
-              ))}
-            </div>
           </div>
-
-          <section className="player-profile__videos" aria-labelledby="player-videos-title">
-            <h2 id="player-videos-title" className="player-profile__section-title">
-              Видео
-            </h2>
-            <div className="player-profile__video-grid">
-              {player.videos.map((video) => (
-                <InfoCard key={video.title} className="player-profile__video-item">
-                  <p className="player-profile__video-title">{video.title}</p>
-                  <p className="player-profile__video-author">{video.author}</p>
-                  <span className="player-profile__video-tag">видео</span>
-                </InfoCard>
-              ))}
-            </div>
-          </section>
         </section>
       )}
     </main>
@@ -146,7 +155,6 @@ export default function PlayerPage() {
 
 const ratingColumns: Array<TableColumn<RatingRow>> = [
   { key: "system", header: "Система", render: (row) => row.system },
-  { key: "place", header: "Место", render: (row) => row.place },
   { key: "points", header: "Очки", render: (row) => row.points },
   { key: "matches", header: "Матчи", render: (row) => row.matches },
   { key: "wins", header: "Победы", render: (row) => row.wins },

@@ -60,11 +60,22 @@
   min-height: var(--rating-toolbar-label-slot);
 }
 
+/* Пьедестал: на широком экране 2 — слева, 1 — центр, 3 — справа (order в .player-card) */
 .rating-top3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(220px, 1fr));
-  gap: var(--space-md);
-  margin: var(--space-lg) 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--podium-gap);
+  margin: var(--podium-section-y) 0;
+}
+
+.rating-top3 .player-card {
+  padding: var(--podium-card-pad);
+}
+
+.rating-top3 .player-card .player-card__pedestal {
+  margin: var(--space-md) calc(var(--podium-card-pad) * -1) calc(var(--podium-card-pad) * -1);
 }
 
 .player-table-wrapper {
@@ -73,6 +84,13 @@
 
 .player-table {
   font-size: var(--table-font-size);
+}
+
+.player-table th,
+.player-table td {
+  overflow-wrap: break-word;
+  word-break: break-word;
+  vertical-align: top;
 }
 
 .player-table__row:focus-visible {
@@ -115,28 +133,51 @@
 .player-profile__layout {
   display: grid;
   grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  grid-template-areas: "player ratings";
+  align-items: start;
   gap: var(--space-lg);
 }
 
 .player-profile__player {
+  grid-area: player;
   background: color-mix(in srgb, var(--color-surface-soft) 90%, transparent);
   border: 1px solid var(--alpha-gold-16);
   border-radius: var(--radius-md);
   padding: var(--space-lg);
+  padding-top: 0;
+  min-width: 0;
 }
 
 .player-profile__avatar-wrap {
-  margin-bottom: var(--space-md);
+  position: relative;
+  width: calc(100% + 2 * var(--space-lg));
+  max-width: none;
+  aspect-ratio: 1;
+  margin-left: calc(-1 * var(--space-lg));
+  margin-right: calc(-1 * var(--space-lg));
+  margin-top: 0;
+  margin-bottom: var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: color-mix(in srgb, var(--color-surface-deep) 80%, transparent);
 }
 
 .player-profile__avatar {
-  border-radius: 50%;
   object-fit: cover;
 }
 
 .player-profile__name {
-  margin: 0;
+  margin: 0 0 var(--space-md);
   font-family: var(--font-title);
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.player-profile__meta {
+  /* длинные города/строки не упираются в край узкой колонки */
+  min-width: 0;
 }
 
 .player-profile__geo {
@@ -154,12 +195,16 @@
 }
 
 .player-profile__ratings-col {
-  display: grid;
+  grid-area: ratings;
+  display: flex;
+  flex-direction: column;
   gap: var(--space-md);
+  min-width: 0;
 }
 
 .player-profile__rating-card .app-data-table {
-  min-width: 680px;
+  min-width: 0;
+  width: 100%;
 }
 
 .player-profile__videos {
@@ -188,16 +233,17 @@
 
 .player-card {
   position: relative;
+  flex: 1 1 var(--podium-card-min);
   width: 100%;
-  max-width: 320px;
+  max-width: var(--podium-card-max);
   min-width: var(--podium-card-min);
   padding: var(--space-lg);
   border-radius: var(--radius-md);
   overflow: hidden;
   background: linear-gradient(
     160deg,
-    color-mix(in srgb, var(--color-surface-soft) 92%, transparent),
-    color-mix(in srgb, var(--color-surface-deep) 98%, transparent)
+    color-mix(in srgb, var(--color-surface-soft) var(--podium-card-surface-a)),
+    color-mix(in srgb, var(--color-surface-deep) var(--podium-card-surface-b))
   );
   border: 1px solid var(--alpha-gold-20);
   box-shadow: var(--shadow-soft);
@@ -206,10 +252,24 @@
   transition: transform var(--transition-base), border-color var(--transition-base);
 }
 
+.player-card[data-podium-rank="1"] {
+  order: 2;
+}
+
+.player-card[data-podium-rank="2"] {
+  order: 1;
+}
+
+.player-card[data-podium-rank="3"] {
+  order: 3;
+}
+
 .player-card--rank-1 {
+  flex: 1.08 1 var(--podium-card-min);
+  max-width: calc(var(--podium-card-max) + 24px);
   transform: translateY(var(--podium-first-offset));
   border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-gold) 18%, transparent), var(--shadow-soft);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-gold) 22%, transparent), var(--shadow-soft);
 }
 
 .player-card--rank-2,
@@ -225,8 +285,14 @@
   border-color: color-mix(in srgb, #c5845b 48%, transparent);
 }
 
-.player-card:hover {
-  transform: translateY(var(--move-player-hover));
+.player-card--rank-1:hover {
+  transform: translateY(calc(var(--podium-first-offset) + var(--move-player-hover)));
+  border-color: var(--alpha-gold-40);
+}
+
+.player-card--rank-2:hover,
+.player-card--rank-3:hover {
+  transform: translateY(calc(var(--podium-side-offset) + var(--move-player-hover)));
   border-color: var(--alpha-gold-40);
 }
 
@@ -262,13 +328,13 @@
 
 .player-card__pedestal {
   margin: var(--space-md) calc(var(--space-lg) * -1) calc(var(--space-lg) * -1);
-  border-top: 1px solid var(--alpha-gold-20);
+  border-top: 1px solid var(--alpha-gold-24);
   border-bottom-left-radius: var(--radius-md);
   border-bottom-right-radius: var(--radius-md);
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--color-surface-soft) 78%, transparent),
-    color-mix(in srgb, var(--color-surface-deep) 95%, transparent)
+    color-mix(in srgb, var(--color-surface-soft) 88%, transparent),
+    color-mix(in srgb, var(--color-surface-deep) 98%, transparent)
   );
 }
 
@@ -286,13 +352,29 @@
 
 @media (max-width: 960px) {
   .rating-top3 {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .player-card[data-podium-rank="1"] {
+    order: 1;
+  }
+
+  .player-card[data-podium-rank="2"] {
+    order: 2;
+  }
+
+  .player-card[data-podium-rank="3"] {
+    order: 3;
   }
 
   .rating-toolbar,
   .rating-toolbar__left,
   .player-profile__layout {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "ratings"
+      "player";
   }
 }
 
@@ -301,5 +383,11 @@
   .player-card--rank-2,
   .player-card--rank-3 {
     transform: none;
+  }
+
+  .player-card--rank-1:hover,
+  .player-card--rank-2:hover,
+  .player-card--rank-3:hover {
+    transform: translateY(var(--move-player-hover));
   }
 }

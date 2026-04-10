@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { getTempDataResponse } from "@/tempdata/route";
 import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
 import Input from "@/components/InputComponent";
-import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import Pagination from "@/components/Pagination";
 import "./rating.css";
 import { User } from "@/types/user";
@@ -38,13 +36,22 @@ import { userService } from "@/services/userService";
 //       ? 4000
 //       : 15000;
 
+function matchesNameQuery(player: User, raw: string): boolean {
+  const q = raw.trim().toLowerCase();
+  if (!q) return true;
+  const full = [player.lastName, player.firstName, player.middleName].filter(Boolean).join(" ").toLowerCase();
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every((t) => full.includes(t));
+}
+
 export default function RatingPage() {
   const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
   // const [gender, setGender] = useState<Gender>("male");
   // const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  // const [totalPages, setTotalPages] = useState(1);
+
   const [podiumOrder, setPodiumOrder] = useState<Array<{ player: User; rank: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +78,6 @@ export default function RatingPage() {
         const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
 
         setPlayers(sorted);
-        setTotalPages(Math.ceil(sorted.length / pageSize));
         setPage(1);
         setPodiumOrder(sorted.slice(0, 3).map((player, index) => ({ player, rank: index + 1, })));
       } catch (err) {
@@ -91,10 +97,28 @@ export default function RatingPage() {
       cancelled = true;
     };
   }, []);
-
   // useEffect(() => {
   //   setPage(1);
   // }, [query, gender, discipline]);
+
+  const filteredPlayers = useMemo(
+    () => players.filter((p) => matchesNameQuery(p, query)),
+    [players, query],
+  );
+
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(filteredPlayers.length / pageSize)),
+    [filteredPlayers.length, pageSize],
+  );
+
+  const pagedPlayers = useMemo(
+    () => filteredPlayers.slice((page - 1) * pageSize, page * pageSize),
+    [filteredPlayers, page, pageSize],
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [query]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -146,7 +170,7 @@ export default function RatingPage() {
           </div>
         </div>
 
-        <PlayerTable players={players} offset={(page - 1) * pageSize} />
+        <PlayerTable players={pagedPlayers} offset={(page - 1) * pageSize} />
 
         <div className="rating-toolbar rating-toolbar--bottom">
           <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />

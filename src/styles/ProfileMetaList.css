@@ -4,16 +4,24 @@
 
 .app-profile-meta__row {
   display: grid;
-  grid-template-columns: minmax(160px, 1fr) 1fr;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
   gap: var(--space-sm);
+  align-items: start;
   padding: 10px 0;
   border-bottom: 1px solid var(--alpha-white-06);
 }
 
 .app-profile-meta__row dt {
   color: var(--color-text-muted);
+  padding-right: var(--space-xs);
+  overflow-wrap: break-word;
 }
 
 .app-profile-meta__row dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
+  line-height: 1.45;
 }
