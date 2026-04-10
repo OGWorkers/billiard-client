@@ -5,45 +5,39 @@ import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/PrimaryButton";
 import Modal from "@/components/Modal";
-import { clubsTempData } from "@/tempdata/clubs";
-import type { TournamentCreatePayload } from "@/services/tournaments/tournamentsService";
+import type { Club } from "@/types/club";
+import type { CreateTournamentRequest } from "@/types/tournament";
 
 type CreateTournamentModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (payload: TournamentCreatePayload) => void;
+  onCreate: (payload: CreateTournamentRequest) => Promise<void> | void;
+  clubs: Club[];
 };
 
-const bracketOptions: SelectOption[] = [{ value: "single_elimination", label: "single_elimination" }];
-const disciplineOptionsByType: Record<string, SelectOption[]> = {
-  "Пирамида": [{ value: "Свободная пирамида", label: "Свободная пирамида" }],
-};
-
-export default function CreateTournamentModal({ isOpen, onClose, onCreate }: CreateTournamentModalProps) {
-  const [name, setName] = useState("");
-  const [startAt, setStartAt] = useState("");
-  const [endAt, setEndAt] = useState("");
+export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs }: CreateTournamentModalProps) {
+  const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [venueClubId, setVenueClubId] = useState("");
-  const [bracket, setBracket] = useState("single_elimination");
-  const [participantsCount, setParticipantsCount] = useState("");
+  const [tablesCount, setTablesCount] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [photoUrl, setPhotoUrl] = useState("");
 
   const venueOptions: SelectOption[] = [
     { value: "", label: "Выберите клуб" },
-    ...clubsTempData.map((club) => ({
-      value: club.id,
+    ...clubs.map((club) => ({
+      value: String(club.id),
       label: `${club.name} (${club.city})`,
     })),
   ];
 
   function resetForm() {
-    setName("");
-    setStartAt("");
-    setEndAt("");
+    setTitle("");
     setDescription("");
     setVenueClubId("");
-    setBracket("single_elimination");
-    setParticipantsCount("");
+    setTablesCount("");
+    setContactPhone("");
+    setPhotoUrl("");
   }
 
   function handleClose() {
@@ -55,43 +49,32 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate }: Cre
     setVenueClubId(value);
   }
 
-  function handleSubmit() {
-    const parsedParticipants = Number(participantsCount);
-    const selectedClub = clubsTempData.find((club) => club.id === venueClubId);
-    const hasParticipants = participantsCount.trim().length > 0 && parsedParticipants > 0;
-    const isDateRangeValid = startAt && endAt && new Date(endAt).getTime() > new Date(startAt).getTime();
+  async function handleSubmit() {
+    const parsedTablesCount = Number(tablesCount);
+    const selectedClub = clubs.find((club) => club.id === Number(venueClubId));
+    const hasValidTablesCount = tablesCount.trim().length > 0 && parsedTablesCount > 0;
 
     if (
-      !name.trim() ||
-      !startAt ||
-      !endAt ||
-      !isDateRangeValid ||
+      !title.trim() ||
       !description.trim() ||
       !venueClubId ||
       !selectedClub ||
-      Number.isNaN(parsedParticipants) ||
-      !hasParticipants
+      Number.isNaN(parsedTablesCount) ||
+      !hasValidTablesCount
     ) {
       return;
     }
 
-    onCreate({
-      name: name.trim(),
-      startAt: new Date(startAt),
-      endAt: new Date(endAt),
+    await onCreate({
+      clubId: selectedClub.id,
+      title: title.trim(),
       description: description.trim(),
-      country: selectedClub.country,
-      city: selectedClub.city,
+      photoUrl: photoUrl.trim(),
       address: selectedClub.address,
-      venueClubId,
-      organizerType: "Юр. лицо",
-      organizerName: selectedClub.name,
-      format: "Индивидуальный",
-      category: "Региональный",
-      billiardType: "Пирамида",
-      discipline: disciplineOptionsByType["Пирамида"]?.[0]?.value ?? "Свободная пирамида",
-      bracket,
-      participantsCount: Math.max(1, Math.floor(parsedParticipants)),
+      latitude: 0,
+      longitude: 0,
+      tablesCount: Math.max(1, Math.floor(parsedTablesCount)),
+      contactPhone: contactPhone.trim() || null,
     });
 
     handleClose();
@@ -101,24 +84,13 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate }: Cre
     <Modal isOpen={isOpen} onClose={handleClose} title="Создать турнир">
       <div className="tournament-create-form">
         <div className="tournament-create-form__grid">
+          {clubs.length === 0 ? (
+            <p className="tournament-details__muted">
+              Сначала создайте хотя бы один клуб, после этого он появится в списке.
+            </p>
+          ) : null}
           <div className="tournament-create-form__field tournament-create-form__field--full">
-            <Input label="Название турнира" placeholder="Например: Night Cup" value={name} onChange={setName} />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input
-              label="Дата и время начала"
-              type="datetime-local"
-              value={startAt}
-              onChange={setStartAt}
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input
-              label="Дата и время конца"
-              type="datetime-local"
-              value={endAt}
-              onChange={setEndAt}
-            />
+            <Input label="Название турнира" placeholder="Например: Night Cup" value={title} onChange={setTitle} />
           </div>
           <div className="tournament-create-form__field tournament-create-form__field--full">
             <label className="app-input">
@@ -140,96 +112,26 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate }: Cre
               ariaLabel="Клуб места проведения"
             />
           </div>
-          {/* TODO: Эти поля временно скрыты, оставлены для будущего расширения формы.
-          <div className="tournament-create-form__field">
-            <Input label="Страна" placeholder="Россия" value={country} onChange={setCountry} />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input label="Город" placeholder="Москва" value={city} onChange={setCity} />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input label="Адрес" placeholder="Улица, дом" value={address} onChange={setAddress} />
-          </div>
           <div className="tournament-create-form__field">
             <Input
-              label="Организатор"
-              placeholder="Название организатора"
-              value={organizerName}
-              onChange={setOrganizerName}
-              disabled={useClubAsOrganizer}
-            />
-          </div>
-          <div className="tournament-create-form__field tournament-create-form__field--full tournament-create-form__checkbox-row">
-            <Checkbox
-              label="Установить организатором клуб"
-              checked={useClubAsOrganizer}
-              onChange={handleUseClubAsOrganizerChange}
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <SelectDropdown
-              label="Формат"
-              value={format}
-              options={formatOptions}
-              onChange={setFormat}
-              ariaLabel="Формат турнира"
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <SelectDropdown
-              label="Категория"
-              value={category}
-              options={categoryOptions}
-              onChange={setCategory}
-              ariaLabel="Категория турнира"
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <SelectDropdown
-              label="Разновидность бильярда"
-              value={billiardType}
-              options={billiardTypeOptions}
-              onChange={handleBilliardTypeChange}
-              ariaLabel="Разновидность бильярда"
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <SelectDropdown
-              label="Дисциплина"
-              value={discipline}
-              options={disciplineOptionsByType[billiardType] ?? []}
-              onChange={setDiscipline}
-              ariaLabel="Дисциплина"
-            />
-          </div>
-          */}
-          <div className="tournament-create-form__field">
-            <SelectDropdown
-              label="Сетка"
-              value={bracket}
-              options={bracketOptions}
-              onChange={setBracket}
-              ariaLabel="Формат сетки"
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input
-              label="Количество участников"
+              label="Количество столов"
               type="number"
               placeholder="Введите количество"
-              value={participantsCount}
-              onChange={setParticipantsCount}
+              value={tablesCount}
+              onChange={setTablesCount}
             />
           </div>
-          {/* TODO: Временно отключено. По умолчанию организатор = выбранный клуб.
-          <div className="tournament-create-form__field tournament-create-form__field--full tournament-create-form__checkbox-row">
-            <Checkbox
-              label="Установить организатором клуб"
-              checked={useClubAsOrganizer}
-              onChange={handleUseClubAsOrganizerChange}
+          <div className="tournament-create-form__field">
+            <Input
+              label="Контактный телефон"
+              placeholder="+7 (999) 000-00-00"
+              value={contactPhone}
+              onChange={setContactPhone}
             />
           </div>
-          */}
+          <div className="tournament-create-form__field tournament-create-form__field--full">
+            <Input label="URL фото (необязательно)" placeholder="https://..." value={photoUrl} onChange={setPhotoUrl} />
+          </div>
         </div>
         <div className="tournament-create-form__actions">
           <PrimaryButton text="Отмена" onClick={handleClose} />

@@ -1,81 +1,97 @@
 "use client";
 
 import "./tournaments.css";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import DataTable, { type TableColumn } from "@/components/DataTable";
 import PrimaryButton from "@/components/PrimaryButton";
 import CreateTournamentModal from "@/app/tournaments/CreateTournamentModal";
-import {
-  tournamentsService,
-  type TournamentCreatePayload,
-  type TournamentStatusLabel,
-  type TournamentView,
-} from "@/services/tournaments/tournamentsService";
+import CreateClubModal from "@/app/tournaments/CreateClubModal";
+import { tournamentService } from "@/services/tournamentsService";
+import { clubService } from "@/services/clubService";
+import type { Club } from "@/types/club";
+import type { CreateTournamentRequest, Tournament } from "@/types/tournament";
 
 export default function TournamentsPage() {
+  const router = useRouter();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [tournaments, setTournaments] = useState<TournamentView[]>(() => tournamentsService.getTournamentViews());
+  const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
+  const [tournaments, setTournaments] = useState<Tournament[]>([]);
+  const [clubs, setClubs] = useState<Club[]>([]);
 
-  const statusClassByValue: Record<TournamentStatusLabel, string> = {
-    "Идет": "status-badge status-badge--active",
-    "Завершен": "status-badge status-badge--finished",
-    "Скоро": "status-badge status-badge--soon",
-  };
+  useEffect(() => {
+    async function loadData() {
+      const [tournamentsData, clubsData] = await Promise.all([tournamentService.getAll(), clubService.getAll()]);
+      setTournaments(tournamentsData);
+      setClubs(clubsData);
+    }
 
-  const columns: Array<TableColumn<TournamentView>> = [
+    void loadData();
+  }, []);
+
+  const columns: Array<TableColumn<Tournament>> = [
     {
-      key: "status",
-      header: "Состояние",
-      className: "tournaments-table__status",
-      render: (row) => (
-        <span className={statusClassByValue[row.statusLabel]}>
-          {row.statusLabel}
-        </span>
-      ),
-    },
-    {
-      key: "startAt",
-      header: "Дата",
+      key: "createdAt",
+      header: "Дата создания",
       className: "tournaments-table__datetime",
-      render: (row) => row.startAtLabel,
+      render: (row) => new Date(row.createdAt).toLocaleDateString(),
     },
     {
-      key: "name",
+      key: "title",
       header: "Название турнира",
-      render: (row) => row.name,
+      render: (row) => row.title,
     },
     {
-        key: "bracket",
-        header: "Описание",
-        render: (row) => row.bracket,
+      key: "description",
+      header: "Описание",
+      render: (row) => row.description,
     },
-    /*{
+    {
       key: "location",
-      header: "Геолокация",
-      render: (row) => `${row.country}, ${row.city}`,
-    },
-    */{
-      key: "organizer",
-      header: "Организатор",
-      render: (row) => row.organizerName,
+      header: "Локация",
+      render: (row) => `${row.club.country}, ${row.club.city}`,
     },
     {
-      key: "participants",
-      header: "Участники",
+      key: "club",
+      header: "Клуб",
+      render: (row) => row.club.name,
+    },
+    {
+      key: "tablesCount",
+      header: "Столы",
       className: "tournaments-table__participants",
-      render: (row) => row.participantsCount,
+      render: (row) => row.club.tablesCount,
     },
     {
       key: "details",
       header: "Детали",
       className: "tournaments-table__details",
-      render: () => <PrimaryButton text="Детали" width="100%" />,
+      render: (row) => (
+        <PrimaryButton text="Детали" width="100%" onClick={() => router.push(`/tournaments/${row.id}`)} />
+      ),
     },
   ];
 
-  function handleCreateTournament(payload: TournamentCreatePayload) {
-    tournamentsService.createTournament(payload);
-    setTournaments(tournamentsService.getTournamentViews());
+  async function handleCreateTournament(payload: CreateTournamentRequest) {
+    const created = await tournamentService.create(payload);
+    setTournaments((prev) => [...prev, created]);
+  }
+
+  async function handleCreateClub(payload: Club) {
+    const created = await clubService.create({
+      name: payload.name,
+      description: payload.description,
+      photoUrl: payload.photoUrl,
+      country: payload.country,
+      city: payload.city,
+      address: payload.address,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+      tablesCount: payload.tablesCount,
+      contactPhone: payload.contactPhone,
+    });
+
+    setClubs((prev) => [...prev, created]);
   }
 
   return (
@@ -83,7 +99,10 @@ export default function TournamentsPage() {
       <section className="card tournaments-card">
         <div className="tournaments-card__header">
           <h1 className="tournaments-title">Турниры</h1>
-          <PrimaryButton text="Создать турнир" onClick={() => setIsCreateModalOpen(true)} />
+          <div className="tournaments-card__actions">
+            <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
+            <PrimaryButton text="Создать турнир" onClick={() => setIsCreateModalOpen(true)} />
+          </div>
         </div>
         <DataTable
           columns={columns}
@@ -97,6 +116,12 @@ export default function TournamentsPage() {
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
         onCreate={handleCreateTournament}
+        clubs={clubs}
+      />
+      <CreateClubModal
+        isOpen={isCreateClubModalOpen}
+        onClose={() => setIsCreateClubModalOpen(false)}
+        onCreate={handleCreateClub}
       />
     </main>
   );

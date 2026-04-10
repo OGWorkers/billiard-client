@@ -1,5 +1,5 @@
 export type EntityWithId = {
-  id: string;
+  id: string | number;
 };
 
 export class BaseService<TEntity extends EntityWithId> {
@@ -13,7 +13,7 @@ export class BaseService<TEntity extends EntityWithId> {
     return [...this.items];
   }
 
-  getById(id: string): TEntity | null {
+  getById(id: string | number): TEntity | null {
     return this.items.find((item) => item.id === id) ?? null;
   }
 
