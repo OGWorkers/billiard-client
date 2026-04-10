@@ -8,6 +8,7 @@ interface InputProps {
   type?: "text" | "email" | "password" | "number" | "date";
   value?: string;
   onChange?: (value: string) => void;
+  disabled?: boolean;
 }
 
 export default function Input({
@@ -16,6 +17,7 @@ export default function Input({
   type = "text",
   value,
   onChange,
+  disabled = false,
 }: InputProps) {
   return (
     <label className="app-input">
@@ -25,6 +27,7 @@ export default function Input({
         type={type}
         placeholder={placeholder}
         value={value ?? ""}
+        disabled={disabled}
         onChange={(event) => onChange?.(event.target.value)}
       />
     </label>
