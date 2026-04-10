@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/PrimaryButton";
 import { userService } from "@/services/userService";
 import { RegisterRequest } from "@/types/user";
+import "./register.css";
 
 export default function RegisterPage() {
   const [form, setForm] = useState<RegisterRequest>({
@@ -38,25 +40,97 @@ export default function RegisterPage() {
     }
   };
 
+  const inputFieldProps = {
+    className: "auth-input",
+    fieldClassName: "auth-input__field",
+  } as const;
+
   return (
-    <div className="wh100 flex flex1 col g-4 center">
-      <Input placeholder="Имя" value={form.firstName} onChange={(v) => setField("firstName", v)} />
-      <Input placeholder="Фамилия" value={form.lastName} onChange={(v) => setField("lastName", v)} />
-      <Input placeholder="Отчество" value={form.middleName} onChange={(v) => setField("middleName", v)} />
+    <main className="auth-page">
+      <div className="auth-card">
+        <div className="auth-card__header">
+          <h1 className="auth-card__title">Регистрация</h1>
+          <p className="auth-card__subtitle">Создайте профиль игрока</p>
+        </div>
+        <div className="auth-card__body auth-card__body--register">
+          <Input
+            placeholder="Имя"
+            value={form.firstName}
+            onChange={(v) => setField("firstName", v)}
+            {...inputFieldProps}
+          />
+          <Input
+            placeholder="Фамилия"
+            value={form.lastName}
+            onChange={(v) => setField("lastName", v)}
+            {...inputFieldProps}
+          />
 
-      <Input type="date" value={form.birthDate} onChange={(v) => setField("birthDate", v)} />
+          <Input
+            placeholder="Отчество"
+            value={form.middleName}
+            onChange={(v) => setField("middleName", v)}
+            {...inputFieldProps}
+          />
 
-      <Input type="email" placeholder="Email" value={form.email} onChange={(v) => setField("email", v)} />
-      <Input placeholder="Телефон" value={form.phone} onChange={(v) => setField("phone", v)} />
+          <Input
+            type="date"
+            value={form.birthDate}
+            onChange={(v) => setField("birthDate", v)}
+            {...inputFieldProps}
+          />
 
-      <Input placeholder="Город" value={form.city} onChange={(v) => setField("city", v)} />
-      <Input placeholder="Пол (male/female)" value={form.gender} onChange={(v) => setField("gender", v)} />
+          <Input
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={(v) => setField("email", v)}
+            {...inputFieldProps}
+          />
+          <Input
+            placeholder="Телефон"
+            value={form.phone}
+            onChange={(v) => setField("phone", v)}
+            {...inputFieldProps}
+          />
 
-      <Input type="password" placeholder="Пароль" value={form.password} onChange={(v) => setField("password", v)} />
+          <Input
+            placeholder="Город"
+            value={form.city}
+            onChange={(v) => setField("city", v)}
+            {...inputFieldProps}
+          />
+          <Input
+            placeholder="Пол (male/female)"
+            value={form.gender}
+            onChange={(v) => setField("gender", v)}
+            {...inputFieldProps}
+          />
 
-      {error && <div style={{ color: "red" }}>{error}</div>}
+          <Input
+            type="password"
+            placeholder="Пароль"
+            value={form.password}
+            onChange={(v) => setField("password", v)}
+            className="auth-input auth-field-span-2"
+            fieldClassName="auth-input__field"
+          />
 
-      <PrimaryButton text="Зарегистрироваться" onClick={handleRegister} />
-    </div>
+          {error ? (
+            <div className="auth-alert auth-alert--error" role="alert">
+              {error}
+            </div>
+          ) : null}
+
+          <PrimaryButton text="Зарегистрироваться" onClick={handleRegister} />
+        </div>
+        <p className="auth-card__footer">
+          Уже есть аккаунт?{" "}
+          <Link href="/login" className="auth-card__link">
+            Войти
+          </Link>
+        </p>
+      </div>
+    </main>
   );
 }

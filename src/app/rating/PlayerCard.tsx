@@ -25,10 +25,11 @@ export default function PlayerCard({ player, rank }: PlayerCardProps) {
             sizes="(max-width: 960px) 100vw, min(320px, 33vw)"
           />
         </div>
+      </div>
+      <div className={`player-card__pedestal player-card__pedestal--rank-${rank}`}>
         <h3 className="player-card__name">{player.firstName}</h3>
         <p className="player-card__score">Рейтинг: {player.rating}</p>
       </div>
-      <div className={`player-card__pedestal player-card__pedestal--rank-${rank}`} aria-hidden="true" />
     </Link>
   );
 }

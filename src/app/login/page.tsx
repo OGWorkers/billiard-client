@@ -2,11 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/PrimaryButton";
 import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
 import { userService } from "@/services/userService";
+import "./login.css";
 
 // TODO: Улучшить, т.к. это реализация для тестов
 export default function LoginPage() {
@@ -33,24 +35,46 @@ export default function LoginPage() {
     };
 
     return (
-        <div className="wh100 flex flex1 col g-4 center">
-            <Input
-                type="email"
-                placeholder="Email"
-                value={email}
-                onChange={setEmail}
-            />
+        <main className="auth-page">
+            <div className="auth-card">
+                <div className="auth-card__header">
+                    <h1 className="auth-card__title">Вход</h1>
+                    <p className="auth-card__subtitle">Войдите в аккаунт, чтобы открыть профиль</p>
+                </div>
+                <div className="auth-card__body">
+                    <Input
+                        type="email"
+                        placeholder="Email"
+                        value={email}
+                        onChange={setEmail}
+                        className="auth-input"
+                        fieldClassName="auth-input__field"
+                    />
 
-            <Input
-                type="password"
-                placeholder="Пароль"
-                value={password}
-                onChange={setPassword}
-            />
+                    <Input
+                        type="password"
+                        placeholder="Пароль"
+                        value={password}
+                        onChange={setPassword}
+                        className="auth-input"
+                        fieldClassName="auth-input__field"
+                    />
 
-            {error && <div style={{ color: "red" }}>{error}</div>}
+                    {error ? (
+                        <div className="auth-alert auth-alert--error" role="alert">
+                            {error}
+                        </div>
+                    ) : null}
 
-            <PrimaryButton text="Войти" onClick={handleLogin} />
-        </div>
+                    <PrimaryButton text="Войти" onClick={handleLogin} />
+                </div>
+                <p className="auth-card__footer">
+                    Нет аккаунта?{" "}
+                    <Link href="/register" className="auth-card__link">
+                        Регистрация
+                    </Link>
+                </p>
+            </div>
+        </main>
     );
 }

@@ -1,0 +1,193 @@
+/* Страница входа: glass / premium, только визуал; токены из globals.css */
+
+.auth-page {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl) var(--space-md);
+  background:
+    radial-gradient(
+      ellipse 120% 80% at 50% -30%,
+      color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 60% 40% at 100% 100%,
+      color-mix(in srgb, var(--color-gold) 8%, transparent) 0%,
+      transparent 50%
+    ),
+    var(--color-bg);
+}
+
+.auth-card {
+  width: min(100%, 420px);
+  padding: clamp(var(--space-lg), 4vw, var(--space-xl));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-surface-soft) 68%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--alpha-gold-20);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
+}
+
+.auth-card__header {
+  margin: 0 0 var(--space-lg);
+  text-align: center;
+}
+
+.auth-card__title {
+  margin: 0 0 var(--space-xs);
+  font-family: var(--font-title);
+  font-size: clamp(1.5rem, 4vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+
+.auth-card__subtitle {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+
+.auth-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.auth-card__footer {
+  margin: var(--space-lg) 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.auth-card__link {
+  color: var(--color-gold);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition:
+    color var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.auth-card__link:hover {
+  color: color-mix(in srgb, var(--color-gold) 88%, var(--color-white));
+  border-bottom-color: color-mix(in srgb, var(--color-gold) 45%, transparent);
+}
+
+.auth-card__link:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+/* Input: кастом через className + fieldClassName, без правок Input.css */
+.auth-card .app-input.auth-input {
+  width: 100%;
+  gap: var(--space-xs);
+}
+
+.auth-card .app-input__field.auth-input__field {
+  width: 100%;
+  min-height: var(--toolbar-control-height);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--alpha-gold-24);
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  color: var(--color-text);
+  padding: var(--input-pad-y) var(--input-pad-x);
+  font-size: 1rem;
+  transition:
+    border-color var(--transition-base),
+    box-shadow var(--transition-base),
+    background var(--transition-base);
+}
+
+.auth-card .app-input__field.auth-input__field::placeholder {
+  color: var(--color-text-muted);
+}
+
+.auth-card .app-input__field.auth-input__field:hover:not(:disabled) {
+  border-color: var(--alpha-gold-35);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+}
+
+.auth-card .app-input__field.auth-input__field:focus-visible {
+  outline: none;
+  border-color: var(--color-accent-soft);
+  box-shadow:
+    var(--focus-ring),
+    0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.auth-card .app-input__field.auth-input__field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Ошибка формы */
+.auth-alert {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  border: 1px solid color-mix(in srgb, var(--color-danger) 45%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 12%, var(--color-surface-deep));
+  color: color-mix(in srgb, var(--color-danger) 92%, var(--color-white));
+}
+
+.auth-alert--error {
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-danger) 15%, transparent);
+}
+
+/* PrimaryButton: только селекторы со страницы, без правки PrimaryButton.css */
+.auth-card .primary-button {
+  width: 100%;
+  margin-top: var(--space-xs);
+  min-height: calc(var(--toolbar-control-height) + 2px);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-accent) 32%, transparent);
+}
+
+.auth-card .primary-button:hover {
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-accent-soft) 38%, transparent);
+}
+
+.auth-card .primary-button:active {
+  transform: translateY(1px);
+}
+
+.auth-card .primary-button:focus-visible {
+  box-shadow: var(--focus-ring), 0 6px 20px color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.auth-card .primary-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: var(--space-md) var(--space-sm);
+    justify-content: flex-start;
+    padding-top: var(--space-xl);
+  }
+
+  .auth-card {
+    padding: var(--space-lg);
+  }
+}

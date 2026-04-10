@@ -71,21 +71,9 @@
 }
 
 .rating-top3 .player-card {
-  padding: var(--podium-card-pad);
-  padding-top: 0;
-}
-
-/* Место под пьедестал + отступ как у прежнего margin-top у блока пьедестала (вне потока) */
-.rating-top3 .player-card--rank-1 {
-  padding-bottom: calc(var(--space-md) + var(--podium-first-height));
-}
-
-.rating-top3 .player-card--rank-2 {
-  padding-bottom: calc(var(--space-md) + var(--podium-second-height));
-}
-
-.rating-top3 .player-card--rank-3 {
-  padding-bottom: calc(var(--space-md) + var(--podium-third-height));
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--podium-card-pad) 0;
 }
 
 .rating-top3 .player-card__avatar-wrap {
@@ -93,7 +81,8 @@
   width: calc(100% + 2 * var(--podium-card-pad));
   margin-left: calc(-1 * var(--podium-card-pad));
   margin-right: calc(-1 * var(--podium-card-pad));
-  margin-bottom: var(--space-sm);
+  margin-bottom: 0;
+  flex-shrink: 0;
   aspect-ratio: var(--podium-avatar-aspect);
   overflow: hidden;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
@@ -372,7 +361,21 @@
   color: var(--color-text-muted);
 }
 
-/* Контент карточки над декоративным пьедесталом */
+.rating-top3 .player-card__pedestal .player-card__name {
+  margin: 0 0 var(--space-xs);
+  font-size: clamp(1rem, 2.8vw, 1.2rem);
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--color-white) 94%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.rating-top3 .player-card__pedestal .player-card__score {
+  font-size: var(--table-font-size, 0.9rem);
+  color: color-mix(in srgb, var(--color-white) 72%, transparent);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Контент карточки над пьедесталом */
 .player-card__content {
   position: relative;
   z-index: 1;
@@ -395,44 +398,58 @@
   );
 }
 
+/* TOP3: пьедестал в потоке, имя и рейтинг на градиенте */
 .rating-top3 .player-card__pedestal {
-  left: calc(-1 * var(--podium-card-pad));
-  right: calc(-1 * var(--podium-card-pad));
+  position: relative;
+  z-index: 1;
+  left: auto;
+  right: auto;
+  bottom: auto;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% + 2 * var(--podium-card-pad));
+  margin-left: calc(-1 * var(--podium-card-pad));
+  margin-right: calc(-1 * var(--podium-card-pad));
+  padding: var(--space-md) var(--space-sm) var(--podium-card-pad);
+  pointer-events: auto;
+  border-top: 1px solid var(--alpha-gold-24);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
 }
 
-/* Цвета пьедестала: золото / серебро / бронза */
+/* Цвета пьедестала: золото / серебро / бронза (два слоя градиента) */
 .player-card__pedestal--rank-1 {
-  height: var(--podium-first-height);
+  min-height: var(--podium-first-height);
   border-top-color: color-mix(in srgb, var(--color-gold) 42%, transparent);
   background: linear-gradient(
-    165deg,
-    color-mix(in srgb, var(--color-gold) 28%, var(--color-surface-soft)) 0%,
-    color-mix(in srgb, var(--color-gold) 12%, var(--color-surface-deep)) 45%,
-    color-mix(in srgb, #6b5428 55%, var(--color-surface-deep)) 100%
+    168deg,
+    color-mix(in srgb, var(--color-gold) 32%, var(--color-surface-soft)) 0%,
+    color-mix(in srgb, #5c4a22 88%, var(--color-surface-deep)) 100%
   );
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 12%, transparent);
 }
 
 .player-card__pedestal--rank-2 {
-  height: var(--podium-second-height);
+  min-height: var(--podium-second-height);
   border-top-color: color-mix(in srgb, #b8c4ce 55%, transparent);
   background: linear-gradient(
-    165deg,
-    color-mix(in srgb, #c5d0d8 22%, var(--color-surface-soft)) 0%,
-    color-mix(in srgb, #8a96a2 18%, var(--color-surface-deep)) 50%,
-    color-mix(in srgb, #4a5560 40%, var(--color-surface-deep)) 100%
+    168deg,
+    color-mix(in srgb, #c8d4dc 26%, var(--color-surface-soft)) 0%,
+    color-mix(in srgb, #3d4650 90%, var(--color-surface-deep)) 100%
   );
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 10%, transparent);
 }
 
 .player-card__pedestal--rank-3 {
-  height: var(--podium-third-height);
+  min-height: var(--podium-third-height);
   border-top-color: color-mix(in srgb, #c5845b 48%, transparent);
   background: linear-gradient(
-    165deg,
-    color-mix(in srgb, #c5845b 24%, var(--color-surface-soft)) 0%,
-    color-mix(in srgb, #9a6544 22%, var(--color-surface-deep)) 48%,
-    color-mix(in srgb, #5c3d28 45%, var(--color-surface-deep)) 100%
+    168deg,
+    color-mix(in srgb, #c99572 28%, var(--color-surface-soft)) 0%,
+    color-mix(in srgb, #4d3220 88%, var(--color-surface-deep)) 100%
   );
   box-shadow: inset 0 1px 0 color-mix(in srgb, #e8b090 14%, transparent);
 }
