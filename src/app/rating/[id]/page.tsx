@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import DataTable, { type TableColumn } from "@/app/components/DataTable";
-import InfoCard from "@/app/components/InfoCard";
-import ProfileMetaList from "@/app/components/ProfileMetaList";
+import DataTable, { type TableColumn } from "@/components/DataTable";
+import InfoCard from "@/components/InfoCard";
+import ProfileMetaList from "@/components/ProfileMetaList";
 import "../rating.css";
 
 type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";

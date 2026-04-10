@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import DataTable, { type TableColumn } from "../components/DataTable";
+import DataTable, { type TableColumn } from "../../components/DataTable";
 
 type Rating = {
   id: number;

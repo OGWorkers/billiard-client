@@ -1,4 +1,4 @@
-import PrimaryButton from "@/app/components/PrimaryButton";
+import PrimaryButton from "@/components/PrimaryButton";
 import "@/app/styles/Header.css";
 import Link from "next/link";
 

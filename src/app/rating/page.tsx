@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
-import Input from "../components/Input";
-import SelectDropdown, { type SelectOption } from "../components/SelectDropdown";
-import Pagination from "../components/Pagination";
+import Input from "@/components/input";
+import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
+import Pagination from "@/components/Pagination";
 import "./rating.css";
 
 type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
