@@ -1,8 +1,9 @@
-import PrimaryButton from "@/app/components/primaryBtn";
+import PrimaryButton from "@/app/components/PrimaryButton";
 import "@/app/styles/Header.css";
 import Link from "next/link";
 
 const navItems = [
+  { href: "/", label: "Главная" },
   { href: "/rating", label: "Рейтинг" },
   { href: "/clubs", label: "Клубы" },
   { href: "/tournaments", label: "Турниры" },
