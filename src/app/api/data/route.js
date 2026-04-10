@@ -277,22 +277,17 @@ const playerProfiles = ratings.map((item, index) => {
   };
 });
 
-export function handler(req, res) {
-  if (req.method !== "GET") {
-    res.status(405).end();
-    return;
-  }
+export async function GET(request) {
+  const { searchParams } = new URL(request.url);
 
-  const getFirst = (value) => (Array.isArray(value) ? value[0] : value);
-
-  const q = String(getFirst(req.query?.q) ?? "")
+  const q = String(searchParams.get("q") ?? "")
     .trim()
     .toLowerCase();
-  const gender = getFirst(req.query?.gender);
-  const discipline = getFirst(req.query?.discipline);
+  const gender = searchParams.get("gender");
+  const discipline = searchParams.get("discipline");
 
-  const pageRaw = Number(getFirst(req.query?.page) ?? 1);
-  const pageSizeRaw = Number(getFirst(req.query?.pageSize) ?? 40);
+  const pageRaw = Number(searchParams.get("page") ?? 1);
+  const pageSizeRaw = Number(searchParams.get("pageSize") ?? 40);
   const pageSize = Number.isFinite(pageSizeRaw) ? Math.min(200, Math.max(1, Math.floor(pageSizeRaw))) : 40;
   const page = Number.isFinite(pageRaw) ? Math.max(1, Math.floor(pageRaw)) : 1;
 
@@ -321,7 +316,7 @@ export function handler(req, res) {
           { player: topThree[2], rank: 3 },
         ];
 
-  res.status(200).json({
+  return Response.json({
     clubs,
     playerProfiles,
     ratingPage: {
@@ -337,4 +332,3 @@ export function handler(req, res) {
     },
   });
 }
-export default handler;
