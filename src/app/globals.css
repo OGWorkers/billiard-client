@@ -74,6 +74,8 @@
   --podium-gap: clamp(32px, 5.5vw, 64px);
   --podium-section-y: calc(var(--space-xl) + var(--space-md));
   --podium-card-pad: calc(var(--space-lg) + 12px);
+  /* топ-3: ширина фото на высоту (ниже квадрата) */
+  --podium-avatar-aspect: 3 / 2;
   --podium-card-surface-a: 97%;
   --podium-card-surface-b: 99%;
   --podium-first-offset: -24px;

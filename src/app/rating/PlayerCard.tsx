@@ -14,10 +14,20 @@ export default function PlayerCard({ player, rank }: PlayerCardProps) {
       href={`/rating/${player.id}`}
       data-podium-rank={rank}
     >
-      <span className="player-card__badge">TOP {rank}</span>
-      <Image className="player-card__avatar" src={`https://picsum.photos/seed/avatar-${player.id + 1}/120/120`} alt={player.firstName} width={74} height={74} />
-      <h3 className="player-card__name">{player.firstName}</h3>
-      <p className="player-card__score">Рейтинг: {player.rating}</p>
+      <div className="player-card__content">
+        <span className="player-card__badge">TOP {rank}</span>
+        <div className="player-card__avatar-wrap">
+          <Image
+            className="player-card__avatar"
+            src={`https://picsum.photos/seed/avatar-${player.id + 1}/640/640`}
+            alt={player.firstName}
+            fill
+            sizes="(max-width: 960px) 100vw, min(320px, 33vw)"
+          />
+        </div>
+        <h3 className="player-card__name">{player.firstName}</h3>
+        <p className="player-card__score">Рейтинг: {player.rating}</p>
+      </div>
       <div className={`player-card__pedestal player-card__pedestal--rank-${rank}`} aria-hidden="true" />
     </Link>
   );
