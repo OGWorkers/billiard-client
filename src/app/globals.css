@@ -107,3 +107,34 @@ body {
   box-shadow: var(--shadow-soft);
   padding: var(--space-lg);
 }
+
+.col {
+  flex-direction: column;
+}
+
+.flex {
+  display: flex;
+}
+
+.center {
+  align-items: center;
+  justify-content: center;
+}
+
+.wh100 {
+  width: 100%;
+  height: 100%;
+}
+
+.g-4 {
+  gap: 4px;
+}
+
+.flex1 {
+  flex: 1;
+}
+
+.pd-h64 {
+  padding-left: 64px;
+  padding-right: 64px;
+}

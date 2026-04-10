@@ -5,7 +5,7 @@ import "@/styles/Input.css";
 interface InputProps {
   label?: string;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number";
+  type?: "text" | "email" | "password" | "number" | "date";
   value?: string;
   onChange?: (value: string) => void;
 }

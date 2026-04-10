@@ -1,6 +1,9 @@
+"use client"
+
 import PrimaryButton from "@/components/PrimaryButton";
 import "@/styles/Header.css";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const navItems = [
   { href: "/", label: "Главная" },
@@ -13,6 +16,8 @@ const navItems = [
 ];
 
 export default function Header2() {
+  const router = useRouter();
+
   return (
     <header className="header">
       <div className="header__logo">ЛОГОТИП</div>
@@ -25,7 +30,8 @@ export default function Header2() {
           ))}
         </ul>
       </nav>
-      <PrimaryButton text="Войти" width="150px" />
+      <PrimaryButton text="Регистрация" onClick={() => router.push('/register')} />
+      <PrimaryButton text="Войти" onClick={() => router.push('/login')} />
     </header>
   );
 }
