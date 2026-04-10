@@ -1,4 +1,4 @@
-import "@/app/styles/InfoCard.css";
+import "@/styles/InfoCard.css";
 import type { ReactNode } from "react";
 
 type InfoCardProps = {

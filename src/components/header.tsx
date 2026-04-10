@@ -1,5 +1,5 @@
 import PrimaryButton from "@/components/PrimaryButton";
-import "@/app/styles/Header.css";
+import "@/styles/Header.css";
 import Link from "next/link";
 
 const navItems = [

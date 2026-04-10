@@ -1,4 +1,4 @@
-import "@/app/styles/Checkbox.css";
+import "@/styles/Checkbox.css";
 
 interface CheckboxProps {
   label: string;

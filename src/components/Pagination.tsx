@@ -1,6 +1,6 @@
 "use client";
 
-import "@/app/styles/Pagination.css";
+import "@/styles/Pagination.css";
 
 type PaginationProps = {
   page: number;

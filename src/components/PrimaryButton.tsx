@@ -1,4 +1,4 @@
-import "@/app/styles/PrimaryButton.css"
+import "@/styles/PrimaryButton.css"
 
 interface PrimaryButtonProps {
     text: string;

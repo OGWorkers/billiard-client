@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import "@/app/styles/SelectDropdown.css";
+import "@/styles/SelectDropdown.css";
 
 export type SelectOption = {
   value: string;

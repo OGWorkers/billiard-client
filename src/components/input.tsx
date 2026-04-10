@@ -1,6 +1,6 @@
 "use client";
 
-import "@/app/styles/Input.css";
+import "@/styles/Input.css";
 
 interface InputProps {
   label?: string;
