@@ -495,3 +495,9 @@
     transform: translateY(var(--move-player-hover));
   }
 }
+
+.profile-page__actions {
+  margin-top: var(--space-xl);
+  display: flex;
+  justify-content: center;
+}
