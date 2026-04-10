@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { getTempDataResponse } from "@/tempdata/route";
 import DataTable, { type TableColumn } from "@/components/DataTable";
 import InfoCard from "@/components/InfoCard";
 import ProfileMetaList from "@/components/ProfileMetaList";
@@ -48,10 +49,6 @@ type PlayerProfile = {
   videos: PlayerVideo[];
 };
 
-type ApiPayload = {
-  playerProfiles: PlayerProfile[];
-};
-
 const genderLabels: Record<PlayerProfile["gender"], string> = {
   male: "Мужской",
   female: "Женский",
@@ -59,31 +56,15 @@ const genderLabels: Record<PlayerProfile["gender"], string> = {
 
 export default function PlayerPage() {
   const params = useParams<{ id: string }>();
-  const [profiles, setProfiles] = useState<PlayerProfile[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const profiles = useMemo(() => getTempDataResponse().playerProfiles as PlayerProfile[], []);
 
-  useEffect(() => {
-    async function loadData() {
-      try {
-        const response = await fetch("/api/data");
-        if (!response.ok) {
-          throw new Error(`API error: ${response.status}`);
-        }
-        const data: ApiPayload = await response.json();
-        setProfiles(data.playerProfiles);
-      } catch (loadError) {
-        setError(loadError instanceof Error ? loadError.message : "Не удалось загрузить страницу игрока.");
-      } finally {
-        setIsLoading(false);
-      }
+  const profileId = params.id != null ? Number(params.id) : NaN;
+  const player = useMemo(() => {
+    if (!Number.isFinite(profileId)) {
+      return undefined;
     }
-
-    void loadData();
-  }, []);
-
-  const profileId = Number(params.id);
-  const player = useMemo(() => profiles.find((item) => item.id === profileId), [profiles, profileId]);
+    return profiles.find((item) => item.id === profileId);
+  }, [profiles, profileId]);
   const profileMeta = player
     ? [
         { label: "Пол", value: genderLabels[player.gender] },
@@ -99,9 +80,7 @@ export default function PlayerPage() {
         ← К рейтингу
       </Link>
 
-      {isLoading && <p className="status-text">Загрузка профиля...</p>}
-      {error && <p className="status-text status-text--error">{error}</p>}
-      {!isLoading && !error && !player && <p className="status-text status-text--error">Игрок не найден.</p>}
+      {!player && <p className="status-text status-text--error">Игрок не найден.</p>}
 
       {player && (
         <section className="player-profile">

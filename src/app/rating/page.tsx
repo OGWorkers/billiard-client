@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { getTempDataResponse } from "@/tempdata/route";
 import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
 import Input from "@/components/InputComponent";
@@ -74,33 +75,28 @@ export default function RatingPage() {
   const [error, setError] = useState<string | null>(null);
 
   const pageSize = 40;
-  const requestUrl = useMemo(() => {
-    const params = new URLSearchParams();
-    params.set("q", query);
-    params.set("gender", gender);
-    params.set("discipline", discipline);
-    params.set("page", String(page));
-    params.set("pageSize", String(pageSize));
-    params.set("t", String(Date.now()));
-    return `/api/data?${params.toString()}`;
-  }, [query, gender, discipline, page]);
+  const ratingQueryKey = useMemo(
+    () => ({ query, gender, discipline, page, pageSize }),
+    [query, gender, discipline, page, pageSize],
+  );
 
   useEffect(() => {
     let cancelled = false;
 
-    async function loadData(silent: boolean) {
+    function loadData(silent: boolean) {
       if (!silent) {
         setIsLoading(true);
         setError(null);
       }
 
       try {
-        const response = await fetch(requestUrl, { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(`API error: ${response.status}`);
-        }
-
-        const data: ApiPayload = await response.json();
+        const data = getTempDataResponse({
+          q: ratingQueryKey.query,
+          gender: ratingQueryKey.gender,
+          discipline: ratingQueryKey.discipline,
+          page: ratingQueryKey.page,
+          pageSize: ratingQueryKey.pageSize,
+        }) as unknown as ApiPayload;
         if (!cancelled) {
           setPlayers(data.ratingPage.ratings);
           setTotalPages(data.ratingPage.totalPages);
@@ -121,7 +117,7 @@ export default function RatingPage() {
       }
     }
 
-    void loadData(false);
+    loadData(false);
 
     if (!RATING_POLL_MS || Number.isNaN(RATING_POLL_MS) || RATING_POLL_MS < 0) {
       return () => {
@@ -129,12 +125,12 @@ export default function RatingPage() {
       };
     }
 
-    const timer = window.setInterval(() => void loadData(true), RATING_POLL_MS);
+    const timer = window.setInterval(() => loadData(true), RATING_POLL_MS);
     return () => {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [requestUrl]);
+  }, [ratingQueryKey]);
 
   useEffect(() => {
     setPage(1);

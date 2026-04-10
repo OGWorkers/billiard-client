@@ -24,13 +24,6 @@
   color: var(--color-danger);
 }
 
-.rating-top3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(220px, 1fr));
-  gap: var(--space-md);
-  margin: var(--space-lg) 0;
-}
-
 .rating-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -65,6 +58,13 @@
 
 .rating-toolbar__pages-spacer {
   min-height: var(--rating-toolbar-label-slot);
+}
+
+.rating-top3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
 }
 
 .player-table-wrapper {

@@ -277,8 +277,14 @@ const playerProfiles = ratings.map((item, index) => {
   };
 });
 
-export async function GET(request) {
-  const { searchParams } = new URL(request.url);
+/**
+ * Общая «мини-БД»: те же данные, что отдавал бы HTTP GET, но без маршрута в app/api.
+ * Вызов без аргументов — полный снимок с параметрами пагинации по умолчанию.
+ *
+ * @param {URLSearchParams | Record<string, string | number | null | undefined> | undefined} input
+ */
+export function getTempDataResponse(input) {
+  const searchParams = toSearchParams(input);
 
   const q = String(searchParams.get("q") ?? "")
     .trim()
@@ -316,7 +322,7 @@ export async function GET(request) {
           { player: topThree[2], rank: 3 },
         ];
 
-  return Response.json({
+  return {
     clubs,
     playerProfiles,
     ratingPage: {
@@ -330,5 +336,26 @@ export async function GET(request) {
       podiumOrder,
       ratings: ratingsPage,
     },
-  });
+  };
+}
+
+function toSearchParams(input) {
+  if (!input) {
+    return new URLSearchParams();
+  }
+  if (typeof URLSearchParams !== "undefined" && input instanceof URLSearchParams) {
+    return input;
+  }
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(input)) {
+    if (value != null && value !== "") {
+      sp.set(key, String(value));
+    }
+  }
+  return sp;
+}
+
+export async function GET(request) {
+  const { searchParams } = new URL(request.url);
+  return Response.json(getTempDataResponse(searchParams));
 }

@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 const navItems = [
   { href: "/", label: "Главная" },
   { href: "/rating", label: "Рейтинг" },
-  { href: "/clubs", label: "Клубы" },
+  { href: "/club", label: "Клубы" },
   { href: "/tournaments", label: "Турниры" },
   { href: "/coaches", label: "Тренера" },
   { href: "/masters", label: "Мастера" },
