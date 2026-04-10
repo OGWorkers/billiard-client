@@ -22,7 +22,14 @@ type Rating = {
 };
 
 type ApiPayload = {
-  ratings: Rating[];
+  ratingPage: {
+    page: number;
+    pageSize: number;
+    total: number;
+    totalPages: number;
+    podiumOrder: Array<{ player: Rating; rank: number }>;
+    ratings: Rating[];
+  };
 };
 
 /** Интервал опроса /api/data (мс). 0 — только первая загрузка. Задаётся в .env: NEXT_PUBLIC_RATING_POLL_MS */
@@ -39,8 +46,22 @@ export default function RatingPage() {
   const [gender, setGender] = useState<"male" | "female">("male");
   const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [podiumOrder, setPodiumOrder] = useState<Array<{ player: Rating; rank: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const pageSize = 40;
+  const requestUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    params.set("q", query);
+    params.set("gender", gender);
+    params.set("discipline", discipline);
+    params.set("page", String(page));
+    params.set("pageSize", String(pageSize));
+    params.set("t", String(Date.now()));
+    return `/api/data?${params.toString()}`;
+  }, [query, gender, discipline, page]);
 
   useEffect(() => {
     let cancelled = false;
@@ -52,14 +73,17 @@ export default function RatingPage() {
       }
 
       try {
-        const response = await fetch(`/api/data?t=${Date.now()}`, { cache: "no-store" });
+        const response = await fetch(requestUrl, { cache: "no-store" });
         if (!response.ok) {
           throw new Error(`API error: ${response.status}`);
         }
 
         const data: ApiPayload = await response.json();
         if (!cancelled) {
-          setPlayers(data.ratings);
+          setPlayers(data.ratingPage.ratings);
+          setTotalPages(data.ratingPage.totalPages);
+          setPodiumOrder(data.ratingPage.podiumOrder);
+          setPage(data.ratingPage.page);
           if (!silent) {
             setError(null);
           }
@@ -88,22 +112,8 @@ export default function RatingPage() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [requestUrl]);
 
-  const filteredPlayers = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    return players
-      .filter((item) => {
-        const byGender = item.gender === gender;
-        const byDiscipline = item.discipline === discipline;
-        const byName = normalized ? item.player.toLowerCase().includes(normalized) : true;
-        return byGender && byDiscipline && byName;
-      })
-      .sort((a, b) => b.score - a.score || a.id - b.id);
-  }, [players, query, gender, discipline]);
-
-  const pageSize = 40;
-  const totalPages = Math.max(1, Math.ceil(filteredPlayers.length / pageSize));
   const pageNumbers = useMemo(() => Array.from({ length: totalPages }, (_, idx) => idx + 1), [totalPages]);
 
   useEffect(() => {
@@ -115,24 +125,6 @@ export default function RatingPage() {
       setPage(totalPages);
     }
   }, [page, totalPages]);
-
-  const paginatedPlayers = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filteredPlayers.slice(start, start + pageSize);
-  }, [filteredPlayers, page]);
-
-  const topThree = useMemo(() => [...players].sort((a, b) => b.score - a.score).slice(0, 3), [players]);
-  const podiumOrder = useMemo(() => {
-    if (topThree.length < 3) {
-      return topThree.map((player, index) => ({ player, rank: index + 1 }));
-    }
-
-    return [
-      { player: topThree[1], rank: 2 },
-      { player: topThree[0], rank: 1 },
-      { player: topThree[2], rank: 3 },
-    ];
-  }, [topThree]);
 
   return (
     <>
@@ -172,7 +164,7 @@ export default function RatingPage() {
           </div>
         </div>
 
-        <PlayerTable players={paginatedPlayers} offset={(page - 1) * pageSize} />
+        <PlayerTable players={players} offset={(page - 1) * pageSize} />
 
         <div className="rating-toolbar rating-toolbar--bottom">
           <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />

@@ -133,6 +133,13 @@ const RATING_WINS = [
   45, 54, 54, 54, 55, 55, 55, 56, 56, 56, 56, 56, 57,
 ];
 
+function formatWinRate(wins, matches) {
+  if (!matches || matches < 0 || wins < 0) {
+    return "0%";
+  }
+  return `${Math.round((wins / matches) * 100)}%`;
+}
+
 /** Сравнение места в рейтинге по полу и дисциплине: текущий score vs прошлый previousScore. */
 function assignRatingChanges(rows) {
   const groups = new Map();
@@ -170,7 +177,7 @@ const ratingsRaw = Array.from({ length: 45 }, (_, index) => {
   const previousScore = RATING_PREVIOUS_SCORES[index];
   const matches = RATING_MATCHES[index];
   const wins = RATING_WINS[index];
-  const winRate = `${Math.round((wins / matches) * 100)}%`;
+  const winRate = formatWinRate(wins, matches);
 
   return {
     id,
@@ -221,7 +228,7 @@ const playerProfiles = ratings.map((item, index) => {
             points: 1500 + (14 - index) * 18,
             matches: 60 + index * 2,
             wins: 48 + index,
-            winRate: `${Math.min(97, 80 + index)}%`,
+            winRate: formatWinRate(48 + index, 60 + index * 2),
           },
           {
             system: "Всероссийский мужской",
@@ -229,7 +236,7 @@ const playerProfiles = ratings.map((item, index) => {
             points: 3000 + (14 - index) * 22,
             matches: 54 + index * 2,
             wins: 43 + index,
-            winRate: `${Math.min(96, 78 + index)}%`,
+            winRate: formatWinRate(43 + index, 54 + index * 2),
           },
         ],
       },
@@ -243,7 +250,7 @@ const playerProfiles = ratings.map((item, index) => {
             points: 1360 + (14 - index) * 11,
             matches: 28 + index,
             wins: 18 + Math.floor(index * 0.8),
-            winRate: `${Math.min(92, 68 + index)}%`,
+            winRate: formatWinRate(18 + Math.floor(index * 0.8), 28 + index),
           },
         ],
       },
@@ -257,7 +264,7 @@ const playerProfiles = ratings.map((item, index) => {
             points: 1100 + (14 - index) * 9,
             matches: 10 + index,
             wins: 8 + Math.floor(index * 0.7),
-            winRate: `${Math.min(95, 73 + index)}%`,
+            winRate: formatWinRate(8 + Math.floor(index * 0.7), 10 + index),
           },
         ],
       },
@@ -276,6 +283,58 @@ export function handler(req, res) {
     return;
   }
 
-  res.status(200).json({ clubs, ratings, playerProfiles });
+  const getFirst = (value) => (Array.isArray(value) ? value[0] : value);
+
+  const q = String(getFirst(req.query?.q) ?? "")
+    .trim()
+    .toLowerCase();
+  const gender = getFirst(req.query?.gender);
+  const discipline = getFirst(req.query?.discipline);
+
+  const pageRaw = Number(getFirst(req.query?.page) ?? 1);
+  const pageSizeRaw = Number(getFirst(req.query?.pageSize) ?? 40);
+  const pageSize = Number.isFinite(pageSizeRaw) ? Math.min(200, Math.max(1, Math.floor(pageSizeRaw))) : 40;
+  const page = Number.isFinite(pageRaw) ? Math.max(1, Math.floor(pageRaw)) : 1;
+
+  const filteredRatings = ratings
+    .filter((item) => {
+      const byGender = gender ? item.gender === gender : true;
+      const byDiscipline = discipline ? item.discipline === discipline : true;
+      const byName = q ? item.player.toLowerCase().includes(q) : true;
+      return byGender && byDiscipline && byName;
+    })
+    .sort((a, b) => b.score - a.score || a.id - b.id);
+
+  const total = filteredRatings.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const start = (safePage - 1) * pageSize;
+  const ratingsPage = filteredRatings.slice(start, start + pageSize);
+
+  const topThree = filteredRatings.slice(0, 3);
+  const podiumOrder =
+    topThree.length < 3
+      ? topThree.map((player, index) => ({ player, rank: index + 1 }))
+      : [
+          { player: topThree[1], rank: 2 },
+          { player: topThree[0], rank: 1 },
+          { player: topThree[2], rank: 3 },
+        ];
+
+  res.status(200).json({
+    clubs,
+    playerProfiles,
+    ratingPage: {
+      q,
+      gender: gender ?? null,
+      discipline: discipline ?? null,
+      page: safePage,
+      pageSize,
+      total,
+      totalPages,
+      podiumOrder,
+      ratings: ratingsPage,
+    },
+  });
 }
 export default handler;
