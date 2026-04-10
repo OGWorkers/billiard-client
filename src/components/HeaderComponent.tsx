@@ -4,6 +4,7 @@ import "@/styles/Header.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
 
 const navItems = [
   { href: "/", label: "Главная" },
@@ -22,6 +23,7 @@ function navLinkClass(pathname: string, href: string) {
 
 export default function Header2() {
   const pathname = usePathname();
+  const { user, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -89,12 +91,20 @@ export default function Header2() {
           </nav>
 
           <div className="header__actions">
-            <Link href="/login" className="header__btn header__btn--ghost">
-              Войти
-            </Link>
-            <Link href="/register" className="header__btn header__btn--accent">
-              Регистрация
-            </Link>
+            {user ? (
+              <button type="button" className="header__btn header__btn--accent header__btn--wide" onClick={logout}>
+                Выйти
+              </button>
+            ) : (
+              <>
+                <Link href="/login" className="header__btn header__btn--ghost">
+                  Войти
+                </Link>
+                <Link href="/register" className="header__btn header__btn--accent">
+                  Регистрация
+                </Link>
+              </>
+            )}
           </div>
         </div>
 

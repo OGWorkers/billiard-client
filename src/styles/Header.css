@@ -297,6 +297,12 @@
     transform 0.2s ease;
 }
 
+.header__btn--wide {
+  min-width: 8.5rem;
+  padding-inline: 1.5rem;
+  cursor: pointer;
+}
+
 .header__btn--ghost {
   border: 1px solid color-mix(in srgb, var(--color-gold) 32%, transparent);
   background: color-mix(in srgb, var(--color-white) 4%, transparent);

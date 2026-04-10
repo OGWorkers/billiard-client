@@ -34,9 +34,6 @@ export default function ProfilePage() {
   return (
     <main className="page-shell profile-page">
       <PlayerProfileView player={user} />
-      <div className="profile-page__actions">
-        <PrimaryButton text="Выйти" onClick={logout} />
-      </div>
     </main>
   );
 }
