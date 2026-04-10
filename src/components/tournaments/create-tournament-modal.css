@@ -60,6 +60,34 @@
   color: var(--color-text-secondary);
 }
 
+.create-tournament-modal__hint {
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.create-tournament-modal__checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text);
+  user-select: none;
+}
+
+.create-tournament-modal__checkbox input {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.create-tournament-modal__input:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
 .create-tournament-modal__input {
   min-height: 2.6rem;
   border: 1px solid var(--color-border);

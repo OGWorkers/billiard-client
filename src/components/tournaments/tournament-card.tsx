@@ -1,3 +1,4 @@
+import { BRACKET_TYPE_LABELS } from "@/lib/tournaments/tournament-form-options";
 import { getStatusLabel, getTournamentStatus } from "@/lib/tournaments/tournament-status";
 import type { Tournament } from "@/types/tournaments";
 
@@ -50,6 +51,12 @@ export function TournamentCard({ tournament }: TournamentCardProps) {
         <p className="tournament-card__meta-row">
           <span className="tournament-card__label">Клуб</span>
           <span className="tournament-card__value">{tournament.club}</span>
+        </p>
+        <p className="tournament-card__meta-row">
+          <span className="tournament-card__label">Сетка</span>
+          <span className="tournament-card__value">
+            {BRACKET_TYPE_LABELS[tournament.bracketType]}
+          </span>
         </p>
         <p className="tournament-card__meta-row">
           <span className="tournament-card__label">Игроков</span>

@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { createTournament, readAllTournaments } from "@/lib/tournaments/tournaments";
-import type { TournamentPayload } from "@/types/tournaments";
+import {
+  isTournamentBracketType,
+  type TournamentPayload,
+} from "@/types/tournaments";
 
 const validatePayload = (
   payload: Partial<TournamentPayload>,
@@ -12,6 +15,7 @@ const validatePayload = (
     !payload.category ||
     !payload.billiardType ||
     !payload.discipline ||
+    !isTournamentBracketType(payload.bracketType) ||
     !payload.organizer ||
     !payload.address ||
     !payload.city ||

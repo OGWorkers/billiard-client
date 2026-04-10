@@ -3,7 +3,12 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 
 import { seedTournaments } from "@/data/tournaments/seed-tournaments";
-import type { Tournament, TournamentPayload } from "@/types/tournaments";
+import {
+  isTournamentBracketType,
+  type Tournament,
+  type TournamentBracketType,
+  type TournamentPayload,
+} from "@/types/tournaments";
 
 const TOURNAMENTS_STORAGE_PATH = path.join(
   process.cwd(),
@@ -13,6 +18,9 @@ const TOURNAMENTS_STORAGE_PATH = path.join(
 
 const formatDate = (dateIso: string): number => new Date(dateIso).getTime();
 
+const normalizeBracketType = (value: unknown): TournamentBracketType =>
+  isTournamentBracketType(value) ? value : "single_elimination";
+
 const normalizeTournament = (raw: Partial<Tournament> & { id: string }): Tournament => ({
   id: raw.id,
   title: raw.title ?? "",
@@ -20,6 +28,7 @@ const normalizeTournament = (raw: Partial<Tournament> & { id: string }): Tournam
   category: raw.category ?? "",
   billiardType: raw.billiardType ?? "",
   discipline: raw.discipline ?? "",
+  bracketType: normalizeBracketType(raw.bracketType),
   organizer: raw.organizer ?? "",
   address: raw.address ?? "",
   city: raw.city ?? "",

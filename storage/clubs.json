@@ -1,0 +1,22 @@
+[
+  {
+    "id": "club-arena-almaty",
+    "name": "Billiard Hall Arena",
+    "city": "Алматы"
+  },
+  {
+    "id": "club-qazaq-astana",
+    "name": "Qazaq Billiard Center",
+    "city": "Астана"
+  },
+  {
+    "id": "club-champion-shymkent",
+    "name": "Champion Club",
+    "city": "Шымкент"
+  },
+  {
+    "id": "club-master-karaganda",
+    "name": "Master Cue",
+    "city": "Караганда"
+  }
+]

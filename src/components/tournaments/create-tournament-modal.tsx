@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 
 import {
   BILLIARD_TYPE_OPTIONS,
   DISCIPLINES_BY_BILLIARD_TYPE,
+  TOURNAMENT_BRACKET_TYPE_OPTIONS,
   TOURNAMENT_CATEGORY_OPTIONS,
   TOURNAMENT_FORMAT_OPTIONS,
   type BilliardTypeOption,
 } from "@/lib/tournaments/tournament-form-options";
+import { clubToOrganizerSuggestion, type Club } from "@/types/clubs";
 import type { Tournament } from "@/types/tournaments";
 
 import "./create-tournament-modal.css";
@@ -26,6 +28,7 @@ type TournamentForm = {
   category: string;
   billiardType: string;
   discipline: string;
+  bracketType: string;
   organizer: string;
   address: string;
   city: string;
@@ -42,6 +45,7 @@ const initialForm: TournamentForm = {
   category: "",
   billiardType: "",
   discipline: "",
+  bracketType: "",
   organizer: "",
   address: "",
   city: "",
@@ -59,6 +63,38 @@ export function CreateTournamentModal({
 }: CreateTournamentModalProps) {
   const [form, setForm] = useState<TournamentForm>(initialForm);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [myClubs, setMyClubs] = useState<Club[]>([]);
+  const [organizerIsVenueClub, setOrganizerIsVenueClub] = useState(true);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    void (async () => {
+      try {
+        const response = await fetch("/api/clubs", {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          return;
+        }
+        const data = (await response.json()) as { clubs: Club[] };
+        setMyClubs(data.clubs);
+      } catch (error: unknown) {
+        if (
+          error instanceof DOMException &&
+          error.name === "AbortError"
+        ) {
+          return;
+        }
+      }
+    })();
+
+    return () => controller.abort();
+  }, [isOpen]);
 
   if (!isOpen) {
     return null;
@@ -88,8 +124,14 @@ export function CreateTournamentModal({
       []
     : [];
 
+  const selectedVenueClubId =
+    myClubs.find(
+      (club) => clubToOrganizerSuggestion(club) === form.club,
+    )?.id ?? "";
+
   const resetAndClose = () => {
     setForm(initialForm);
+    setOrganizerIsVenueClub(true);
     onClose();
   };
 
@@ -106,7 +148,8 @@ export function CreateTournamentModal({
         category: form.category,
         billiardType: form.billiardType,
         discipline: form.discipline,
-        organizer: form.organizer,
+        bracketType: form.bracketType,
+        organizer: organizerIsVenueClub ? form.club : form.organizer,
         address: form.address,
         city: form.city,
         club: form.club,
@@ -241,14 +284,109 @@ export function CreateTournamentModal({
           </label>
 
           <label className="create-tournament-modal__field">
-            <span className="create-tournament-modal__label">Организатор</span>
-            <input
+            <span className="create-tournament-modal__label">Сетка</span>
+            <select
               required
+              className="create-tournament-modal__select"
+              value={form.bracketType}
+              onChange={handleSelectChange("bracketType")}
+            >
+              <option value="" disabled>
+                Выберите тип сетки
+              </option>
+              {TOURNAMENT_BRACKET_TYPE_OPTIONS.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="create-tournament-modal__field create-tournament-modal__field_wide">
+            <span className="create-tournament-modal__label">
+              Клуб (место проведения)
+            </span>
+            <span className="create-tournament-modal__hint">
+              Выберите свой клуб из списка.
+            </span>
+            {myClubs.length > 0 ? (
+              <select
+                required
+                className="create-tournament-modal__select"
+                value={selectedVenueClubId}
+                onChange={(event: ChangeEvent<HTMLSelectElement>) => {
+                  const id = event.target.value;
+                  if (!id) {
+                    return;
+                  }
+                  const picked = myClubs.find((item) => item.id === id);
+                  if (!picked) {
+                    return;
+                  }
+                  const line = clubToOrganizerSuggestion(picked);
+                  setForm((prev) => ({
+                    ...prev,
+                    club: line,
+                    organizer: organizerIsVenueClub ? line : prev.organizer,
+                  }));
+                }}
+              >
+                <option value="" disabled>
+                  Выберите клуб
+                </option>
+                {myClubs.map((club) => (
+                  <option key={club.id} value={club.id}>
+                    {clubToOrganizerSuggestion(club)}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                required
+                className="create-tournament-modal__input"
+                placeholder="Название клуба"
+                value={form.club}
+                onChange={handleChange("club")}
+              />
+            )}
+          </label>
+
+          <div className="create-tournament-modal__field create-tournament-modal__field_wide">
+            <span className="create-tournament-modal__label">Организатор</span>
+            <label
+              className="create-tournament-modal__checkbox"
+              htmlFor="create-tournament-organizer-is-club"
+            >
+              <input
+                id="create-tournament-organizer-is-club"
+                type="checkbox"
+                checked={organizerIsVenueClub}
+                onChange={(event: ChangeEvent<HTMLInputElement>) => {
+                  const checked = event.target.checked;
+                  setOrganizerIsVenueClub(checked);
+                  setForm((prev) => ({
+                    ...prev,
+                    organizer: prev.club,
+                  }));
+                }}
+              />
+              <span>Установить организатором клуб</span>
+            </label>
+            <input
+              required={!organizerIsVenueClub}
+              disabled={organizerIsVenueClub}
               className="create-tournament-modal__input"
-              value={form.organizer}
+              autoComplete="off"
+              aria-label="Название организатора"
+              placeholder={
+                organizerIsVenueClub
+                  ? "Совпадает с выбранным клубом"
+                  : "Федерация, другое юрлицо…"
+              }
+              value={organizerIsVenueClub ? form.club : form.organizer}
               onChange={handleChange("organizer")}
             />
-          </label>
+          </div>
 
           <label className="create-tournament-modal__field create-tournament-modal__field_wide">
             <span className="create-tournament-modal__label">Адрес</span>
@@ -267,16 +405,6 @@ export function CreateTournamentModal({
               className="create-tournament-modal__input"
               value={form.city}
               onChange={handleChange("city")}
-            />
-          </label>
-
-          <label className="create-tournament-modal__field">
-            <span className="create-tournament-modal__label">Клуб</span>
-            <input
-              required
-              className="create-tournament-modal__input"
-              value={form.club}
-              onChange={handleChange("club")}
             />
           </label>
 

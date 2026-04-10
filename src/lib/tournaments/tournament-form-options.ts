@@ -1,3 +1,21 @@
+import type { TournamentBracketType } from "@/types/tournaments";
+
+export const BRACKET_TYPE_LABELS: Record<TournamentBracketType, string> = {
+  single_elimination: "Single elimination (на выбывание)",
+  double_elimination: "Double elimination (двойное выбывание)",
+};
+
+export const TOURNAMENT_BRACKET_TYPE_OPTIONS: ReadonlyArray<{
+  value: TournamentBracketType;
+  label: string;
+}> = [
+  { value: "single_elimination", label: BRACKET_TYPE_LABELS.single_elimination },
+  {
+    value: "double_elimination",
+    label: BRACKET_TYPE_LABELS.double_elimination,
+  },
+];
+
 export const TOURNAMENT_FORMAT_OPTIONS = [
   "Индивидуальный",
   "Командный",
