@@ -89,6 +89,15 @@ function geocodeQueryForClub(club: Club): string {
   return `${country}, ${club.address}`;
 }
 
+/** Параллельных запросов к геокодеру за раз (вместо цепочки await — в разы быстрее при многих клубах). */
+const GEOCODE_CONCURRENCY = 10;
+
+/** Центр карты, если ни один адрес не геокоднулся (без лишнего запроса «Россия»). */
+const DEFAULT_MAP_CENTER: [number, number] = [55.751244, 37.618423];
+const DEFAULT_MAP_ZOOM = 3;
+
+type ClubWithCoords = { club: Club; coords: [number, number] };
+
 function ClubCard({ club }: { club: Club }) {
   return (
     <article className="club-card">
@@ -183,34 +192,30 @@ function ClubsYandexMap({ clubs, mapContainerId = "clubs-map" }: { clubs: Club[]
       void (async () => {
         const api = ymapsApi;
 
-        async function geocodeSingle(query: string): Promise<[number, number] | null> {
-          try {
-            const res = await api.geocode(query, { results: 1 });
-            const first = res.geoObjects.get(0);
-            if (first) {
-              return first.geometry.getCoordinates();
-            }
-          } catch {
-            /* пусто */
-          }
-          return null;
-        }
-
-        type ClubWithCoords = { club: Club; coords: [number, number] };
-        const pairs: ClubWithCoords[] = [];
-
-        for (const club of clubs) {
-          if (cancelled) {
-            return;
-          }
+        async function geocodeOneClub(club: Club): Promise<ClubWithCoords | null> {
           try {
             const res = await api.geocode(geocodeQueryForClub(club), { results: 1 });
             const first = res.geoObjects.get(0);
             if (first) {
-              pairs.push({ club, coords: first.geometry.getCoordinates() });
+              return { club, coords: first.geometry.getCoordinates() };
             }
           } catch {
-            /* клуб без координат — не показываем на карте */
+            /* клуб без координат — пропускаем */
+          }
+          return null;
+        }
+
+        const pairs: ClubWithCoords[] = [];
+        for (let i = 0; i < clubs.length; i += GEOCODE_CONCURRENCY) {
+          if (cancelled) {
+            return;
+          }
+          const slice = clubs.slice(i, i + GEOCODE_CONCURRENCY);
+          const batch = await Promise.all(slice.map((c) => geocodeOneClub(c)));
+          for (const p of batch) {
+            if (p) {
+              pairs.push(p);
+            }
           }
         }
 
@@ -218,16 +223,14 @@ function ClubsYandexMap({ clubs, mapContainerId = "clubs-map" }: { clubs: Club[]
           return;
         }
 
-        const center = pairs.length > 0 ? pairs[0].coords : await geocodeSingle("Россия");
-        if (!center) {
-          return;
-        }
+        const center = pairs.length > 0 ? pairs[0].coords : DEFAULT_MAP_CENTER;
+        const zoom = pairs.length > 0 ? 4 : DEFAULT_MAP_ZOOM;
 
         const map = new api.Map(
           mapContainer,
           {
             center,
-            zoom: pairs.length > 0 ? 4 : 3,
+            zoom,
           },
           { suppressMapOpenBlock: true },
         );

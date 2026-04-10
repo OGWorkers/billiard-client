@@ -1,6 +1,7 @@
-/* Регистрация: тот же визуальный язык, что и login; токены из globals.css */
+/* Только страница /register — селекторы с префиксом .register-page, иначе после перехода на /login
+   остаётся загруженным этот CSS и дубли .auth-card/.auth-page перекрывают login.css (растягивание карточки). */
 
-.auth-page {
+.register-page.auth-page {
   flex: 1 1 auto;
   width: 100%;
   display: flex;
@@ -22,7 +23,7 @@
     var(--color-bg);
 }
 
-.auth-card {
+.register-page .auth-card {
   width: min(100%, 560px);
   padding: clamp(var(--space-lg), 4vw, var(--space-xl));
   border-radius: var(--radius-lg);
@@ -35,12 +36,12 @@
     inset 0 1px 0 color-mix(in srgb, var(--color-white) 6%, transparent);
 }
 
-.auth-card__header {
+.register-page .auth-card__header {
   margin: 0 0 var(--space-lg);
   text-align: center;
 }
 
-.auth-card__title {
+.register-page .auth-card__title {
   margin: 0 0 var(--space-xs);
   font-family: var(--font-title);
   font-size: clamp(1.5rem, 4vw, 1.85rem);
@@ -50,45 +51,44 @@
   line-height: 1.2;
 }
 
-.auth-card__subtitle {
+.register-page .auth-card__subtitle {
   margin: 0;
   font-size: 0.95rem;
   line-height: 1.45;
   color: var(--color-text-muted);
 }
 
-.auth-card__body {
+.register-page .auth-card__body {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
 }
 
-.auth-card__body--register {
+.register-page .auth-card__body--register {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-sm);
 }
 
 @media (min-width: 600px) {
-  .auth-card__body--register {
+  .register-page .auth-card__body--register {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-md);
   }
 
-  /* Поля на всю ширину в сетке */
-  .auth-card__body--register .auth-field-span-2 {
+  .register-page .auth-card__body--register .auth-field-span-2 {
     grid-column: 1 / -1;
   }
 }
 
-.auth-card__footer {
+.register-page .auth-card__footer {
   margin: var(--space-lg) 0 0;
   text-align: center;
   font-size: 0.9rem;
   color: var(--color-text-muted);
 }
 
-.auth-card__link {
+.register-page .auth-card__link {
   color: var(--color-gold);
   font-weight: 600;
   text-decoration: none;
@@ -98,23 +98,23 @@
     border-color var(--transition-base);
 }
 
-.auth-card__link:hover {
+.register-page .auth-card__link:hover {
   color: color-mix(in srgb, var(--color-gold) 88%, var(--color-white));
   border-bottom-color: color-mix(in srgb, var(--color-gold) 45%, transparent);
 }
 
-.auth-card__link:focus-visible {
+.register-page .auth-card__link:focus-visible {
   outline: none;
   border-radius: var(--radius-sm);
   box-shadow: var(--focus-ring);
 }
 
-.auth-card .app-input.auth-input {
+.register-page .auth-card .app-input.auth-input {
   width: 100%;
   gap: var(--space-xs);
 }
 
-.auth-card .app-input__field.auth-input__field {
+.register-page .auth-card .app-input__field.auth-input__field {
   width: 100%;
   min-height: var(--toolbar-control-height);
   border-radius: var(--radius-md);
@@ -129,16 +129,16 @@
     background var(--transition-base);
 }
 
-.auth-card .app-input__field.auth-input__field::placeholder {
+.register-page .auth-card .app-input__field.auth-input__field::placeholder {
   color: var(--color-text-muted);
 }
 
-.auth-card .app-input__field.auth-input__field:hover:not(:disabled) {
+.register-page .auth-card .app-input__field.auth-input__field:hover:not(:disabled) {
   border-color: var(--alpha-gold-35);
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
 }
 
-.auth-card .app-input__field.auth-input__field:focus-visible {
+.register-page .auth-card .app-input__field.auth-input__field:focus-visible {
   outline: none;
   border-color: var(--color-accent-soft);
   box-shadow:
@@ -146,12 +146,12 @@
     0 8px 28px rgba(0, 0, 0, 0.22);
 }
 
-.auth-card .app-input__field.auth-input__field:disabled {
+.register-page .auth-card .app-input__field.auth-input__field:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.auth-alert {
+.register-page .auth-alert {
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-md);
   font-size: 0.9rem;
@@ -161,15 +161,15 @@
   color: color-mix(in srgb, var(--color-danger) 92%, var(--color-white));
 }
 
-.auth-alert--error {
+.register-page .auth-alert--error {
   box-shadow: 0 4px 16px color-mix(in srgb, var(--color-danger) 15%, transparent);
 }
 
-.auth-card__body--register .auth-alert {
+.register-page .auth-card__body--register .auth-alert {
   grid-column: 1 / -1;
 }
 
-.auth-card .primary-button {
+.register-page .auth-card .primary-button {
   width: 100%;
   margin-top: var(--space-xs);
   min-height: calc(var(--toolbar-control-height) + 2px);
@@ -180,31 +180,31 @@
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-accent) 32%, transparent);
 }
 
-.auth-card .primary-button:hover {
+.register-page .auth-card .primary-button:hover {
   box-shadow: 0 8px 26px color-mix(in srgb, var(--color-accent-soft) 38%, transparent);
 }
 
-.auth-card .primary-button:active {
+.register-page .auth-card .primary-button:active {
   transform: translateY(1px);
 }
 
-.auth-card .primary-button:focus-visible {
+.register-page .auth-card .primary-button:focus-visible {
   box-shadow: var(--focus-ring), 0 6px 20px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
-.auth-card .primary-button:disabled {
+.register-page .auth-card .primary-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-.auth-card__body--register .primary-button {
+.register-page .auth-card__body--register .primary-button {
   grid-column: 1 / -1;
 }
 
 @media (max-width: 599px) {
-  .auth-card__body--register {
+  .register-page .auth-card__body--register {
     display: flex;
     flex-direction: column;
     gap: var(--space-sm);
@@ -212,13 +212,13 @@
 }
 
 @media (max-width: 480px) {
-  .auth-page {
+  .register-page.auth-page {
     padding: var(--space-md) var(--space-sm);
     justify-content: flex-start;
     padding-top: var(--space-xl);
   }
 
-  .auth-card {
+  .register-page .auth-card {
     padding: var(--space-lg);
   }
 }

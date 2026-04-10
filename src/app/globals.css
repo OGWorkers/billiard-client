@@ -100,9 +100,14 @@
 }
 
 body {
-  background: var(--color-bg);
+  background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(31, 141, 100, 0.14), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 30%, rgba(214, 180, 111, 0.06), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 80%, rgba(31, 141, 100, 0.08), transparent 45%);
+  background-attachment: fixed;
   color: var(--color-text);
-  font-family: var(--font-main);
+  font-family: var(--font-geist-sans, var(--font-main));
 }
 
 html {
