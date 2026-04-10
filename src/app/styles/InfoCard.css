@@ -1,0 +1,17 @@
+.app-info-card {
+  background: color-mix(in srgb, var(--color-surface-soft) 92%, transparent);
+  border: 1px solid var(--alpha-gold-16);
+  border-radius: var(--radius-md);
+  padding: var(--space-md);
+}
+
+.app-info-card__title {
+  margin: 0 0 var(--space-sm);
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+
+.app-info-card__subtitle {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}

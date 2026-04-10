@@ -1,0 +1,19 @@
+.app-profile-meta {
+  margin: 0;
+}
+
+.app-profile-meta__row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 1fr;
+  gap: var(--space-sm);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--alpha-white-06);
+}
+
+.app-profile-meta__row dt {
+  color: var(--color-text-muted);
+}
+
+.app-profile-meta__row dd {
+  margin: 0;
+}

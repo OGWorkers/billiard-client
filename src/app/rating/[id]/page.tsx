@@ -4,7 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import type { Discipline } from "../Filter";
+import DataTable, { type TableColumn } from "@/app/components/DataTable";
+import InfoCard from "@/app/components/InfoCard";
+import ProfileMetaList from "@/app/components/ProfileMetaList";
+import "../rating.css";
+
+type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
 
 type RatingRow = {
   system: string;
@@ -79,6 +84,14 @@ export default function PlayerPage() {
 
   const profileId = Number(params.id);
   const player = useMemo(() => profiles.find((item) => item.id === profileId), [profiles, profileId]);
+  const profileMeta = player
+    ? [
+        { label: "Пол", value: genderLabels[player.gender] },
+        { label: "Дисциплина в рейтинге", value: player.discipline },
+        { label: "Возраст", value: `${player.age} лет (${player.birthYear} г.р.)` },
+        { label: "Звание", value: player.rankTitle },
+      ]
+    : [];
 
   return (
     <main className="page-shell">
@@ -112,61 +125,20 @@ export default function PlayerPage() {
                 {player.country}, {player.city}
               </p>
 
-              <dl className="player-profile__meta">
-                <div className="player-profile__meta-row">
-                  <dt>Пол</dt>
-                  <dd>{genderLabels[player.gender]}</dd>
-                </div>
-                <div className="player-profile__meta-row">
-                  <dt>Дисциплина в рейтинге</dt>
-                  <dd>{player.discipline}</dd>
-                </div>
-                <div className="player-profile__meta-row">
-                  <dt>Возраст</dt>
-                  <dd>
-                    {player.age} лет ({player.birthYear} г.р.)
-                  </dd>
-                </div>
-                <div className="player-profile__meta-row">
-                  <dt>Звание</dt>
-                  <dd>{player.rankTitle}</dd>
-                </div>
-              </dl>
+              <ProfileMetaList items={profileMeta} className="player-profile__meta" />
             </aside>
 
             <div className="player-profile__ratings-col">
               <h2 className="player-profile__section-title">Рейтинги</h2>
               {player.gameRatings.map((group) => (
-                <article key={group.game} className="player-profile__rating-card">
-                  <h3 className="player-profile__rating-heading">
-                    {group.game}
-                    <span className="player-profile__rating-mode"> — {group.mode}</span>
-                  </h3>
-                  <table className="player-profile__table">
-                    <thead>
-                      <tr>
-                        <th>Система</th>
-                        <th>Место</th>
-                        <th>Очки</th>
-                        <th>Матчи</th>
-                        <th>Победы</th>
-                        <th>% побед</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.rows.map((row) => (
-                        <tr key={row.system}>
-                          <td>{row.system}</td>
-                          <td>{row.place}</td>
-                          <td>{row.points}</td>
-                          <td>{row.matches}</td>
-                          <td>{row.wins}</td>
-                          <td>{row.winRate}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </article>
+                <InfoCard key={group.game} className="player-profile__rating-card" title={group.game} subtitle={` — ${group.mode}`}>
+                  <DataTable
+                    rows={group.rows}
+                    columns={ratingColumns}
+                    getRowKey={(row) => row.system}
+                    tableClassName="player-profile__table"
+                  />
+                </InfoCard>
               ))}
             </div>
           </div>
@@ -177,11 +149,11 @@ export default function PlayerPage() {
             </h2>
             <div className="player-profile__video-grid">
               {player.videos.map((video) => (
-                <article key={video.title} className="player-profile__video-item">
+                <InfoCard key={video.title} className="player-profile__video-item">
                   <p className="player-profile__video-title">{video.title}</p>
                   <p className="player-profile__video-author">{video.author}</p>
                   <span className="player-profile__video-tag">видео</span>
-                </article>
+                </InfoCard>
               ))}
             </div>
           </section>
@@ -190,3 +162,12 @@ export default function PlayerPage() {
     </main>
   );
 }
+
+const ratingColumns: Array<TableColumn<RatingRow>> = [
+  { key: "system", header: "Система", render: (row) => row.system },
+  { key: "place", header: "Место", render: (row) => row.place },
+  { key: "points", header: "Очки", render: (row) => row.points },
+  { key: "matches", header: "Матчи", render: (row) => row.matches },
+  { key: "wins", header: "Победы", render: (row) => row.wins },
+  { key: "winRate", header: "% побед", render: (row) => row.winRate },
+];

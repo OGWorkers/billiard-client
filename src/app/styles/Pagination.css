@@ -1,0 +1,28 @@
+.app-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+}
+
+.app-pagination__page {
+  min-width: var(--rating-page-btn-min-width);
+  border: 1px solid var(--alpha-gold-24);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--rating-page-btn-font-size);
+  padding: 8px var(--rating-page-btn-pad-x);
+  cursor: pointer;
+  transition: border-color var(--transition-base), background var(--transition-base), color var(--transition-base);
+}
+
+.app-pagination__page:hover {
+  border-color: var(--alpha-gold-40);
+}
+
+.app-pagination__page--active {
+  background: var(--alpha-accent-16);
+  border-color: var(--color-accent-soft);
+  color: var(--color-white);
+}

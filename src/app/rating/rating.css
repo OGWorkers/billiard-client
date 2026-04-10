@@ -1,0 +1,305 @@
+.page-shell {
+  width: min(100%, var(--layout-max-width));
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(2rem, 4vw, var(--page-title-size));
+}
+
+.page-subtitle {
+  margin: var(--space-sm) 0 var(--space-lg);
+  color: var(--color-text-muted);
+}
+
+.status-text {
+  margin: 0 0 var(--space-sm);
+  color: var(--color-text-muted);
+}
+
+.status-text--error {
+  color: var(--color-danger);
+}
+
+.rating-top3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+  gap: var(--space-md);
+  margin: var(--space-lg) 0;
+}
+
+.rating-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+.rating-toolbar--top {
+  margin-bottom: var(--space-md);
+}
+
+.rating-toolbar--bottom {
+  margin-top: var(--space-md);
+}
+
+.rating-toolbar__left {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(180px, 240px) minmax(180px, 240px);
+  gap: var(--space-sm);
+}
+
+.rating-toolbar__left--spacer {
+  min-height: 1px;
+}
+
+.rating-toolbar__pages-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-width: 220px;
+}
+
+.rating-toolbar__pages-spacer {
+  min-height: var(--rating-toolbar-label-slot);
+}
+
+.player-table-wrapper {
+  overflow-x: auto;
+}
+
+.player-table {
+  font-size: var(--table-font-size);
+}
+
+.player-table__row:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.player-table__user {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.player-table__link {
+  color: var(--color-text);
+}
+
+.table-change {
+  font-weight: 700;
+}
+
+.table-change--up {
+  color: var(--color-success);
+}
+
+.table-change--down {
+  color: var(--color-danger);
+}
+
+.table-change--same {
+  color: var(--color-text-muted);
+}
+
+.club-page__back {
+  display: inline-block;
+  margin-bottom: var(--space-md);
+  color: var(--color-gold);
+}
+
+.player-profile__layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+
+.player-profile__player {
+  background: color-mix(in srgb, var(--color-surface-soft) 90%, transparent);
+  border: 1px solid var(--alpha-gold-16);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.player-profile__avatar-wrap {
+  margin-bottom: var(--space-md);
+}
+
+.player-profile__avatar {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.player-profile__name {
+  margin: 0;
+  font-family: var(--font-title);
+}
+
+.player-profile__geo {
+  margin: var(--space-xs) 0 var(--space-md);
+  color: var(--color-text-muted);
+}
+
+.player-profile__geo-code {
+  color: var(--color-gold);
+}
+
+.player-profile__section-title {
+  margin: 0 0 var(--space-md);
+  font-size: 1.2rem;
+}
+
+.player-profile__ratings-col {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.player-profile__rating-card .app-data-table {
+  min-width: 680px;
+}
+
+.player-profile__videos {
+  margin-top: var(--space-lg);
+}
+
+.player-profile__video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+
+.player-profile__video-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.player-profile__video-author {
+  margin: var(--space-xs) 0;
+  color: var(--color-text-muted);
+}
+
+.player-profile__video-tag {
+  color: var(--color-gold);
+}
+
+.player-card {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  min-width: var(--podium-card-min);
+  padding: var(--space-lg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--color-surface-soft) 92%, transparent),
+    color-mix(in srgb, var(--color-surface-deep) 98%, transparent)
+  );
+  border: 1px solid var(--alpha-gold-20);
+  box-shadow: var(--shadow-soft);
+  text-align: center;
+  text-decoration: none;
+  transition: transform var(--transition-base), border-color var(--transition-base);
+}
+
+.player-card--rank-1 {
+  transform: translateY(var(--podium-first-offset));
+  border-color: color-mix(in srgb, var(--color-gold) 55%, transparent);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-gold) 18%, transparent), var(--shadow-soft);
+}
+
+.player-card--rank-2,
+.player-card--rank-3 {
+  transform: translateY(var(--podium-side-offset));
+}
+
+.player-card--rank-2 {
+  border-color: color-mix(in srgb, var(--color-white) 42%, transparent);
+}
+
+.player-card--rank-3 {
+  border-color: color-mix(in srgb, #c5845b 48%, transparent);
+}
+
+.player-card:hover {
+  transform: translateY(var(--move-player-hover));
+  border-color: var(--alpha-gold-40);
+}
+
+.player-card__badge {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  padding: 4px var(--header-link-pad-x);
+  border-radius: var(--radius-pill);
+  background: var(--alpha-gold-22);
+  color: var(--color-gold);
+  font-size: var(--badge-font-size);
+}
+
+.player-card__avatar {
+  width: var(--avatar-size-md);
+  height: var(--avatar-size-md);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--alpha-gold-35);
+}
+
+.player-card__name {
+  margin: var(--space-sm) 0 var(--header-link-pad-y);
+  font-family: var(--font-title);
+  color: var(--color-text);
+}
+
+.player-card__score {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.player-card__pedestal {
+  margin: var(--space-md) calc(var(--space-lg) * -1) calc(var(--space-lg) * -1);
+  border-top: 1px solid var(--alpha-gold-20);
+  border-bottom-left-radius: var(--radius-md);
+  border-bottom-right-radius: var(--radius-md);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-surface-soft) 78%, transparent),
+    color-mix(in srgb, var(--color-surface-deep) 95%, transparent)
+  );
+}
+
+.player-card__pedestal--rank-1 {
+  height: var(--podium-first-height);
+}
+
+.player-card__pedestal--rank-2 {
+  height: var(--podium-second-height);
+}
+
+.player-card__pedestal--rank-3 {
+  height: var(--podium-third-height);
+}
+
+@media (max-width: 960px) {
+  .rating-top3 {
+    grid-template-columns: 1fr;
+  }
+
+  .rating-toolbar,
+  .rating-toolbar__left,
+  .player-profile__layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 780px) {
+  .player-card--rank-1,
+  .player-card--rank-2,
+  .player-card--rank-3 {
+    transform: none;
+  }
+}

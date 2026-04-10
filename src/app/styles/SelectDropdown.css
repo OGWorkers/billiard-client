@@ -1,0 +1,50 @@
+.app-select {
+  position: relative;
+  width: 100%;
+}
+
+.app-select__label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.app-select__trigger {
+  width: 100%;
+  min-height: var(--toolbar-control-height);
+  padding: var(--input-pad-y) var(--input-pad-x);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--alpha-gold-24);
+  background: color-mix(in srgb, var(--color-surface-deep) 90%, transparent);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.app-select__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  background: color-mix(in srgb, var(--color-surface) 95%, transparent);
+  border: 1px solid var(--alpha-gold-20);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-soft);
+  z-index: 20;
+}
+
+.app-select__option {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  text-align: left;
+  padding: 10px var(--input-pad-x);
+  cursor: pointer;
+}
+
+.app-select__option:hover,
+.app-select__option--active {
+  background: var(--alpha-accent-14);
+  color: var(--color-gold);
+}

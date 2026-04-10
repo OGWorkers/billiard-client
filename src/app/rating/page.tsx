@@ -4,7 +4,29 @@ import { useEffect, useMemo, useState } from "react";
 import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
 import Input from "../components/input";
-import DisciplineFilter, { GenderFilter, type Discipline } from "./Filter";
+import SelectDropdown, { type SelectOption } from "../components/SelectDropdown";
+import Pagination from "../components/Pagination";
+import "./rating.css";
+
+type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
+type Gender = "male" | "female";
+
+const disciplineOptions: SelectOption[] = [
+  { value: "Снукер", label: "Снукер" },
+  { value: "Пирамида", label: "Пирамида" },
+  { value: "Пул", label: "Пул" },
+  { value: "Китайский бильярд", label: "Китайский бильярд" },
+];
+
+const genderLabels: Record<Gender, string> = {
+  male: "Мужская",
+  female: "Женская",
+};
+
+const genderOptions: SelectOption[] = [
+  { value: "male", label: genderLabels.male },
+  { value: "female", label: genderLabels.female },
+];
 
 type Rating = {
   id: number;
@@ -43,7 +65,7 @@ const RATING_POLL_MS =
 export default function RatingPage() {
   const [players, setPlayers] = useState<Rating[]>([]);
   const [query, setQuery] = useState("");
-  const [gender, setGender] = useState<"male" | "female">("male");
+  const [gender, setGender] = useState<Gender>("male");
   const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -114,8 +136,6 @@ export default function RatingPage() {
     };
   }, [requestUrl]);
 
-  const pageNumbers = useMemo(() => Array.from({ length: totalPages }, (_, idx) => idx + 1), [totalPages]);
-
   useEffect(() => {
     setPage(1);
   }, [query, gender, discipline]);
@@ -148,23 +168,25 @@ export default function RatingPage() {
               label="Поиск игрока по ФИО"
               placeholder="Введите ФИО..."
             />
-            <GenderFilter value={gender} onChange={setGender} />
-            <DisciplineFilter value={discipline} onChange={setDiscipline} />
+            <SelectDropdown
+              label="Категория"
+              value={gender}
+              options={genderOptions}
+              onChange={(nextValue) => setGender(nextValue as Gender)}
+              ariaLabel="Фильтр пола"
+            />
+            <SelectDropdown
+              className="discipline-filter"
+              label="Вид бильярда"
+              value={discipline}
+              options={disciplineOptions}
+              onChange={(nextValue) => setDiscipline(nextValue as Discipline)}
+              ariaLabel="Фильтр дисциплины"
+            />
           </div>
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-            <nav className="rating-toolbar__pages" aria-label="Страницы рейтинга">
-              {pageNumbers.map((num) => (
-                <button
-                  key={`top-${num}`}
-                  type="button"
-                  className={num === page ? "rating-pagination__page rating-pagination__page--active" : "rating-pagination__page"}
-                  onClick={() => setPage(num)}
-                >
-                  {num}
-                </button>
-              ))}
-            </nav>
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга сверху" />
           </div>
         </div>
 
@@ -174,18 +196,7 @@ export default function RatingPage() {
           <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-            <nav className="rating-toolbar__pages" aria-label="Страницы рейтинга">
-              {pageNumbers.map((num) => (
-                <button
-                  key={`bottom-${num}`}
-                  type="button"
-                  className={num === page ? "rating-pagination__page rating-pagination__page--active" : "rating-pagination__page"}
-                  onClick={() => setPage(num)}
-                >
-                  {num}
-                </button>
-              ))}
-            </nav>
+            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга снизу" />
           </div>
         </div>
       </main>

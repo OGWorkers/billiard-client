@@ -1,0 +1,31 @@
+.app-data-table-wrapper {
+  overflow-x: auto;
+}
+
+.app-data-table {
+  width: 100%;
+  min-width: var(--player-table-min-width);
+  border-collapse: collapse;
+}
+
+.app-data-table th,
+.app-data-table td {
+  padding: var(--table-cell-pad-y) var(--table-cell-pad-x);
+  border-bottom: 1px solid var(--alpha-white-06);
+  text-align: left;
+}
+
+.app-data-table th {
+  color: var(--color-text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.app-data-table__row--clickable {
+  cursor: pointer;
+  transition: background var(--transition-base), transform var(--transition-base);
+}
+
+.app-data-table__row--clickable:hover {
+  background: color-mix(in srgb, var(--color-surface-soft) 80%, transparent);
+}
