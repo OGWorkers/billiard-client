@@ -16,7 +16,6 @@ class TournamentService {
       const err = await res.json();
       throw new Error(err.error || "Register failed");
     }
-
     return res.json();
   }
 

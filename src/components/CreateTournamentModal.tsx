@@ -59,9 +59,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
       clubId: selectedClub.id,
       title: title.trim(),
       description: description.trim(),
-      address: selectedClub.address,
-      latitude: 0,
-      longitude: 0,
     });
 
     handleClose();

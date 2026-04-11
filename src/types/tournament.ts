@@ -44,5 +44,3 @@ export type CreateTournamentRequest = {
 
   clubId: number;
 };
-
-export type UpdateTournamentRequest = Partial<CreateTournamentRequest>;
