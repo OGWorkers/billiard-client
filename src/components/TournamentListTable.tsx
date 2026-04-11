@@ -10,12 +10,23 @@ type TournamentListTableProps = {
 export default function TournamentListTable({ tournaments }: TournamentListTableProps) {
     const router = useRouter();
 
+    const statusMap = {
+        upcoming: "Предстоит",
+        ongoing: "В процессе",
+        finished: "Завершен",
+    };
+
     const columns: Array<TableColumn<TournamentListItem>> = [
         {
+            key: "status",
+            header: "Статус",
+            render: (row) => statusMap[row.status as keyof typeof statusMap] ?? row.status
+        },
+        {
             key: "startDate",
-            header: "Дата создания",
+            header: "Дата начала",
             className: "tournaments-table__datetime",
-            render: (row) => row.startDate,
+            render: (row) => new Date(row.startDate).toLocaleString("ru-RU"),
         },
         {
             key: "title",
@@ -39,16 +50,19 @@ export default function TournamentListTable({ tournaments }: TournamentListTable
         },
         {
             key: "participantsCount",
-            header: "Количество участников",
+            header: "Кол-во участников",
             className: "tournaments-table__participants",
             render: (row) => row.participantsCount,
         },
         {
             key: "details",
-            header: "Детали",
+            header: "Действие",
             className: "tournaments-table__details",
             render: (row) => (
-                <PrimaryButton text="Детали" width="100%" onClick={() => router.push(`/tournaments/${row.id}`)} />
+                <>
+                    <PrimaryButton text="Детали" width="100%" onClick={() => router.push(`/tournaments/${row.id}`)} />
+                    <PrimaryButton text="Редактировать" />
+                </>
             ),
         },
     ];
