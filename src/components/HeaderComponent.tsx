@@ -11,8 +11,8 @@ const navItems = [
   { href: "/rating", label: "Рейтинг" },
   { href: "/club", label: "Клубы" },
   { href: "/tournaments", label: "Турниры" },
-  { href: "/coaches", label: "Тренера" },
-  { href: "/masters", label: "Мастера" },
+   // { href: "/coaches", label: "Тренера" },
+  // { href: "/masters", label: "Мастера" },
   { href: "/profile", label: "Кабинет" },
 ];
 
