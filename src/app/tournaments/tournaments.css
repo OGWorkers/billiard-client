@@ -3,17 +3,24 @@
   padding: var(--space-xl);
 }
 
+.tournaments {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
 .tournaments-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-lg);
 }
 
-.tournaments-card__header {
+.tournaments-header {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-md);
 }
 
 .tournaments-card__actions {

@@ -1,11 +1,11 @@
 .primary-button {
     border: none;
     border-radius: var(--radius-sm);
-    min-height: 2.85rem;
-    padding: 0 1rem;
+    min-height: 2.3rem;
+    padding: 0 .50rem;
     background: var(--color-accent);
     color: var(--color-white);
-    font-weight: 700;
+    font-size: .875rem;
     cursor: pointer;
     transition: background var(--transition-base), box-shadow var(--transition-base);
 }

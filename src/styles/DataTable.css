@@ -1,11 +1,13 @@
 .app-data-table-wrapper {
   overflow-x: auto;
+  width: 100%;
 }
 
 .app-data-table {
   width: 100%;
   min-width: var(--player-table-min-width);
   border-collapse: collapse;
+  font-size: .875rem;
 }
 
 .app-data-table th,
