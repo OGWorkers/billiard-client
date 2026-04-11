@@ -169,7 +169,7 @@
   grid-column: 1 / -1;
 }
 
-.register-page .auth-card .primary-button {
+.register-page .auth-card .register-button {
   width: 100%;
   margin-top: var(--space-xs);
   min-height: calc(var(--toolbar-control-height) + 2px);
@@ -180,26 +180,26 @@
   box-shadow: 0 6px 20px color-mix(in srgb, var(--color-accent) 32%, transparent);
 }
 
-.register-page .auth-card .primary-button:hover {
+.register-page .auth-card .register-button:hover {
   box-shadow: 0 8px 26px color-mix(in srgb, var(--color-accent-soft) 38%, transparent);
 }
 
-.register-page .auth-card .primary-button:active {
+.register-page .auth-card .register-button:active {
   transform: translateY(1px);
 }
 
-.register-page .auth-card .primary-button:focus-visible {
+.register-page .auth-card .register-button:focus-visible {
   box-shadow: var(--focus-ring), 0 6px 20px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
-.register-page .auth-card .primary-button:disabled {
+.register-page .auth-card .register-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-.register-page .auth-card__body--register .primary-button {
+.register-page .auth-card__body--register .register-button {
   grid-column: 1 / -1;
 }
 

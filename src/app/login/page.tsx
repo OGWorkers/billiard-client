@@ -66,7 +66,7 @@ export default function LoginPage() {
                         </div>
                     ) : null}
 
-                    <PrimaryButton text="Войти" onClick={handleLogin} />
+                    <PrimaryButton text="Войти" onClick={handleLogin} className="login-button" />
                 </div>
                 <p className="auth-card__footer">
                     Нет аккаунта?{" "}

@@ -4,13 +4,14 @@ interface PrimaryButtonProps {
     text: string;
     width?: string;
     onClick?: () => void;
+    className?: string;
 }
 
-export default function PrimaryButton({ text, width, onClick }: PrimaryButtonProps) {
+export default function PrimaryButton({ text, width, onClick, className }: PrimaryButtonProps) {
     return (
         <button
             type="button"
-            className="primary-button"
+            className={`primary-button ${className}`}
             style={{ width: width }}
             onClick={onClick}
         >

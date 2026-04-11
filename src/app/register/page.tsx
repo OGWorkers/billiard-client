@@ -122,7 +122,7 @@ export default function RegisterPage() {
             </div>
           ) : null}
 
-          <PrimaryButton text="Зарегистрироваться" onClick={handleRegister} />
+          <PrimaryButton text="Зарегистрироваться" onClick={handleRegister} className="register-button" />
         </div>
         <p className="auth-card__footer">
           Уже есть аккаунт?{" "}
