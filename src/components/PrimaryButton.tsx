@@ -11,7 +11,7 @@ export default function PrimaryButton({ text, width, onClick, className }: Prima
     return (
         <button
             type="button"
-            className={`primary-button ${className}`}
+            className={["primary-button", className].filter(Boolean).join(" ")}
             style={{ width: width }}
             onClick={onClick}
         >
