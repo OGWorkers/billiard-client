@@ -1,19 +1,24 @@
 import type { User } from "@/types/user";
 import type { Club } from "@/types/club";
+//import type { Bracket } from "@/types/bracket";
 
 export type Tournament = {
   id: number;
   clubId: number;
+
   club: Club;
+  managers?: User[];
+  //bracket: Bracket[];
+
   title: string;
   description: string;
-  photoUrl: string;
-  managers?: User[];
+
   address: string;
+  //bracketType: string;
+
   latitude: number;
   longitude: number;
-  tablesCount: number;
-  contactPhone: string | null;
+
   createdAt: string;
   updatedAt: string;
 };
@@ -22,13 +27,10 @@ export type CreateTournamentRequest = {
   clubId: number;
   title: string;
   description: string;
-  photoUrl?: string;
   managerIds?: number[];
   address: string;
   latitude?: number;
   longitude?: number;
-  tablesCount: number;
-  contactPhone?: string | null;
 };
 
 export type UpdateTournamentRequest = Partial<CreateTournamentRequest>;

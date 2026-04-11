@@ -95,7 +95,8 @@ export default function TournamentsPage() {
   }
 
   return (
-    <main className="tournaments-page">
+    <main className="page-shell">
+      <div className="page-shell__wrap max-w w-full">
       <section className="card tournaments-card">
         <div className="tournaments-card__header">
           <h1 className="tournaments-title">Турниры</h1>
@@ -123,6 +124,7 @@ export default function TournamentsPage() {
         onClose={() => setIsCreateClubModalOpen(false)}
         onCreate={handleCreateClub}
       />
+      </div>
     </main>
   );
 }

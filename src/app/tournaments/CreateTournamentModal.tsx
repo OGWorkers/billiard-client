@@ -19,9 +19,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [venueClubId, setVenueClubId] = useState("");
-  const [tablesCount, setTablesCount] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
 
   const venueOptions: SelectOption[] = [
     { value: "", label: "Выберите клуб" },
@@ -35,9 +32,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
     setTitle("");
     setDescription("");
     setVenueClubId("");
-    setTablesCount("");
-    setContactPhone("");
-    setPhotoUrl("");
   }
 
   function handleClose() {
@@ -50,17 +44,13 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
   }
 
   async function handleSubmit() {
-    const parsedTablesCount = Number(tablesCount);
     const selectedClub = clubs.find((club) => club.id === Number(venueClubId));
-    const hasValidTablesCount = tablesCount.trim().length > 0 && parsedTablesCount > 0;
 
     if (
       !title.trim() ||
       !description.trim() ||
       !venueClubId ||
-      !selectedClub ||
-      Number.isNaN(parsedTablesCount) ||
-      !hasValidTablesCount
+      !selectedClub
     ) {
       return;
     }
@@ -69,12 +59,9 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
       clubId: selectedClub.id,
       title: title.trim(),
       description: description.trim(),
-      photoUrl: photoUrl.trim(),
       address: selectedClub.address,
       latitude: 0,
       longitude: 0,
-      tablesCount: Math.max(1, Math.floor(parsedTablesCount)),
-      contactPhone: contactPhone.trim() || null,
     });
 
     handleClose();
@@ -111,26 +98,6 @@ export default function CreateTournamentModal({ isOpen, onClose, onCreate, clubs
               onChange={handleVenueClubChange}
               ariaLabel="Клуб места проведения"
             />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input
-              label="Количество столов"
-              type="number"
-              placeholder="Введите количество"
-              value={tablesCount}
-              onChange={setTablesCount}
-            />
-          </div>
-          <div className="tournament-create-form__field">
-            <Input
-              label="Контактный телефон"
-              placeholder="+7 (999) 000-00-00"
-              value={contactPhone}
-              onChange={setContactPhone}
-            />
-          </div>
-          <div className="tournament-create-form__field tournament-create-form__field--full">
-            <Input label="URL фото (необязательно)" placeholder="https://..." value={photoUrl} onChange={setPhotoUrl} />
           </div>
         </div>
         <div className="tournament-create-form__actions">
