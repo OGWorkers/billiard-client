@@ -20,12 +20,23 @@ class TournamentService {
     return res.json();
   }
 
-  async getAll(): Promise<Tournament[]> {
-    const res = await fetch(`${API_URL}`, {
+  async getAll(clubId?: number): Promise<Tournament[]> {
+    let url = API_URL;
+
+    if (clubId !== undefined) {
+      url += `?clubId=${clubId}`;
+    }
+
+    const res = await fetch(url, {
       method: "GET",
     });
-    const data = await res.json();
-    return data;
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || "Не удалось загрузить турниры");
+    }
+
+    return res.json();
   }
 
   async getById(id: number): Promise<Tournament | null> {

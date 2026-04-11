@@ -8,6 +8,9 @@ import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
 import type { User } from "@/types/user";
 import "../clubs.css";
+import { tournamentService } from "@/services/tournamentsService";
+import TournamentListTable from "@/components/TournamentListTable";
+import { TournamentListItem } from "@/types/tournament";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -16,11 +19,18 @@ function formatUserName(u: User): string {
 }
 
 function ClubDetailView({ club }: { club: Club }) {
+  const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const manager = club.managers?.[0];
-  const coverSrc =
-    club.photoUrl?.trim() !== ""
-      ? club.photoUrl
-      : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+  const coverSrc = club.photoUrl?.trim() !== "" ? club.photoUrl : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+
+  useEffect(() => {
+    async function loadData() {
+      const tournamentsData = await tournamentService.getAll(club.id)
+      setClubTournaments(tournamentsData);
+    }
+
+    void loadData();
+  }, []);
 
   return (
     <div className="club-page max-w w-full">
@@ -94,7 +104,7 @@ function ClubDetailView({ club }: { club: Club }) {
         <p className="club-page__tournaments-intro">
           Турниры, в которых клуб принимал участие как организатор, площадка или участник.
         </p>
-        <p className="status-text">Нет записей о турнирах.</p>
+        <TournamentListTable tournaments={clubTournaments} />
       </section>
     </div>
   );
