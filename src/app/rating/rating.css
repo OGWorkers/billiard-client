@@ -48,7 +48,7 @@
   height: min(300px, 48vw);
   top: -38%;
   right: -6%;
-  background: radial-gradient(circle, var(--alpha-gold-28) 0%, transparent 72%);
+  background: radial-gradient(circle, rgba(214, 180, 111, 0.28) 0%, transparent 72%);
 }
 
 .rating-hero__glow--b {
@@ -56,7 +56,7 @@
   height: min(300px, 46vw);
   bottom: -32%;
   left: -12%;
-  background: radial-gradient(circle, var(--alpha-accent-42) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(31, 141, 100, 0.42) 0%, transparent 70%);
 }
 
 .rating-hero__inner {
@@ -166,7 +166,7 @@
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface-deep) 90%, transparent);
   border: 1px solid var(--alpha-gold-22);
-  box-shadow: 0 12px 32px var(--alpha-black-35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
@@ -238,15 +238,10 @@
   letter-spacing: 0.02em;
   border-radius: var(--radius-sm);
   border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
-  background: linear-gradient(
-    160deg,
-    var(--color-accent-soft) 0%,
-    var(--color-accent) 55%,
-    color-mix(in srgb, var(--color-accent) 85%, var(--color-accent-mix-base)) 100%
-  );
+  background: linear-gradient(160deg, var(--color-accent-soft) 0%, var(--color-accent) 55%, color-mix(in srgb, var(--color-accent) 85%, #0a301f) 100%);
   box-shadow:
-    0 0 0 1px var(--alpha-black-20) inset,
-    0 10px 28px var(--alpha-accent-28);
+    0 0 0 1px rgba(0, 0, 0, 0.2) inset,
+    0 10px 28px rgba(31, 141, 100, 0.28);
   transition:
     transform var(--transition-base),
     box-shadow var(--transition-base),
@@ -254,21 +249,16 @@
 }
 
 .primary-button.rating-cta-button:hover {
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--color-accent-soft) 92%, var(--color-white)) 0%,
-    var(--color-accent-soft) 50%,
-    var(--color-accent) 100%
-  );
+  background: linear-gradient(160deg, color-mix(in srgb, var(--color-accent-soft) 92%, #fff) 0%, var(--color-accent-soft) 50%, var(--color-accent) 100%);
   filter: brightness(1.04);
   box-shadow:
-    0 0 0 1px var(--alpha-black-15) inset,
-    0 14px 36px var(--alpha-accent-38);
+    0 0 0 1px rgba(0, 0, 0, 0.15) inset,
+    0 14px 36px rgba(31, 141, 100, 0.38);
   transform: translateY(-2px);
 }
 
 .primary-button.rating-cta-button:focus-visible {
-  box-shadow: var(--focus-ring), 0 10px 28px var(--alpha-accent-28);
+  box-shadow: var(--focus-ring), 0 10px 28px rgba(31, 141, 100, 0.28);
 }
 
 @media (max-width: 960px) {

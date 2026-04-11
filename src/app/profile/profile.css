@@ -14,7 +14,8 @@
 
 .player-profile__layout {
   display: grid;
-  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  /* Было max 320px у карточки; +20% → 384px — колонка «Рейтинги» визуально уже за счёт первой колонки */
+  grid-template-columns: minmax(260px, 384px) minmax(0, 1fr);
   grid-template-areas: "player ratings";
   align-items: start;
   gap: var(--space-lg);
@@ -28,6 +29,7 @@
   padding: var(--space-lg);
   padding-top: 0;
   min-width: 0;
+  margin-bottom: var(--space-lg);
 }
 
 .player-profile__avatar-wrap {

@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/tournaments/tournaments.css";
 import { useState } from "react";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/PrimaryButton";
