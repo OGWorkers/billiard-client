@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  async redirects() {
+    return [
+      { 
+        source: "/rating/:id", 
+        destination: "/profile/:id", 
+        permanent: true 
+      },
+    ];
+  },
+
   async rewrites() {
     return [
       {

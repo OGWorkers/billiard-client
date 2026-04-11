@@ -11,7 +11,7 @@ export default function PlayerCard({ player, rank }: PlayerCardProps) {
   return (
     <Link
       className={`player-card player-card--rank-${rank}`}
-      href={`/rating/${player.id}`}
+      href={`/profile/${player.id}`}
       data-podium-rank={rank}
     >
       <div className="player-card__content">

@@ -1,39 +1,36 @@
 "use client";
 
-import PlayerProfileView from "@/components/PlayerProfileView";
-import { useAuth } from "@/context/AuthContext";
+/**
+ * Маршрут /profile — «мой профиль» для авторизованного пользователя.
+ * Ждёт данные из AuthContext; без входа редирект на /login.
+ * Рендерит общую вёрстку профиля через ProfileBody.
+ */
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import "../rating/rating.css";
+import { useAuth } from "@/context/AuthContext";
+import ProfileBody from "./ProfileBody";
 
 export default function ProfilePage() {
-  const { user } = useAuth();
   const router = useRouter();
-
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    if (user !== undefined) {
-      setLoading(false);
-    }
+    if (user !== undefined) setAuthReady(true);
   }, [user]);
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
-    }
-  }, [loading, user, router]);
+    if (authReady && !user) router.push("/login");
+  }, [authReady, user, router]);
 
-  if (loading) {
-    return <div className="page-shell">Загрузка...</div>;
-  }
-
+  if (!authReady) return <div className="page-shell">Загрузка...</div>;
   if (!user) return null;
 
   return (
     <main className="page-shell profile-page">
       <div className="page-shell__wrap max-w w-full">
-        <PlayerProfileView player={user} />
+        <ProfileBody player={user} />
       </div>
     </main>
   );

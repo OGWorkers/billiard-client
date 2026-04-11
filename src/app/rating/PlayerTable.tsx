@@ -50,7 +50,7 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
       getRowKey={(row) => row.id}
       tableClassName="player-table"
       rowClassName="player-table__row"
-      onRowClick={(row) => void router.push(`/rating/${row.id}`)}
+      onRowClick={(row) => void router.push(`/profile/${row.id}`)}
       rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
     />
   );

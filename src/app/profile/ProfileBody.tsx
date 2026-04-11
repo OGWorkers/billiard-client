@@ -1,21 +1,26 @@
 "use client";
 
+/**
+ * Общий UI блока профиля: аватар, ФИО, мета (пол, город, рейтинг, контакты), таблица «Рейтинги».
+ * Подключает profile.css. Не отвечает за загрузку данных — получает готового User в props.
+ */
+
 import Image from "next/image";
-import { useMemo } from "react";
 import DataTable, { type TableColumn } from "@/components/DataTable";
 import InfoCard from "@/components/InfoCard";
 import ProfileMetaList from "@/components/ProfileMetaList";
 import type { User } from "@/types/user";
+import "./profile.css";
 
 type RatingRow = {
   system: string;
-  points: number;
+  points: number | string;
   matches: string;
   wins: string;
   winRate: string;
 };
 
-export function formatFullName(u: User): string {
+function formatFullName(u: User): string {
   return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
 }
 
@@ -26,41 +31,32 @@ function formatGender(g: string): string {
   return g;
 }
 
-function formatIso(iso: string, time?: boolean): string {
-  if (!iso?.trim()) return "—";
-  const t = Date.parse(iso);
-  if (!Number.isFinite(t)) return iso;
-  const d = new Date(t);
-  return time ? d.toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short" }) : d.toLocaleDateString("ru-RU");
-}
+const ratingColumns: Array<TableColumn<RatingRow>> = [
+  { key: "system", header: "Система", render: (row) => row.system },
+  { key: "points", header: "Очки", render: (row) => row.points },
+  { key: "matches", header: "Матчи", render: (row) => row.matches },
+  { key: "wins", header: "Победы", render: (row) => row.wins },
+  { key: "winRate", header: "% побед", render: (row) => row.winRate },
+];
 
-type PlayerProfileViewProps = {
-  player: User;
-};
+export default function ProfileBody({ player }: { player: User }) {
+  const profileMeta = [
+    { label: "Пол", value: formatGender(player.gender) },
+    { label: "Город", value: player.city || "—" },
+    { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
+    { label: "Email", value: player.email || "—" },
+    { label: "Телефон", value: player.phone || "—" },
+  ];
 
-export default function PlayerProfileView({ player }: PlayerProfileViewProps) {
-  const profileMeta = useMemo(
-    () => [
-      { label: "Пол", value: formatGender(player.gender) },
-      { label: "Город", value: player.city || "—" },
-      { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
-      { label: "Email", value: player.email || "—" },
-      { label: "Телефон", value: player.phone || "—" },
-    ],
-    [player],
-  );
-
-  const ratingRows: RatingRow[] = useMemo(() => {
-    return [
-      {
-        system: "Общий рейтинг",
-        points: player.rating ?? 0,
-        matches: "—",
-        wins: "—",
-        winRate: "—",
-      },
-    ];
-  }, [player]);
+  const ratingRows: RatingRow[] = [
+    {
+      system: "Общий рейтинг",
+      points: player.rating ?? 0,
+      matches: "—",
+      wins: "—",
+      winRate: "—",
+    },
+  ];
 
   const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
 
@@ -91,18 +87,9 @@ export default function PlayerProfileView({ player }: PlayerProfileViewProps) {
             />
           </div>
           <h1 className="player-profile__name">{formatFullName(player)}</h1>
-
           <ProfileMetaList items={profileMeta} className="player-profile__meta" />
         </aside>
       </div>
     </section>
   );
 }
-
-const ratingColumns: Array<TableColumn<RatingRow>> = [
-  { key: "system", header: "Система", render: (row) => row.system },
-  { key: "points", header: "Очки", render: (row) => row.points },
-  { key: "matches", header: "Матчи", render: (row) => row.matches },
-  { key: "wins", header: "Победы", render: (row) => row.wins },
-  { key: "winRate", header: "% побед", render: (row) => row.winRate },
-];
