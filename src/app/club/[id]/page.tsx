@@ -1,26 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
 import BackLink from "@/components/BackLink";
 import { useParams } from "next/navigation";
-import { getTempDataResponse } from "@/tempdata/route";
-import type { Club } from "../page";
+import { clubService } from "@/services/clubService";
+import type { Club } from "@/types/club";
+import type { User } from "@/types/user";
 import "../clubs.css";
 
-/** Совпадает с `CLUB_LIST_PATH` в `page.tsx`; значение не импортируем, чтобы не тянуть модуль списка в рантайме. */
 const CLUB_LIST_PATH = "/club";
 
-function formatTournamentDate(iso: string) {
-  try {
-    const d = new Date(iso);
-    return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
-  } catch {
-    return iso;
-  }
+function formatUserName(u: User): string {
+  return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
 }
 
 function ClubDetailView({ club }: { club: Club }) {
+  const manager = club.managers?.[0];
+  const coverSrc =
+    club.photoUrl?.trim() !== ""
+      ? club.photoUrl
+      : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+
   return (
     <div className="club-page max-w w-full">
       <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
@@ -30,7 +31,7 @@ function ClubDetailView({ club }: { club: Club }) {
           <figure className="club-page__cover">
             <Image
               className="club-page__cover-img"
-              src={club.img}
+              src={coverSrc}
               alt={club.name}
               width={640}
               height={420}
@@ -49,11 +50,17 @@ function ClubDetailView({ club }: { club: Club }) {
               <strong>Адрес:</strong> {club.address}
             </p>
             <p className="club-page__text">
-              <strong>Столов:</strong> {club.tables}
+              <strong>Столов:</strong> {club.tablesCount}
             </p>
-            <a className="club-page__phone" href={`tel:${club.phone.replace(/\s+/g, "")}`}>
-              {club.phone}
-            </a>
+            {club.contactPhone ? (
+              <a className="club-page__phone" href={`tel:${club.contactPhone.replace(/\s+/g, "")}`}>
+                {club.contactPhone}
+              </a>
+            ) : (
+              <p className="club-page__text">
+                <strong>Телефон:</strong> —
+              </p>
+            )}
           </div>
         </section>
 
@@ -61,8 +68,12 @@ function ClubDetailView({ club }: { club: Club }) {
           <div className="club-page__manager-photo">
             <Image
               className="club-page__manager-img"
-              src={club.manager.photo}
-              alt={club.manager.fullName}
+              src={
+                manager
+                  ? `https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`
+                  : `https://picsum.photos/seed/avatar-${club.id + 1}/200/200`
+              }
+              alt={manager ? formatUserName(manager) : club.name}
               width={200}
               height={200}
             />
@@ -71,7 +82,9 @@ function ClubDetailView({ club }: { club: Club }) {
             <p id="club-manager-heading" className="club-page__manager-label">
               Руководитель клуба
             </p>
-            <p className="club-page__manager-name">{club.manager.fullName}</p>
+            <p className="club-page__manager-name">
+              {manager ? formatUserName(manager) : "Не указан"}
+            </p>
           </div>
         </section>
       </div>
@@ -81,17 +94,7 @@ function ClubDetailView({ club }: { club: Club }) {
         <p className="club-page__tournaments-intro">
           Турниры, в которых клуб принимал участие как организатор, площадка или участник.
         </p>
-        <ul className="club-page__tournament-list">
-          {club.recentTournaments.map((t) => (
-            <li key={t.id} className="club-page__tournament">
-              <div>
-                <p className="club-page__tournament-name">{t.name}</p>
-                <p className="club-page__tournament-meta">{formatTournamentDate(t.date)}</p>
-              </div>
-              <p className="club-page__tournament-role">{t.role}</p>
-            </li>
-          ))}
-        </ul>
+        <p className="status-text">Нет записей о турнирах.</p>
       </section>
     </div>
   );
@@ -99,20 +102,37 @@ function ClubDetailView({ club }: { club: Club }) {
 
 export default function ClubDetailPage() {
   const params = useParams<{ id: string }>();
-  const clubs = useMemo(() => getTempDataResponse({}).clubs as Club[], []);
+  const [club, setClub] = useState<Club | null | undefined>(undefined);
 
   const clubId = params.id != null ? Number(params.id) : NaN;
-  const club = useMemo(() => {
-    if (!Number.isFinite(clubId)) {
-      return undefined;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      if (!Number.isFinite(clubId)) {
+        setClub(null);
+        return;
+      }
+      try {
+        const clubs = await clubService.getAll();
+        if (cancelled) return;
+        setClub(clubs.find((c) => c.id === clubId) ?? null);
+      } catch {
+        if (!cancelled) setClub(null);
+      }
     }
-    return clubs.find((item) => item.id === clubId);
-  }, [clubs, clubId]);
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [clubId]);
 
   return (
     <main className="page-shell">
-      {!club && <p className="status-text status-text--error">Клуб не найден.</p>}
-
+      {club === undefined && <p className="status-text">Загрузка…</p>}
+      {club === null && <p className="status-text status-text--error">Клуб не найден.</p>}
       {club ? <ClubDetailView club={club} /> : null}
     </main>
   );

@@ -36,25 +36,19 @@ function formatIso(iso: string, time?: boolean): string {
 
 type PlayerProfileViewProps = {
   player: User;
-  /** Полный личный кабинет: контакты, даты, служебные поля */
-  fullAccount?: boolean;
 };
 
-export default function PlayerProfileView({ player, fullAccount }: PlayerProfileViewProps) {
-  const profileMeta = useMemo(() => {
-    const base = [
+export default function PlayerProfileView({ player }: PlayerProfileViewProps) {
+  const profileMeta = useMemo(
+    () => [
       { label: "Пол", value: formatGender(player.gender) },
       { label: "Город", value: player.city || "—" },
       { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
-    ];
-    if (!fullAccount) return base;
-    return [
-      ...base,
       { label: "Email", value: player.email || "—" },
       { label: "Телефон", value: player.phone || "—" },
-      // { label: "Дата рождения", value: formatIso(player.birthDate) },
-    ];
-  }, [player, fullAccount]);
+    ],
+    [player],
+  );
 
   const ratingRows: RatingRow[] = useMemo(() => {
     return [

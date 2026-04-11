@@ -33,7 +33,7 @@ export default function ProfilePage() {
   return (
     <main className="page-shell profile-page">
       <div className="page-shell__wrap max-w w-full">
-        <PlayerProfileView player={user} fullAccount />
+        <PlayerProfileView player={user} />
       </div>
     </main>
   );
