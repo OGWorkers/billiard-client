@@ -57,7 +57,7 @@ export default function Header2() {
         tabIndex={menuOpen ? 0 : -1}
         onClick={() => setMenuOpen(false)}
       />
-      <div className="header__shell">
+      <div className="header__shell max-w w-full">
         <Link href="/" className="header__brand">
           <span className="header__brand-mark" aria-hidden />
           <span className="header__brand-text">

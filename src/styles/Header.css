@@ -1,10 +1,11 @@
 .header {
-  position: sticky;
   top: 0;
   z-index: 50;
   border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 18%, transparent);
   background: var(--color-bg);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
+  display: flex;
+  justify-content: center;
 }
 
 .header__visually-hidden {
@@ -45,9 +46,6 @@
 .header__shell {
   position: relative;
   z-index: 1;
-  max-width: var(--layout-max-width);
-  margin: 0 auto;
-  padding: var(--space-sm) var(--space-lg);
   min-height: var(--header-height);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -341,15 +339,10 @@
 
 @media (max-width: 900px) {
   .header__shell {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    grid-template-areas:
-      "brand toggle"
-      "mid mid";
-    row-gap: 0;
-    column-gap: var(--space-sm);
-    padding-left: var(--space-md);
-    padding-right: var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+    display: flex;
+    flex-direction: row;
   }
 
   .header__menu-toggle {

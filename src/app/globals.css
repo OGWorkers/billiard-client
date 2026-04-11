@@ -58,7 +58,7 @@
   --input-pad-y: 12px;
   --input-pad-x: 14px;
 
-  --layout-max-width: 1240px;
+  --layout-max-width: 1600px;
   --player-table-min-width: 900px;
   --search-max-width: 440px;
   --rating-search-field-width: 344px;
@@ -119,6 +119,11 @@ body,
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.content-wrapper {
+  margin: 0 auto;
+  max-width: var(--layout-max-width);
 }
 
 ::-webkit-scrollbar {
@@ -200,4 +205,55 @@ textarea::-webkit-scrollbar-thumb:hover {
 .pd-h64 {
   padding-left: 64px;
   padding-right: 64px;
+}
+
+body main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-left: 64px;
+  padding-right: 64px;
+}
+
+body header {
+  padding-left: 64px;
+  padding-right: 64px;
+}
+
+body footer {
+  padding-left: 64px;
+  padding-right: 64px;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.max-w {
+  max-width: var(--layout-max-width);
+}
+
+.page-shell {
+  padding-top: var(--space-xl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+@media (max-width: 900px) {
+  body main {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  body header { 
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  body footer {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
 }

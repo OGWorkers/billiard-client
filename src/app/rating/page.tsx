@@ -129,6 +129,7 @@ export default function RatingPage() {
   return (
     <>
       <main className="page-shell">
+        <div className="page-shell__wrap max-w w-full">
         <h1 className="page-title">Рейтинг</h1>
         <p className="page-subtitle">Текущая статистика игроков, динамика рейтинга и результаты матчей.</p>
         {isLoading && <p className="status-text">Загрузка рейтинга...</p>}
@@ -178,6 +179,7 @@ export default function RatingPage() {
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
             <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга снизу" />
           </div>
+        </div>
         </div>
       </main>
     </>

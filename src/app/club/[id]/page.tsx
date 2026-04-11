@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useMemo } from "react";
+import BackLink from "@/components/BackLink";
 import { useParams } from "next/navigation";
 import { getTempDataResponse } from "@/tempdata/route";
 import type { Club } from "../page";
@@ -22,7 +22,9 @@ function formatTournamentDate(iso: string) {
 
 function ClubDetailView({ club }: { club: Club }) {
   return (
-    <div className="club-page">
+    <div className="club-page max-w w-full">
+      <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
+
       <div className="club-page__top">
         <section className="club-page__hero" aria-labelledby="club-page-title">
           <figure className="club-page__cover">
@@ -109,10 +111,6 @@ export default function ClubDetailPage() {
 
   return (
     <main className="page-shell">
-      <Link href={CLUB_LIST_PATH} className="club-page__back">
-        ← К списку клубов
-      </Link>
-
       {!club && <p className="status-text status-text--error">Клуб не найден.</p>}
 
       {club ? <ClubDetailView club={club} /> : null}

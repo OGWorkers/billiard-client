@@ -84,15 +84,15 @@ function ClubsToolbar({
 
 export default function ClubsListPage() {
   const [clubs, setClubs] = useState<Club[]>([]);
-  
-    useEffect(() => {
-      async function loadData() {
-        const clubsData = await clubService.getAll();
-        setClubs(clubsData);
-      }
-  
-      void loadData();
-    }, []);
+
+  useEffect(() => {
+    async function loadData() {
+      const clubsData = await clubService.getAll();
+      setClubs(clubsData);
+    }
+
+    void loadData();
+  }, []);
   const [nameQuery, setNameQuery] = useState("");
   const [cityQuery, setCityQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -127,41 +127,42 @@ export default function ClubsListPage() {
 
   return (
     <main className="page-shell">
-      <h1 className="page-title">Клубы</h1>
-      <p className="page-subtitle">
-        На одной странице отображается не более {pageSize} клубов; остальные — на следующих страницах.
-      </p>
+      <div className="page-shell__wrap max-w w-full">
+        <h1 className="page-title">Клубы</h1>
+        <p className="page-subtitle">
+          На одной странице отображается не более {pageSize} клубов; остальные — на следующих страницах.
+        </p>
 
-      <ClubsToolbar
-        nameQuery={nameQuery}
-        onNameQueryChange={setNameQuery}
-        cityQuery={cityQuery}
-        onCityQueryChange={setCityQuery}
-        page={page}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        paginationAriaLabel="Страницы списка клубов сверху"
-      />
+        <ClubsToolbar
+          nameQuery={nameQuery}
+          onNameQueryChange={setNameQuery}
+          cityQuery={cityQuery}
+          onCityQueryChange={setCityQuery}
+          page={page}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          paginationAriaLabel="Страницы списка клубов сверху"
+        />
 
-      <section className="clubs-grid">
-        {paginatedClubs.map((clubItem) => (
-          <ClubCard key={clubItem.id} club={clubItem} />
-        ))}
-      </section>
+        <section className="clubs-grid">
+          {paginatedClubs.map((clubItem) => (
+            <ClubCard key={clubItem.id} club={clubItem} />
+          ))}
+        </section>
 
-      <div className="rating-toolbar rating-toolbar--bottom">
-        <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
-        <div className="rating-toolbar__pages-col">
-          <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-          <Pagination
-            page={page}
-            totalPages={totalPages}
-            onPageChange={setPage}
-            ariaLabel="Страницы списка клубов снизу"
-          />
+        <div className="rating-toolbar rating-toolbar--bottom">
+          <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
+          <div className="rating-toolbar__pages-col">
+            <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              ariaLabel="Страницы списка клубов снизу"
+            />
+          </div>
         </div>
       </div>
-
     </main>
   );
 }

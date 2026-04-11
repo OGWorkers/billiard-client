@@ -11,7 +11,7 @@ export default function MainPage() {
 
   return (
     <main className="home">
-      <div className="home__wrap">
+      <div className="home__wrap max-w w-full">
         <section className="home__hero" aria-labelledby="home-hero-title">
           <div className="home__hero-grid">
             <div className="home__hero-inner">

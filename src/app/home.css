@@ -1,16 +1,8 @@
-/* Главная — переменные из globals.css; шрифт UI: Geist с layout */
 
 .home {
   flex: 1;
   width: 100%;
   font-family: var(--font-geist-sans, var(--font-main));
-}
-
-.home__wrap {
-  max-width: var(--layout-max-width);
-  margin: 0 auto;
-  padding: clamp(var(--space-lg), 4vw, var(--space-xl)) var(--space-lg)
-    calc(var(--space-xl) + var(--space-md));
 }
 
 /* —— Hero —— */
@@ -26,6 +18,7 @@
     radial-gradient(ellipse 80% 70% at 100% 100%, var(--alpha-gold-24), transparent 52%),
     linear-gradient(155deg, var(--color-surface-deep) 0%, var(--color-bg-highlight) 42%, var(--color-surface) 100%);
   box-shadow: var(--shadow-card);
+  margin-top: 20px;
 }
 
 .home__hero::after {
@@ -351,6 +344,7 @@
     linear-gradient(135deg, color-mix(in srgb, var(--color-surface-soft) 95%, transparent) 0%, var(--color-surface-deep) 100%);
   box-shadow: var(--shadow-soft);
   overflow: hidden;
+  margin-bottom: 20px;
 }
 
 .home__strip::before {

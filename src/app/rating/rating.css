@@ -1,9 +1,3 @@
-.page-shell {
-  width: min(100%, var(--layout-max-width));
-  margin: 0 auto;
-  padding: var(--space-xl) var(--space-lg);
-}
-
 .page-title {
   margin: 0;
   font-family: var(--font-title);

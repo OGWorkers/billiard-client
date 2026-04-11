@@ -3,7 +3,7 @@ import "@/styles/Footer.css";
 export default function Footer() {
   return (
     <footer className="footer">
-      <div className="footer__container">
+      <div className="footer__container max-w w-full">
         
         {/* ЛОГО + описание */}
         <div className="footer__brand">
@@ -39,7 +39,7 @@ export default function Footer() {
       </div>
 
       {/* Низ */}
-      <div className="footer__bottom">
+      <div className="footer__bottom max-w w-full">
         <p>© 2026  Hub</p>
         <div className="footer__socials">
           <span>Telegram</span>
