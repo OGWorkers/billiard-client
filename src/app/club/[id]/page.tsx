@@ -102,7 +102,9 @@ function ClubDetailView({ club }: { club: Club }) {
 
 export default function ClubDetailPage() {
   const params = useParams<{ id: string }>();
-  const [club, setClub] = useState<Club | null | undefined>(undefined);
+  const [club, setClub] = useState<Club | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const clubId = params.id != null ? Number(params.id) : NaN;
 
@@ -111,15 +113,24 @@ export default function ClubDetailPage() {
 
     async function load() {
       if (!Number.isFinite(clubId)) {
+        setIsLoading(false);
         setClub(null);
+        setError(null);
         return;
       }
+      setIsLoading(true);
+      setError(null);
       try {
-        const clubs = await clubService.getAll();
+        const data = await clubService.getById(clubId);
         if (cancelled) return;
-        setClub(clubs.find((c) => c.id === clubId) ?? null);
-      } catch {
-        if (!cancelled) setClub(null);
+        setClub(data);
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Ошибка загрузки");
+          setClub(null);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
       }
     }
 
@@ -131,8 +142,11 @@ export default function ClubDetailPage() {
 
   return (
     <main className="page-shell">
-      {club === undefined && <p className="status-text">Загрузка…</p>}
-      {club === null && <p className="status-text status-text--error">Клуб не найден.</p>}
+      {isLoading && <p className="status-text">Загрузка…</p>}
+      {error && <p className="status-text status-text--error">{error}</p>}
+      {!isLoading && !error && !club && (
+        <p className="status-text status-text--error">Клуб не найден.</p>
+      )}
       {club ? <ClubDetailView club={club} /> : null}
     </main>
   );

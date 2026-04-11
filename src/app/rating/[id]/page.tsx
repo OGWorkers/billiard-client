@@ -31,12 +31,9 @@ export default function PlayerPage() {
       setError(null);
 
       try {
-        const data = await userService.getAll();
+        const data = await userService.getById(profileId);
         if (cancelled) return;
-
-        const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-        const found = sorted.find((u) => u.id === profileId);
-        setPlayer(found ?? null);
+        setPlayer(data);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Ошибка загрузки");
