@@ -2,101 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import Script from "next/script";
 import { useEffect, useMemo, useState } from "react";
-import { getTempDataResponse } from "@/tempdata/route";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
 import "./clubs.css";
+import { Club } from "@/types/club";
+import { clubService } from "@/services/clubService";
 
 export const CLUB_LIST_PATH = "/club";
-
-export type ClubTournament = {
-  id: string;
-  name: string;
-  date: string;
-  role: string;
-};
-
-export type ClubManager = {
-  fullName: string;
-  photo: string;
-};
-
-export type Club = {
-  id: number;
-  name: string;
-  city: string;
-  address: string;
-  tables: number;
-  phone: string;
-  img: string;
-  manager: ClubManager;
-  recentTournaments: ClubTournament[];
-};
-
-type YandexGeoObject = {
-  geometry: {
-    getCoordinates: () => [number, number];
-  };
-};
-
-type YandexGeocodeResult = {
-  geoObjects: {
-    get: (index: number) => YandexGeoObject | undefined;
-  };
-};
-
-declare global {
-  interface Window {
-    ymaps?: {
-      ready: (callback: () => void) => void;
-      geocode: (request: string, options?: { results?: number }) => Promise<YandexGeocodeResult>;
-      Map: new (
-        element: HTMLElement,
-        state: { center: [number, number]; zoom: number },
-        options?: Record<string, unknown>,
-      ) => {
-        destroy: () => void;
-        geoObjects: {
-          add: (geoObject: unknown) => void;
-          getBounds: () => number[][] | null;
-        };
-        setCenter: (center: [number, number], zoom?: number) => void;
-        setBounds: (
-          bounds: number[][],
-          options?: { checkZoomRange?: boolean; zoomMargin?: number | number[] },
-        ) => void;
-      };
-      Placemark: new (
-        coords: [number, number],
-        properties: { balloonContentHeader?: string; balloonContentBody?: string },
-        options?: Record<string, unknown>,
-      ) => {
-        events: {
-          add: (eventName: string, handler: () => void) => void;
-        };
-      };
-      Clusterer: new (options?: Record<string, unknown>) => {
-        add: (objects: unknown | unknown[]) => void;
-      };
-    };
-  }
-}
-
-function geocodeQueryForClub(club: Club): string {
-  const country = club.city === "Минск" ? "Беларусь" : "Россия";
-  return `${country}, ${club.address}`;
-}
-
-/** Параллельных запросов к геокодеру за раз (вместо цепочки await — в разы быстрее при многих клубах). */
-const GEOCODE_CONCURRENCY = 10;
-
-/** Центр карты, если ни один адрес не геокоднулся (без лишнего запроса «Россия»). */
-const DEFAULT_MAP_CENTER: [number, number] = [55.751244, 37.618423];
-const DEFAULT_MAP_ZOOM = 3;
-
-type ClubWithCoords = { club: Club; coords: [number, number] };
 
 function ClubCard({ club }: { club: Club }) {
   return (
@@ -104,7 +17,7 @@ function ClubCard({ club }: { club: Club }) {
       <Link href={`${CLUB_LIST_PATH}/${club.id}`} className="club-card__link">
         <Image
           className="club-card__image"
-          src={club.img}
+          src={`https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
           alt={club.name}
           width={640}
           height={420}
@@ -117,8 +30,8 @@ function ClubCard({ club }: { club: Club }) {
         </div>
       </Link>
       <div className="club-card__phone-row">
-        <a className="club-card__phone" href={`tel:${club.phone.replace(/\s+/g, "")}`}>
-          {club.phone}
+        <a className="club-card__phone" href={`tel:${club.contactPhone?.replace(/\s+/g, "")}`}>
+          {club.contactPhone}
         </a>
       </div>
     </article>
@@ -168,129 +81,18 @@ function ClubsToolbar({
   );
 }
 
-function ClubsYandexMap({ clubs, mapContainerId = "clubs-map" }: { clubs: Club[]; mapContainerId?: string }) {
-  const [mapReady, setMapReady] = useState(false);
-
-  useEffect(() => {
-    if (!mapReady || !window.ymaps) {
-      return;
-    }
-
-    let mapInstance: { destroy: () => void } | null = null;
-    let cancelled = false;
-    const mapContainer = document.getElementById(mapContainerId);
-    if (!mapContainer) {
-      return;
-    }
-
-    window.ymaps.ready(() => {
-      const ymapsApi = window.ymaps;
-      if (!ymapsApi) {
-        return;
-      }
-
-      void (async () => {
-        const api = ymapsApi;
-
-        async function geocodeOneClub(club: Club): Promise<ClubWithCoords | null> {
-          try {
-            const res = await api.geocode(geocodeQueryForClub(club), { results: 1 });
-            const first = res.geoObjects.get(0);
-            if (first) {
-              return { club, coords: first.geometry.getCoordinates() };
-            }
-          } catch {
-            /* клуб без координат — пропускаем */
-          }
-          return null;
-        }
-
-        const pairs: ClubWithCoords[] = [];
-        for (let i = 0; i < clubs.length; i += GEOCODE_CONCURRENCY) {
-          if (cancelled) {
-            return;
-          }
-          const slice = clubs.slice(i, i + GEOCODE_CONCURRENCY);
-          const batch = await Promise.all(slice.map((c) => geocodeOneClub(c)));
-          for (const p of batch) {
-            if (p) {
-              pairs.push(p);
-            }
-          }
-        }
-
-        if (cancelled) {
-          return;
-        }
-
-        const center = pairs.length > 0 ? pairs[0].coords : DEFAULT_MAP_CENTER;
-        const zoom = pairs.length > 0 ? 4 : DEFAULT_MAP_ZOOM;
-
-        const map = new api.Map(
-          mapContainer,
-          {
-            center,
-            zoom,
-          },
-          { suppressMapOpenBlock: true },
-        );
-
-        mapInstance = map;
-
-        if (pairs.length === 0) {
-          return;
-        }
-
-        const placemarks = pairs.map(
-          ({ club, coords }) =>
-            new api.Placemark(
-              coords,
-              {
-                balloonContentHeader: club.name,
-                balloonContentBody: `${club.city}, ${club.address}`,
-              },
-              {
-                preset: "islands#redDotIcon",
-                balloonAutoPan: false,
-              },
-            ),
-        );
-
-        const clusterer = new api.Clusterer({
-          preset: "islands#invertedRedClusterIcons",
-          groupByCoordinates: false,
-          minClusterSize: 2,
-          gridSize: 64,
-        });
-        clusterer.add(placemarks);
-        map.geoObjects.add(clusterer);
-
-        const bounds = map.geoObjects.getBounds();
-        if (bounds) {
-          map.setBounds(bounds, { checkZoomRange: true, zoomMargin: 48 });
-        }
-      })();
-    });
-
-    return () => {
-      cancelled = true;
-      if (mapInstance) {
-        mapInstance.destroy();
-      }
-    };
-  }, [clubs, mapReady, mapContainerId]);
-
-  return (
-    <Script
-      src="https://api-maps.yandex.ru/2.1/?apikey=6ab843d8-34db-4314-8e54-315b72c25b89&lang=ru_RU"
-      strategy="afterInteractive"
-      onLoad={() => setMapReady(true)}
-    />
-  );
-}
 
 export default function ClubsListPage() {
-  const clubs = useMemo(() => getTempDataResponse({}).clubs as Club[], []);
+  const [clubs, setClubs] = useState<Club[]>([]);
+  
+    useEffect(() => {
+      async function loadData() {
+        const clubsData = await clubService.getAll();
+        setClubs(clubsData);
+      }
+  
+      void loadData();
+    }, []);
   const [nameQuery, setNameQuery] = useState("");
   const [cityQuery, setCityQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -360,10 +162,6 @@ export default function ClubsListPage() {
         </div>
       </div>
 
-      <section className="clubs-map-block clubs-map-block--full" aria-label="Карта клубов">
-        <ClubsYandexMap clubs={filteredClubs} />
-        <div id="clubs-map" className="clubs-map" />
-      </section>
     </main>
   );
 }
