@@ -12,25 +12,37 @@ export type Tournament = {
 
   title: string;
   description: string;
-
-  address: string;
   //bracketType: string;
 
-  latitude: number;
-  longitude: number;
+  startDate: string;
+  endDate: string;
 
-  createdAt: string;
-  updatedAt: string;
+  participantsCount: number;
+  status: string;
+};
+
+export type TournamentListItem = {
+  id: number;
+
+  club: Club;
+
+  title: string;
+  description: string;
+
+  startDate: string;
+  endDate: string;
+
+  participantsCount: number;
+  status: string;
 };
 
 export type CreateTournamentRequest = {
-  clubId: number;
   title: string;
   description: string;
-  managerIds?: number[];
-  address: string;
-  latitude?: number;
-  longitude?: number;
+  
+  managerId?: number;
+
+  clubId: number;
 };
 
 export type UpdateTournamentRequest = Partial<CreateTournamentRequest>;
