@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
+import PrimaryButton from "./PrimaryButton";
+import { useRouter } from "next/navigation";
 
 const navItems = [
   { href: "/", label: "Главная" },
@@ -48,6 +50,8 @@ export default function Header2() {
     };
   }, [menuOpen]);
 
+  const router = useRouter();
+
   return (
     <header className={`header${menuOpen ? " header--menu-open" : ""}`}>
       <button
@@ -65,7 +69,7 @@ export default function Header2() {
             <span className="header__brand-tag">турниры и рейтинг</span>
           </span>
         </Link>
-
+        
         <div
           className="header__mid"
           id="header-main-nav"
@@ -92,17 +96,11 @@ export default function Header2() {
 
           <div className="header__actions">
             {user ? (
-              <button type="button" className="header__btn header__btn--accent header__btn--wide" onClick={logout}>
-                Выйти
-              </button>
+              <PrimaryButton text="Выйти" onClick={logout} className="header__btn--wide" />
             ) : (
               <>
-                <Link href="/login" className="header__btn header__btn--ghost">
-                  Войти
-                </Link>
-                <Link href="/register" className="header__btn header__btn--accent">
-                  Регистрация
-                </Link>
+                <PrimaryButton text="Войти" onClick={() => router.push("/login")} className="header__btn--ghost" />
+                <PrimaryButton text="Регистрация" onClick={() => router.push("/register")} className="header__btn--accent" />
               </>
             )}
           </div>

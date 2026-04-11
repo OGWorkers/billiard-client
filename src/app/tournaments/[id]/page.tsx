@@ -110,16 +110,14 @@ export default function TournamentDetailsPage() {
 
     return [
       { label: "Клуб", value: club?.name ?? "—" },
-      { label: "Страна", value: club?.country ?? "—" },
-      { label: "Город", value: club?.city ?? "—" },
-      { label: "Адрес", value: club?.address ?? "—" },
-      { label: "Количество столов", value: club?.tablesCount ?? "—" },
+      { label: "Место проведения", value: `${club?.country}, ${club?.city}` ?? "—" },
+      { label: "Количество участников", value: tournament.participantsCount ?? "—" },
       {
-        label: "Менеджеры",
-        value:
-          tournament.managers?.map((m) => `${m.firstName} ${m.lastName}`.trim()).join(", ") || "Не указаны",
+        label: "Организатор",
+        value: tournament.club?.name ?? "—"
       },
-      { label: "Создан", value: formatDateTime(tournament.createdAt) },
+      { label: "Начало", value: formatDateTime(tournament.startDate) },
+      { label: "Статус", value: tournament.status ?? "—" },
     ];
   }, [tournament]);
 
@@ -181,78 +179,78 @@ export default function TournamentDetailsPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-      {backToList}
+        {backToList}
 
-      <header className="tournament-details__hero">
-        <h1 className="tournaments-title">{tournament.title}</h1>
-        <p className="tournament-details__muted tournament-details__lead">{tournament.description}</p>
-      </header>
+        <header className="tournament-details__hero">
+          <h1 className="tournaments-title">{tournament.title}</h1>
+          <p className="tournament-details__muted tournament-details__lead">{tournament.description}</p>
+        </header>
 
-      <div className="tournament-details__layout">
-        <nav className="tournament-details__nav" aria-label="Раздел турнира">
-          <PrimaryButton
-            text="Инфо"
-            className={[
-              "tournament-details__nav-btn",
-              activeTab === "info" ? "tournament-details__nav-btn--active" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            onClick={() => setActiveTab("info")}
-          />
-          <PrimaryButton
-            text="Сетка"
-            className={[
-              "tournament-details__nav-btn",
-              activeTab === "bracket" ? "tournament-details__nav-btn--active" : "",
-            ]
-              .filter(Boolean)
-              .join(" ")}
-            onClick={() => setActiveTab("bracket")}
-          />
-        </nav>
+        <div className="tournament-details__layout">
+          <nav className="tournament-details__nav" aria-label="Раздел турнира">
+            <PrimaryButton
+              text="Инфо"
+              className={[
+                "tournament-details__nav-btn",
+                activeTab === "info" ? "tournament-details__nav-btn--active" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => setActiveTab("info")}
+            />
+            <PrimaryButton
+              text="Сетка"
+              className={[
+                "tournament-details__nav-btn",
+                activeTab === "bracket" ? "tournament-details__nav-btn--active" : "",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => setActiveTab("bracket")}
+            />
+          </nav>
 
-        <div className="tournament-details__main">
-          {activeTab === "info" ? (
-            <section className="card tournament-details__panel" aria-labelledby="tournament-info-heading">
-              <h2 id="tournament-info-heading" className="tournament-details__panel-title">
-                Сведения
-              </h2>
-              <div className="tournament-details__grid">
-                {infoFields.map((field) => (
-                  <article key={field.label} className="tournament-details__item">
-                    <span className="tournament-details__item-label">{field.label}</span>
-                    <span className="tournament-details__item-value">{field.value}</span>
-                  </article>
-                ))}
-              </div>
-            </section>
-          ) : (
-            <section
-              className="card tournament-details__panel tournament-details__bracket"
-              aria-labelledby="tournament-bracket-heading"
-            >
-              <h2 id="tournament-bracket-heading" className="tournament-details__panel-title">
-                Турнирная сетка
-              </h2>
-              <p className="tournament-details__muted tournament-details__panel-intro">
-                Олимпийская сетка (single elimination): число колонок и матчей подстраивается под состав (до{" "}
-                {SINGLE_ELIMINATION_MAX_PARTICIPANTS} участников в сетке). Жеребьёвка стабильна для этого турнира; ввод
-                результатов и правка сетки — позже.
-              </p>
-              {bracketPlayers === undefined ? (
-                <p className="tournament-details__muted">Загружаем список игроков…</p>
-              ) : bracketPlayersError ? (
-                <p className="tournament-details__muted">{bracketPlayersError}</p>
-              ) : bracketModel === null ? (
-                <p className="tournament-details__muted">Нет игроков в базе — сетку построить нельзя.</p>
-              ) : (
-                <TournamentBracket bracket={bracketModel} users={bracketPlayers} />
-              )}
-            </section>
-          )}
+          <div className="tournament-details__main">
+            {activeTab === "info" ? (
+              <section className="card tournament-details__panel" aria-labelledby="tournament-info-heading">
+                <h2 id="tournament-info-heading" className="tournament-details__panel-title">
+                  Сведения
+                </h2>
+                <div className="tournament-details__grid">
+                  {infoFields.map((field) => (
+                    <article key={field.label} className="tournament-details__item">
+                      <span className="tournament-details__item-label">{field.label}</span>
+                      <span className="tournament-details__item-value">{field.value}</span>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            ) : (
+              <section
+                className="card tournament-details__panel tournament-details__bracket"
+                aria-labelledby="tournament-bracket-heading"
+              >
+                <h2 id="tournament-bracket-heading" className="tournament-details__panel-title">
+                  Турнирная сетка
+                </h2>
+                <p className="tournament-details__muted tournament-details__panel-intro">
+                  Олимпийская сетка (single elimination): число колонок и матчей подстраивается под состав (до{" "}
+                  {SINGLE_ELIMINATION_MAX_PARTICIPANTS} участников в сетке). Жеребьёвка стабильна для этого турнира; ввод
+                  результатов и правка сетки — позже.
+                </p>
+                {bracketPlayers === undefined ? (
+                  <p className="tournament-details__muted">Загружаем список игроков…</p>
+                ) : bracketPlayersError ? (
+                  <p className="tournament-details__muted">{bracketPlayersError}</p>
+                ) : bracketModel === null ? (
+                  <p className="tournament-details__muted">Нет игроков в базе — сетку построить нельзя.</p>
+                ) : (
+                  <TournamentBracket bracket={bracketModel} users={bracketPlayers} />
+                )}
+              </section>
+            )}
+          </div>
         </div>
-      </div>
       </div>
     </main>
   );

@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
 import "./clubs.css";
-import { Club } from "@/types/club";
+import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
+import CreateClubModal from "../tournaments/CreateClubModal";
+import PrimaryButton from "@/components/PrimaryButton";
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -73,6 +75,7 @@ function ClubsToolbar({
           placeholder="Город..."
         />
       </div>
+
       <div className="rating-toolbar__pages-col">
         <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
         <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} ariaLabel={paginationAriaLabel} />
@@ -84,6 +87,30 @@ function ClubsToolbar({
 
 export default function ClubsListPage() {
   const [clubs, setClubs] = useState<Club[]>([]);
+  const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
+  const [nameQuery, setNameQuery] = useState("");
+  const [cityQuery, setCityQuery] = useState("");
+  const [page, setPage] = useState(1);
+
+  async function handleCreateClub(payload: CreateClubRequest) {
+    const created = await clubService.create({
+      name: payload.name,
+      description: payload.description,
+      photoUrl: payload.photoUrl,
+
+      country: payload.country,
+      city: payload.city,
+      address: payload.address,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+
+      tablesCount: payload.tablesCount,
+      
+      contactPhone: payload.contactPhone,
+    });
+
+    setClubs((prev) => [...prev, created]);
+  }
 
   useEffect(() => {
     async function loadData() {
@@ -93,9 +120,6 @@ export default function ClubsListPage() {
 
     void loadData();
   }, []);
-  const [nameQuery, setNameQuery] = useState("");
-  const [cityQuery, setCityQuery] = useState("");
-  const [page, setPage] = useState(1);
 
   const filteredClubs = useMemo(() => {
     const nameNorm = nameQuery.trim().toLowerCase();
@@ -142,6 +166,14 @@ export default function ClubsListPage() {
           totalPages={totalPages}
           onPageChange={setPage}
           paginationAriaLabel="Страницы списка клубов сверху"
+        />
+        
+        <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
+
+        <CreateClubModal
+          isOpen={isCreateClubModalOpen}
+          onClose={() => setIsCreateClubModalOpen(false)}
+          onCreate={handleCreateClub}
         />
 
         <section className="clubs-grid">

@@ -4,12 +4,12 @@ import { useState } from "react";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/PrimaryButton";
 import Modal from "@/components/Modal";
-import type { Club } from "@/types/club";
+import type { CreateClubRequest } from "@/types/club";
 
 type CreateClubModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (payload: Club) => Promise<void> | void;
+  onCreate: (payload: CreateClubRequest) => Promise<void> | void;
 };
 
 export default function CreateClubModal({ isOpen, onClose, onCreate }: CreateClubModalProps) {
@@ -27,13 +27,16 @@ export default function CreateClubModal({ isOpen, onClose, onCreate }: CreateClu
   function resetForm() {
     setName("");
     setDescription("");
+
     setCountry("");
     setCity("");
     setAddress("");
     setLatitude("");
     setLongitude("");
+
     setTablesCount("");
     setContactPhone("");
+
     setPhotoUrl("");
   }
 
@@ -63,20 +66,19 @@ export default function CreateClubModal({ isOpen, onClose, onCreate }: CreateClu
     }
 
     await onCreate({
-      id: 0,
       name: name.trim(),
       description: description.trim(),
       photoUrl: photoUrl.trim(),
-      managers: [],
+
       country: country.trim(),
       city: city.trim(),
       address: address.trim(),
       latitude: latitudeValue,
       longitude: longitudeValue,
+
       tablesCount: Math.max(1, Math.floor(parsedTablesCount)),
+      
       contactPhone: contactPhone.trim() || null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
     });
 
     handleClose();
