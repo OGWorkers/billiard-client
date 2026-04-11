@@ -276,10 +276,72 @@
   flex-shrink: 0;
 }
 
-.header__btn--wide {
-  min-width: 8.5rem;
-  padding-inline: 1.5rem;
+.header__user-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.header__profile-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--header-link-pad-y) 12px;
+  border-radius: var(--radius-pill);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-text) 88%, transparent);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background var(--transition-base),
+    color var(--transition-base);
+}
+
+.header__profile-link:hover {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+}
+
+.header__profile-link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.header__profile-link--active {
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
+}
+
+.header__action-icon {
+  flex-shrink: 0;
+}
+
+.header__logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
   cursor: pointer;
+  transition:
+    background var(--transition-base),
+    border-color var(--transition-base);
+}
+
+.header__logout-btn:hover {
+  border-color: color-mix(in srgb, var(--color-gold) 50%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+}
+
+.header__logout-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 @media (max-width: 900px) {
@@ -288,16 +350,32 @@
     justify-content: space-between;
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .header__brand {
+    order: 1;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .header__menu-toggle {
     display: inline-flex;
-    justify-self: end;
+    order: 2;
+    flex-shrink: 0;
   }
 
+  /* Вся навигация — отдельной строкой под шапкой, а не между логотипом и бургером */
   .header__mid {
+    order: 3;
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
     flex-direction: column;
     align-items: stretch;
+    align-self: stretch;
     overflow: hidden;
     max-height: 0;
     transition:
@@ -352,6 +430,16 @@
     padding-top: var(--space-xs);
     border-top: 1px solid color-mix(in srgb, var(--color-gold) 14%, transparent);
     gap: var(--space-sm);
+  }
+
+  .header__user-row {
+    width: 100%;
+  }
+
+  .header__profile-link {
+    flex: 1;
+    justify-content: center;
+    min-height: 2.75rem;
   }
 
   .header__btn {

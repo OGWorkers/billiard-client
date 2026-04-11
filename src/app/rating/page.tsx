@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import PlayerCard from "./PlayerCard";
 import PlayerTable from "./PlayerTable";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
@@ -52,7 +51,6 @@ export default function RatingPage() {
   const [page, setPage] = useState(1);
   // const [totalPages, setTotalPages] = useState(1);
 
-  const [podiumOrder, setPodiumOrder] = useState<Array<{ player: User; rank: number }>>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -79,7 +77,6 @@ export default function RatingPage() {
 
         setPlayers(sorted);
         setPage(1);
-        setPodiumOrder(sorted.slice(0, 3).map((player, index) => ({ player, rank: index + 1, })));
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Ошибка загрузки");
@@ -134,12 +131,6 @@ export default function RatingPage() {
         <p className="page-subtitle">Текущая статистика игроков, динамика рейтинга и результаты матчей.</p>
         {isLoading && <p className="status-text">Загрузка рейтинга...</p>}
         {error && <p className="status-text status-text--error">{error}</p>}
-
-        <section className="rating-top3">
-          {podiumOrder.map(({ player, rank }) => (
-            <PlayerCard key={player.id} player={player} rank={rank} />
-          ))}
-        </section>
 
         <div className="rating-toolbar rating-toolbar--top">
           <div className="rating-toolbar__left">

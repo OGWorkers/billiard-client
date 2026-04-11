@@ -1,20 +1,24 @@
 .app-data-table-wrapper {
   overflow-x: auto;
+  overflow-y: visible;
   width: 100%;
+  scrollbar-gutter: stable;
 }
 
 .app-data-table {
   width: 100%;
-  min-width: var(--player-table-min-width);
+  min-width: 0;
+  table-layout: fixed;
   border-collapse: collapse;
-  font-size: .875rem;
+  font-size: 0.875rem;
 }
 
 .app-data-table th,
 .app-data-table td {
-  padding: var(--table-cell-pad-y) var(--table-cell-pad-x);
+  padding: var(--table-cell-pad-y) max(8px, calc(var(--table-cell-pad-x) - 2px));
   border-bottom: 1px solid var(--alpha-white-06);
   text-align: left;
+  vertical-align: middle;
 }
 
 .app-data-table th {
@@ -25,7 +29,7 @@
 
 .app-data-table__row--clickable {
   cursor: pointer;
-  transition: background var(--transition-base), transform var(--transition-base);
+  transition: background var(--transition-base);
 }
 
 .app-data-table__row--clickable:hover {

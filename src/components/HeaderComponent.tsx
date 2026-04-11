@@ -15,12 +15,31 @@ const navItems = [
   { href: "/tournaments", label: "Турниры" },
   // { href: "/coaches", label: "Тренера" },
   // { href: "/masters", label: "Мастера" },
-  { href: "/profile", label: "Кабинет" },
+  // { href: "/profile", label: "Кабинет" },
 ];
 
 function navLinkClass(pathname: string, href: string) {
   const active = href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
   return `header__nav-link${active ? " header__nav-link--active" : ""}`;
+}
+
+function IconProfile() {
+  return (
+    <svg className="header__action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </svg>
+  );
+}
+
+function IconLogout() {
+  return (
+    <svg className="header__action-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </svg>
+  );
 }
 
 export default function Header2() {
@@ -96,7 +115,26 @@ export default function Header2() {
 
           <div className="header__actions">
             {user ? (
-              <PrimaryButton text="Выйти" onClick={logout} className="header__btn--wide" />
+              <div className="header__user-row">
+                <Link
+                  href="/profile"
+                  className={`header__profile-link${pathname === "/profile" ? " header__profile-link--active" : ""}`}
+                >
+                  <IconProfile />
+                  Профиль
+                </Link>
+                <button
+                  type="button"
+                  className="header__logout-btn"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    logout();
+                  }}
+                  aria-label="Выйти"
+                >
+                  <IconLogout />
+                </button>
+              </div>
             ) : (
               <>
                 <PrimaryButton text="Войти" onClick={() => router.push("/login")} className="header__btn--ghost" />

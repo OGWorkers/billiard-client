@@ -8,7 +8,7 @@ import Pagination from "@/components/Pagination";
 import "./clubs.css";
 import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
-import CreateClubModal from "../tournaments/CreateClubModal";
+import CreateClubModal from "@/components/CreateClubModal";
 import PrimaryButton from "@/components/PrimaryButton";
 
 export const CLUB_LIST_PATH = "/club";
@@ -153,9 +153,18 @@ export default function ClubsListPage() {
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <h1 className="page-title">Клубы</h1>
-        <p className="page-subtitle">
-          На одной странице отображается не более {pageSize} клубов; остальные — на следующих страницах.
-        </p>
+        
+        <section className="clubs-create-cta" aria-labelledby="clubs-create-heading">
+          <div className="clubs-create-cta__copy">
+            <h2 id="clubs-create-heading" className="clubs-create-cta__title">
+              Создайте клуб — заявите о себе
+            </h2>
+            <p className="clubs-create-cta__lead">
+              Добавьте страницу с адресом и столами: игроки рядом узнают о вас и смогут связаться.
+            </p>
+          </div>
+          <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
+        </section>
 
         <ClubsToolbar
           nameQuery={nameQuery}
@@ -167,9 +176,8 @@ export default function ClubsListPage() {
           onPageChange={setPage}
           paginationAriaLabel="Страницы списка клубов сверху"
         />
-        
-        <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
 
+     
         <CreateClubModal
           isOpen={isCreateClubModalOpen}
           onClose={() => setIsCreateClubModalOpen(false)}
