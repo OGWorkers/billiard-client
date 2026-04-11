@@ -4,9 +4,9 @@ import "@/styles/Header.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
 import PrimaryButton from "./PrimaryButton";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/store/authStore";
 
 const navItems = [
   { href: "/", label: "Главная" },
@@ -44,8 +44,12 @@ function IconLogout() {
 
 export default function Header2() {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+
+  const user = useAuth((s) => s.user);
+  const logout = useAuth((s) => s.logout);
+  
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setMenuOpen(false);
@@ -68,8 +72,6 @@ export default function Header2() {
       window.removeEventListener("keydown", onKey);
     };
   }, [menuOpen]);
-
-  const router = useRouter();
 
   return (
     <header className={`header${menuOpen ? " header--menu-open" : ""}`}>

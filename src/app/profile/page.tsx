@@ -8,12 +8,12 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/context/AuthContext";
 import ProfileBody from "./ProfileBody";
+import { useAuth } from "@/store/authStore";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {

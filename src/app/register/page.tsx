@@ -7,6 +7,7 @@ import PrimaryButton from "@/components/PrimaryButton";
 import { userService } from "@/services/userService";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
+import { authService } from "@/services/authService";
 
 export default function RegisterPage() {
   const [form, setForm] = useState<RegisterRequest>({
@@ -33,8 +34,7 @@ export default function RegisterPage() {
   const handleRegister = async () => {
     try {
       setError(null);
-      const user = await userService.register(form);
-      console.log("Успешная регистрация:", user);
+      await authService.register(form);
     } catch (e: any) {
       setError(e.message);
     }

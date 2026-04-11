@@ -5,29 +5,30 @@ import { useState } from "react";
 import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/PrimaryButton";
-import { useAuth } from "@/context/AuthContext";
 import { useRouter } from "next/navigation";
-import { userService } from "@/services/userService";
 import "./login.css";
+import { useAuth } from "@/store/authStore";
+import { tokenService } from "@/lib/tokenService";
 
 // TODO: Улучшить, т.к. это реализация для тестов
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
-
     const [error, setError] = useState("");
 
-    const { setUser } = useAuth();
     const router = useRouter();
+
+    const login = useAuth((s) => s.login);
+    const user = useAuth((s) => s.user);
 
     const handleLogin = async () => {
         try {
             setError("");
 
-            const user = await userService.login({ email, password, });
+            console.log("QQQ | " + tokenService.get());
+            await login(email, password);
 
-            setUser(user);
-
+            console.log("QQQ | " + tokenService.get());
             router.push("/profile");
         } catch (e: any) {
             setError(e.message);

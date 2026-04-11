@@ -1,23 +1,3 @@
-export type LoginRequest = {
-    email: string;
-    password: string;
-};
-
-export type RegisterRequest = {
-    firstName: string;
-    lastName: string;
-    middleName?: string;
-
-    birthDate?: string;
-
-    email: string;
-    phone: string;
-
-    gender: string;
-    city: string;
-
-    password: string;
-};
 
 export type User = {
     id: number;
@@ -37,4 +17,31 @@ export type User = {
     birthDate: string;
     createdAt: string;
     updatedAt: string;
+};
+
+export type RegisterRequest = {
+    firstName: string;
+    lastName: string;
+    middleName?: string;
+
+    birthDate?: string;
+
+    email: string;
+    phone: string;
+
+    gender: string;
+    city: string;
+
+    password: string;
+};
+
+export type LoginRequest = {
+    email: string;
+    password: string;
+};
+
+export type LoginResponse = {
+  accessToken: string;
+  refreshToken: string;
+  user: User;
 };
