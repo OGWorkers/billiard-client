@@ -15,6 +15,25 @@
   --color-black: #000000;
   --color-success: #4dc57f;
   --color-danger: #df6f74;
+  /* глубокий зелёный для градиентов кнопок и «глубины» */
+  --color-accent-deep: #0a301f;
+  /* декоративные поверхности / бейджи */
+  --color-decorative-emerald: #1a3d2e;
+  --color-text-shimmer-mid: #f2e6b8;
+  --color-surface-mist: #e8ebe9;
+  --color-surface-moss: #2a3d35;
+  --color-trophy-light: #f4e9c8;
+  --color-trophy-mid: #8a7348;
+  --color-trophy-dark: #1a1510;
+  --color-brand-patch-start: #2a4a3c;
+  --color-brand-patch-mid: #0f241c;
+  --color-brand-shine-mid: #c8d4cf;
+  --color-brand-shine-dark: #1a2e26;
+  --color-status-live: #25bd6f;
+  --color-status-live-text: #7df2b0;
+  --color-neutral-500: #71717a;
+  --color-neutral-300: #d4d4d8;
+  --color-amber-soft: #ffd38a;
 
   --alpha-header-bg: rgba(7, 20, 15, 0.88);
   --alpha-gold-16: rgba(214, 180, 111, 0.16);
@@ -23,10 +42,30 @@
   --alpha-gold-24: rgba(214, 180, 111, 0.24);
   --alpha-gold-35: rgba(214, 180, 111, 0.35);
   --alpha-gold-40: rgba(214, 180, 111, 0.4);
+  --alpha-accent-08: rgba(31, 141, 100, 0.08);
   --alpha-accent-14: rgba(31, 141, 100, 0.14);
   --alpha-accent-15: rgba(44, 166, 120, 0.15);
   --alpha-accent-16: rgba(31, 141, 100, 0.16);
+  --alpha-accent-28: rgba(31, 141, 100, 0.28);
+  --alpha-accent-38: rgba(31, 141, 100, 0.38);
+  --alpha-accent-42: rgba(31, 141, 100, 0.42);
+  --alpha-accent-45: rgba(31, 141, 100, 0.45);
+  --alpha-gold-06: rgba(214, 180, 111, 0.06);
+  --alpha-gold-28: rgba(214, 180, 111, 0.28);
   --alpha-white-06: rgba(255, 255, 255, 0.06);
+
+  --alpha-black-15: rgba(0, 0, 0, 0.15);
+  --alpha-black-20: rgba(0, 0, 0, 0.2);
+  --alpha-black-22: rgba(0, 0, 0, 0.22);
+  --alpha-black-28: rgba(0, 0, 0, 0.28);
+  --alpha-black-34: rgba(0, 0, 0, 0.34);
+  --alpha-black-35: rgba(0, 0, 0, 0.35);
+  --alpha-black-38: rgba(0, 0, 0, 0.38);
+  --alpha-black-40: rgba(0, 0, 0, 0.4);
+  --alpha-black-44: rgba(0, 0, 0, 0.44);
+  --alpha-black-45: rgba(0, 0, 0, 0.45);
+  --alpha-black-48: rgba(0, 0, 0, 0.48);
+  --alpha-black-55: rgba(0, 0, 0, 0.55);
 
   --font-main: "Segoe UI", "Helvetica Neue", sans-serif;
   --font-title: "Georgia", "Times New Roman", serif;
@@ -87,24 +126,43 @@
   --move-card-hover: -6px;
   --move-player-hover: -5px;
 
-  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.28);
-  --shadow-card: 0 14px 36px rgba(0, 0, 0, 0.34);
-  --shadow-card-hover: 0 18px 36px rgba(0, 0, 0, 0.44);
-  --focus-ring: 0 0 0 4px rgba(44, 166, 120, 0.15);
+  --focus-ring: 0 0 0 4px var(--alpha-accent-15);
+
+  --shadow-soft: 0 8px 24px var(--alpha-black-28);
+  --shadow-card: 0 14px 36px var(--alpha-black-34);
+  --shadow-card-hover: 0 18px 36px var(--alpha-black-44);
+  --shadow-aside-card: 0 12px 32px var(--alpha-black-35);
+  --shadow-input-focus-extra: 0 8px 28px var(--alpha-black-22);
+  --shadow-home-orb-b: 0 16px 32px var(--alpha-black-40);
+  --shadow-home-orb-c: 0 12px 28px var(--alpha-black-38);
+  --shadow-home-feature-icon: 0 8px 20px var(--alpha-black-22);
+  --shadow-home-orb-a:
+    0 0 0 1px var(--alpha-black-40) inset,
+    0 24px 48px var(--alpha-black-45);
+  --shadow-header-brand-mark:
+    0 0 0 1px var(--alpha-black-35) inset,
+    0 8px 20px var(--alpha-black-35);
+  --shadow-primary-cta:
+    0 0 0 1px var(--alpha-black-20) inset,
+    0 10px 28px var(--alpha-accent-28);
+  --shadow-primary-cta-hover:
+    0 0 0 1px var(--alpha-black-15) inset,
+    0 14px 36px var(--alpha-accent-38);
+  --shadow-primary-cta-focus: var(--focus-ring), 0 10px 28px var(--alpha-accent-28);
   --transition-base: 0.3s ease;
   --blur-header: blur(10px);
 
-  --scrollbar-track: #0b1c16;
-  --scrollbar-thumb: #1f8d64;
-  --scrollbar-thumb-hover: #2ca678;
+  --scrollbar-track: var(--color-surface-deep);
+  --scrollbar-thumb: var(--color-accent);
+  --scrollbar-thumb-hover: var(--color-accent-soft);
 }
 
 body {
   background-color: var(--color-bg);
   background-image:
-    radial-gradient(ellipse 120% 60% at 50% 0%, rgba(31, 141, 100, 0.14), transparent 55%),
-    radial-gradient(ellipse 70% 45% at 100% 30%, rgba(214, 180, 111, 0.06), transparent 50%),
-    radial-gradient(ellipse 60% 40% at 0% 80%, rgba(31, 141, 100, 0.08), transparent 45%);
+    radial-gradient(ellipse 120% 60% at 50% 0%, var(--alpha-accent-14), transparent 55%),
+    radial-gradient(ellipse 70% 45% at 100% 30%, var(--alpha-gold-06), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 0% 80%, var(--alpha-accent-08), transparent 45%);
   background-attachment: fixed;
   color: var(--color-text);
   font-family: var(--font-geist-sans, var(--font-main));

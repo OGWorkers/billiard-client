@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background: rgba(0, 0, 0, 0.55);
+  background: var(--alpha-black-55);
 }
 
 .app-modal {

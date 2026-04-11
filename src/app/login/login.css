@@ -124,9 +124,7 @@
 .auth-card .app-input__field.auth-input__field:focus-visible {
   outline: none;
   border-color: var(--color-accent-soft);
-  box-shadow:
-    var(--focus-ring),
-    0 8px 28px rgba(0, 0, 0, 0.22);
+  box-shadow: var(--focus-ring), var(--shadow-input-focus-extra);
 }
 
 .auth-card .app-input__field.auth-input__field:disabled {
