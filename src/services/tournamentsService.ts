@@ -54,21 +54,16 @@ class TournamentService {
 
     return res.json();
   }
-  
-  async registerUser(data: TournamentRegisterRequest): Promise<void> {
-    const res = await fetch(`${API_URL}/${data.tournamentId}/register`, {
+
+  async registerUser(tournamentId: number): Promise<void> {
+    const res = await fetch(`${API_URL}/${tournamentId}/register`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
     });
 
     if (!res.ok) {
       const err = await res.json();
-      throw new Error(err.error || "Не удалось зарегистрироваться на турнир");
+      throw new Error(err.error || "Не удалось зарегистрироваться");
     }
-    return res.json();
   }
 }
 
