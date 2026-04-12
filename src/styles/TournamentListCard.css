@@ -1,4 +1,3 @@
-/* Карточка турнира: «жидкое стекло», отдельный файл стилей */
 
 .tournament-glass-list {
   width: 100%;
@@ -64,7 +63,6 @@
   --tglass-status-text: color-mix(in srgb, var(--color-neutral-300) 75%, var(--color-neutral-500) 25%);
 }
 
-/* Основная кликабельная зона → страница турнира */
 .tournament-glass-card__main {
   position: relative;
   z-index: 1;
@@ -91,7 +89,6 @@
   border-radius: var(--radius-sm);
 }
 
-/* Сетка — отдельная ссылка */
 .tournament-glass-card__bracket {
   position: relative;
   z-index: 1;
@@ -135,7 +132,6 @@
   height: 18px;
 }
 
-/* Колонка: статус + дата */
 .tournament-glass-card__status-block {
   display: flex;
   flex-direction: column;
@@ -176,7 +172,6 @@
   line-height: 1.25;
 }
 
-/* Заголовок и описание */
 .tournament-glass-card__lead {
   min-width: 0;
   display: flex;
@@ -208,7 +203,6 @@
   overflow: hidden;
 }
 
-/* Место: страна и город столбиком */
 .tournament-glass-card__place {
   display: flex;
   flex-direction: column;
@@ -226,7 +220,6 @@
   text-overflow: ellipsis;
 }
 
-/* Организатор */
 .tournament-glass-card__org {
   display: flex;
   flex-direction: column;

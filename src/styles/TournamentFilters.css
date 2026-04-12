@@ -1,4 +1,3 @@
-/* Панель фильтров турниров + сетка со списком карточек */
 
 .tournaments-board {
   display: grid;
@@ -30,14 +29,6 @@
 .tournaments-board__empty strong {
   color: var(--color-text);
   font-weight: 700;
-}
-
-/* ——— Фильтры (жидкое стекло, только переменные темы) ——— */
-
-.tournament-filters {
-  position: sticky;
-  top: calc(var(--header-height, 76px) + var(--space-sm));
-  align-self: start;
 }
 
 .tournament-filters__surface {
