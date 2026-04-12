@@ -17,7 +17,8 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
 
-import type { TournamentPlayer, TournamentTab } from "@/types/tournament";
+import type { TournamentPlayer } from "@/types/tournament";
+import EditTournamentModal from "@/components/modal/EditTournamentModal";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -27,12 +28,15 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   },
 ];
 
-export default function TournamentDetailsPage() {
-  const params = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
+export type TournamentTab = "info" | "bracket";
 
+export default function TournamentDetailsPage() {
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
 
+
+  const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const parsedId = useMemo(() => {
     const n = Number(params?.id);
     return Number.isInteger(n) && n > 0 ? n : null;
@@ -140,7 +144,7 @@ export default function TournamentDetailsPage() {
               </p>
             </div>
             <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
-            <PrimaryButton text="Редактировать" />
+            <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)}/>
           </div>
         </div>
 
@@ -228,6 +232,17 @@ export default function TournamentDetailsPage() {
           )}
         </div>
       </div>
+      <EditTournamentModal
+        isOpen={isEditModalOpen}
+        onClose={() => setIsEditModalOpen(false)}
+        onEdit={() => {}}
+        initialData={{
+            title: tournament.title,
+            description: tournament.description,
+            startDate: tournament.startDate,
+            club: tournament.club,
+        }}
+      />
     </main>
   );
 }

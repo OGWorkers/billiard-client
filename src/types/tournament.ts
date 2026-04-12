@@ -51,8 +51,15 @@ export type CreateTournamentRequest = {
   clubId: number;
 };
 
+export type EditTournamentRequest = {
+  title: string;
+  description: string;
+  
+  clubId: number;
+
+  startDate: string;
+}
+
 export type TournamentRegisterRequest = {
   tournamentId: number;
 };
-
-export type TournamentTab = "info" | "bracket";
