@@ -272,10 +272,6 @@
     grid-template-columns: 1fr;
     gap: var(--space-md);
   }
-
-  .clubs-hero__aside {
-    order: -1;
-  }
 }
 
 .status-text {
@@ -578,12 +574,15 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  transition: box-shadow var(--transition-base);
 }
 
 .club-card:hover {
-  transform: translateY(var(--move-card-hover));
   box-shadow: var(--shadow-card-hover);
+}
+
+.club-card:hover .club-card__image {
+  transform: scale(1.045);
 }
 
 .club-card__link {
@@ -603,6 +602,9 @@
   height: var(--club-image-height);
   object-fit: cover;
   display: block;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform var(--transition-base);
 }
 
 .club-card__content {

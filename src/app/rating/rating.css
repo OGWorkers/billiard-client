@@ -272,10 +272,6 @@
     grid-template-columns: 1fr;
     gap: var(--space-md);
   }
-
-  .rating-hero__aside {
-    order: -1;
-  }
 }
 
 .status-text {
