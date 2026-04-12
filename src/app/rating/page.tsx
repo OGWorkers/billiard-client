@@ -73,10 +73,7 @@ export default function RatingPage() {
 
         if (cancelled) return;
 
-        // сортировка по rating (убывание)
-        const sorted = [...data].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
-
-        setPlayers(sorted);
+        setPlayers(data);
         setPage(1);
       } catch (err) {
         if (!cancelled) {
@@ -128,24 +125,24 @@ export default function RatingPage() {
     <>
       <main className="page-shell">
         <div className="page-shell__wrap max-w w-full">
-        <section className="tournaments">
-          <div className="tournaments-header">
-            <h1 className="tournaments-title">Рейтинг</h1>
-          </div>
+          <section className="tournaments">
+            <div className="tournaments-header">
+              <h1 className="tournaments-title">Рейтинг</h1>
+            </div>
 
-        {isLoading && <p className="status-text">Загрузка рейтинга...</p>}
-        {error && <p className="status-text status-text--error">{error}</p>}
+            {isLoading && <p className="status-text">Загрузка рейтинга...</p>}
+            {error && <p className="status-text status-text--error">{error}</p>}
 
-        <div className="rating-toolbar rating-toolbar--top">
-          <div className="rating-toolbar__left">
-            <Input
-              variant="theme-search"
-              value={query}
-              onChange={setQuery}
-              label="Поиск игрока по ФИО"
-              placeholder="Введите ФИО..."
-            />
-            {/* <SelectDropdown
+            <div className="rating-toolbar rating-toolbar--top">
+              <div className="rating-toolbar__left">
+                <Input
+                  variant="theme-search"
+                  value={query}
+                  onChange={setQuery}
+                  label="Поиск игрока по ФИО"
+                  placeholder="Введите ФИО..."
+                />
+                {/* <SelectDropdown
               label="Категория"
               value={gender}
               options={genderOptions}
@@ -160,23 +157,23 @@ export default function RatingPage() {
               onChange={(nextValue) => setDiscipline(nextValue as Discipline)}
               ariaLabel="Фильтр дисциплины"
             /> */}
-          </div>
-          <div className="rating-toolbar__pages-col">
-            <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга сверху" />
-          </div>
-        </div>
+              </div>
+              <div className="rating-toolbar__pages-col">
+                <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
+                <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга сверху" />
+              </div>
+            </div>
 
-        <PlayerTable players={pagedPlayers} offset={(page - 1) * pageSize} />
+            <PlayerTable players={pagedPlayers} offset={(page - 1) * pageSize} />
 
-        <div className="rating-toolbar rating-toolbar--bottom">
-          <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
-          <div className="rating-toolbar__pages-col">
-            <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-            <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга снизу" />
-          </div>
-        </div>
-        </section>
+            <div className="rating-toolbar rating-toolbar--bottom">
+              <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
+              <div className="rating-toolbar__pages-col">
+                <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
+                <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы рейтинга снизу" />
+              </div>
+            </div>
+          </section>
         </div>
       </main>
     </>
