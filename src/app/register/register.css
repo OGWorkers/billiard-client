@@ -111,42 +111,16 @@
 
 .register-page .auth-card .app-input.auth-input {
   width: 100%;
-  gap: var(--space-xs);
+  gap: 6px;
 }
 
 .register-page .auth-card .app-input__field.auth-input__field {
   width: 100%;
-  min-height: var(--toolbar-control-height);
   border-radius: var(--radius-md);
-  border: 1px solid var(--alpha-gold-24);
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  color: var(--color-text);
-  padding: var(--input-pad-y) var(--input-pad-x);
-  font-size: 1rem;
-  transition:
-    border-color var(--transition-base),
-    box-shadow var(--transition-base),
-    background var(--transition-base);
-}
-
-.register-page .auth-card .app-input__field.auth-input__field::placeholder {
-  color: var(--color-text-muted);
-}
-
-.register-page .auth-card .app-input__field.auth-input__field:hover:not(:disabled) {
-  border-color: var(--alpha-gold-28);
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-}
-
-.register-page .auth-card .app-input__field.auth-input__field:focus-visible {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-  box-shadow: var(--focus-ring-input), var(--shadow-input-focus-extra);
 }
 
 .register-page .auth-card .app-input__field.auth-input__field:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .register-page .auth-alert {

@@ -1,12 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import BackLink from "@/components/BackLink";
 import { useParams } from "next/navigation";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
-import type { ClubManagerResponse, User } from "@/types/user";
+import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
@@ -25,7 +26,11 @@ function formatClubManagerName(clubManager: ClubManagerResponse): string {
 function ClubDetailView({ club }: { club: Club }) {
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const manager = club.managers?.[0];
-  const coverSrc = club.photoUrl?.trim() !== "" ? club.photoUrl : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+  const rawPhoto = club.photoUrl?.trim() ?? "";
+  const coverSrc =
+    rawPhoto !== ""
+      ? rawPhoto
+      : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
 
   useEffect(() => {
     async function loadData() {
@@ -43,14 +48,15 @@ function ClubDetailView({ club }: { club: Club }) {
       <div className="club-page__top">
         <section className="club-page__hero" aria-labelledby="club-page-title">
           <figure className="club-page__cover">
-            <Image
+            <img
               className="club-page__cover-img"
               src={coverSrc}
               alt={club.name}
               width={640}
               height={420}
               sizes="(max-width: 720px) 100vw, 380px"
-              priority
+              decoding="async"
+              fetchPriority="high"
             />
           </figure>
           <div className="club-page__facts">
@@ -81,29 +87,47 @@ function ClubDetailView({ club }: { club: Club }) {
           </div>
         </section>
 
-        <section className="club-page__manager-block" aria-labelledby="club-manager-heading">
-          <div className="club-page__manager-photo">
-            <Image
-              className="club-page__manager-img"
-              src={
-                manager
-                  ? `https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`
-                  : `https://picsum.photos/seed/avatar-${club.id + 1}/200/200`
-              }
-              alt={manager ? formatClubManagerName(manager) : club.name}
-              width={176}
-              height={176}
-            />
-          </div>
-          <div className="club-page__manager-text">
-            <p id="club-manager-heading" className="club-page__manager-label">
-              Руководитель клуба
-            </p>
-            <p className="club-page__manager-name">
-              {manager ? formatClubManagerName(manager) : "Не указан"}
-            </p>
-          </div>
-        </section>
+        {manager ? (
+          <Link
+            href={`/profile/${manager.id}?club=${club.id}`}
+            className="club-page__manager-block club-page__manager-block--profile"
+            aria-labelledby="club-manager-heading"
+          >
+            <div className="club-page__manager-photo">
+              <Image
+                className="club-page__manager-img"
+                src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
+                alt={formatClubManagerName(manager)}
+                width={176}
+                height={176}
+              />
+            </div>
+            <div className="club-page__manager-text">
+              <p id="club-manager-heading" className="club-page__manager-label">
+                Руководитель клуба
+              </p>
+              <p className="club-page__manager-name">{formatClubManagerName(manager)}</p>
+            </div>
+          </Link>
+        ) : (
+          <section className="club-page__manager-block" aria-labelledby="club-manager-heading">
+            <div className="club-page__manager-photo">
+              <Image
+                className="club-page__manager-img"
+                src={`https://picsum.photos/seed/avatar-${club.id + 1}/200/200`}
+                alt={club.name}
+                width={176}
+                height={176}
+              />
+            </div>
+            <div className="club-page__manager-text">
+              <p id="club-manager-heading" className="club-page__manager-label">
+                Руководитель клуба
+              </p>
+              <p className="club-page__manager-name">Не указан</p>
+            </div>
+          </section>
+        )}
       </div>
 
       <section className="club-page__tournaments" aria-labelledby="club-tournaments-heading">

@@ -129,7 +129,7 @@
 
   /* кольца фокуса: тоньше (2px), тени — color-mix 75% */
   --focus-ring: 0 0 0 2px color-mix(in srgb, var(--alpha-accent-15) 75%, transparent);
-  --focus-ring-input: 0 0 0 2px color-mix(in srgb, var(--color-gold) 12%, transparent);
+  --focus-ring-input: 0 0 0 2px color-mix(in srgb, var(--color-gold) 24%, transparent);
 
   --shadow-soft: 0 8px 24px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   --shadow-card: 0 14px 36px color-mix(in srgb, var(--alpha-black-34) 75%, transparent);

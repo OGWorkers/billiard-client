@@ -107,6 +107,10 @@
   gap: var(--space-lg);
 }
 
+.club-page > .back-link {
+  margin-bottom: 0;
+}
+
 .club-page__top {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
@@ -212,6 +216,23 @@
   border-radius: var(--radius-md);
   box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-xl) var(--space-lg);
+}
+
+/* Как клик по строке в рейтинге: тот же путь /profile/[id] */
+.club-page__manager-block--profile {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background var(--transition-base);
+}
+
+.club-page__manager-block--profile:hover {
+  background: color-mix(in srgb, var(--color-surface-soft) 80%, transparent);
+}
+
+.club-page__manager-block--profile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .club-page__manager-photo {

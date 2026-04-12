@@ -1,53 +1,110 @@
+/* Как у полей поиска в фильтрах турниров (TournamentFilters.css) */
 .app-input {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xs);
+  gap: 6px;
 }
 
 .app-input__label {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.app-input__field {
-  width: 100%;
-  min-height: var(--toolbar-control-height);
-  border: 1px solid var(--alpha-gold-22);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  padding: var(--input-pad-y) var(--input-pad-x);
-  transition: border-color var(--transition-base), box-shadow var(--transition-base);
-}
-
-.app-input__field::placeholder {
-  color: var(--color-text-muted);
-}
-
-.app-input__field:hover:not(:disabled) {
-  border-color: var(--alpha-gold-28);
-}
-
-.app-input__field:focus,
-.app-input__field:focus-visible {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-  box-shadow: var(--focus-ring-input);
-}
-
-/* Вариант поиска в тулбаре (клубы, рейтинг) — те же токены, что у фильтров турниров */
-.app-input.app-input--theme-search {
-  gap: 6px;
-  min-width: 0;
-  max-width: var(--rating-search-field-width);
-}
-
-.app-input--theme-search .app-input__label {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: color-mix(in srgb, var(--color-text-muted) 95%, transparent);
+}
+
+.app-input__label-star {
+  color: var(--color-danger);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.app-input__field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--alpha-gold-22);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  box-shadow: inset 0 1px 0 var(--alpha-white-06);
+  outline: none;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+/* min-height: 0 только у однострочных полей — иначе textarea в flex/grid схлопывается */
+.app-input__field:not(textarea) {
+  min-height: 0;
+}
+
+textarea.app-input__field {
+  min-height: 120px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.45;
+}
+
+.app-input__field::placeholder {
+  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
+  font-weight: 500;
+}
+
+.app-input__field:focus {
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  box-shadow:
+    inset 0 1px 0 var(--alpha-white-06),
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent);
+}
+
+.app-input__field:focus-visible {
+  outline: none;
+  box-shadow:
+    var(--focus-ring-input),
+    inset 0 1px 0 var(--alpha-white-06);
+}
+
+.app-input__field:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ошибка валидации: красное подчёркивание */
+.app-input__field.app-input__field--invalid {
+  border: 1px solid var(--alpha-gold-22);
+  border-bottom: 2px solid color-mix(in srgb, var(--color-danger) 88%, transparent);
+  padding-bottom: 10px;
+}
+
+.app-input__field.app-input__field--invalid:focus {
+  border-bottom-color: color-mix(in srgb, var(--color-danger) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--alpha-white-06),
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent);
+}
+
+.app-input__field.app-input__field--invalid:focus-visible {
+  border-bottom-color: color-mix(in srgb, var(--color-danger) 88%, transparent);
+  box-shadow:
+    var(--focus-ring-input),
+    inset 0 1px 0 var(--alpha-white-06);
+}
+
+.app-input__field[type="date"],
+.app-input__field[type="datetime-local"] {
+  padding-left: 12px;
+  min-height: 42px;
+  color-scheme: dark;
+  color: var(--color-text-muted);
+}
+
+/* Тулбар клубов / рейтинга: ограничение ширины + иконка слева */
+.app-input.app-input--theme-search {
+  min-width: 0;
+  max-width: var(--rating-search-field-width);
 }
 
 .app-input--theme-search .app-input__control {
@@ -67,43 +124,5 @@
 }
 
 .app-input--theme-search .app-input__field {
-  min-height: 0;
   padding: 11px 12px 11px 40px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  background: var(--color-toolbar-search-bg);
-  box-shadow: inset 0 1px 0 var(--alpha-white-06);
-  outline: none;
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease;
-}
-
-.app-input--theme-search .app-input__field::placeholder {
-  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
-  font-weight: 500;
-}
-
-.app-input--theme-search .app-input__field:hover {
-  border-color: var(--alpha-gold-28);
-}
-
-.app-input--theme-search .app-input__field:focus {
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-  box-shadow:
-    inset 0 1px 0 var(--alpha-white-06),
-    0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent);
-}
-
-.app-input--theme-search .app-input__field:focus-visible {
-  outline: none;
-  box-shadow:
-    var(--focus-ring-input),
-    inset 0 1px 0 var(--alpha-white-06);
-}
-
-
-.app-input--theme-search .app-input__field:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }

@@ -292,10 +292,6 @@
   font-weight: 500;
 }
 
-.tournament-filters__input:hover {
-  border-color: var(--alpha-gold-28);
-}
-
 .tournament-filters__input:focus {
   border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
   box-shadow:

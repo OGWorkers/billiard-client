@@ -6,8 +6,12 @@ export type InputLeadingIcon = "search" | "location";
 
 type InputBase = {
   label?: string;
+  /** Показать красную звёздочку (обязательное поле) */
+  required?: boolean;
+  /** Красное подчёркивание (ошибка валидации) */
+  invalid?: boolean;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number" | "date" | "datetime-local";
+  type?: "text" | "email" | "password" | "number" | "date" | "datetime-local" | "tel";
   value?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;
@@ -56,6 +60,8 @@ export default function Input(props: InputProps) {
   if (variant === "theme-search") {
     const {
       label,
+      required,
+      invalid,
       placeholder,
       value,
       onChange,
@@ -73,12 +79,23 @@ export default function Input(props: InputProps) {
 
     return (
       <label className={`app-input app-input--theme-search ${className ?? ""}`.trim()} htmlFor={fieldId}>
-        {label ? <span className="app-input__label">{label}</span> : null}
+        {label ? (
+          <span className="app-input__label">
+            {label}
+            {required ? (
+              <span className="app-input__label-star" aria-hidden="true">
+                {" *"}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
         <span className="app-input__control">
           {leadingIcon === "location" ? <IconLocation /> : <IconSearch />}
           <input
             id={fieldId}
-            className={`app-input__field ${fieldClassName ?? ""}`.trim()}
+            className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
+              .filter(Boolean)
+              .join(" ")}
             type="text"
             inputMode="search"
             placeholder={placeholder}
@@ -94,6 +111,8 @@ export default function Input(props: InputProps) {
 
   const {
     label,
+    required,
+    invalid,
     placeholder,
     type = "text",
     value,
@@ -105,9 +124,20 @@ export default function Input(props: InputProps) {
 
   return (
     <label className={`app-input ${className ?? ""}`.trim()}>
-      {label ? <span className="app-input__label">{label}</span> : null}
+      {label ? (
+        <span className="app-input__label">
+          {label}
+          {required ? (
+            <span className="app-input__label-star" aria-hidden="true">
+              {" *"}
+            </span>
+          ) : null}
+        </span>
+      ) : null}
       <input
-        className={`app-input__field ${fieldClassName ?? ""}`.trim()}
+        className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
+          .filter(Boolean)
+          .join(" ")}
         type={type}
         placeholder={placeholder}
         value={value ?? ""}
