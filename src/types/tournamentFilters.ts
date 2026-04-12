@@ -17,3 +17,14 @@ export function defaultTournamentFilterState(): TournamentFilterState {
     dateTo: "",
   };
 }
+
+export function isDefaultTournamentFilterState(v: TournamentFilterState): boolean {
+  const d = defaultTournamentFilterState();
+  return (
+    v.status === d.status &&
+    v.titleQuery === d.titleQuery &&
+    v.organizerQuery === d.organizerQuery &&
+    v.dateFrom === d.dateFrom &&
+    v.dateTo === d.dateTo
+  );
+}

@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import "@/styles/TournamentFilters.css";
-import type { TournamentFilterState, TournamentStatusFilter } from "@/types/tournamentFilters";
+import {
+  defaultTournamentFilterState,
+  isDefaultTournamentFilterState,
+  type TournamentFilterState,
+  type TournamentStatusFilter,
+} from "@/types/tournamentFilters";
 
 export type { TournamentFilterState, TournamentStatusFilter };
 
@@ -139,11 +144,7 @@ export default function TournamentFilters({
                 <button
                   key={opt.id}
                   type="button"
-                  className={[
-                    "tournament-filters__pill",
-                    active ? "tournament-filters__pill--active" : "",
-                    opt.id !== "all" ? `tournament-filters__pill--${opt.id}` : "",
-                  ]
+                  className={["tournament-filters__pill", active ? "tournament-filters__pill--active" : ""]
                     .filter(Boolean)
                     .join(" ")}
                   aria-pressed={active}
@@ -163,7 +164,8 @@ export default function TournamentFilters({
               <IconSearch />
               <input
                 className="tournament-filters__input"
-                type="search"
+                type="text"
+                inputMode="search"
                 placeholder="Например, Кубок весны"
                 value={value.titleQuery}
                 onChange={(e) => patch({ titleQuery: e.target.value })}
@@ -178,7 +180,8 @@ export default function TournamentFilters({
               <IconBuilding />
               <input
                 className="tournament-filters__input"
-                type="search"
+                type="text"
+                inputMode="search"
                 placeholder="Название клуба"
                 value={value.organizerQuery}
                 onChange={(e) => patch({ organizerQuery: e.target.value })}
@@ -215,16 +218,17 @@ export default function TournamentFilters({
               />
             </label>
           </div>
-          {value.dateFrom || value.dateTo ? (
-            <button
-              type="button"
-              className="tournament-filters__reset-dates"
-              onClick={() => patch({ dateFrom: "", dateTo: "" })}
-            >
-              Сбросить даты
-            </button>
-          ) : null}
         </div>
+
+        {!isDefaultTournamentFilterState(value) ? (
+          <button
+            type="button"
+            className="tournament-filters__reset-all"
+            onClick={() => onChange(defaultTournamentFilterState())}
+          >
+            Сбросить фильтры
+          </button>
+        ) : null}
         </div>
       </div>
     </aside>
