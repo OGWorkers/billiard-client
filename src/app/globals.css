@@ -278,12 +278,18 @@ body main {
   padding-right: 64px;
 }
 
+/* 
 body header {
   padding-left: 64px;
   padding-right: 64px;
 }
 
 body footer {
+  padding-left: 64px;
+  padding-right: 64px;
+} */
+
+.hf-paddings {
   padding-left: 64px;
   padding-right: 64px;
 }
@@ -312,7 +318,12 @@ body footer {
     padding-right: 20px;
   }
 
-  body header { 
+  .hf-paddings {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  /* body header {
     padding-left: 20px;
     padding-right: 20px;
   }
@@ -320,5 +331,5 @@ body footer {
   body footer {
     padding-left: 20px;
     padding-right: 20px;
-  }
+  } */
 }

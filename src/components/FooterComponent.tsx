@@ -2,7 +2,7 @@ import "@/styles/Footer.css";
 
 export default function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer hf-paddings">
       <div className="footer__container max-w w-full">
         
         {/* ЛОГО + описание */}

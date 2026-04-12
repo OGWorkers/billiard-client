@@ -74,7 +74,7 @@ export default function Header2() {
   }, [menuOpen]);
 
   return (
-    <header className={`header${menuOpen ? " header--menu-open" : ""}`}>
+    <header className={`header${menuOpen ? " header--menu-open" : ""} hf-paddings`}>
       <button
         type="button"
         className="header__backdrop"
