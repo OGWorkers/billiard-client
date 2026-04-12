@@ -8,7 +8,6 @@ import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
 import PrimaryButton from "@/components/PrimaryButton";
 import { useAuth } from "@/store/authStore";
-// import { useAuth } from "@/context/AuthContext"; // это шо такое Нихат?
 import "./rating.css";
 import { User } from "@/types/user";
 import { userService } from "@/services/userService";
@@ -102,7 +101,7 @@ function IconOrbit() {
 
 export default function RatingPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const user = useAuth((s) => s.user);
   const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
   // const [gender, setGender] = useState<Gender>("male");
