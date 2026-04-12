@@ -54,3 +54,5 @@ export type CreateTournamentRequest = {
 export type TournamentRegisterRequest = {
   tournamentId: number;
 };
+
+export type TournamentTab = "info" | "bracket";

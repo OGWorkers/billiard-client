@@ -54,7 +54,6 @@ export default function TournamentListTable({ tournaments }: TournamentListTable
             render: (row) => (
                 <>
                     <PrimaryButton text="Детали" width="100%" onClick={() => router.push(`/tournaments/${row.id}`)} />
-                    <PrimaryButton text="Редактировать" />
                 </>
             ),
         },
