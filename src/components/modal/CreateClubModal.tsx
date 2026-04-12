@@ -3,8 +3,8 @@
 import "@/app/tournaments/tournaments.css";
 import { useState } from "react";
 import Input from "@/components/InputComponent";
-import PrimaryButton from "@/components/PrimaryButton";
-import Modal from "@/components/Modal";
+import PrimaryButton from "@/components/button/PrimaryButton";
+import Modal from "@/components/modal/Modal";
 import type { CreateClubRequest } from "@/types/club";
 
 type CreateClubModalProps = {

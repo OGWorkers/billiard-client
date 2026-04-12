@@ -9,7 +9,7 @@ import type { Club } from "@/types/club";
 import type { User } from "@/types/user";
 import "../clubs.css";
 import { tournamentService } from "@/services/tournamentsService";
-import TournamentListTable from "@/components/TournamentListTable";
+import TournamentListTable from "@/components/list/TournamentListTable";
 import { TournamentListItem } from "@/types/tournament";
 
 const CLUB_LIST_PATH = "/club";

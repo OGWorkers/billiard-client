@@ -4,7 +4,7 @@ import "@/styles/Header.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import PrimaryButton from "./PrimaryButton";
+import PrimaryButton from "./button/PrimaryButton";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/store/authStore";
 

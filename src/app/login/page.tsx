@@ -4,7 +4,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Input from "@/components/InputComponent";
-import PrimaryButton from "@/components/PrimaryButton";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import { useRouter } from "next/navigation";
 import "./login.css";
 import { useAuth } from "@/store/authStore";

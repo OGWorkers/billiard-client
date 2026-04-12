@@ -5,13 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
-import Pagination from "@/components/Pagination";
+import Pagination from "@/components/page/Pagination";
 import "./clubs.css";
 import "../tournaments/tournaments.css";
 import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
-import CreateClubModal from "@/components/CreateClubModal";
-import PrimaryButton from "@/components/PrimaryButton";
+import CreateClubModal from "@/components/modal/CreateClubModal";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
 
 export const CLUB_LIST_PATH = "/club";

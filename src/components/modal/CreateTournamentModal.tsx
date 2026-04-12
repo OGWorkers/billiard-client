@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
-import PrimaryButton from "@/components/PrimaryButton";
-import Modal from "@/components/Modal";
+import PrimaryButton from "@/components/button/PrimaryButton";
+import Modal from "@/components/modal/Modal";
 import type { Club } from "@/types/club";
 import type { CreateTournamentRequest } from "@/types/tournament";
 

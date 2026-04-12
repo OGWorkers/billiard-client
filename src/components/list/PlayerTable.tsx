@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import DataTable, { type TableColumn } from "../../components/DataTable";
+import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 
 const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";

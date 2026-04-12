@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import PlayerTable from "./PlayerTable";
+import PlayerTable from "../../components/list/PlayerTable";
 import Input from "@/components/InputComponent";
-import Pagination from "@/components/Pagination";
+import Pagination from "@/components/page/Pagination";
 import "./rating.css";
 import "../tournaments/tournaments.css";
 import { User } from "@/types/user";

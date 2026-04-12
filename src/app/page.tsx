@@ -3,8 +3,8 @@
 import "./home.css";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import InfoCard from "@/components/InfoCard";
-import PrimaryButton from "@/components/PrimaryButton";
+import InfoCard from "@/components/card/InfoCard";
+import PrimaryButton from "@/components/button/PrimaryButton";
 
 export default function MainPage() {
   const router = useRouter();

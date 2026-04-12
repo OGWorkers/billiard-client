@@ -6,9 +6,9 @@
  */
 
 import Image from "next/image";
-import DataTable, { type TableColumn } from "@/components/DataTable";
-import InfoCard from "@/components/InfoCard";
-import ProfileMetaList from "@/components/ProfileMetaList";
+import DataTable, { type TableColumn } from "@/components/list/DataTable";
+import InfoCard from "@/components/card/InfoCard";
+import ProfileMetaList from "@/components/list/ProfileMetaList";
 import type { User } from "@/types/user";
 import "./profile.css";
 

@@ -1,7 +1,7 @@
 import { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import DataTable, { TableColumn } from "./DataTable";
-import PrimaryButton from "./PrimaryButton";
+import PrimaryButton from "../button/PrimaryButton";
 import { useRouter } from "next/navigation";
 
 type TournamentListTableProps = {
