@@ -8,7 +8,7 @@ export type Bracket = {
 };
 
 export type BracketSlot =
-  | { kind: "user"; userId: number }
+  | { kind: "player"; playerId: number }
   | { kind: "bye" }
   | { kind: "tbd" };
 

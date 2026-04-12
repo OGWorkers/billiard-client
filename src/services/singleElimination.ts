@@ -5,6 +5,7 @@ import {
   type BracketRound,
   type SingleEliminationBracket,
 } from "@/types/bracket";
+import { TournamentPlayer } from "@/types/tournament";
 
 function nextPowerOfTwo(n: number): number {
   if (n <= 1) {
@@ -62,11 +63,11 @@ function seededShuffle<T>(items: T[], seed: number): T[] {
   return arr;
 }
 
-function slotFromUser(u: User | null): BracketMatch["top"] {
+function slotFromUser(u: TournamentPlayer | null): BracketMatch["top"] {
   if (u === null) {
     return { kind: "bye" };
   }
-  return { kind: "user", userId: u.id };
+  return { kind: "player", playerId: u.id };
 }
 
 function placeholderMatch(indexInRound: number): BracketMatch {
@@ -79,7 +80,7 @@ function placeholderMatch(indexInRound: number): BracketMatch {
 
 export function buildSingleEliminationBracket(
   tournamentId: number,
-  users: User[],
+  users: TournamentPlayer[],
 ): SingleEliminationBracket | null {
   if (users.length === 0) {
     return null;
@@ -89,7 +90,7 @@ export function buildSingleEliminationBracket(
   const selected = shuffledUsers.slice(0, Math.min(SINGLE_ELIMINATION_MAX_PARTICIPANTS, users.length));
   const bracketSize = nextPowerOfTwo(Math.max(1, selected.length));
   const byeCount = bracketSize - selected.length;
-  const pool: (User | null)[] = [...selected, ...Array<User | null>(byeCount).fill(null)];
+  const pool: (TournamentPlayer | null)[] = [...selected, ...Array<TournamentPlayer | null>(byeCount).fill(null)];
   const slots = seededShuffle(pool, tournamentId ^ 0x9e3779b9);
 
   const rounds: BracketRound[] = [];

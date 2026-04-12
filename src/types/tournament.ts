@@ -1,4 +1,3 @@
-import type { User } from "@/types/user";
 import type { Club } from "@/types/club";
 //import type { Bracket } from "@/types/bracket";
 
@@ -7,7 +6,6 @@ export type Tournament = {
   clubId: number;
 
   club: Club;
-  managers?: User[];
   //bracket: Bracket[];
 
   title: string;
@@ -18,8 +16,16 @@ export type Tournament = {
   endDate: string;
 
   participantsCount: number;
+  players: TournamentPlayer[]
   status: string;
 };
+
+export type TournamentPlayer = {
+	id: number;
+	firstName: string;
+	lastName: string;
+	photoUrl: string;
+}
 
 export type TournamentListItem = {
   id: number;

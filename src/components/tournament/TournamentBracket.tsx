@@ -2,11 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BracketMatch, BracketSlot, SingleEliminationBracket } from "@/types/bracket";
-import type { User } from "@/types/user";
+import { TournamentPlayer } from "@/types/tournament";
 
 type Props = {
   bracket: SingleEliminationBracket;
-  users: User[];
+  players: TournamentPlayer[];
 };
 
 function chunkPairs(matches: BracketMatch[]): BracketMatch[][] {
@@ -21,20 +21,20 @@ function matchKey(roundIdx: number, matchIdx: number): string {
   return `${roundIdx}-${matchIdx}`;
 }
 
-function buildUserMap(users: User[]): Map<number, User> {
-  return new Map(users.map((u) => [u.id, u]));
+function buildPlayerMap(players: TournamentPlayer[]): Map<number, TournamentPlayer> {
+  return new Map(players.map((u) => [u.id, u]));
 }
 
-function slotLabel(slot: BracketSlot, userById: Map<number, User>): string {
+function slotLabel(slot: BracketSlot, playerById: Map<number, TournamentPlayer>): string {
   switch (slot.kind) {
     case "bye":
       return "Пропуск";
     case "tbd":
       return "—";
-    case "user": {
-      const u = userById.get(slot.userId);
+    case "player": {
+      const u = playerById.get(slot.playerId);
       if (!u) {
-        return `Игрок #${slot.userId}`;
+        return `Игрок #${slot.playerId}`;
       }
       const name = `${u.firstName} ${u.lastName}`.trim();
       return name.length > 0 ? name : `Игрок #${u.id}`;
@@ -62,12 +62,12 @@ function playerRowClass(interactive: boolean, emphasis: boolean): string {
     .join(" ");
 }
 
-export default function TournamentBracket({ bracket, users }: Props) {
-  const userById = buildUserMap(users);
+export default function TournamentBracket({ bracket, players }: Props) {
+  const playerById = buildPlayerMap(players);
   const roundCount = bracket.rounds.length;
 
   const [winnersByMatch, setWinnersByMatch] = useState<Record<string, number>>({});
-  const [hoveredUserId, setHoveredUserId] = useState<number | null>(null);
+  const [hoveredPlayerId, setHoveredPlayerId] = useState<number | null>(null);
   const hoverClearTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -83,17 +83,17 @@ export default function TournamentBracket({ bracket, users }: Props) {
       clearTimeout(hoverClearTimerRef.current);
     }
     hoverClearTimerRef.current = setTimeout(() => {
-      setHoveredUserId(null);
+      setHoveredPlayerId(null);
       hoverClearTimerRef.current = null;
     }, 40);
   }, []);
 
-  const setHoverUser = useCallback((uid: number) => {
+  const setHoverPlayer = useCallback((uid: number) => {
     if (hoverClearTimerRef.current !== null) {
       clearTimeout(hoverClearTimerRef.current);
       hoverClearTimerRef.current = null;
     }
-    setHoveredUserId(uid);
+    setHoveredPlayerId(uid);
   }, []);
 
   const resolveSlot = useCallback(
@@ -105,7 +105,7 @@ export default function TournamentBracket({ bracket, users }: Props) {
       const childIdx = side === "top" ? 2 * matchIdx : 2 * matchIdx + 1;
       const w = winnersByMatch[matchKey(roundIdx - 1, childIdx)];
       if (w !== undefined) {
-        return { kind: "user", userId: w };
+        return { kind: "player", playerId: w };
       }
       return { kind: "tbd" };
     },
@@ -113,7 +113,7 @@ export default function TournamentBracket({ bracket, users }: Props) {
   );
 
   const setMatchWinner = useCallback(
-    (roundIdx: number, matchIdx: number, userId: number) => {
+    (roundIdx: number, matchIdx: number, playerId: number) => {
       setWinnersByMatch((prev) => {
         const next = { ...prev };
         let r = roundIdx;
@@ -123,7 +123,7 @@ export default function TournamentBracket({ bracket, users }: Props) {
           m = Math.floor(m / 2);
           delete next[matchKey(r, m)];
         }
-        next[matchKey(roundIdx, matchIdx)] = userId;
+        next[matchKey(roundIdx, matchIdx)] = playerId;
         return next;
       });
     },
@@ -135,15 +135,15 @@ export default function TournamentBracket({ bracket, users }: Props) {
       const top = resolveSlot(roundIdx, matchIdx, "top");
       const bottom = resolveSlot(roundIdx, matchIdx, "bottom");
       const clicked = side === "top" ? top : bottom;
-      if (clicked.kind !== "user" || !isMatchPlayable(top, bottom)) {
+      if (clicked.kind !== "player" || !isMatchPlayable(top, bottom)) {
         return;
       }
-      const okTop = top.kind === "user" && clicked.userId === top.userId;
-      const okBottom = bottom.kind === "user" && clicked.userId === bottom.userId;
+      const okTop = top.kind === "player" && clicked.playerId === top.playerId;
+      const okBottom = bottom.kind === "player" && clicked.playerId === bottom.playerId;
       if (!okTop && !okBottom) {
         return;
       }
-      setMatchWinner(roundIdx, matchIdx, clicked.userId);
+      setMatchWinner(roundIdx, matchIdx, clicked.playerId);
     },
     [resolveSlot, setMatchWinner],
   );
@@ -186,10 +186,10 @@ export default function TournamentBracket({ bracket, users }: Props) {
 
                         const row = (side: "top" | "bottom") => {
                           const slot = side === "top" ? top : bottom;
-                          const interactive = slot.kind === "user" && playable;
-                          const uid = slot.kind === "user" ? slot.userId : null;
+                          const interactive = slot.kind === "player" && playable;
+                          const uid = slot.kind === "player" ? slot.playerId : null;
                           const emphasis =
-                            uid !== null && hoveredUserId !== null && hoveredUserId === uid;
+                            uid !== null && hoveredPlayerId !== null && hoveredPlayerId === uid;
 
                           return (
                             <div
@@ -213,13 +213,13 @@ export default function TournamentBracket({ bracket, users }: Props) {
                                   : undefined
                               }
                               onMouseEnter={
-                                uid !== null ? () => setHoverUser(uid) : undefined
+                                uid !== null ? () => setHoverPlayer(uid) : undefined
                               }
                               onMouseLeave={uid !== null ? scheduleHoverClear : undefined}
                             >
                               <span className="tournament-bracket__player-num">{nextSlot()}</span>
                               <span className="tournament-bracket__player-name">
-                                {slotLabel(slot, userById)}
+                                {slotLabel(slot, playerById)}
                               </span>
                             </div>
                           );

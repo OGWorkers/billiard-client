@@ -6,15 +6,13 @@ import { useParams, useSearchParams } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { tournamentService } from "@/services/tournamentsService";
-import { userService } from "@/services/userService";
 import { buildSingleEliminationBracket } from "@/services/singleElimination";
 import TournamentBracket from "@/components/tournament/TournamentBracket";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
-import type { User } from "@/types/user";
-import type { Tournament } from "@/types/tournament";
+import type { Tournament, TournamentPlayer } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 
-const PARTICIPANTS_COLUMNS: TableColumn<User>[] = [
+const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
     key: "name",
     header: "Фамилия и имя",
@@ -22,6 +20,8 @@ const PARTICIPANTS_COLUMNS: TableColumn<User>[] = [
   },
 ];
 
+
+// TODO: Табы тоже можно вынести в отдельный компонент
 type TournamentTab = "info" | "bracket";
 
 type InfoField = {
@@ -36,14 +36,18 @@ function formatDateTime(iso: string): string {
   }).format(new Date(iso));
 }
 
+// TODO: Что это за дерьмо Кирилл 
+// Сделай запрос чату гпт и скажи сделать красивую реализацию придерживаясь SR
 export default function TournamentDetailsPage() {
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
   const [tournament, setTournament] = useState<Tournament | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [users, setUsers] = useState<User[] | undefined>(undefined);
-  const [usersError, setUsersError] = useState<string | null>(null);
+
+  const [players, setPlayers] = useState<TournamentPlayer[]>([]);
+  const [playersLoading, setPlayersLoading] = useState(true);
+  const [playersError, setPlayersError] = useState<string | null>(null);
 
   const parsedId = useMemo(() => {
     const n = Number(params?.id);
@@ -52,6 +56,11 @@ export default function TournamentDetailsPage() {
     }
     return n;
   }, [params?.id]);
+
+  const handleRegisterTournament = async () => {
+    if (tournament == null) return
+    await tournamentService.registerUser(tournament.id)
+  }
 
   const loadTournament = useCallback(async () => {
     if (parsedId === null) {
@@ -89,19 +98,25 @@ export default function TournamentDetailsPage() {
     }
 
     let cancelled = false;
-    setUsers(undefined);
-    setUsersError(null);
+
+    setPlayersLoading(true);
+    setPlayersError(null);
 
     void (async () => {
       try {
-        const list = await userService.getAll();
+        const list = tournament.players ?? [];
+
         if (!cancelled) {
-          setUsers(list);
+          setPlayers(list);
         }
       } catch (e) {
         if (!cancelled) {
-          setUsersError(e instanceof Error ? e.message : "Не удалось загрузить пользователей");
-          setUsers([]);
+          setPlayersError(e instanceof Error ? e.message : "Не удалось загрузить пользователей");
+          setPlayers([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setPlayersLoading(false);
         }
       }
     })();
@@ -112,11 +127,11 @@ export default function TournamentDetailsPage() {
   }, [parsedId, tournament]);
 
   const bracketModel = useMemo(() => {
-    if (!tournament || users === undefined) {
+    if (!tournament || players === undefined) {
       return null;
     }
-    return buildSingleEliminationBracket(tournament.id, users);
-  }, [tournament, users]);
+    return buildSingleEliminationBracket(tournament.id, players);
+  }, [tournament, players]);
 
   const infoFields = useMemo<InfoField[]>(() => {
     if (!tournament) {
@@ -208,6 +223,7 @@ export default function TournamentDetailsPage() {
                 {formatDateTime(tournament.startDate)}
               </p>
             </div>
+            <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
             <PrimaryButton text="Редактировать" />
           </div>
         </div>
@@ -259,17 +275,17 @@ export default function TournamentDetailsPage() {
                   <h2 id="tournament-participants-heading" className="tournament-details__card-heading">
                     Участники
                   </h2>
-                  {users === undefined ? (
+                  {players === undefined ? (
                     <p className="tournament-details__muted">Загрузка…</p>
-                  ) : usersError ? (
-                    <p className="tournament-details__muted">{usersError}</p>
+                  ) : playersError ? (
+                    <p className="tournament-details__muted">{playersError}</p>
                   ) : (
                     <div className="tournament-details__participants-scroll">
-                      <DataTable<User>
+                      <DataTable<TournamentPlayer>
                         columns={PARTICIPANTS_COLUMNS}
-                        rows={users}
+                        rows={players}
                         getRowKey={(u) => u.id}
-                        tableClassName="tournament-details__users-table"
+                        tableClassName="tournament-details__players-table"
                       />
                     </div>
                   )}
@@ -310,14 +326,16 @@ export default function TournamentDetailsPage() {
                 </nav>
               </section>
               <section className="card tournament-details__panel tournament-details__bracket tournament-details__card-block tournament-details__card-block--bracket">
-                {users === undefined ? (
+                {playersLoading ? (
                   <p className="tournament-details__muted">Загружаем список игроков…</p>
-                ) : usersError ? (
-                  <p className="tournament-details__muted">{usersError}</p>
+                ) : playersError ? (
+                  <p className="tournament-details__muted">{playersError}</p>
+                ) : players.length === 0 ? (
+                  <p className="tournament-details__muted">Список участников пуст</p>
                 ) : bracketModel === null ? (
                   <p className="tournament-details__muted">Нет игроков в базе — сетку построить нельзя.</p>
                 ) : (
-                  <TournamentBracket bracket={bracketModel} users={users} />
+                  <TournamentBracket bracket={bracketModel} players={players} />
                 )}
               </section>
             </div>
