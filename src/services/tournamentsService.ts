@@ -1,3 +1,4 @@
+import { api } from "@/lib/api";
 import type { CreateTournamentRequest, Tournament, TournamentRegisterRequest } from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
@@ -54,16 +55,10 @@ class TournamentService {
 
     return res.json();
   }
-
-  async registerUser(tournamentId: number): Promise<void> {
-    const res = await fetch(`${API_URL}/${tournamentId}/register`, {
-      method: "POST",
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || "Не удалось зарегистрироваться");
-    }
+  
+  async registerUser(tournamentId: number): Promise<any> {
+    const { data } = await api.post(`/tournaments/${tournamentId}/register`);
+    return data;
   }
 }
 
