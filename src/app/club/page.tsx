@@ -2,77 +2,17 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
 import "./clubs.css";
+import "../tournaments/tournaments.css";
 import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import CreateClubModal from "@/components/CreateClubModal";
 import PrimaryButton from "@/components/PrimaryButton";
-import { useAuth } from "@/store/authStore";
 
 export const CLUB_LIST_PATH = "/club";
-
-function IconMapPin() {
-  return (
-    <svg className="clubs-hero__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M12 21s7-4.35 7-10a7 7 0 1 0-14 0c0 5.65 7 10 7 10Z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-      <circle cx="12" cy="11" r="2.25" stroke="currentColor" strokeWidth="1.75" />
-    </svg>
-  );
-}
-
-function IconTable() {
-  return (
-    <svg className="clubs-hero__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M3 10h18M8 19V10M16 19V10" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function IconPhoneWave() {
-  return (
-    <svg className="clubs-hero__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M6.5 4.5h3l2 4.5-2 1.5a11 11 0 0 0 5 5l1.5-2 4.5 2v3c0 .8-.6 1.5-1.4 1.6-8.6.9-15.7-6.2-14.8-14.8.1-.8.8-1.4 1.6-1.4Z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IconTrend() {
-  return (
-    <svg className="clubs-hero__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path d="M4 19V5" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      <path d="M4 19h16" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
-      <path
-        d="M7 14l4-4 3 3 5-6"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M17 7h4v4"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function ClubCard({ club }: { club: Club }) {
   return (
@@ -147,8 +87,6 @@ function ClubsToolbar({
 
 
 export default function ClubsListPage() {
-  const router = useRouter();
-  const user = useAuth((s) => s.user);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
   const [nameQuery, setNameQuery] = useState("");
@@ -216,91 +154,13 @@ export default function ClubsListPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <section className="clubs-hero" aria-labelledby="clubs-hero-title">
-          <div className="clubs-hero__noise" aria-hidden />
-          <div className="clubs-hero__glow clubs-hero__glow--a" aria-hidden />
-          <div className="clubs-hero__glow clubs-hero__glow--b" aria-hidden />
-
-          <div className="clubs-hero__inner">
-            <div className="clubs-hero__main">
-
-              <h1 id="clubs-hero-title" className="page-title clubs-hero__title">
-                Клубы
-              </h1>
-              <p className="clubs-hero__hook">Создайте клуб — заявите о себе</p>
-              <p className="clubs-hero__lead">
-                Добавьте страницу с адресом и столами: игроки рядом узнают о вас и смогут связаться.
-              </p>
-
-              <ul className="clubs-hero__facts">
-                <li className="clubs-hero__fact">
-                  <IconMapPin />
-                  <span>
-                    <strong>Адрес на карте</strong> — без лишних уточнений в переписке
-                  </span>
-                </li>
-                <li className="clubs-hero__fact">
-                  <IconTable />
-                  <span>
-                    <strong>Столы и зал</strong> — покажите вместимость и формат игры
-                  </span>
-                </li>
-                <li className="clubs-hero__fact">
-                  <IconPhoneWave />
-                  <span>
-                    <strong>Контакт рядом</strong> — звонок в один тап из каталога
-                  </span>
-                </li>
-                <li className="clubs-hero__fact">
-                  <IconTrend />
-                  <span>
-                    <strong>Заметность</strong> — клуб в общем списке рядом с рейтингом и турнирами
-                  </span>
-                </li>
-              </ul>
-
-              <p className="clubs-hero__tagline">Игроки ищут столы рядом — дайте им понятный маршрут к вам.</p>
+        <section className="tournaments">
+          <div className="tournaments-header">
+            <h1 className="tournaments-title">Клубы</h1>
+            <div className="tournaments-actions">
+              <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
             </div>
-
-            <aside className="clubs-hero__aside" aria-label="Создание клуба">
-              <div className="clubs-hero__card">
-                <p className="clubs-hero__card-kicker">Старт за пару минут</p>
-                <p className="clubs-hero__card-text">
-                  Карточка клуба — это ваша витрина: фото, описание, география и контакт так, как удобно игрокам.
-                </p>
-                <ul className="clubs-hero__chips">
-                  <li>Онлайн-каталог</li>
-                  <li>Понятный профиль</li>
-                  <li>Без лишней бюрократии</li>
-                </ul>
-                {user ? (
-                  <>
-                     <PrimaryButton
-                      text="Создать клуб"
-                      className="clubs-cta-button"
-                      onClick={() => setIsCreateClubModalOpen(true)}
-                    />
-                    <p className="clubs-hero__fineprint">Нажмите — откроется форма. Данные можно уточнить позже.</p>
-                  </>
-                ) : (
-                  <>
-                    <PrimaryButton
-                      text="Регистрация"
-                      className="clubs-cta-button"
-                      onClick={() => router.push("/register")}
-                    />
-                    <p className="clubs-hero__fineprint">
-                      Уже есть аккаунт?{" "}
-                      <Link href="/login" className="clubs-hero__inline-link">
-                        Войти
-                      </Link>
-                    </p>
-                  </>
-                )}
-              </div>
-            </aside>
           </div>
-        </section>
 
         <ClubsToolbar
           nameQuery={nameQuery}
@@ -338,6 +198,7 @@ export default function ClubsListPage() {
             />
           </div>
         </div>
+        </section>
       </div>
     </main>
   );
