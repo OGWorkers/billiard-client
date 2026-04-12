@@ -28,6 +28,11 @@ class ClubService {
     if (!res.ok) throw new Error("Не удалось загрузить клуб");
     return res.json();
   }
+
+  async update(id: number, requestData: CreateClubRequest): Promise<Club> {
+    const { data } = await api.put(`/clubs/${id}`, requestData);
+    return data;
+  }
 }
 
 export const clubService = new ClubService();

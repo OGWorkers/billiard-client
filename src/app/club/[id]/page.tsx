@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import "@/styles/PrimaryButton.css";
 import { useEffect, useState } from "react";
 import BackLink, { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
 import { useParams, useRouter } from "next/navigation";
@@ -16,6 +17,7 @@ import TournamentListCard from "@/components/card/TournamentListCard";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
+import { isUserClubManager } from "@/utils/clubManager";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -32,6 +34,7 @@ function ClubDetailView({ club }: { club: Club }) {
   const user = useAuth((s) => s.user);
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const manager = club.managers?.[0];
+  const canEditClub = user != null && isUserClubManager(club, user.id);
   const rawPhoto = club.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
@@ -55,7 +58,17 @@ function ClubDetailView({ club }: { club: Club }) {
 
   return (
     <div className="club-page max-w w-full">
-      <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
+      <div className="club-page__top-row">
+        <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
+        {canEditClub ? (
+          <Link
+            href={`${CLUB_LIST_PATH}/${club.id}/edit`}
+            className="primary-button club-page__edit-link"
+          >
+            Редактировать клуб
+          </Link>
+        ) : null}
+      </div>
 
       <div className="club-page__layout">
         <div className="club-page__main-col">
@@ -145,24 +158,24 @@ function ClubDetailView({ club }: { club: Club }) {
               </div>
             )}
 
-            <div className="club-page__manager-footer">
-              <span
-                className="club-page__manager-add-wrap"
-                title={
-                  !user
-                    ? "Войдите, чтобы назначить руководителя клуба"
-                    : manager
+            {canEditClub ? (
+              <div className="club-page__manager-footer">
+                <span
+                  className="club-page__manager-add-wrap"
+                  title={
+                    manager
                       ? "Добавить ещё одного руководителя — интерфейс появится позже"
                       : "Назначение руководителя через интерфейс появится позже"
-                }
-              >
-                <PrimaryButton
-                  text={manager ? "Добавить ещё одного руководителя" : "Добавить руководителя"}
-                  className="club-page__manager-add-btn"
-                  onClick={handleAddManager}
-                />
-              </span>
-            </div>
+                  }
+                >
+                  <PrimaryButton
+                    text={manager ? "Добавить ещё одного руководителя" : "Добавить руководителя"}
+                    className="club-page__manager-add-btn"
+                    onClick={handleAddManager}
+                  />
+                </span>
+              </div>
+            ) : null}
           </section>
         </div>
 

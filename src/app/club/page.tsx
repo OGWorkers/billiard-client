@@ -8,9 +8,8 @@ import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
 import "./clubs.css";
 import "../tournaments/tournaments.css";
-import { Club, CreateClubRequest } from "@/types/club";
+import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
-import CreateClubModal from "@/components/modal/CreateClubModal";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
 
@@ -96,32 +95,9 @@ export default function ClubsListPage() {
   const router = useRouter();
   const user = useAuth((s) => s.user);
   const [clubs, setClubs] = useState<Club[]>([]);
-  const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
   const [nameQuery, setNameQuery] = useState("");
   const [cityQuery, setCityQuery] = useState("");
   const [page, setPage] = useState(1);
-
-  async function handleCreateClub(payload: CreateClubRequest) {
-    if (!user) return;
-
-    const created = await clubService.create({
-      name: payload.name,
-      description: payload.description,
-      photoUrl: payload.photoUrl,
-
-      country: payload.country,
-      city: payload.city,
-      address: payload.address,
-      latitude: payload.latitude,
-      longitude: payload.longitude,
-
-      tablesCount: payload.tablesCount,
-      
-      contactPhone: payload.contactPhone,
-    });
-
-    setClubs((prev) => [...prev, created]);
-  }
 
   useEffect(() => {
     async function loadData() {
@@ -131,12 +107,6 @@ export default function ClubsListPage() {
 
     void loadData();
   }, []);
-
-  useEffect(() => {
-    if (!user && isCreateClubModalOpen) {
-      setIsCreateClubModalOpen(false);
-    }
-  }, [user, isCreateClubModalOpen]);
 
   const filteredClubs = useMemo(() => {
     const nameNorm = nameQuery.trim().toLowerCase();
@@ -176,7 +146,7 @@ export default function ClubsListPage() {
             <div className="tournaments-actions">
               <PrimaryButton
                 text={user ? "Создать клуб" : "Войти"}
-                onClick={() => (user ? setIsCreateClubModalOpen(true) : router.push("/login"))}
+                onClick={() => (user ? router.push(`${CLUB_LIST_PATH}/create`) : router.push("/login"))}
               />
             </div>
           </div>
@@ -190,13 +160,6 @@ export default function ClubsListPage() {
           totalPages={totalPages}
           onPageChange={setPage}
           paginationAriaLabel="Страницы списка клубов сверху"
-        />
-
-     
-        <CreateClubModal
-          isOpen={isCreateClubModalOpen}
-          onClose={() => setIsCreateClubModalOpen(false)}
-          onCreate={handleCreateClub}
         />
 
         <section className="clubs-grid">

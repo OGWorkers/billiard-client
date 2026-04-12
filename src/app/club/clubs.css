@@ -1,6 +1,6 @@
 .page-title {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 4vw, var(--page-title-size));
 }
 
@@ -111,6 +111,73 @@
   margin-bottom: 0;
 }
 
+.club-page__top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xs);
+}
+
+.club-page__top-row .back-link {
+  margin-bottom: 0;
+}
+
+.club-page__edit-link.primary-button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+/* Создание / редактирование клуба — макет и панель (цвета полей и кнопок не трогаем) */
+.club-form-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.club-form-page__title.tournaments-title {
+  margin: 0;
+}
+
+.club-form-page__alerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.club-form-page__alerts .status-text:last-child {
+  margin-bottom: 0;
+}
+
+.club-form-page__panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(880px, 100%);
+  margin-inline: auto;
+  padding: var(--space-lg);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+}
+
+.club-form-page__panel .tournament-create-form {
+  gap: var(--space-md);
+}
+
+@media (max-width: 640px) {
+  .club-form-page__panel {
+    padding: var(--space-md);
+  }
+}
+
 /* Слева: карточка клуба + руководитель; справа: недавние турниры (как на странице турниров) */
 .club-page__layout {
   display: grid;
@@ -180,7 +247,7 @@
 
 .club-page__title {
   margin: 0 0 var(--space-md);
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(24px, 3.6vw, 32px);
   line-height: 1.2;
   font-weight: 700;
@@ -258,7 +325,7 @@
 
 .club-page__manager-heading {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(1.05rem, 2vw, 1.2rem);
   font-weight: 700;
   color: var(--color-gold);
@@ -575,7 +642,7 @@
 .club-card__title {
   margin: 0 0 2px;
   color: color-mix(in srgb, var(--color-gold) 94%, var(--color-text) 6%);
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(1.02rem, 2.2vw, 1.18rem);
   font-weight: 700;
   line-height: 1.28;
