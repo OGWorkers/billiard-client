@@ -1,0 +1,293 @@
+/* Карточка турнира: «жидкое стекло», отдельный файл стилей */
+
+.tournament-glass-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  align-self: stretch;
+}
+
+.tournament-glass-card {
+  --tglass-dot: var(--color-gold);
+  --tglass-status-text: var(--color-text);
+  --tglass-bracket-icon: var(--color-gold);
+
+  position: relative;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-bg);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid var(--alpha-gold-22);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.tournament-glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.tournament-glass-card:hover {
+  border-color: var(--alpha-gold-35);
+  box-shadow:
+    0 14px 44px var(--alpha-black-45),
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 18%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.tournament-glass-card--upcoming {
+  --tglass-dot: #c4a04a;
+  --tglass-status-text: color-mix(in srgb, #e6c878 88%, #f5f0d8 12%);
+}
+
+.tournament-glass-card--ongoing {
+  --tglass-dot: #3dad6a;
+  --tglass-status-text: color-mix(in srgb, var(--color-accent-soft) 92%, #c8f5dd 8%);
+}
+
+.tournament-glass-card--finished {
+  --tglass-dot: #8a8f96;
+  --tglass-status-text: color-mix(in srgb, var(--color-neutral-300) 75%, var(--color-neutral-500) 25%);
+}
+
+/* Основная кликабельная зона → страница турнира */
+.tournament-glass-card__main {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns:
+    minmax(118px, 0.85fr)
+    minmax(160px, 1.65fr)
+    minmax(88px, 0.65fr)
+    minmax(100px, 0.75fr)
+    minmax(72px, auto);
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  outline: none;
+}
+
+.tournament-glass-card__main:focus-visible {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-gold) 55%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* Сетка — отдельная ссылка */
+.tournament-glass-card__bracket {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 8px 10px;
+  margin: var(--space-xs) var(--space-sm) var(--space-xs) 0;
+  align-self: center;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  color: var(--tglass-bracket-icon);
+  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  border: 1px solid var(--alpha-gold-24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.tournament-glass-card__bracket:hover {
+  background: color-mix(in srgb, var(--color-gold) 22%, transparent);
+  border-color: var(--alpha-gold-35);
+  color: var(--color-text);
+  transform: scale(1.04);
+}
+
+.tournament-glass-card__bracket:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tournament-glass-card__bracket svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+/* Колонка: статус + дата */
+.tournament-glass-card__status-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tournament-glass-card__status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tournament-glass-card__status-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tglass-dot);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tglass-dot) 55%, transparent);
+}
+
+.tournament-glass-card__status-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tglass-status-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tournament-glass-card__start-date {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  line-height: 1.25;
+}
+
+/* Заголовок и описание */
+.tournament-glass-card__lead {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tournament-glass-card__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.tournament-glass-card__desc {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Место: страна и город столбиком */
+.tournament-glass-card__place {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text);
+}
+
+.tournament-glass-card__place span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Организатор */
+.tournament-glass-card__org {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tournament-glass-card__org-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Участники */
+.tournament-glass-card__people {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+
+.tournament-glass-card__people svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  opacity: 0.92;
+  color: color-mix(in srgb, var(--color-gold) 85%, var(--color-text-muted) 15%);
+}
+
+
+
+@media (max-width: 1095px) {
+  .tournament-glass-card {
+    flex-direction: column;
+  }
+
+  .tournament-glass-card__main {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+    padding: var(--space-md);
+  }
+
+  .tournament-glass-card__status-block,
+  .tournament-glass-card__lead,
+  .tournament-glass-card__place,
+  .tournament-glass-card__org,
+  .tournament-glass-card__people {
+    grid-area: auto;
+  }
+
+  .tournament-glass-card__bracket {
+    margin: 0 var(--space-md) var(--space-md);
+    min-height: 42px;
+    width: calc(100% - 2 * var(--space-md));
+    box-sizing: border-box;
+  }
+}

@@ -2,7 +2,7 @@
 
 import "../tournaments.css";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/PrimaryButton";
 import { tournamentService } from "@/services/tournamentsService";
@@ -29,6 +29,7 @@ function formatDateTime(iso: string): string {
 
 export default function TournamentDetailsPage() {
   const params = useParams<{ id: string }>();
+  const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
   const [tournament, setTournament] = useState<Tournament | null | undefined>(undefined);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -65,6 +66,13 @@ export default function TournamentDetailsPage() {
   useEffect(() => {
     void loadTournament();
   }, [loadTournament]);
+
+  useEffect(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "bracket") {
+      setActiveTab("bracket");
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (activeTab !== "bracket" || parsedId === null) {
@@ -110,7 +118,7 @@ export default function TournamentDetailsPage() {
 
     return [
       { label: "Клуб", value: club?.name ?? "—" },
-      { label: "Место проведения", value: `${club?.country}, ${club?.city}` ?? "—" },
+      { label: "Место проведения", value: club ? `${club.country}, ${club.city}` : "—" },
       { label: "Количество участников", value: tournament.participantsCount ?? "—" },
       {
         label: "Организатор",

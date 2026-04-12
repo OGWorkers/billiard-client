@@ -25,7 +25,6 @@ export default function TournamentListTable({ tournaments }: TournamentListTable
         {
             key: "startDate",
             header: "Дата начала",
-            className: "tournaments-table__datetime",
             render: (row) => new Date(row.startDate).toLocaleString("ru-RU"),
         },
         {
@@ -51,7 +50,6 @@ export default function TournamentListTable({ tournaments }: TournamentListTable
         {
             key: "participantsCount",
             header: "Кол-во участников",
-            className: "tournaments-table__participants",
             render: (row) => row.participantsCount,
         },
         {

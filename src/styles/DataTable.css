@@ -24,7 +24,8 @@
 .app-data-table th {
   color: var(--color-text-muted);
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .app-data-table__row--clickable {
