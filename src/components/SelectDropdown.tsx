@@ -9,7 +9,8 @@ export type SelectOption = {
 };
 
 type SelectDropdownProps = {
-  label: string;
+  /** Если не задан — подпись над полем не показывается. */
+  label?: string;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -42,12 +43,15 @@ export default function SelectDropdown({
 
   return (
     <div className={`app-select ${className ?? ""}`.trim()} ref={rootRef}>
-      <span className="app-select__label">{label}</span>
+      {label ? <span className="app-select__label">{label}</span> : null}
       <button
         type="button"
-        className="app-select__trigger"
+        className={["app-select__trigger", value === "" ? "app-select__trigger--placeholder" : ""]
+          .filter(Boolean)
+          .join(" ")}
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
+        aria-label={ariaLabel}
       >
         {selected?.label ?? value}
       </button>

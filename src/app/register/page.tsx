@@ -5,9 +5,17 @@ import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { userService } from "@/services/userService";
+import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
+import { isValidContactPhone } from "@/utils/contactPhone";
+
+const GENDER_OPTIONS: SelectOption[] = [
+  { value: "", label: "Выберите пол" },
+  { value: "male", label: "Мужской" },
+  { value: "female", label: "Женский" },
+];
 
 export default function RegisterPage() {
   const [form, setForm] = useState<RegisterRequest>({
@@ -23,6 +31,7 @@ export default function RegisterPage() {
   });
 
   const [error, setError] = useState<string | null>(null);
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
   const setField = (field: keyof RegisterRequest, value: string) => {
     setForm((prev) => ({
@@ -31,9 +40,21 @@ export default function RegisterPage() {
     }));
   };
 
+  const phoneOk = isValidContactPhone(form.phone);
+  const genderOk = form.gender === "male" || form.gender === "female";
+
   const handleRegister = async () => {
+    setAttemptedSubmit(true);
     try {
       setError(null);
+      if (!phoneOk) {
+        setError("Укажите корректный номер телефона (например, +7… или 8…).");
+        return;
+      }
+      if (!genderOk) {
+        setError("Выберите пол.");
+        return;
+      }
       await authService.register(form);
     } catch (e: any) {
       setError(e.message);
@@ -88,10 +109,12 @@ export default function RegisterPage() {
             {...inputFieldProps}
           />
           <Input
+            type="tel"
             placeholder="Телефон"
             value={form.phone}
             onChange={(v) => setField("phone", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !phoneOk}
           />
 
           <Input
@@ -100,11 +123,12 @@ export default function RegisterPage() {
             onChange={(v) => setField("city", v)}
             {...inputFieldProps}
           />
-          <Input
-            placeholder="Пол (male/female)"
+          <SelectDropdown
             value={form.gender}
+            options={GENDER_OPTIONS}
             onChange={(v) => setField("gender", v)}
-            {...inputFieldProps}
+            ariaLabel="Пол"
+            className={attemptedSubmit && !genderOk ? "register-page__select register-page__select--invalid" : "register-page__select"}
           />
 
           <Input

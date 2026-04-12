@@ -24,6 +24,11 @@
     box-shadow 0.18s ease;
 }
 
+.app-select__trigger--placeholder {
+  color: color-mix(in srgb, var(--color-text-muted) 85%, transparent);
+  font-weight: 500;
+}
+
 .app-select__trigger:focus,
 .app-select__trigger:focus-visible {
   outline: none;
