@@ -23,9 +23,10 @@
 
 .player-profile__player {
   grid-area: player;
-  background: color-mix(in srgb, var(--color-surface-soft) 90%, transparent);
-  border: 1px solid var(--alpha-gold-16);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-lg);
   padding-top: 0;
   min-width: 0;
@@ -43,7 +44,9 @@
   margin-bottom: var(--space-sm);
   overflow: hidden;
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: color-mix(in srgb, var(--color-surface-deep) 80%, transparent);
+  border: 1px solid var(--alpha-gold-22);
+  background: var(--color-surface-deep);
+  box-sizing: border-box;
 }
 
 .player-profile__avatar {
@@ -53,8 +56,11 @@
 .player-profile__name {
   margin: 0 0 var(--space-md);
   font-family: var(--font-title);
-  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
-  line-height: 1.25;
+  font-size: clamp(24px, 3.6vw, 32px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-gold);
   overflow-wrap: anywhere;
   word-break: break-word;
 }
@@ -74,7 +80,12 @@
 
 .player-profile__section-title {
   margin: 0 0 var(--space-md);
-  font-size: 1.2rem;
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--color-gold);
 }
 
 .player-profile__ratings-col {
@@ -85,9 +96,46 @@
   min-width: 0;
 }
 
+.player-profile__rating-card.app-info-card {
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
+  border-radius: var(--radius-md);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+}
+
+.player-profile__rating-card .app-info-card__title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--color-gold);
+}
+
+.player-profile__rating-card .app-info-card__subtitle {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
 .player-profile__rating-card .app-data-table {
   min-width: 0;
   width: 100%;
+}
+
+.player-profile__rating-card .app-data-table th,
+.player-profile__rating-card .app-data-table td {
+  border-bottom-color: var(--alpha-gold-16);
+}
+
+.player-profile__rating-card .app-data-table th {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.player-profile__rating-card .app-data-table td {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
 }
 
 .player-profile__videos {

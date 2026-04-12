@@ -63,9 +63,12 @@ function ClubDetailView({ club }: { club: Club }) {
               <strong>Столов:</strong> {club.tablesCount}
             </p>
             {club.contactPhone ? (
-              <a className="club-page__phone" href={`tel:${club.contactPhone.replace(/\s+/g, "")}`}>
-                {club.contactPhone}
-              </a>
+              <p className="club-page__text">
+                <strong>Телефон:</strong>{" "}
+                <a className="club-page__phone" href={`tel:${club.contactPhone.replace(/\s+/g, "")}`}>
+                  {club.contactPhone}
+                </a>
+              </p>
             ) : (
               <p className="club-page__text">
                 <strong>Телефон:</strong> —
@@ -84,8 +87,8 @@ function ClubDetailView({ club }: { club: Club }) {
                   : `https://picsum.photos/seed/avatar-${club.id + 1}/200/200`
               }
               alt={manager ? formatUserName(manager) : club.name}
-              width={200}
-              height={200}
+              width={176}
+              height={176}
             />
           </div>
           <div className="club-page__manager-text">

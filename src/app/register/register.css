@@ -134,14 +134,14 @@
 }
 
 .register-page .auth-card .app-input__field.auth-input__field:hover:not(:disabled) {
-  border-color: var(--alpha-gold-35);
+  border-color: var(--alpha-gold-28);
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
 }
 
 .register-page .auth-card .app-input__field.auth-input__field:focus-visible {
   outline: none;
-  border-color: var(--color-accent-soft);
-  box-shadow: var(--focus-ring), var(--shadow-input-focus-extra);
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  box-shadow: var(--focus-ring-input), var(--shadow-input-focus-extra);
 }
 
 .register-page .auth-card .app-input__field.auth-input__field:disabled {
@@ -160,7 +160,7 @@
 }
 
 .register-page .auth-alert--error {
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-danger) 15%, transparent);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--color-danger) 11%, transparent);
 }
 
 .register-page .auth-card__body--register .auth-alert {
@@ -182,7 +182,7 @@
 }
 
 .register-page .auth-card .register-button:focus-visible {
-  box-shadow: var(--focus-ring), 0 6px 20px color-mix(in srgb, var(--color-accent) 28%, transparent);
+  box-shadow: var(--focus-ring), 0 6px 20px color-mix(in srgb, var(--color-accent) 21%, transparent);
 }
 
 .register-page .auth-card .register-button:disabled {

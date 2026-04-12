@@ -41,7 +41,7 @@
   -webkit-backdrop-filter: blur(18px) saturate(155%);
   border: 1px solid var(--alpha-gold-22);
   box-shadow:
-    0 6px 28px var(--alpha-black-34),
+    0 6px 28px color-mix(in srgb, var(--alpha-black-34) 75%, transparent),
     inset 0 1px 0 var(--alpha-white-06);
 }
 
@@ -306,7 +306,7 @@
 .tournament-filters__input:focus-visible {
   outline: none;
   box-shadow:
-    var(--focus-ring),
+    var(--focus-ring-input),
     inset 0 1px 0 var(--alpha-white-06);
 }
 

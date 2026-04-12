@@ -30,15 +30,16 @@ function ClubCard({ club }: { club: Club }) {
         />
         <div className="club-card__content">
           <h2 className="club-card__title">{club.name}</h2>
-          <p className="club-card__text">{club.city}</p>
-          <p className="club-card__text">{club.address}</p>
+          <p className="club-card__line">
+            <span className="club-card__meta-label">Город</span>
+            <span className="club-card__meta-value">{club.city}</span>
+          </p>
+          <p className="club-card__line">
+            <span className="club-card__meta-label">Адрес</span>
+            <span className="club-card__meta-value">{club.address}</span>
+          </p>
         </div>
       </Link>
-      <div className="club-card__phone-row">
-        <a className="club-card__phone" href={`tel:${club.contactPhone?.replace(/\s+/g, "")}`}>
-          {club.contactPhone}
-        </a>
-      </div>
     </article>
   );
 }

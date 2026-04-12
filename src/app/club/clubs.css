@@ -109,21 +109,21 @@
 
 .club-page__top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(345px, 460px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
   gap: var(--space-lg);
-  align-items: start;
+  align-items: stretch;
 }
 
 .club-page__hero {
   display: grid;
-  grid-template-columns: minmax(200px, 380px) 1fr;
+  grid-template-columns: minmax(200px, 360px) minmax(0, 1fr);
   gap: var(--space-lg);
-  align-items: start;
+  align-items: stretch;
   min-width: 0;
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  border: 1px solid var(--alpha-gold-20);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-lg);
   overflow: hidden;
 }
@@ -133,7 +133,9 @@
   line-height: 0;
   border-radius: var(--radius-sm);
   overflow: hidden;
-  border: 1px solid var(--alpha-gold-16);
+  border: 1px solid var(--alpha-gold-22);
+  background: var(--color-surface-deep);
+  align-self: start;
 }
 
 .club-page__cover-img {
@@ -147,18 +149,34 @@
 
 .club-page__facts {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: 2px;
 }
 
 .club-page__title {
-  margin: 0 0 var(--space-sm);
+  margin: 0 0 var(--space-md);
   font-family: var(--font-title);
-  font-size: clamp(26px, 4vw, 34px);
+  font-size: clamp(24px, 3.6vw, 32px);
+  line-height: 1.2;
+  font-weight: 700;
   color: var(--color-gold);
+  letter-spacing: 0.01em;
 }
 
 .club-page__text {
-  margin: 0 0 var(--space-xs);
+  margin: 0;
+  padding: var(--space-sm) 0;
   color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border-top: 1px solid var(--alpha-gold-16);
+}
+
+.club-page__facts > .club-page__title + .club-page__text {
+  border-top: none;
+  padding-top: 0;
 }
 
 .club-page__text strong {
@@ -167,44 +185,49 @@
 }
 
 .club-page__phone {
-  display: inline-block;
-  margin-top: var(--space-sm);
-  color: var(--color-accent-soft);
+  display: inline;
+  color: inherit;
   font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 2px;
+  transition: color 0.18s ease;
 }
 
 .club-page__phone:hover {
   color: var(--color-gold);
+  text-decoration: underline;
 }
 
 .club-page__manager-block {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: var(--space-md);
   min-width: 0;
   width: 100%;
   box-sizing: border-box;
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  border: 1px solid var(--alpha-gold-20);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
-  padding: var(--space-lg) var(--space-xl) var(--space-xl);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+  padding: var(--space-xl) var(--space-lg);
 }
 
 .club-page__manager-photo {
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 1px solid var(--alpha-gold-16);
+  width: 176px;
+  height: 176px;
   flex-shrink: 0;
-  box-shadow: var(--shadow-soft);
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--alpha-gold-24);
+  background: var(--color-surface-deep);
 }
 
 .club-page__manager-img {
   display: block;
-  width: 200px;
-  height: 200px;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -215,26 +238,27 @@
 }
 
 .club-page__manager-label {
-  margin: 0 0 var(--space-sm);
-  font-size: 12px;
-  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-xs);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  color: color-mix(in srgb, var(--color-text-muted) 92%, transparent);
 }
 
 .club-page__manager-name {
   margin: 0;
-  font-size: clamp(17px, 2.2vw, 21px);
+  font-size: clamp(17px, 2.1vw, 20px);
   line-height: 1.35;
   color: var(--color-text);
   font-weight: 600;
 }
 
 .club-page__tournaments {
-  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  border: 1px solid var(--alpha-gold-20);
+  background: var(--color-surface-soft);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-soft);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-lg);
 }
 
@@ -287,7 +311,7 @@
 .club-page__tournament-role {
   margin: 0;
   font-size: 13px;
-  color: var(--color-accent-soft);
+  color: color-mix(in srgb, var(--color-gold) 52%, var(--color-text-muted) 48%);
   font-weight: 600;
   text-align: right;
   white-space: nowrap;
@@ -324,34 +348,26 @@
 .club-card {
   display: flex;
   flex-direction: column;
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--color-bg-highlight) 90%, transparent),
-    color-mix(in srgb, var(--color-bg) 96%, transparent)
-  );
+  background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--color-black) 28.5%, transparent),
+    inset 0 1px 0 var(--alpha-white-06);
   transition:
-    box-shadow var(--transition-base),
-    border-color var(--transition-base),
+    box-shadow 0.32s ease,
+    border-color 0.28s ease,
     background 0.35s ease;
 }
 
 .club-card:hover,
 .club-card:focus-within {
-  border-color: var(--alpha-gold-28);
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--color-bg-highlight) 96%, transparent),
-    color-mix(in srgb, var(--color-surface) 88%, transparent)
-  );
-}
-
-.club-card:hover .club-card__image,
-.club-card:focus-within .club-card__image {
-  transform: scale(1.085);
+  border-color: color-mix(in srgb, var(--color-gold) 32%, var(--alpha-gold-28));
+  background: var(--color-surface-soft);
+  box-shadow:
+    0 14px 36px color-mix(in srgb, var(--color-black) 31.5%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--color-white) 8%, transparent);
 }
 
 .club-card__link {
@@ -362,8 +378,8 @@
 }
 
 .club-card__link:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-  outline-offset: 2px;
+  outline: 1px solid color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  outline-offset: 1px;
 }
 
 .club-card__image {
@@ -373,32 +389,56 @@
   display: block;
   transform: scale(1);
   transform-origin: center center;
-  transition: transform 0.45s cubic-bezier(0.33, 1, 0.68, 1);
+  transition:
+    transform 0.5s cubic-bezier(0.33, 1, 0.68, 1),
+    filter 0.45s ease;
+}
+
+.club-card:hover .club-card__image,
+.club-card:focus-within .club-card__image {
+  transform: scale(1.035);
+  filter: brightness(1.05) saturate(1.06);
 }
 
 .club-card__content {
   padding: var(--space-md);
-}
-
-.club-card__phone-row {
-  padding: 0 var(--space-md) var(--space-md);
-  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .club-card__title {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-gold);
+  margin: 0 0 2px;
+  color: color-mix(in srgb, var(--color-gold) 94%, var(--color-text) 6%);
   font-family: var(--font-title);
+  font-size: clamp(1.02rem, 2.2vw, 1.18rem);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
 }
 
-.club-card__text {
-  margin: 0 0 var(--space-xs);
-  color: var(--color-text-muted);
+.club-card__line {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(52px, 64px) minmax(0, 1fr);
+  gap: 8px 10px;
+  align-items: baseline;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
 
-.club-card__phone {
-  color: var(--color-accent-soft);
-  font-weight: 600;
+.club-card__meta-label {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--color-text-muted) 88%, transparent);
+}
+
+.club-card__meta-value {
+  min-width: 0;
+  color: color-mix(in srgb, var(--color-text-muted) 94%, var(--color-text) 6%);
 }
 
 /* Список и карта */

@@ -43,7 +43,7 @@
 .tournament-glass-card:hover {
   border-color: var(--alpha-gold-35);
   box-shadow:
-    0 14px 44px var(--alpha-black-45),
+    0 14px 44px color-mix(in srgb, var(--alpha-black-45) 75%, transparent),
     0 0 0 1px color-mix(in srgb, var(--color-gold) 18%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
@@ -85,7 +85,7 @@
 }
 
 .tournament-glass-card__main:focus-visible {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-gold) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 55%, transparent);
   border-radius: var(--radius-sm);
 }
 
@@ -152,7 +152,7 @@
   height: 8px;
   border-radius: 50%;
   background: var(--tglass-dot);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--tglass-dot) 55%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--tglass-dot) 41%, transparent);
 }
 
 .tournament-glass-card__status-label {
