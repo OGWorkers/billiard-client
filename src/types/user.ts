@@ -41,7 +41,14 @@ export type LoginRequest = {
 };
 
 export type LoginResponse = {
-  accessToken: string;
-  refreshToken: string;
-  user: User;
+    accessToken: string;
+    refreshToken: string;
+    user: User;
 };
+
+export type ClubManagerResponse = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    photoUrl: string;
+}

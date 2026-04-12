@@ -1,4 +1,4 @@
-import type { User } from "@/types/user";
+import type { ClubManagerResponse } from "@/types/user";
 
 export type Club = {
   id: number; 
@@ -6,8 +6,8 @@ export type Club = {
   description: string;
   photoUrl: string;
 
-  managers?: User[];
-
+  managers: ClubManagerResponse[];
+  
   country: string;
   city: string;
   address: string;
