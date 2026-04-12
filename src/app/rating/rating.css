@@ -1,6 +1,6 @@
 .page-title {
   margin: 0;
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(2rem, 4vw, var(--page-title-size));
 }
 

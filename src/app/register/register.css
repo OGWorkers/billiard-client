@@ -43,7 +43,7 @@
 
 .register-page .auth-card__title {
   margin: 0 0 var(--space-xs);
-  font-family: var(--font-title);
+  font-family: var(--font-heading);
   font-size: clamp(1.5rem, 4vw, 1.85rem);
   font-weight: 600;
   letter-spacing: -0.02em;

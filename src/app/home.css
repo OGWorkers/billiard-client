@@ -2,7 +2,7 @@
 .home {
   flex: 1;
   width: 100%;
-  font-family: var(--font-geist-sans, var(--font-main));
+  font-family: var(--font-sans);
 }
 
 /* —— Hero —— */
@@ -65,7 +65,7 @@
 
 .home__title {
   margin: 0;
-  font-family: var(--font-geist-sans, var(--font-main));
+  font-family: var(--font-sans);
   font-size: clamp(2rem, 4.2vw + 0.5rem, 3.25rem);
   font-weight: 700;
   line-height: 1.08;
