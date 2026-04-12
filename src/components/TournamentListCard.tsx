@@ -2,16 +2,11 @@
 
 import Link from "next/link";
 import type { TournamentListItem } from "@/types/tournament";
+import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import "@/styles/TournamentListCard.css";
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];
-};
-
-const STATUS_LABELS: Record<string, string> = {
-  upcoming: "Предстоит",
-  ongoing: "В процессе",
-  finished: "Завершен",
 };
 
 function statusModifier(status: string): string {
@@ -64,7 +59,7 @@ export default function TournamentListCard({ tournaments }: TournamentListCardPr
       {tournaments.map((t) => (
         <article
           key={t.id}
-          className={`tournament-glass-card ${statusModifier(t.status)}`}
+          className={`card tournament-glass-card ${statusModifier(t.status)}`}
           role="listitem"
         >
           <Link href={`/tournaments/${t.id}`} className="tournament-glass-card__main">
@@ -72,7 +67,7 @@ export default function TournamentListCard({ tournaments }: TournamentListCardPr
               <div className="tournament-glass-card__status-row">
                 <span className="tournament-glass-card__status-dot" aria-hidden />
                 <span className="tournament-glass-card__status-label">
-                  {STATUS_LABELS[t.status] ?? t.status}
+                  {tournamentStatusLabel(t.status)}
                 </span>
               </div>
               <time className="tournament-glass-card__start-date" dateTime={t.startDate}>

@@ -1,4 +1,5 @@
 import { TournamentListItem } from "@/types/tournament";
+import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import DataTable, { TableColumn } from "./DataTable";
 import PrimaryButton from "./PrimaryButton";
 import { useRouter } from "next/navigation";
@@ -10,17 +11,11 @@ type TournamentListTableProps = {
 export default function TournamentListTable({ tournaments }: TournamentListTableProps) {
     const router = useRouter();
 
-    const statusMap = {
-        upcoming: "Предстоит",
-        ongoing: "В процессе",
-        finished: "Завершен",
-    };
-
     const columns: Array<TableColumn<TournamentListItem>> = [
         {
             key: "status",
             header: "Статус",
-            render: (row) => statusMap[row.status as keyof typeof statusMap] ?? row.status
+            render: (row) => tournamentStatusLabel(row.status),
         },
         {
             key: "startDate",

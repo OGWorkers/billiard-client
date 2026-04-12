@@ -292,7 +292,7 @@ body footer {
 }
 
 .page-shell {
-  padding-top: var(--space-xl);
+  padding-top: var(--space-lg);
   /* Воздух перед подвалом — как вертикальные отступы .footer__container */
   padding-bottom: var(--space-xl);
   display: flex;

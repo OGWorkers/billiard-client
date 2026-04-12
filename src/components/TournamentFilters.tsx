@@ -105,7 +105,7 @@ export default function TournamentFilters({
       ].join(" ")}
       aria-label="Фильтры списка турниров"
     >
-      <div className="tournament-filters__surface">
+      <div className="card tournament-filters__surface">
         <div className="tournament-filters__top-row">
           <div className="tournament-filters__head">
             <IconFilter />

@@ -8,9 +8,9 @@
 }
 
 .tournament-glass-card {
-  --tglass-dot: var(--color-accent);
+  --tglass-dot: var(--color-gold);
   --tglass-status-text: var(--color-text);
-  --tglass-bracket-icon: var(--color-accent);
+  --tglass-bracket-icon: var(--color-gold);
 
   position: relative;
   display: flex;
@@ -22,7 +22,6 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   isolation: isolate;
-  background: var(--color-bg);
   backdrop-filter: blur(20px) saturate(165%);
   -webkit-backdrop-filter: blur(20px) saturate(165%);
   border: 1px solid var(--alpha-gold-22);
@@ -30,6 +29,7 @@
     transform 0.22s ease,
     box-shadow 0.22s ease,
     border-color 0.22s ease;
+  padding: 0;
 }
 
 .tournament-glass-card::before {
@@ -44,7 +44,7 @@
   border-color: var(--alpha-gold-35);
   box-shadow:
     0 14px 44px var(--alpha-black-45),
-    0 0 0 1px color-mix(in srgb, var(--color-accent) 18%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--color-gold) 18%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
@@ -85,7 +85,7 @@
 }
 
 .tournament-glass-card__main:focus-visible {
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-accent) 55%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-gold) 55%, transparent);
   border-radius: var(--radius-sm);
 }
 
@@ -103,7 +103,7 @@
   border-radius: var(--radius-sm);
   text-decoration: none;
   color: var(--tglass-bracket-icon);
-  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
   border: 1px solid var(--alpha-gold-24);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   cursor: pointer;
@@ -115,7 +115,7 @@
 }
 
 .tournament-glass-card__bracket:hover {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 22%, transparent);
   border-color: var(--alpha-gold-35);
   color: var(--color-text);
   transform: scale(1.04);
@@ -230,7 +230,7 @@
 .tournament-glass-card__org-name {
   font-size: 0.88rem;
   font-weight: 700;
-  color: var(--color-accent);
+  color: var(--color-gold);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -253,7 +253,7 @@
   width: 20px;
   height: 20px;
   opacity: 0.92;
-  color: color-mix(in srgb, var(--color-accent) 85%, var(--color-text-muted) 15%);
+  color: color-mix(in srgb, var(--color-gold) 85%, var(--color-text-muted) 15%);
 }
 
 

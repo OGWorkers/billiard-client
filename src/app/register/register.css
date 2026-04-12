@@ -175,11 +175,6 @@
   font-size: 1rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-accent) 32%, transparent);
-}
-
-.register-page .auth-card .register-button:hover {
-  box-shadow: 0 8px 26px color-mix(in srgb, var(--color-accent-soft) 38%, transparent);
 }
 
 .register-page .auth-card .register-button:active {
