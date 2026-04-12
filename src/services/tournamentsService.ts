@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { CreateTournamentRequest, Tournament, TournamentRegisterRequest, UpdateTournamentRequest } from "@/types/tournament";
+import type { CreateTournamentRequest, Tournament, UpdateTournamentRequest } from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
 

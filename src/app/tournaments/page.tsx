@@ -1,27 +1,35 @@
 "use client";
 
 import "./tournaments.css";
+import "@/styles/TournamentFilters.css";
+
 import { useEffect, useMemo, useState } from "react";
+
 import PrimaryButton from "@/components/button/PrimaryButton";
-import CreateTournamentModal from "@/components/modal/CreateTournamentModal";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import TournamentFilters from "@/components/tournament/TournamentFilters";
+import TournamentFormModal from "@/components/form/TournamentFormModal";
+
+import type { CreateTournamentRequest, TournamentListItem } from "@/types/tournament";
 import { defaultTournamentFilterState } from "@/types/tournamentFilters";
+import type { Club } from "@/types/club";
+
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
+
 import { filterTournaments } from "@/utils/tournamentFilter";
-import type { Club } from "@/types/club";
-import type { CreateTournamentRequest, TournamentListItem } from "@/types/tournament";
-import "@/styles/TournamentFilters.css";
+
+import { useAuth } from "@/store/authStore";
 
 export default function TournamentsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [filters, setFilters] = useState(() => defaultTournamentFilterState());
+  const user = useAuth((s) => s.user);
 
   async function loadData() {
-    const [tournamentsData, clubsData] = await Promise.all([tournamentService.getAll(), clubService.getAll()]);
+    const [tournamentsData, clubsData] = await Promise.all([tournamentService.getAll(), clubService.getAll(user?.id)]);
     setTournaments(tournamentsData);
     setClubs(clubsData);
   }
@@ -78,11 +86,13 @@ export default function TournamentsPage() {
             </div>
           </div>
         </section>
-        <CreateTournamentModal
+        <TournamentFormModal
           isOpen={isCreateModalOpen}
           onClose={() => setIsCreateModalOpen(false)}
-          onCreate={handleCreateTournament}
+          onSubmit={handleCreateTournament}
           clubs={clubs}
+          titleText="Создать турнир"
+          submitText="Создать турнир"
         />
       </div>
     </main>

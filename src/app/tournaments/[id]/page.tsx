@@ -18,8 +18,11 @@ import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
 
 import type { TournamentPlayer, UpdateTournamentRequest } from "@/types/tournament";
-import UpdateTournamentModal from "@/components/modal/UpdateTournamentModal";
 import { tournamentService } from "@/services/tournamentsService";
+import { Club } from "@/types/club";
+import { clubService } from "@/services/clubService";
+import { useAuth } from "@/store/authStore";
+import TournamentFormModal from "@/components/form/TournamentFormModal";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -34,6 +37,8 @@ export type TournamentTab = "info" | "bracket" | "players";
 export default function TournamentDetailsPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const user = useAuth((s) => s.user);
 
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
@@ -49,6 +54,15 @@ export default function TournamentDetailsPage() {
     loading: playersLoading,
     error: playersError,
   } = useTournamentPlayers(tournament);
+
+  async function loadData() {
+    const clubsData = await clubService.getAll(user?.id);
+    setClubs(clubsData);
+  }
+
+  useEffect(() => {
+    void loadData();
+  }, []);
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -150,7 +164,7 @@ export default function TournamentDetailsPage() {
               </p>
             </div>
             <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
-            <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)}/>
+            <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)} />
           </div>
         </div>
 
@@ -239,15 +253,18 @@ export default function TournamentDetailsPage() {
           )}
         </div>
       </div>
-      <UpdateTournamentModal
+      <TournamentFormModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        onUpdate={handleUpdateTournament}
-        initialData={{
-            title: tournament.title,
-            description: tournament.description,
-            club: tournament.club,
+        onSubmit={handleUpdateTournament}
+        clubs={clubs}
+        initialValues={{
+          title: tournament.title,
+          description: tournament.description,
+          clubId: tournament.club.id,
         }}
+        titleText="Редактировать турнир"
+        submitText="Сохранить изменения"
       />
     </main>
   );

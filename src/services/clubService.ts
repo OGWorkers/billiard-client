@@ -9,8 +9,13 @@ class ClubService {
     return data;
   }
 
-  async getAll(): Promise<Club[]> {
-    const res = await fetch(`${API_URL}`, {
+  async getAll(userId?: number): Promise<Club[]> {
+    let url = API_URL;
+
+    if (userId !== undefined) {
+      url += `?managerId=${userId}`;
+    }
+    const res = await fetch(url, {
       method: "GET",
     });
     const data = await res.json();
