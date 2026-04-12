@@ -6,7 +6,7 @@ import BackLink from "@/components/BackLink";
 import { useParams } from "next/navigation";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
-import type { User } from "@/types/user";
+import type { ClubManagerResponse, User } from "@/types/user";
 import "../clubs.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
@@ -14,8 +14,12 @@ import { TournamentListItem } from "@/types/tournament";
 
 const CLUB_LIST_PATH = "/club";
 
-function formatUserName(u: User): string {
-  return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
+function formatUserName(firstName: string, lastName: string): string {
+  return [lastName, firstName].filter(Boolean).join(" ");
+}
+
+function formatClubManagerName(clubManager: ClubManagerResponse): string {
+  return formatUserName(clubManager.firstName, clubManager.lastName)
 }
 
 function ClubDetailView({ club }: { club: Club }) {
@@ -86,7 +90,7 @@ function ClubDetailView({ club }: { club: Club }) {
                   ? `https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`
                   : `https://picsum.photos/seed/avatar-${club.id + 1}/200/200`
               }
-              alt={manager ? formatUserName(manager) : club.name}
+              alt={manager ? formatClubManagerName(manager) : club.name}
               width={176}
               height={176}
             />
@@ -96,7 +100,7 @@ function ClubDetailView({ club }: { club: Club }) {
               Руководитель клуба
             </p>
             <p className="club-page__manager-name">
-              {manager ? formatUserName(manager) : "Не указан"}
+              {manager ? formatClubManagerName(manager) : "Не указан"}
             </p>
           </div>
         </section>
