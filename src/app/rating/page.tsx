@@ -139,6 +139,7 @@ export default function RatingPage() {
         <div className="rating-toolbar rating-toolbar--top">
           <div className="rating-toolbar__left">
             <Input
+              variant="theme-search"
               value={query}
               onChange={setQuery}
               label="Поиск игрока по ФИО"

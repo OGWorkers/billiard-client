@@ -341,8 +341,8 @@
 
 .club-card:hover,
 .club-card:focus-within {
-  border-color: var(--color-accent-soft);
-  bbackground: linear-gradient(
+  border-color: var(--alpha-gold-28);
+  background: linear-gradient(
     155deg,
     color-mix(in srgb, var(--color-bg-highlight) 96%, transparent),
     color-mix(in srgb, var(--color-surface) 88%, transparent)
@@ -362,8 +362,8 @@
 }
 
 .club-card__link:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--color-accent-soft);
+  outline: 2px solid color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  outline-offset: 2px;
 }
 
 .club-card__image {

@@ -7,22 +7,32 @@
 
 .app-pagination__page {
   min-width: var(--rating-page-btn-min-width);
-  border: 1px solid var(--alpha-gold-24);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-pill);
-  background: transparent;
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
   color: var(--color-text);
   font-size: var(--rating-page-btn-font-size);
   padding: 8px var(--rating-page-btn-pad-x);
   cursor: pointer;
-  transition: border-color var(--transition-base), background var(--transition-base), color var(--transition-base);
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
 }
 
 .app-pagination__page:hover {
-  border-color: var(--alpha-gold-40);
+  border-color: var(--alpha-gold-28);
+}
+
+.app-pagination__page:active {
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+}
+
+.app-pagination__page:focus-visible {
+  outline: none;
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
 }
 
 .app-pagination__page--active {
-  background: var(--alpha-accent-16);
-  border-color: var(--color-accent-soft);
-  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  color: var(--color-text);
+  font-weight: 700;
 }
