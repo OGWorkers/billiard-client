@@ -17,8 +17,9 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
 
-import type { TournamentPlayer } from "@/types/tournament";
-import EditTournamentModal from "@/components/modal/EditTournamentModal";
+import type { TournamentPlayer, UpdateTournamentRequest } from "@/types/tournament";
+import UpdateTournamentModal from "@/components/modal/UpdateTournamentModal";
+import { tournamentService } from "@/services/tournamentsService";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -28,12 +29,11 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   },
 ];
 
-export type TournamentTab = "info" | "bracket";
+export type TournamentTab = "info" | "bracket" | "players";
 
 export default function TournamentDetailsPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
-
 
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
@@ -42,7 +42,7 @@ export default function TournamentDetailsPage() {
     return Number.isInteger(n) && n > 0 ? n : null;
   }, [params?.id]);
 
-  const { tournament, error: loadError, reload } = useTournament(parsedId);
+  const { tournament, setTournament, error: loadError, reload } = useTournament(parsedId);
 
   const {
     players,
@@ -66,10 +66,16 @@ export default function TournamentDetailsPage() {
     return tournament ? buildTournamentInfo(tournament) : [];
   }, [tournament]);
 
+  async function handleUpdateTournament(payload: UpdateTournamentRequest) {
+    if (!tournament) return;
+    await tournamentService.update(tournament.id, payload);
+    setTournament(await tournamentService.getById(tournament.id));
+  }
+
   const handleRegisterTournament = async () => {
     if (!tournament) return;
-    const { tournamentService } = await import("@/services/tournamentsService");
     await tournamentService.registerUser(tournament.id);
+    setTournament(await tournamentService.getById(tournament.id));
   };
 
   const backToList = <BackLink href="/tournaments">← К списку турниров</BackLink>;
@@ -158,6 +164,7 @@ export default function TournamentDetailsPage() {
                   <nav className="tournament-details__nav">
                     <PrimaryButton text="Инфо" className="tournament-details__nav-btn tournament-details__nav-btn--active" onClick={() => setActiveTab("info")} />
                     <PrimaryButton text="Сетка" className="tournament-details__nav-btn" onClick={() => setActiveTab("bracket")} />
+                    <PrimaryButton text="Участники" className="tournament-details__nav-btn" onClick={() => setActiveTab("players")} />
                   </nav>
                 </section>
 
@@ -232,14 +239,13 @@ export default function TournamentDetailsPage() {
           )}
         </div>
       </div>
-      <EditTournamentModal
+      <UpdateTournamentModal
         isOpen={isEditModalOpen}
         onClose={() => setIsEditModalOpen(false)}
-        onEdit={() => {}}
+        onUpdate={handleUpdateTournament}
         initialData={{
             title: tournament.title,
             description: tournament.description,
-            startDate: tournament.startDate,
             club: tournament.club,
         }}
       />

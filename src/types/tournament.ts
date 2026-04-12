@@ -3,21 +3,20 @@ import type { Club } from "@/types/club";
 
 export type Tournament = {
   id: number;
-  clubId: number;
 
+  clubId: number;
   club: Club;
   //bracket: Bracket[];
 
   title: string;
   description: string;
+  status: string;
   //bracketType: string;
-
   startDate: string;
   endDate: string;
 
   participantsCount: number;
   players: TournamentPlayer[]
-  status: string;
 };
 
 export type TournamentPlayer = {
@@ -51,13 +50,13 @@ export type CreateTournamentRequest = {
   clubId: number;
 };
 
-export type EditTournamentRequest = {
+export type UpdateTournamentRequest = {
   title: string;
   description: string;
   
   clubId: number;
 
-  startDate: string;
+  startDate?: string;
 }
 
 export type TournamentRegisterRequest = {

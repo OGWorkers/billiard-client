@@ -4,28 +4,24 @@ import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Modal from "@/components/modal/Modal";
 import type { Club } from "@/types/club";
-import type { EditTournamentRequest, TournamentPlayer } from "@/types/tournament";
+import type { UpdateTournamentRequest, TournamentPlayer } from "@/types/tournament";
 import { clubService } from "@/services/clubService";
 
-type EditTournamentModalProps = {
+type UpdateTournamentModalProps = {
     isOpen: boolean;
     onClose: () => void;
-    onEdit: (payload: EditTournamentRequest) => Promise<void> | void;
+    onUpdate: (payload: UpdateTournamentRequest) => Promise<void> | void;
     initialData: {
         title: string;
         description: string;
-
         club: Club;
-
-        startDate: string;
     };
 };
 
-export default function EditTournamentModal({ isOpen, onClose, onEdit, initialData }: EditTournamentModalProps) {
+export default function UpdateTournamentModal({ isOpen, onClose, onUpdate, initialData }: UpdateTournamentModalProps) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [venueClubId, setVenueClubId] = useState("");
-    const [startDate, setStartDate] = useState("");
     const [clubs, setClubs] = useState<Club[]>([]);
 
     useEffect(() => {
@@ -41,11 +37,9 @@ export default function EditTournamentModal({ isOpen, onClose, onEdit, initialDa
 
     useEffect(() => {
         if (!isOpen || !initialData) return;
-
         setTitle(initialData.title ?? "");
         setDescription(initialData.description ?? "");
         setVenueClubId(String(initialData.club?.id ?? ""));
-        setStartDate(initialData.startDate ?? "");
     }, [isOpen, initialData]);
 
     const venueOptions: SelectOption[] = [
@@ -65,11 +59,10 @@ export default function EditTournamentModal({ isOpen, onClose, onEdit, initialDa
     }
 
     async function handleSubmit() {
-        await onEdit({
+        await onUpdate({
             title: title.trim(),
             description: description.trim(),
             clubId: Number(venueClubId),
-            startDate: startDate,
         });
 
         handleClose();
@@ -105,15 +98,6 @@ export default function EditTournamentModal({ isOpen, onClose, onEdit, initialDa
                                 onChange={(e) => setDescription(e.target.value)}
                             />
                         </label>
-                    </div>
-
-                    <div className="tournament-create-form__field tournament-create-form__field--full">
-                        <Input
-                            label="Дата начала"
-                            type="datetime-local"
-                            value={startDate}
-                            onChange={setStartDate}
-                        />
                     </div>
 
                     <div className="tournament-create-form__field tournament-create-form__field--full">

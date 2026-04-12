@@ -28,5 +28,5 @@ export const useTournament = (id: number | null) => {
     void load();
   }, [load]);
 
-  return { tournament, error, reload: load };
+  return { tournament, setTournament, error, reload: load };
 };

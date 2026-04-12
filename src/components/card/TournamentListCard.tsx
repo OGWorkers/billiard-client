@@ -1,9 +1,13 @@
 "use client";
 
 import Link from "next/link";
+
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
+import { formatDateTime } from "@/utils/formatDate";
+
 import "@/styles/TournamentListCard.css";
+
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];
@@ -13,13 +17,6 @@ function statusModifier(status: string): string {
   if (status === "ongoing") return "tournament-glass-card--ongoing";
   if (status === "finished") return "tournament-glass-card--finished";
   return "tournament-glass-card--upcoming";
-}
-
-function formatStartDate(iso: string): string {
-  return new Intl.DateTimeFormat("ru-RU", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(iso));
 }
 
 function IconPeople(props: { className?: string }) {
@@ -71,7 +68,7 @@ export default function TournamentListCard({ tournaments }: TournamentListCardPr
                 </span>
               </div>
               <time className="tournament-glass-card__start-date" dateTime={t.startDate}>
-                {formatStartDate(t.startDate)}
+                {formatDateTime(t.startDate)}
               </time>
             </div>
 
