@@ -10,7 +10,7 @@ type PaginationProps = {
 };
 
 export default function Pagination({ page, totalPages, onPageChange, ariaLabel = "Пагинация" }: PaginationProps) {
-  if (totalPages < 1) {
+  if (totalPages <= 1) {
     return null;
   }
 

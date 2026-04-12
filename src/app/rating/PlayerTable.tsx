@@ -2,14 +2,32 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import DataTable, { type TableColumn } from "../../components/DataTable";
 import { User } from "@/types/user";
 
-// const changeSymbolMap: Record<Rating["change"], string> = {
-//   up: "↑",
-//   down: "↓",
-//   same: "•",
-// };
+const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";
+
+type Trend = "up" | "down" | "same";
+
+function trend(prev: number | undefined, curr: number): Trend {
+  if (prev === undefined) return "same";
+  if (curr > prev) return "up";
+  if (curr < prev) return "down";
+  return "same";
+}
+
+const trendClass: Record<Trend, string> = {
+  up: "table-change table-change--up",
+  down: "table-change table-change--down",
+  same: "table-change table-change--same",
+};
+
+const trendSymbol: Record<Trend, string> = {
+  up: "↑",
+  down: "↓",
+  same: "•",
+};
 
 type PlayerTableProps = {
   players: User[];
@@ -18,12 +36,41 @@ type PlayerTableProps = {
 
 export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
   const router = useRouter();
+  const [prevById, setPrevById] = useState<Record<number, number>>({});
+
+  useEffect(() => {
+    try {
+      setPrevById(JSON.parse(localStorage.getItem(RATING_SNAPSHOT_KEY) || "{}"));
+    } catch {
+      setPrevById({});
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!players.length) return;
+    try {
+      const raw = localStorage.getItem(RATING_SNAPSHOT_KEY);
+      const next: Record<number, number> = raw ? JSON.parse(raw) : {};
+      for (const p of players) next[p.id] = p.rating;
+      localStorage.setItem(RATING_SNAPSHOT_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  }, [players]);
+
   const columns: Array<TableColumn<User>> = [
     { key: "index", header: "#", render: (_, index) => offset + index + 1 },
     {
       key: "change",
       header: "Изм.",
-      render: (item) => <span className={`table-change table-change--same`}>•</span>,
+      render: (item) => {
+        const t = trend(prevById[item.id], item.rating);
+        return (
+          <span className={trendClass[t]} title={t === "same" ? "Без изменений" : t === "up" ? "Рейтинг вырос" : "Рейтинг снизился"}>
+            {trendSymbol[t]}
+          </span>
+        );
+      },
     },
     {
       key: "player",
