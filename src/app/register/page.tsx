@@ -1,15 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import { userService } from "@/services/userService";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
 import { isValidContactPhone } from "@/utils/contactPhone";
+import { isValidEmail } from "@/utils/email";
 
 const GENDER_OPTIONS: SelectOption[] = [
   { value: "", label: "Выберите пол" },
@@ -40,19 +40,31 @@ export default function RegisterPage() {
     }));
   };
 
-  const phoneOk = isValidContactPhone(form.phone);
-  const genderOk = form.gender === "male" || form.gender === "female";
+  const fieldOk = useMemo(() => {
+    return {
+      firstName: form.firstName.trim().length > 0,
+      lastName: form.lastName.trim().length > 0,
+      middleName: (form.middleName ?? "").trim().length > 0,
+      birthDate: (form.birthDate ?? "").trim().length > 0,
+      email: isValidEmail(form.email),
+      phone: isValidContactPhone(form.phone),
+      city: form.city.trim().length > 0,
+      gender: form.gender === "male" || form.gender === "female",
+      password: form.password.length > 0,
+    };
+  }, [form]);
+
+  const formValid = useMemo(
+    () => Object.values(fieldOk).every(Boolean),
+    [fieldOk],
+  );
 
   const handleRegister = async () => {
     setAttemptedSubmit(true);
     try {
       setError(null);
-      if (!phoneOk) {
-        setError("Укажите корректный номер телефона (например, +7… или 8…).");
-        return;
-      }
-      if (!genderOk) {
-        setError("Выберите пол.");
+      if (!formValid) {
+        setError("Заполните все поля корректно.");
         return;
       }
       await authService.register(form);
@@ -79,12 +91,14 @@ export default function RegisterPage() {
             value={form.firstName}
             onChange={(v) => setField("firstName", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.firstName}
           />
           <Input
             placeholder="Фамилия"
             value={form.lastName}
             onChange={(v) => setField("lastName", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.lastName}
           />
 
           <Input
@@ -92,6 +106,7 @@ export default function RegisterPage() {
             value={form.middleName}
             onChange={(v) => setField("middleName", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.middleName}
           />
 
           <Input
@@ -99,6 +114,7 @@ export default function RegisterPage() {
             value={form.birthDate}
             onChange={(v) => setField("birthDate", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.birthDate}
           />
 
           <Input
@@ -107,6 +123,7 @@ export default function RegisterPage() {
             value={form.email}
             onChange={(v) => setField("email", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.email}
           />
           <Input
             type="tel"
@@ -114,7 +131,7 @@ export default function RegisterPage() {
             value={form.phone}
             onChange={(v) => setField("phone", v)}
             {...inputFieldProps}
-            invalid={attemptedSubmit && !phoneOk}
+            invalid={attemptedSubmit && !fieldOk.phone}
           />
 
           <Input
@@ -122,13 +139,18 @@ export default function RegisterPage() {
             value={form.city}
             onChange={(v) => setField("city", v)}
             {...inputFieldProps}
+            invalid={attemptedSubmit && !fieldOk.city}
           />
           <SelectDropdown
             value={form.gender}
             options={GENDER_OPTIONS}
             onChange={(v) => setField("gender", v)}
             ariaLabel="Пол"
-            className={attemptedSubmit && !genderOk ? "register-page__select register-page__select--invalid" : "register-page__select"}
+            className={
+              attemptedSubmit && !fieldOk.gender
+                ? "register-page__select register-page__select--invalid"
+                : "register-page__select"
+            }
           />
 
           <Input
@@ -138,6 +160,7 @@ export default function RegisterPage() {
             onChange={(v) => setField("password", v)}
             className="auth-input auth-field-span-2"
             fieldClassName="auth-input__field"
+            invalid={attemptedSubmit && !fieldOk.password}
           />
 
           {error ? (

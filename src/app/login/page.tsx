@@ -1,34 +1,43 @@
-
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useRouter } from "next/navigation";
 import "./login.css";
 import { useAuth } from "@/store/authStore";
-import { tokenService } from "@/lib/tokenService";
+import { isValidEmail } from "@/utils/email";
 
-// TODO: Улучшить, т.к. это реализация для тестов
 export default function LoginPage() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
+    const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
     const router = useRouter();
 
     const login = useAuth((s) => s.login);
-    const user = useAuth((s) => s.user);
+
+    const fieldOk = useMemo(
+        () => ({
+            email: isValidEmail(email),
+            password: password.length > 0,
+        }),
+        [email, password],
+    );
+
+    const formValid = fieldOk.email && fieldOk.password;
 
     const handleLogin = async () => {
+        setAttemptedSubmit(true);
         try {
             setError("");
-
-            console.log("QQQ | " + tokenService.get());
+            if (!formValid) {
+                setError("Введите email и пароль.");
+                return;
+            }
             await login(email, password);
-
-            console.log("QQQ | " + tokenService.get());
             router.push("/profile");
         } catch (e: any) {
             setError(e.message);
@@ -50,6 +59,7 @@ export default function LoginPage() {
                         onChange={setEmail}
                         className="auth-input"
                         fieldClassName="auth-input__field"
+                        invalid={attemptedSubmit && !fieldOk.email}
                     />
 
                     <Input
@@ -59,6 +69,7 @@ export default function LoginPage() {
                         onChange={setPassword}
                         className="auth-input"
                         fieldClassName="auth-input__field"
+                        invalid={attemptedSubmit && !fieldOk.password}
                     />
 
                     {error ? (
