@@ -329,7 +329,7 @@
     color-mix(in srgb, var(--color-bg-highlight) 90%, transparent),
     color-mix(in srgb, var(--color-bg) 96%, transparent)
   );
-  border: 1px solid var(--alpha-gold-16);
+  border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: var(--shadow-card);
@@ -341,12 +341,8 @@
 
 .club-card:hover,
 .club-card:focus-within {
-  border-color: color-mix(in srgb, var(--color-gold) 42%, var(--alpha-gold-24));
-  box-shadow:
-    var(--shadow-card-hover),
-    0 0 0 1px color-mix(in srgb, var(--color-accent-soft) 28%, transparent),
-    0 12px 36px color-mix(in srgb, var(--color-gold) 12%, transparent);
-  background: linear-gradient(
+  border-color: var(--color-accent-soft);
+  bbackground: linear-gradient(
     155deg,
     color-mix(in srgb, var(--color-bg-highlight) 96%, transparent),
     color-mix(in srgb, var(--color-surface) 88%, transparent)
