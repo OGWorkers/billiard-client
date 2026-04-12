@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
 import "@/styles/BackLink.css";
@@ -48,14 +48,25 @@ function parseFromSearchParams(searchParams: URLSearchParams) {
   return { from, id };
 }
 
-export function resolveBackNavigation(searchParams: URLSearchParams) {
+/** Если в URL нет `from`, куда вести «назад» зависит от текущего маршрута. */
+function fallbackWithoutFrom(pathname: string | null) {
+  if (pathname && /^\/tournaments\/[^/]+/.test(pathname)) {
+    return { href: "/tournaments", label: "← К турнирам" };
+  }
+  if (pathname && /^\/profile\/[^/]+/.test(pathname)) {
+    return { href: DEFAULT_HREF, label: DEFAULT_LABEL };
+  }
+  return { href: DEFAULT_HREF, label: DEFAULT_LABEL };
+}
+
+export function resolveBackNavigation(searchParams: URLSearchParams, pathname?: string | null) {
   const { from, id } = parseFromSearchParams(searchParams);
   if (!from) {
-    return { href: DEFAULT_HREF, label: DEFAULT_LABEL };
+    return fallbackWithoutFrom(pathname ?? null);
   }
   const resolver = FROM_RESOLVERS[from];
   if (!resolver) {
-    return { href: DEFAULT_HREF, label: DEFAULT_LABEL };
+    return fallbackWithoutFrom(pathname ?? null);
   }
   return resolver(id);
 }
@@ -86,14 +97,15 @@ type Props = {
 };
 
 export default function BackLink({ href: hrefProp, children, className }: Props) {
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
   const { href, label } = useMemo(() => {
     if (hrefProp != null) {
       return { href: hrefProp, label: null as string | null };
     }
-    return resolveBackNavigation(searchParams);
-  }, [hrefProp, searchParams]);
+    return resolveBackNavigation(searchParams, pathname);
+  }, [hrefProp, pathname, searchParams]);
 
   const text = hrefProp != null ? children : label;
   const cn = ["back-link", className].filter(Boolean).join(" ");
