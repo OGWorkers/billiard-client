@@ -4,21 +4,10 @@ import type { CreateTournamentRequest, Tournament, TournamentRegisterRequest } f
 const API_URL = "/api/tournaments";
 
 class TournamentService {
-  async create(data: CreateTournamentRequest): Promise<Tournament> {
-    const res = await fetch(`${API_URL}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || "Не удалось создать турнир");
-    }
-    return res.json();
-  }
+  async create(requestData: CreateTournamentRequest): Promise<Tournament> {
+    const { data } = await api.post(`/tournaments`, requestData);
+    return data;
+  } 
 
   async getAll(clubId?: number): Promise<Tournament[]> {
     let url = API_URL;
@@ -55,7 +44,7 @@ class TournamentService {
 
     return res.json();
   }
-  
+
   async registerUser(tournamentId: number): Promise<any> {
     const { data } = await api.post(`/tournaments/${tournamentId}/register`);
     return data;
