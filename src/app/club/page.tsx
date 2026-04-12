@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
@@ -11,6 +12,7 @@ import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import CreateClubModal from "@/components/CreateClubModal";
 import PrimaryButton from "@/components/PrimaryButton";
+import { useAuth } from "@/store/authStore";
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -87,6 +89,8 @@ function ClubsToolbar({
 
 
 export default function ClubsListPage() {
+  const router = useRouter();
+  const user = useAuth((s) => s.user);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
   const [nameQuery, setNameQuery] = useState("");
@@ -94,6 +98,8 @@ export default function ClubsListPage() {
   const [page, setPage] = useState(1);
 
   async function handleCreateClub(payload: CreateClubRequest) {
+    if (!user) return;
+
     const created = await clubService.create({
       name: payload.name,
       description: payload.description,
@@ -121,6 +127,12 @@ export default function ClubsListPage() {
 
     void loadData();
   }, []);
+
+  useEffect(() => {
+    if (!user && isCreateClubModalOpen) {
+      setIsCreateClubModalOpen(false);
+    }
+  }, [user, isCreateClubModalOpen]);
 
   const filteredClubs = useMemo(() => {
     const nameNorm = nameQuery.trim().toLowerCase();
@@ -158,7 +170,10 @@ export default function ClubsListPage() {
           <div className="tournaments-header">
             <h1 className="tournaments-title">Клубы</h1>
             <div className="tournaments-actions">
-              <PrimaryButton text="Создать клуб" onClick={() => setIsCreateClubModalOpen(true)} />
+              <PrimaryButton
+                text={user ? "Создать клуб" : "Войти"}
+                onClick={() => (user ? setIsCreateClubModalOpen(true) : router.push("/login"))}
+              />
             </div>
           </div>
 
