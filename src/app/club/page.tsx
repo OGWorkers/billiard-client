@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
@@ -10,6 +11,7 @@ import { Club, CreateClubRequest } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import CreateClubModal from "@/components/CreateClubModal";
 import PrimaryButton from "@/components/PrimaryButton";
+import { useAuth } from "@/store/authStore";
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -145,6 +147,8 @@ function ClubsToolbar({
 
 
 export default function ClubsListPage() {
+  const router = useRouter();
+  const user = useAuth((s) => s.user);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [isCreateClubModalOpen, setIsCreateClubModalOpen] = useState(false);
   const [nameQuery, setNameQuery] = useState("");
@@ -268,12 +272,30 @@ export default function ClubsListPage() {
                   <li>Понятный профиль</li>
                   <li>Без лишней бюрократии</li>
                 </ul>
-                <PrimaryButton
-                  text="Создать клуб"
-                  className="clubs-cta-button"
-                  onClick={() => setIsCreateClubModalOpen(true)}
-                />
-                <p className="clubs-hero__fineprint">Нажмите — откроется форма. Данные можно уточнить позже.</p>
+                {user ? (
+                  <>
+                     <PrimaryButton
+                      text="Создать клуб"
+                      className="clubs-cta-button"
+                      onClick={() => setIsCreateClubModalOpen(true)}
+                    />
+                    <p className="clubs-hero__fineprint">Нажмите — откроется форма. Данные можно уточнить позже.</p>
+                  </>
+                ) : (
+                  <>
+                    <PrimaryButton
+                      text="Регистрация"
+                      className="clubs-cta-button"
+                      onClick={() => router.push("/register")}
+                    />
+                    <p className="clubs-hero__fineprint">
+                      Уже есть аккаунт?{" "}
+                      <Link href="/login" className="clubs-hero__inline-link">
+                        Войти
+                      </Link>
+                    </p>
+                  </>
+                )}
               </div>
             </aside>
           </div>

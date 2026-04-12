@@ -214,6 +214,19 @@
   color: color-mix(in srgb, var(--color-text-muted) 88%, transparent);
 }
 
+.clubs-hero__inline-link {
+  color: var(--color-accent-soft);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-accent-soft) 45%, transparent);
+  transition: color var(--transition-base), border-color var(--transition-base);
+}
+
+.clubs-hero__inline-link:hover {
+  color: var(--color-gold);
+  border-bottom-color: var(--alpha-gold-35);
+}
+
 .primary-button.clubs-cta-button {
   align-self: stretch;
   width: 100%;
