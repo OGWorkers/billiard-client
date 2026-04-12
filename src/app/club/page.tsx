@@ -196,21 +196,22 @@ export default function ClubsListPage() {
 
   const pageSize = 40;
   const totalPages = Math.max(1, Math.ceil(filteredClubs.length / pageSize));
+  const effectivePage = Math.min(page, totalPages);
 
-  useEffect(() => {
+  function handleNameQueryChange(value: string) {
+    setNameQuery(value);
     setPage(1);
-  }, [nameQuery, cityQuery]);
+  }
 
-  useEffect(() => {
-    if (page > totalPages) {
-      setPage(totalPages);
-    }
-  }, [page, totalPages]);
+  function handleCityQueryChange(value: string) {
+    setCityQuery(value);
+    setPage(1);
+  }
 
   const paginatedClubs = useMemo(() => {
-    const start = (page - 1) * pageSize;
+    const start = (effectivePage - 1) * pageSize;
     return filteredClubs.slice(start, start + pageSize);
-  }, [filteredClubs, page]);
+  }, [filteredClubs, effectivePage]);
 
   return (
     <main className="page-shell">
@@ -303,10 +304,10 @@ export default function ClubsListPage() {
 
         <ClubsToolbar
           nameQuery={nameQuery}
-          onNameQueryChange={setNameQuery}
+          onNameQueryChange={handleNameQueryChange}
           cityQuery={cityQuery}
-          onCityQueryChange={setCityQuery}
-          page={page}
+          onCityQueryChange={handleCityQueryChange}
+          page={effectivePage}
           totalPages={totalPages}
           onPageChange={setPage}
           paginationAriaLabel="Страницы списка клубов сверху"
@@ -330,7 +331,7 @@ export default function ClubsListPage() {
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
             <Pagination
-              page={page}
+              page={effectivePage}
               totalPages={totalPages}
               onPageChange={setPage}
               ariaLabel="Страницы списка клубов снизу"

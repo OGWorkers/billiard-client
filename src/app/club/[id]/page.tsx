@@ -30,7 +30,7 @@ function ClubDetailView({ club }: { club: Club }) {
     }
 
     void loadData();
-  }, []);
+  }, [club.id]);
 
   return (
     <div className="club-page max-w w-full">
