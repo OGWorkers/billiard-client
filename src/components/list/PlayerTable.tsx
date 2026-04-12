@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 
@@ -97,7 +98,9 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
       getRowKey={(row) => row.id}
       tableClassName="player-table"
       rowClassName="player-table__row"
-      onRowClick={(row) => void router.push(`/profile/${row.id}`)}
+      onRowClick={(row) =>
+        void router.push(withNavigationFrom(`/profile/${row.id}`, { from: NAV_FROM.rating }))
+      }
       rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
     />
   );

@@ -104,18 +104,26 @@
 /* Детальная страница клуба */
 .club-page {
   display: grid;
-  gap: var(--space-lg);
+  gap: var(--space-md);
 }
 
 .club-page > .back-link {
   margin-bottom: 0;
 }
 
-.club-page__top {
+/* Слева: карточка клуба + руководитель; справа: недавние турниры (как на странице турниров) */
+.club-page__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
   gap: var(--space-lg);
-  align-items: stretch;
+  align-items: start;
+}
+
+.club-page__main-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
 }
 
 .club-page__hero {
@@ -132,23 +140,34 @@
   overflow: hidden;
 }
 
-.club-page__cover {
-  margin: 0;
-  line-height: 0;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--alpha-gold-22);
-  background: var(--color-surface-deep);
-  align-self: start;
+.club-page__hero--vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+  padding-top: 0;
+  overflow: visible;
 }
 
-.club-page__cover-img {
-  width: 100%;
-  height: auto;
-  display: block;
-  vertical-align: top;
+/* Как аватар в профиле: квадрат, к верхнему краю карточки, скругление только сверху */
+.club-page__avatar-wrap {
+  position: relative;
+  width: calc(100% + 2 * var(--space-lg));
+  max-width: none;
+  aspect-ratio: 1;
+  margin-left: calc(-1 * var(--space-lg));
+  margin-right: calc(-1 * var(--space-lg));
+  margin-top: 0;
+  margin-bottom: var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border: 1px solid var(--alpha-gold-22);
+  background: var(--color-surface-deep);
+  box-sizing: border-box;
+}
+
+.club-page__avatar {
   object-fit: cover;
-  aspect-ratio: 4 / 3;
 }
 
 .club-page__facts {
@@ -202,11 +221,9 @@
   text-decoration: underline;
 }
 
-.club-page__manager-block {
+.club-page__manager-panel {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: var(--space-md);
   min-width: 0;
   width: 100%;
@@ -215,22 +232,78 @@
   border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
   box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
-  padding: var(--space-xl) var(--space-lg);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.club-page__manager-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-sm);
+}
+
+.club-page__manager-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-xs);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--alpha-gold-16);
+}
+
+.club-page__manager-footer .club-page__manager-add-wrap {
+  width: auto;
+  max-width: 100%;
+}
+
+.club-page__manager-heading {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  font-weight: 700;
+  color: var(--color-gold);
+  letter-spacing: 0.02em;
+}
+
+.club-page__manager-add-wrap {
+  display: inline-flex;
+  max-width: 100%;
+}
+
+.club-page__manager-add-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding-left: var(--space-md);
+  padding-right: var(--space-md);
+}
+
+.club-page__manager-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-sm);
+  margin: calc(var(--space-xs) * -1);
+  border-radius: var(--radius-sm);
+}
+
+.club-page__manager-row--empty {
+  align-items: flex-start;
 }
 
 /* Как клик по строке в рейтинге: тот же путь /profile/[id] */
-.club-page__manager-block--profile {
+.club-page__manager-row--profile {
   text-decoration: none;
   color: inherit;
   cursor: pointer;
   transition: background var(--transition-base);
 }
 
-.club-page__manager-block--profile:hover {
-  background: color-mix(in srgb, var(--color-surface-soft) 80%, transparent);
+.club-page__manager-row--profile:hover {
+  background: color-mix(in srgb, var(--color-surface-deep) 55%, transparent);
 }
 
-.club-page__manager-block--profile:focus-visible {
+.club-page__manager-row--profile:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
@@ -245,6 +318,27 @@
   background: var(--color-surface-deep);
 }
 
+.club-page__manager-photo--sm {
+  width: 88px;
+  height: 88px;
+}
+
+.club-page__manager-photo--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-style: dashed;
+  border-color: var(--alpha-gold-22);
+  background: color-mix(in srgb, var(--color-surface-deep) 88%, transparent);
+}
+
+.club-page__manager-placeholder-icon {
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1;
+  color: color-mix(in srgb, var(--color-gold) 65%, var(--color-text-muted) 35%);
+}
+
 .club-page__manager-img {
   display: block;
   width: 100%;
@@ -252,47 +346,80 @@
   object-fit: cover;
 }
 
-.club-page__manager-text {
-  width: 100%;
+.club-page__manager-info {
+  flex: 1 1 auto;
   min-width: 0;
-  text-align: center;
-}
-
-.club-page__manager-label {
-  margin: 0 0 var(--space-xs);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--color-text-muted) 92%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .club-page__manager-name {
   margin: 0;
-  font-size: clamp(17px, 2.1vw, 20px);
+  font-size: clamp(16px, 2vw, 18px);
   line-height: 1.35;
   color: var(--color-text);
   font-weight: 600;
 }
 
-.club-page__tournaments {
-  background: var(--color-surface-soft);
-  border: 1px solid var(--alpha-gold-22);
-  border-radius: var(--radius-md);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
-  padding: var(--space-lg);
+.club-page__manager-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
 }
 
-.club-page__tournaments h2 {
-  margin: 0 0 var(--space-md);
-  font-family: var(--font-title);
-  font-size: 22px;
-  color: var(--color-gold);
+.club-page__manager-row--profile .club-page__manager-hint {
+  color: color-mix(in srgb, var(--color-gold) 45%, var(--color-text-muted) 55%);
+}
+
+.club-page__manager-chevron {
+  flex-shrink: 0;
+  font-size: 1.15rem;
+  color: color-mix(in srgb, var(--color-gold) 70%, var(--color-text-muted) 30%);
+  opacity: 0.85;
+}
+
+.club-page__manager-empty-text {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+.club-page__tournaments-aside {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  align-self: start;
+}
+
+.club-page__tournaments-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.club-page__tournaments-head .tournaments-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.4vw, 1.75rem);
 }
 
 .club-page__tournaments-intro {
-  margin: 0 0 var(--space-md);
+  margin: 0;
   color: var(--color-text-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.club-page__tournaments-board-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
 }
 
 .club-page__tournament-list {
@@ -339,20 +466,37 @@
 }
 
 @media (max-width: 900px) {
-  .club-page__top {
+  .club-page__layout {
     grid-template-columns: 1fr;
   }
 
   .club-page__hero,
-  .club-page__manager-block {
+  .club-page__manager-panel {
     height: auto;
     min-height: 0;
   }
 }
 
 @media (max-width: 720px) {
-  .club-page__hero {
+  .club-page__hero:not(.club-page__hero--vertical) {
     grid-template-columns: 1fr;
+  }
+
+  .club-page__manager-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .club-page__manager-footer {
+    justify-content: stretch;
+  }
+
+  .club-page__manager-footer .club-page__manager-add-wrap {
+    width: 100%;
+  }
+
+  .club-page__manager-add-btn {
+    width: 100%;
   }
 
   .club-page__tournament {

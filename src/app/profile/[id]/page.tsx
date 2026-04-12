@@ -3,32 +3,20 @@
 /**
  * Маршрут /profile/[id] — публичный просмотр профиля игрока по числовому id.
  * Тянет данные через userService.getById; показывает загрузку / ошибку / «не найден».
- * Ссылка «назад»: на рейтинг, либо на клуб при открытии с ?club=<id> (переход со страницы клуба).
+ * Ссылка «назад» — см. BackLink (query `from` / `id`, legacy `club`).
  * Контент карточки — ProfileBody.
  */
 
-import { useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { userService } from "@/services/userService";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
 
-const RATING_PATH = "/rating";
-
 export default function ProfileByIdPage() {
   const params = useParams();
-  const searchParams = useSearchParams();
   const profileId = params.id != null ? Number(params.id) : NaN;
-
-  const fromClubId = useMemo(() => {
-    const raw = searchParams.get("club");
-    const n = raw != null ? Number(raw) : NaN;
-    return Number.isFinite(n) && n > 0 ? n : null;
-  }, [searchParams]);
-
-  const backHref = fromClubId != null ? `/club/${fromClubId}` : RATING_PATH;
-  const backLabel = fromClubId != null ? "← К клубу" : "← К рейтингу";
 
   const [player, setPlayer] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +59,7 @@ export default function ProfileByIdPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <BackLink href={backHref}>{backLabel}</BackLink>
+        <BackLink />
 
         {isLoading && <p className="profile-page__status">Загрузка профиля...</p>}
         {error && <p className="profile-page__status profile-page__status--error">{error}</p>}

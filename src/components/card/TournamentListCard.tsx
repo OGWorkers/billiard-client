@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { withNavigationFrom } from "@/components/BackLink";
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import { formatDateTime } from "@/utils/formatDate";
@@ -11,6 +12,8 @@ import "@/styles/TournamentListCard.css";
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];
+  /** Проброс `from`/`id` в URL турнира (например, переход со страницы клуба). */
+  navigationContext?: { from: string; id: string | number };
 };
 
 function statusModifier(status: string): string {
@@ -50,7 +53,17 @@ function IconBracketTree() {
   );
 }
 
-export default function TournamentListCard({ tournaments }: TournamentListCardProps) {
+export default function TournamentListCard({ tournaments, navigationContext }: TournamentListCardProps) {
+  const toDetails = (id: number) =>
+    navigationContext
+      ? withNavigationFrom(`/tournaments/${id}`, navigationContext)
+      : `/tournaments/${id}`;
+
+  const toBracket = (id: number) =>
+    navigationContext
+      ? withNavigationFrom(`/tournaments/${id}?tab=bracket`, navigationContext)
+      : `/tournaments/${id}?tab=bracket`;
+
   return (
     <div className="tournament-glass-list" role="list">
       {tournaments.map((t) => (
@@ -59,7 +72,7 @@ export default function TournamentListCard({ tournaments }: TournamentListCardPr
           className={`card tournament-glass-card ${statusModifier(t.status)}`}
           role="listitem"
         >
-          <Link href={`/tournaments/${t.id}`} className="tournament-glass-card__main">
+          <Link href={toDetails(t.id)} className="tournament-glass-card__main">
             <div className="tournament-glass-card__status-block">
               <div className="tournament-glass-card__status-row">
                 <span className="tournament-glass-card__status-dot" aria-hidden />
@@ -93,7 +106,7 @@ export default function TournamentListCard({ tournaments }: TournamentListCardPr
           </Link>
 
           <Link
-            href={`/tournaments/${t.id}?tab=bracket`}
+            href={toBracket(t.id)}
             className="tournament-glass-card__bracket"
             aria-label={`Сетка турнира «${t.title}»`}
             title="Открыть сетку"

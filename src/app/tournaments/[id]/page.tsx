@@ -92,7 +92,7 @@ export default function TournamentDetailsPage() {
     setTournament(await tournamentService.getById(tournament.id));
   };
 
-  const backToList = <BackLink href="/tournaments">← К списку турниров</BackLink>;
+  const backToList = <BackLink />;
 
   if (parsedId === null) {
     return (
