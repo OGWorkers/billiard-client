@@ -7,7 +7,8 @@ import PlayerTable from "./PlayerTable";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/Pagination";
 import PrimaryButton from "@/components/PrimaryButton";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/store/authStore";
+// import { useAuth } from "@/context/AuthContext"; // это шо такое Нихат?
 import "./rating.css";
 import { User } from "@/types/user";
 import { userService } from "@/services/userService";
