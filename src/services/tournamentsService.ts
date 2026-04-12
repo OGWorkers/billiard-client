@@ -1,4 +1,4 @@
-import type { CreateTournamentRequest, Tournament } from "@/types/tournament";
+import type { CreateTournamentRequest, Tournament, TournamentRegisterRequest } from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
 
@@ -14,7 +14,7 @@ class TournamentService {
 
     if (!res.ok) {
       const err = await res.json();
-      throw new Error(err.error || "Register failed");
+      throw new Error(err.error || "Не удалось создать турнир");
     }
     return res.json();
   }
@@ -52,6 +52,22 @@ class TournamentService {
       throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить турнир");
     }
 
+    return res.json();
+  }
+  
+  async registerUser(data: TournamentRegisterRequest): Promise<void> {
+    const res = await fetch(`${API_URL}/${data.tournamentId}/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || "Не удалось зарегистрироваться на турнир");
+    }
     return res.json();
   }
 }

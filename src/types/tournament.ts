@@ -44,3 +44,7 @@ export type CreateTournamentRequest = {
 
   clubId: number;
 };
+
+export type TournamentRegisterRequest = {
+  tournamentId: number;
+};
