@@ -45,6 +45,8 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-soft);
   z-index: 20;
+  max-height: 150px; /* примерно 3–4 элемента */
+  overflow-y: auto;
 }
 
 .app-select__option {
