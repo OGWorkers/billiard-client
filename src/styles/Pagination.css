@@ -36,3 +36,7 @@
   color: var(--color-text);
   font-weight: 700;
 }
+
+.app-pagination__page--active:hover {
+  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+}

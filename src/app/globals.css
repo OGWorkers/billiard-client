@@ -69,13 +69,12 @@
   --alpha-black-55: rgba(0, 0, 0, 0.55);
 
   /* Базовые стеки (имена семейств; Geist подключается в layout через next/font → --font-geist-*) */
-  --font-main: "Segoe UI", "Helvetica Neue", sans-serif;
-  --font-title: "Georgia", "Times New Roman", serif;
+
   /* --font-main: "Inter", sans-serif;
   --font-title: "Playfair Display", serif; */
   
-  --font-sans: var(--font-main);
-  --font-heading: var(--font-title);
+  --font-sans: "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-heading: "Georgia", "Times New Roman", serif;
 
   --header-height: 76px;
   --page-title-size: 40px;

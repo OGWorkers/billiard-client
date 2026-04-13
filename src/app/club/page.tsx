@@ -143,12 +143,14 @@ export default function ClubsListPage() {
         <section className="tournaments">
           <div className="tournaments-header">
             <h1 className="tournaments-title">Клубы</h1>
+          {user ? (
             <div className="tournaments-actions">
               <PrimaryButton
-                text={user ? "Создать клуб" : "Войти"}
-                onClick={() => (user ? router.push(`${CLUB_LIST_PATH}/create`) : router.push("/login"))}
+                text="Создать клуб"
+                onClick={() => router.push(`${CLUB_LIST_PATH}/create`)}
               />
             </div>
+          ) : null}
           </div>
 
         <ClubsToolbar
