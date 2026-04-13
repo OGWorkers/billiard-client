@@ -180,9 +180,9 @@
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
+  color: var(--color-gold);
 }
 
-/* Три отдельные карточки в ряд (и две — «Разделы» + сетка) */
 .tournament-details__cards-row {
   display: flex;
   flex-direction: row;
@@ -228,6 +228,11 @@
 .tournament-details__card-block--bracket {
   flex: 1 1 min(0, 560px);
   min-width: min(100%, 280px);
+}
+
+.tournament-details__card-block--winner {
+  flex: 0 1 260px;
+  max-width: min(100%, 280px);
 }
 
 /* Навигация в колонке «Разделы» — вертикальный ряд кнопок */
@@ -423,6 +428,72 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+}
+
+.tournament-details__cards-row-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  width: 240px;
+}
+
+.tournament-details__winner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-sm);
+
+}
+
+.tournament-details__winner-profile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tournament-details__winner-avatar-wrap {
+  position: relative;
+  width: calc(100% + 2 * var(--space-lg));
+  max-width: none;
+  aspect-ratio: 1;
+  margin-left: calc(-1 * var(--space-lg));
+  margin-right: calc(-1 * var(--space-lg));
+  margin-top: 0;
+  margin-bottom: var(--space-sm);
+  overflow: hidden;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border: 1px solid var(--alpha-gold-22);
+  background: var(--color-surface-deep);
+  box-sizing: border-box;
+}
+
+.tournament-details__winner-avatar {
+  object-fit: cover;
+}
+
+.tournament-details__winner-name {
+  margin: 0;
+  margin-bottom: var(--space-xs);
+  font-family: var(--font-heading);
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  color: var(--color-gold);
+}
+
+@media (max-width: 640px) {
+  .tournament-details__winner {
+    padding: var(--space-md);
+    padding-top: 0;
+  }
+
+  .tournament-details__winner-avatar-wrap {
+    width: calc(100% + 2 * var(--space-md));
+    margin-left: calc(-1 * var(--space-md));
+    margin-right: calc(-1 * var(--space-md));
+  }
 }
 
 .tournament-details__muted {

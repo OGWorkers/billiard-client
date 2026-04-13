@@ -1,6 +1,7 @@
 "use client";
 
 import "../tournaments.css";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 
@@ -39,6 +40,7 @@ export type TournamentTab = "info" | "bracket" | "players";
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
   const [club, setClub] = useState<Club | null>(null);
+  const [winnerId, setWinnerId] = useState<number | null>(null);
   const user = useAuth((s) => s.user);
   const router = useRouter();
   const params = useParams<{ id: string }>();
@@ -58,9 +60,11 @@ export default function TournamentDetailsPage() {
 
   useEffect(() => {
     const tab = searchParams.get("tab");
-    if (tab === "bracket") {
-      setActiveTab("bracket");
+    if (tab === "bracket" || tab === "players") {
+      setActiveTab(tab);
+      return;
     }
+    setActiveTab("info");
   }, [searchParams]);
 
   useEffect(() => {
@@ -79,12 +83,6 @@ export default function TournamentDetailsPage() {
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
   }, [tournament]);
-
-  // async function handleUpdateTournament(payload: UpdateTournamentRequest) {
-  //   if (!tournament) return;
-  //   await tournamentService.update(tournament.id, payload);
-  //   setTournament(await tournamentService.getById(tournament.id));
-  // }
 
   const handleRegisterTournament = async () => {
     if (!tournament) return;
@@ -148,6 +146,27 @@ export default function TournamentDetailsPage() {
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
   const canEditTournament = user != null && isUserClubManager(club, user.id);
+  const winnerPlayer = useMemo(
+    () => players.find((player) => player.id === winnerId) ?? null,
+    [players, winnerId],
+  );
+  const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
+
+  function handleTabChange(nextTab: TournamentTab) {
+    if (parsedId == null) return;
+    setActiveTab(nextTab);
+
+    const nextParams = new URLSearchParams(searchParams.toString());
+    if (nextTab === "info") {
+      nextParams.delete("tab");
+    } else {
+      nextParams.set("tab", nextTab);
+    }
+
+    const query = nextParams.toString();
+    const nextUrl = query ? `/tournaments/${parsedId}?${query}` : `/tournaments/${parsedId}`;
+    router.replace(nextUrl, { scroll: false });
+  }
 
   return (
     <main className="page-shell">
@@ -185,9 +204,9 @@ export default function TournamentDetailsPage() {
                 <section className="card tournament-details__panel tournament-details__card-block tournament-details__card-block--sections">
                   <h2 className="tournament-details__card-heading">Разделы</h2>
                   <nav className="tournament-details__nav">
-                    <PrimaryButton text="Инфо" className="tournament-details__nav-btn tournament-details__nav-btn--active" onClick={() => setActiveTab("info")} />
-                    <PrimaryButton text="Сетка" className="tournament-details__nav-btn" onClick={() => setActiveTab("bracket")} />
-                    <PrimaryButton text="Участники" className="tournament-details__nav-btn" onClick={() => setActiveTab("players")} />
+                    <PrimaryButton text="Инфо" className="tournament-details__nav-btn tournament-details__nav-btn--active" onClick={() => handleTabChange("info")} />
+                    <PrimaryButton text="Сетка" className="tournament-details__nav-btn" onClick={() => handleTabChange("bracket")} />
+                    <PrimaryButton text="Участники" className="tournament-details__nav-btn" onClick={() => handleTabChange("players")} />
                   </nav>
                 </section>
 
@@ -235,15 +254,41 @@ export default function TournamentDetailsPage() {
             </>
           ) : (
             <div className="tournament-details__cards-row tournament-details__cards-row--bracket">
-
+              <div className="tournament-details__cards-row-inner">
               <section className="card tournament-details__panel tournament-details__card-block tournament-details__card-block--sections">
                 <h2 className="tournament-details__card-heading">Разделы</h2>
                 <nav className="tournament-details__nav">
-                  <PrimaryButton text="Инфо" className="tournament-details__nav-btn" onClick={() => setActiveTab("info")} />
-                  <PrimaryButton text="Сетка" className={`tournament-details__nav-btn${activeTab==="bracket"?" tournament-details__nav-btn--active":""}`} onClick={()=>setActiveTab("bracket")} />
-                  <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab==="players"?" tournament-details__nav-btn--active":""}`} onClick={()=>setActiveTab("players")} />
+                  <PrimaryButton text="Инфо" className="tournament-details__nav-btn" onClick={() => handleTabChange("info")} />
+                  <PrimaryButton text="Сетка" className={`tournament-details__nav-btn${activeTab==="bracket"?" tournament-details__nav-btn--active":""}`} onClick={() => handleTabChange("bracket")} />
+                  <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab==="players"?" tournament-details__nav-btn--active":""}`} onClick={() => handleTabChange("players")} />
                 </nav>
               </section>
+              {activeTab === "bracket" && players.length > 0 && bracketModel !== null && shouldShowWinnerCard ? (
+                <section className="card tournament-details__panel tournament-details__winner tournament-details__card-block tournament-details__card-block--winner" aria-live="polite">
+                  <h3 className="tournament-details__card-heading">Победитель</h3>
+                  {winnerPlayer ? (
+                    <div className="tournament-details__winner-profile">
+                      <div className="tournament-details__winner-avatar-wrap">
+                        <Image
+                          className="tournament-details__winner-avatar"
+                          src={winnerPlayer.photoUrl?.trim() || `https://picsum.photos/seed/winner-${winnerPlayer.id}/800/800`}
+                          alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`.trim()}
+                          fill
+                          unoptimized={Boolean(winnerPlayer.photoUrl?.trim())}
+                        />
+                      </div>
+                      <p className="tournament-details__winner-name">
+                        {[winnerPlayer.lastName, winnerPlayer.firstName].filter(Boolean).join(" ")}
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="tournament-details__muted">
+                      Кликните по игроку в финальном матче, чтобы выбрать победителя.
+                    </p>
+                  )}
+                </section>
+              ) : null}
+              </div>
 
               <section className="card tournament-details__panel tournament-details__bracket tournament-details__card-block tournament-details__card-block--bracket">
                 {activeTab === "players" ? (
@@ -270,7 +315,12 @@ export default function TournamentDetailsPage() {
                 ) : bracketModel === null ? (
                   <p className="tournament-details__muted">Нет игроков — сетку нельзя построить.</p>
                 ) : (
-                  <TournamentBracket bracket={bracketModel} players={players} />
+                  <TournamentBracket
+                    bracket={bracketModel}
+                    players={players}
+                    onWinnerChange={setWinnerId}
+                    canEditResults={canEditTournament}
+                  />
                 )}
               </section>
 

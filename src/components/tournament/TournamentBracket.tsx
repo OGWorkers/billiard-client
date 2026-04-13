@@ -7,6 +7,8 @@ import { TournamentPlayer } from "@/types/tournament";
 type Props = {
   bracket: SingleEliminationBracket;
   players: TournamentPlayer[];
+  onWinnerChange?: (winnerId: number | null) => void;
+  canEditResults?: boolean;
 };
 
 function chunkPairs(matches: BracketMatch[]): BracketMatch[][] {
@@ -62,7 +64,7 @@ function playerRowClass(interactive: boolean, emphasis: boolean): string {
     .join(" ");
 }
 
-export default function TournamentBracket({ bracket, players }: Props) {
+export default function TournamentBracket({ bracket, players, onWinnerChange, canEditResults = true }: Props) {
   const playerById = buildPlayerMap(players);
   const roundCount = bracket.rounds.length;
 
@@ -132,6 +134,9 @@ export default function TournamentBracket({ bracket, players }: Props) {
 
   const handleParticipantClick = useCallback(
     (roundIdx: number, matchIdx: number, side: "top" | "bottom") => {
+      if (!canEditResults) {
+        return;
+      }
       const top = resolveSlot(roundIdx, matchIdx, "top");
       const bottom = resolveSlot(roundIdx, matchIdx, "bottom");
       const clicked = side === "top" ? top : bottom;
@@ -145,8 +150,14 @@ export default function TournamentBracket({ bracket, players }: Props) {
       }
       setMatchWinner(roundIdx, matchIdx, clicked.playerId);
     },
-    [resolveSlot, setMatchWinner],
+    [canEditResults, resolveSlot, setMatchWinner],
   );
+
+  useEffect(() => {
+    const finalRoundIdx = roundCount - 1;
+    const finalWinner = winnersByMatch[matchKey(finalRoundIdx, 0)];
+    onWinnerChange?.(finalWinner ?? null);
+  }, [onWinnerChange, roundCount, winnersByMatch]);
 
   return (
     <div className="tournament-bracket">
@@ -186,7 +197,7 @@ export default function TournamentBracket({ bracket, players }: Props) {
 
                         const row = (side: "top" | "bottom") => {
                           const slot = side === "top" ? top : bottom;
-                          const interactive = slot.kind === "player" && playable;
+                          const interactive = canEditResults && slot.kind === "player" && playable;
                           const uid = slot.kind === "player" ? slot.playerId : null;
                           const emphasis =
                             uid !== null && hoveredPlayerId !== null && hoveredPlayerId === uid;
