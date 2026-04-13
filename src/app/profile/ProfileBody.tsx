@@ -6,9 +6,13 @@
  */
 
 import Image from "next/image";
+import { useEffect, useState } from "react";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
+import TournamentListCard from "@/components/card/TournamentListCard";
 import ProfileMetaList from "@/components/list/ProfileMetaList";
+import { tournamentService } from "@/services/tournamentsService";
+import type { TournamentListItem } from "@/types/tournament";
 import type { User } from "@/types/user";
 import "./profile.css";
 
@@ -40,6 +44,48 @@ const ratingColumns: Array<TableColumn<RatingRow>> = [
 ];
 
 export default function ProfileBody({ player }: { player: User }) {
+  const [playerTournaments, setPlayerTournaments] = useState<TournamentListItem[]>([]);
+  const [tournamentsLoading, setTournamentsLoading] = useState(true);
+  const [tournamentsError, setTournamentsError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+  
+    const load = async () => {
+      setTournamentsLoading(true);
+      setTournamentsError(null);
+  
+      try {
+        const tournaments = await tournamentService.getAll();
+        if (cancelled) return;
+
+        const detailedTournaments = await Promise.all(
+          tournaments.map((tournament) => tournamentService.getById(tournament.id)),
+        );
+        if (cancelled) return;
+
+        // Учитываем любой статус турнира: важен только факт участия игрока.
+        const filtered = detailedTournaments.filter((tournament): tournament is NonNullable<typeof tournament> => {
+          if (!tournament) return false;
+          return (
+            tournament.players?.some((participant) => Number(participant.id) === Number(player.id)) ?? false
+          );
+        });
+
+        if (!cancelled) setPlayerTournaments(filtered);
+      } catch {
+        if (!cancelled) {
+          setPlayerTournaments([]);
+          setTournamentsError("Не удалось загрузить турниры игрока.");
+        }
+      } finally {
+        if (!cancelled) setTournamentsLoading(false);
+      }
+    };
+  
+    load();
+  }, [player.id]);
+
   const profileMeta = [
     { label: "Пол", value: formatGender(player.gender) },
     { label: "Город", value: player.city || "—" },
@@ -52,13 +98,13 @@ export default function ProfileBody({ player }: { player: User }) {
     {
       system: "Общий рейтинг",
       points: player.rating ?? 0,
-      matches: "—",
-      wins: "—",
-      winRate: "—",
+      matches: String(player.matches ?? "—"),
+      wins: String(player.wins ?? "—"),
+      winRate: player.winsProcent != null ? `${player.winsProcent}%` : "—",
     },
   ];
-
   const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
+  const hasPlayerTournaments = playerTournaments.length > 0;
 
   return (
     <section className="player-profile">
@@ -73,6 +119,19 @@ export default function ProfileBody({ player }: { player: User }) {
               tableClassName="player-profile__table"
             />
           </InfoCard>
+
+          <h2 className="player-profile__section-title">Турниры</h2>
+          <div className="player-profile__tournaments">
+            {tournamentsLoading ? (
+              <p className="profile-page__status">Загрузка турниров...</p>
+            ) : tournamentsError ? (
+              <p className="profile-page__status profile-page__status--error">{tournamentsError}</p>
+            ) : hasPlayerTournaments ? (
+              <TournamentListCard tournaments={playerTournaments} />
+            ) : (
+              <p className="profile-page__status">Игрок пока не участвовал в турнирах.</p>
+            )}
+          </div>
         </div>
 
         <aside className="player-profile__player">

@@ -96,6 +96,13 @@
   min-width: 0;
 }
 
+.player-profile__tournaments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
 .player-profile__rating-card.app-info-card {
   background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-22);

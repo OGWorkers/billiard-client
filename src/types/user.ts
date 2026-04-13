@@ -13,6 +13,9 @@ export type User = {
     city: string;
 
     rating: number;
+    wins: number;
+    matches: number;
+    winsProcent: number;
 
     birthDate: string;
     createdAt: string;
