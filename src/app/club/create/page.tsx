@@ -27,8 +27,8 @@ export default function CreateClubPage() {
     async (payload: CreateClubRequest) => {
       setSaveError(null);
       try {
-        const created = await clubService.create(payload);
-        router.push(`${CLUB_LIST_PATH}/${created.id}`);
+        await clubService.create(payload);
+        router.push(CLUB_LIST_PATH);
       } catch (err) {
         setSaveError(err instanceof Error ? err.message : "Не удалось создать клуб");
       }

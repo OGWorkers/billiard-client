@@ -1,12 +1,21 @@
 import { api } from "@/lib/api";
-import type { Club, CreateClubRequest } from "@/types/club";
+import type { Club, CreateClubRequest, UpdateClubRequest } from "@/types/club";
 
 const API_URL = "/api/clubs";
+
+function normalizeClubPayload(payload: unknown): Club {
+  const source = payload as Record<string, unknown> | null | undefined;
+  const nested =
+    (source?.club as Record<string, unknown> | undefined) ??
+    (source?.data as Record<string, unknown> | undefined) ??
+    ((source?.data as Record<string, unknown> | undefined)?.club as Record<string, unknown> | undefined);
+  return (nested ?? source) as Club;
+}
 
 class ClubService {
   async create(requestData: CreateClubRequest): Promise<Club> {
     const { data } = await api.post("/clubs", requestData);
-    return data;
+    return normalizeClubPayload(data);
   }
 
   async getAll(userId?: number): Promise<Club[]> {
@@ -29,9 +38,9 @@ class ClubService {
     return res.json();
   }
 
-  async update(id: number, requestData: CreateClubRequest): Promise<Club> {
+  async update(id: number, requestData: UpdateClubRequest): Promise<Club> {
     const { data } = await api.put(`/clubs/${id}`, requestData);
-    return data;
+    return normalizeClubPayload(data);
   }
 }
 

@@ -62,7 +62,7 @@ function ClubDetailView({ club }: { club: Club }) {
         <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
         {canEditClub ? (
           <Link
-            href={`${CLUB_LIST_PATH}/${club.id}/edit`}
+            href={`${CLUB_LIST_PATH}/${club.id}/update`}
             className="primary-button club-page__edit-link"
           >
             Редактировать клуб

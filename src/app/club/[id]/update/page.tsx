@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
-import type { Club, CreateClubRequest } from "@/types/club";
+import type { Club, UpdateClubRequest } from "@/types/club";
 import { useAuth } from "@/store/authStore";
 import { isUserClubManager } from "@/utils/clubManager";
 import "@/app/tournaments/tournaments.css";
@@ -13,7 +13,7 @@ import "../../clubs.css";
 
 const CLUB_LIST_PATH = "/club";
 
-function clubToPayload(club: Club): CreateClubRequest {
+function clubToPayload(club: Club): UpdateClubRequest {
   return {
     name: club.name,
     description: club.description,
@@ -88,7 +88,7 @@ export default function EditClubPage() {
   }, [isLoading, club, user, router, clubId]);
 
   const handleSubmit = useCallback(
-    async (payload: CreateClubRequest) => {
+    async (payload: UpdateClubRequest) => {
       setSaveError(null);
       try {
         await clubService.update(clubId, payload);

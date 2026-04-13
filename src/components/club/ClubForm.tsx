@@ -4,14 +4,14 @@ import "@/app/tournaments/tournaments.css";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import type { CreateClubRequest } from "@/types/club";
+import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 
 type ClubFormProps = {
   className?: string;
   /** Данные для режима редактирования; без него — пустая форма (создание). */
-  initialData?: CreateClubRequest;
-  onSubmit: (payload: CreateClubRequest) => Promise<void> | void;
+  initialData?: CreateClubRequest | UpdateClubRequest;
+  onSubmit: (payload: CreateClubRequest | UpdateClubRequest) => Promise<void> | void;
   onCancel?: () => void;
   submitButtonText: string;
   cancelButtonText?: string;
@@ -45,7 +45,7 @@ function emptyFormState() {
   };
 }
 
-function stateFromInitial(initial: CreateClubRequest) {
+function stateFromInitial(initial: CreateClubRequest | UpdateClubRequest) {
   return {
     name: initial.name ?? "",
     description: initial.description ?? "",
