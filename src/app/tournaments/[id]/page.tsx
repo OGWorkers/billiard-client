@@ -163,8 +163,12 @@ export default function TournamentDetailsPage() {
                 {formatDateTime(tournament.startDate)}
               </p>
             </div>
-            <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
-            <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)} />
+            {user ? (
+              <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
+            ) : null}
+            {user ? (
+              <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)} />
+            ) : null}
           </div>
         </div>
 
@@ -231,12 +235,28 @@ export default function TournamentDetailsPage() {
                 <h2 className="tournament-details__card-heading">Разделы</h2>
                 <nav className="tournament-details__nav">
                   <PrimaryButton text="Инфо" className="tournament-details__nav-btn" onClick={() => setActiveTab("info")} />
-                  <PrimaryButton text="Сетка" className="tournament-details__nav-btn tournament-details__nav-btn--active" onClick={() => setActiveTab("bracket")} />
+                  <PrimaryButton text="Сетка" className={`tournament-details__nav-btn${activeTab==="bracket"?" tournament-details__nav-btn--active":""}`} onClick={()=>setActiveTab("bracket")} />
+                  <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab==="players"?" tournament-details__nav-btn--active":""}`} onClick={()=>setActiveTab("players")} />
                 </nav>
               </section>
 
               <section className="card tournament-details__panel tournament-details__bracket tournament-details__card-block tournament-details__card-block--bracket">
-                {playersLoading ? (
+                {activeTab === "players" ? (
+                  playersLoading || playersError ? (
+                    <p className="tournament-details__muted">
+                      {playersError || "Загрузка…"}
+                    </p>
+                  ) : (
+                    <div className="tournament-details__participants-scroll">
+                      <DataTable
+                        columns={PARTICIPANTS_COLUMNS}
+                        rows={players}
+                        getRowKey={(u) => u.id}
+                        tableClassName="tournament-details__players-table"
+                      />
+                    </div>
+                  )
+                ) : playersLoading ? (
                   <p className="tournament-details__muted">Загружаем список игроков…</p>
                 ) : playersError ? (
                   <p className="tournament-details__muted">{playersError}</p>

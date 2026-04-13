@@ -67,7 +67,9 @@ export default function TournamentsPage() {
           <div className="tournaments-header">
             <h1 className="tournaments-title">Турниры</h1>
             <div className="tournaments-actions">
-              <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
+              {user ? (
+                <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
+              ) : null}
               <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
             </div>
           </div>
