@@ -3,56 +3,29 @@
 import "./tournaments.css";
 import "@/styles/TournamentFilters.css";
 
-import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import TournamentFilters from "@/components/tournament/TournamentFilters";
 
-import type { TournamentListItem } from "@/types/tournament";
-import { defaultTournamentFilterState } from "@/types/tournamentFilters";
-
-import { tournamentService } from "@/services/tournamentsService";
-
-import { filterTournaments } from "@/utils/tournamentFilter";
-
 import { useAuth } from "@/store/authStore";
 import Pagination from "@/components/page/Pagination";
 
+import { useTournamentsClient } from "@/hooks/useTournamentsClient";
+
 export default function TournamentsPage() {
   const router = useRouter();
-  const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
-  const [filters, setFilters] = useState(() => defaultTournamentFilterState());
-  const [page, setPage] = useState(1);
   const user = useAuth((s) => s.user);
 
-  const pageSize = 10;
-
-  async function loadData() {
-    const tournamentsData = await tournamentService.getAll();
-    setTournaments(tournamentsData);
-    setPage(1);
-  }
-
-  useEffect(() => {
-    void loadData();
-  }, []);
-
-  const filteredTournaments = useMemo(
-    () => filterTournaments(tournaments, filters),
-    [tournaments, filters],
-  );
-
-  const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(filteredTournaments.length / pageSize)),
-    [filteredTournaments.length, pageSize],
-  );
-
-  const pagedTournaments = useMemo(
-    () => filteredTournaments.slice((page - 1) * pageSize, page * pageSize),
-    [filteredTournaments, page, pageSize],
-  );
+  const {
+    data,
+    page,
+    setPage,
+    filters,
+    setFilters,
+    total,
+  } = useTournamentsClient();
 
   return (
     <main className="page-shell">
@@ -64,7 +37,7 @@ export default function TournamentsPage() {
               {user ? (
                 <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
               ) : null}
-              <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
+              <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
             </div>
           </div>
 
@@ -72,30 +45,30 @@ export default function TournamentsPage() {
             <TournamentFilters
               value={filters}
               onChange={setFilters}
-              filteredCount={filteredTournaments.length}
-              totalCount={tournaments.length}
+              filteredCount={data.length}
+              totalCount={data.length}
             />
 
             <div className="tournaments-board__main">
-              {tournaments.length === 0 ? (
+              {data.length === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
                   Создайте первый — кнопка «Создать турнир» справа вверху.
                 </p>
-              ) : filteredTournaments.length === 0 ? (
+              ) : data.length === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>По заданным условиям ничего не найдено.</strong>
                   <br />
                   Измените фильтры или сбросьте даты — так проще найти подходящий турнир.
                 </p>
               ) : (
-                <TournamentListCard tournaments={pagedTournaments} />
+                <TournamentListCard tournaments={data} />
               )}
             </div>
           </div>
 
-          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров снизу" />
+          <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров снизу" />
 
         </section>
 

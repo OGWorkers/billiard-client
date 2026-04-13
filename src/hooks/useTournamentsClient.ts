@@ -1,0 +1,83 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { tournamentService } from "@/services/tournamentsService";
+import type { TournamentListItem } from "@/types/tournament";
+import type { TournamentFilterState } from "@/types/tournamentFilters";
+import { defaultTournamentFilterState } from "@/types/tournamentFilters";
+import { filterTournaments } from "@/utils/tournamentFilter";
+
+type UseTournamentsClientResult = {
+  data: TournamentListItem[];
+
+  page: number;
+  setPage: (page: number) => void;
+
+  filters: TournamentFilterState;
+  setFilters: (value: TournamentFilterState) => void;
+
+  reload: () => void;
+
+  total: number;
+};
+
+const pageSize = 10;
+
+export function useTournamentsClient(): UseTournamentsClientResult {
+  const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const [filters, setFilters] = useState<TournamentFilterState>(
+    defaultTournamentFilterState()
+  );
+
+  const [page, setPage] = useState(1);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const data = await tournamentService.getAll();
+      setTournaments(data);
+      setPage(1);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка загрузки");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const filtered = useMemo(() => {
+    return filterTournaments(tournaments, filters);
+  }, [tournaments, filters]);
+
+  const paged = useMemo(() => {
+    return filtered.slice((page - 1) * pageSize, page * pageSize);
+  }, [filtered, page]);
+
+  const totalPages = useMemo( () => Math.max(1, Math.ceil(filtered.length / pageSize)), [filtered.length, pageSize], );
+
+  useEffect(() => {
+    setPage(1);
+  }, [filters]);
+
+  return {
+    data: paged,
+
+    page,
+    setPage,
+
+    filters,
+    setFilters,
+
+    reload: load,
+
+    total: totalPages,
+  };
+}
