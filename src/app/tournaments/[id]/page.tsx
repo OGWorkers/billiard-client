@@ -168,6 +168,18 @@ export default function TournamentDetailsPage() {
     router.replace(nextUrl, { scroll: false });
   }
 
+  const handleStartTournament = async () => {
+    if (!tournament) return;
+    await tournamentService.start(tournament.id);
+    setTournament(await tournamentService.getById(tournament.id));
+  };
+
+  const handleFinishTournament = async () => {
+    if (!tournament) return;
+    await tournamentService.finish(tournament.id);
+    setTournament(await tournamentService.getById(tournament.id));
+  };
+
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
@@ -181,18 +193,33 @@ export default function TournamentDetailsPage() {
                 {formatDateTime(tournament.startDate)}
               </p>
             </div>
-            {user ? (
-              <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
-            ) : null}
-            {user ? (
-              canEditTournament ? (
-                <PrimaryButton text="Редактировать" onClick={() => router.push(`/tournaments/${tournament.id}/update`)} />
-              ) : (
-                <Tooltip text="Вы не являетесь организатором турнира">
-                  <PrimaryButton text="Редактировать" disabled />
-                </Tooltip>
-              )
-            ) : null}
+            <div className="tournament-details__actions">
+              {user ? (
+                <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
+              ) : null}
+              {user ? (
+                canEditTournament ? (
+                  <>
+                  {tournament.status != "finished" ? 
+                    <PrimaryButton text="Начать турнир" onClick={() => handleStartTournament()} /> :
+                    <PrimaryButton text="Турнир завершен" disabled />
+                  }
+                  {tournament.status != "finished" ? 
+                    winnerPlayer && tournament.status === "ongoing"? <PrimaryButton text="Завершить турнир" onClick={() => handleFinishTournament()} /> : 
+                      <Tooltip text="Начните турнир и выберите победителя" >
+                        <PrimaryButton text="Завершить турнир" disabled />
+                      </Tooltip>
+                     : null }
+
+                    <PrimaryButton text="Редактировать" onClick={() => router.push(`/tournaments/${tournament.id}/update`)} />
+                  </>
+                ) : (
+                  <Tooltip text="Вы не являетесь организатором турнира">
+                    <PrimaryButton text="Редактировать" disabled />
+                  </Tooltip>
+                )
+              ) : null}
+            </div>
           </div>
         </div>
 
@@ -255,39 +282,39 @@ export default function TournamentDetailsPage() {
           ) : (
             <div className="tournament-details__cards-row tournament-details__cards-row--bracket">
               <div className="tournament-details__cards-row-inner">
-              <section className="card tournament-details__panel tournament-details__card-block tournament-details__card-block--sections">
-                <h2 className="tournament-details__card-heading">Разделы</h2>
-                <nav className="tournament-details__nav">
-                  <PrimaryButton text="Инфо" className="tournament-details__nav-btn" onClick={() => handleTabChange("info")} />
-                  <PrimaryButton text="Сетка" className={`tournament-details__nav-btn${activeTab==="bracket"?" tournament-details__nav-btn--active":""}`} onClick={() => handleTabChange("bracket")} />
-                  <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab==="players"?" tournament-details__nav-btn--active":""}`} onClick={() => handleTabChange("players")} />
-                </nav>
-              </section>
-              {activeTab === "bracket" && players.length > 0 && bracketModel !== null && shouldShowWinnerCard ? (
-                <section className="card tournament-details__panel tournament-details__winner tournament-details__card-block tournament-details__card-block--winner" aria-live="polite">
-                  <h3 className="tournament-details__card-heading">Победитель</h3>
-                  {winnerPlayer ? (
-                    <div className="tournament-details__winner-profile">
-                      <div className="tournament-details__winner-avatar-wrap">
-                        <Image
-                          className="tournament-details__winner-avatar"
-                          src={winnerPlayer.photoUrl?.trim() || `https://picsum.photos/seed/winner-${winnerPlayer.id}/800/800`}
-                          alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`.trim()}
-                          fill
-                          unoptimized={Boolean(winnerPlayer.photoUrl?.trim())}
-                        />
-                      </div>
-                      <p className="tournament-details__winner-name">
-                        {[winnerPlayer.lastName, winnerPlayer.firstName].filter(Boolean).join(" ")}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="tournament-details__muted">
-                      Кликните по игроку в финальном матче, чтобы выбрать победителя.
-                    </p>
-                  )}
+                <section className="card tournament-details__panel tournament-details__card-block tournament-details__card-block--sections">
+                  <h2 className="tournament-details__card-heading">Разделы</h2>
+                  <nav className="tournament-details__nav">
+                    <PrimaryButton text="Инфо" className="tournament-details__nav-btn" onClick={() => handleTabChange("info")} />
+                    <PrimaryButton text="Сетка" className={`tournament-details__nav-btn${activeTab === "bracket" ? " tournament-details__nav-btn--active" : ""}`} onClick={() => handleTabChange("bracket")} />
+                    <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab === "players" ? " tournament-details__nav-btn--active" : ""}`} onClick={() => handleTabChange("players")} />
+                  </nav>
                 </section>
-              ) : null}
+                {activeTab === "bracket" && players.length > 0 && bracketModel !== null && shouldShowWinnerCard ? (
+                  <section className="card tournament-details__panel tournament-details__winner tournament-details__card-block tournament-details__card-block--winner" aria-live="polite">
+                    <h3 className="tournament-details__card-heading">Победитель</h3>
+                    {winnerPlayer ? (
+                      <div className="tournament-details__winner-profile">
+                        <div className="tournament-details__winner-avatar-wrap">
+                          <Image
+                            className="tournament-details__winner-avatar"
+                            src={winnerPlayer.photoUrl?.trim() || `https://picsum.photos/seed/winner-${winnerPlayer.id}/800/800`}
+                            alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`.trim()}
+                            fill
+                            unoptimized={Boolean(winnerPlayer.photoUrl?.trim())}
+                          />
+                        </div>
+                        <p className="tournament-details__winner-name">
+                          {[winnerPlayer.lastName, winnerPlayer.firstName].filter(Boolean).join(" ")}
+                        </p>
+                      </div>
+                    ) : (
+                      <p className="tournament-details__muted">
+                        Кликните по игроку в финальном матче, чтобы выбрать победителя.
+                      </p>
+                    )}
+                  </section>
+                ) : null}
               </div>
 
               <section className="card tournament-details__panel tournament-details__bracket tournament-details__card-block tournament-details__card-block--bracket">
@@ -320,6 +347,7 @@ export default function TournamentDetailsPage() {
                     players={players}
                     onWinnerChange={setWinnerId}
                     canEditResults={canEditTournament}
+                    tournament={tournament}
                   />
                 )}
               </section>

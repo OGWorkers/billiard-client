@@ -452,6 +452,13 @@
   min-width: 0;
 }
 
+.tournament-details__actions {
+  display: flex;
+  flex-direction: row;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
 .tournament-details__winner-avatar-wrap {
   position: relative;
   width: calc(100% + 2 * var(--space-lg));
@@ -484,15 +491,29 @@
 }
 
 @media (max-width: 640px) {
+  .tournament-details__cards-row{
+    flex-direction: column;
+  }
+  .tournament-details__cards-row-inner {
+    width: 100%;
+  }
   .tournament-details__winner {
-    padding: var(--space-md);
-    padding-top: 0;
+    align-items: center;
+    max-width: 100%;
   }
 
   .tournament-details__winner-avatar-wrap {
     width: calc(100% + 2 * var(--space-md));
     margin-left: calc(-1 * var(--space-md));
     margin-right: calc(-1 * var(--space-md));
+  }
+
+  .tournament-details__panel {
+    width: 100%;
+  }
+
+  .tournament-details__card-block--participants {
+    max-width: 100%;
   }
 }
 
@@ -730,11 +751,7 @@
 
   .tournament-details__grid {
     grid-template-columns: 1fr;
-  }
-
-  .tournament-details__cards-row {
-    flex-direction: column;
-  }
+  } 
 
   .tournament-details__card-block--sections {
     width: 100%;

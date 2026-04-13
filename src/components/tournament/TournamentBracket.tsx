@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BracketMatch, BracketSlot, SingleEliminationBracket } from "@/types/bracket";
 import { TournamentPlayer } from "@/types/tournament";
+import { Tournament } from "@/types/tournament";
 
 type Props = {
   bracket: SingleEliminationBracket;
   players: TournamentPlayer[];
   onWinnerChange?: (winnerId: number | null) => void;
   canEditResults?: boolean;
+  tournament: Tournament;
 };
 
 function chunkPairs(matches: BracketMatch[]): BracketMatch[][] {
@@ -64,7 +66,7 @@ function playerRowClass(interactive: boolean, emphasis: boolean): string {
     .join(" ");
 }
 
-export default function TournamentBracket({ bracket, players, onWinnerChange, canEditResults = true }: Props) {
+export default function TournamentBracket({tournament, bracket, players, onWinnerChange, canEditResults = true }: Props) {
   const playerById = buildPlayerMap(players);
   const roundCount = bracket.rounds.length;
 
@@ -134,7 +136,7 @@ export default function TournamentBracket({ bracket, players, onWinnerChange, ca
 
   const handleParticipantClick = useCallback(
     (roundIdx: number, matchIdx: number, side: "top" | "bottom") => {
-      if (!canEditResults) {
+      if (!canEditResults || tournament.status !== "ongoing") {
         return;
       }
       const top = resolveSlot(roundIdx, matchIdx, "top");

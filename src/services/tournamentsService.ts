@@ -19,6 +19,16 @@ class TournamentService {
     return data;
   }
 
+  async start(id: number): Promise<any> {
+    const { data } = await api.post(`/tournaments/${id}/start`);
+    return data;
+  }
+
+  async finish(id: number): Promise<any> {
+    const { data } = await api.post(`/tournaments/${id}/finish`);
+    return data;
+  }
+
   async getAll(clubId?: number): Promise<Tournament[]> {
     let url = API_URL;
 

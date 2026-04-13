@@ -9,14 +9,11 @@ import { useRouter } from "next/navigation";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import TournamentFilters from "@/components/tournament/TournamentFilters";
-import TournamentFormModal from "@/components/form/TournamentFormModal";
 
-import type { CreateTournamentRequest, TournamentListItem } from "@/types/tournament";
+import type { TournamentListItem } from "@/types/tournament";
 import { defaultTournamentFilterState } from "@/types/tournamentFilters";
-import type { Club } from "@/types/club";
 
 import { tournamentService } from "@/services/tournamentsService";
-import { clubService } from "@/services/clubService";
 
 import { filterTournaments } from "@/utils/tournamentFilter";
 
@@ -25,9 +22,7 @@ import Pagination from "@/components/page/Pagination";
 
 export default function TournamentsPage() {
   const router = useRouter();
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
-  const [clubs, setClubs] = useState<Club[]>([]);
   const [filters, setFilters] = useState(() => defaultTournamentFilterState());
   const [page, setPage] = useState(1);
   const user = useAuth((s) => s.user);
@@ -35,9 +30,8 @@ export default function TournamentsPage() {
   const pageSize = 10;
 
   async function loadData() {
-    const [tournamentsData, clubsData] = await Promise.all([tournamentService.getAll(), clubService.getAll(user?.id)]);
+    const tournamentsData = await tournamentService.getAll();
     setTournaments(tournamentsData);
-    setClubs(clubsData);
     setPage(1);
   }
 
