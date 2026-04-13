@@ -130,7 +130,7 @@ export default function Header2() {
         <Link href="/" className="header__brand">
           <span className="header__brand-mark" aria-hidden />
           <span className="header__brand-text">
-            <span className="header__brand-name">Billiard Hub</span>
+            <span className="header__brand-name">Billiard </span>
             <span className="header__brand-tag">турниры и рейтинг</span>
           </span>
         </Link>

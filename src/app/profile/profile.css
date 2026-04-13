@@ -183,3 +183,49 @@
       "player";
   }
 }
+
+@media (max-width: 640px) {
+  .player-profile__player {
+    padding: var(--space-md);
+    padding-top: 0;
+  }
+
+  .player-profile__avatar-wrap {
+    width: calc(100% + 2 * var(--space-md));
+    margin-left: calc(-1 * var(--space-md));
+    margin-right: calc(-1 * var(--space-md));
+  }
+
+  .player-profile__rating-card .app-info-card__title {
+    font-size: 20px;
+  }
+
+  .player-profile__rating-card .app-info-card__subtitle {
+    display: inline;
+    white-space: normal;
+  }
+
+  .player-profile__rating-card .app-data-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .player-profile__rating-card .app-data-table {
+    min-width: 560px;
+    table-layout: auto;
+  }
+
+  .player-profile__rating-card .app-data-table th,
+  .player-profile__rating-card .app-data-table td {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .player-profile__section-title {
+    font-size: 20px;
+  }
+
+  .player-profile__name {
+    font-size: clamp(20px, 7vw, 28px);
+  }
+}

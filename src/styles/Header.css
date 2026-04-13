@@ -346,12 +346,15 @@
   height: 32px;
   margin: 0;
   padding: 0;
-  border-radius: var(--radius-sm);
   color: var(--color-text);
   cursor: pointer;
   transition:
     background var(--transition-base),
     border-color var(--transition-base);
+}
+
+.header__logout-btn::after {
+  content: none;
 }
 
 .header__logout-btn:hover {
@@ -365,6 +368,11 @@
 }
 
 @media (max-width: 900px) {
+  .header.hf-paddings {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
   .header__shell {
     align-items: center;
     justify-content: space-between;
@@ -372,18 +380,28 @@
     flex-direction: row;
     flex-wrap: wrap;
     row-gap: 0;
+    max-width: none;
+    width: 100%;
+    padding-top: var(--space-xs);
+    padding-bottom: var(--space-xs);
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
   }
 
   .header__brand {
     order: 1;
     flex: 1 1 auto;
     min-width: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .header__menu-toggle {
     display: inline-flex;
     order: 2;
     flex-shrink: 0;
+    align-self: center;
   }
 
   /* Вся навигация — отдельной строкой под шапкой, а не между логотипом и бургером */
@@ -403,6 +421,10 @@
       border-color 0.2s ease;
     border-top: 1px solid transparent;
     gap: 0;
+    margin-left: calc(-1 * var(--space-md));
+    margin-right: calc(-1 * var(--space-md));
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
   }
 
   .header--menu-open .header__mid {
@@ -410,7 +432,7 @@
     overflow-y: auto;
     overflow-x: hidden;
     border-top-color: color-mix(in srgb, var(--color-gold) 22%, transparent);
-    padding-top: var(--space-sm);
+    padding-top: var(--space-md);
     margin-top: var(--space-sm);
     gap: var(--space-sm);
     -webkit-overflow-scrolling: touch;
@@ -454,23 +476,42 @@
 
   .header__user-row {
     width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: var(--space-xs);
   }
 
   .header__profile-link {
-    flex: 1;
-    justify-content: center;
+    width: 100%;
+    justify-content: flex-start;
     min-height: 2.75rem;
+    padding: 0 0.9rem;
   }
 
-  .header__btn {
+  .header__logout-btn {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    margin-left: auto;
+    padding: 0 0.75rem;
+  }
+
+  /* Войти / Регистрация: только раскладка в моб. меню; цвета — как у .primary-button (акцент темы) */
+  .header__actions .primary-button {
     width: 100%;
     min-height: 2.75rem;
-    padding: 0 1rem;
+    padding: 12px 14px;
     font-size: 0.9375rem;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
   }
 
-  .header__btn--accent:hover {
+  .header__actions .header__btn--accent {
+    margin-bottom: var(--space-xs);
+  }
+
+  .header__actions .header__btn--accent:hover {
     transform: none;
   }
 }
@@ -481,8 +522,12 @@
     padding-right: var(--space-sm);
   }
 
-  .header__btn {
+  .header__actions .primary-button {
     font-size: 0.875rem;
+  }
+
+  .header__user-row {
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 }
 

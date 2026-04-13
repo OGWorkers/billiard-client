@@ -7,7 +7,7 @@ export default function Footer() {
         
         {/* ЛОГО + описание */}
         <div className="footer__brand">
-          <div className="footer__logo">BILLIARD HUB</div>
+          <div className="footer__logo">BILLIARD</div>
           <p className="footer__desc">
             Платформа для игроков: турниры, рейтинги, клубы и маркет.
           </p>
@@ -40,7 +40,7 @@ export default function Footer() {
 
       {/* Низ */}
       <div className="footer__bottom max-w w-full">
-        <p>© 2026  Hub</p>
+        <p>© 2026 Billiard</p>
         <div className="footer__socials">
           <span>Telegram</span>
           <span>Instagram</span>

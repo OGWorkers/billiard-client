@@ -7,11 +7,11 @@
   align-items: center;
 }
 
-/* контейнер */
+/* контейнер: горизонтальные отступы задаёт родитель .hf-paddings (как у body main) */
 .footer__container {
   max-width: var(--layout-max-width);
   margin: 0 auto;
-  padding: var(--space-xl) var(--space-lg);
+  padding: var(--space-xl) 0;
 
   display: flex;
   justify-content: space-between;
@@ -48,6 +48,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .footer__title {
@@ -63,6 +64,7 @@
   cursor: pointer;
   transition: var(--transition-base);
   position: relative;
+  padding: 4px 0;
 }
 
 /* hover эффект */
@@ -73,7 +75,7 @@
 /* низ */
 .footer__bottom {
   border-top: 1px solid var(--alpha-gold-16);
-  padding: var(--space-md) var(--space-lg);
+  padding: var(--space-md) 0;
 
   display: flex;
   justify-content: space-between;
@@ -83,45 +85,99 @@
   color: var(--color-text-muted);
 }
 
+.footer__bottom p {
+  margin: 0;
+}
+
 /* соцсети */
 .footer__socials {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  justify-content: flex-end;
 }
 
 .footer__socials span {
   cursor: pointer;
   transition: var(--transition-base);
+  padding: 4px 0;
 }
 
 .footer__socials span:hover {
   color: var(--color-gold);
 }
 
-/* адаптив */
-@media (max-width: 768px) {
+/* адаптив: планшет и мобилка — те же боковые отступы, что у body main (.hf-paddings в globals.css) */
+@media (max-width: 900px) {
   .footer__container {
+    max-width: none;
+    width: 100%;
+    padding: var(--space-lg) 0;
     flex-direction: column;
-    gap: 30px;
-    justify-content: center;
-    align-items: center;
+    align-items: stretch;
+    gap: var(--space-xl);
+    justify-content: flex-start;
+  }
+
+  .footer__brand {
+    max-width: none;
+    text-align: left;
   }
 
   .footer__columns {
-    flex-wrap: wrap;
-    gap: 30px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-lg) var(--space-md);
     width: 100%;
-    justify-content: space-between;
-    align-items: center;
+    justify-content: stretch;
+  }
+
+  /* третья колонка — на всю ширину под двумя */
+  .footer__col:nth-child(3) {
+    grid-column: 1 / -1;
   }
 
   .footer__bottom {
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+    padding: var(--space-md) 0;
     flex-direction: column;
-    gap: 10px;
+    align-items: stretch;
+    gap: var(--space-md);
     text-align: center;
   }
 
+  .footer__socials {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .footer__container {
+    padding: var(--space-md) 0;
+    gap: var(--space-lg);
+  }
+
+  .footer__logo {
+    font-size: 1.15rem;
+    letter-spacing: 0.06em;
+  }
+
   .footer__desc {
-    display: none;
+    font-size: 0.875rem;
+  }
+
+  .footer__columns {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .footer__col:nth-child(3) {
+    grid-column: auto;
+  }
+
+  .footer__bottom {
+    font-size: 0.8125rem;
   }
 }
