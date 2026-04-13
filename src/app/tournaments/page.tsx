@@ -20,18 +20,23 @@ import { clubService } from "@/services/clubService";
 import { filterTournaments } from "@/utils/tournamentFilter";
 
 import { useAuth } from "@/store/authStore";
+import Pagination from "@/components/page/Pagination";
 
 export default function TournamentsPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [filters, setFilters] = useState(() => defaultTournamentFilterState());
+  const [page, setPage] = useState(1);
   const user = useAuth((s) => s.user);
+
+  const pageSize = 10;
 
   async function loadData() {
     const [tournamentsData, clubsData] = await Promise.all([tournamentService.getAll(), clubService.getAll(user?.id)]);
     setTournaments(tournamentsData);
     setClubs(clubsData);
+    setPage(1);
   }
 
   useEffect(() => {
@@ -48,6 +53,16 @@ export default function TournamentsPage() {
     void loadData();
   }
 
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(filteredTournaments.length / pageSize)),
+    [filteredTournaments.length, pageSize],
+  );
+
+  const pagedTournaments = useMemo(
+    () => filteredTournaments.slice((page - 1) * pageSize, page * pageSize),
+    [filteredTournaments, page, pageSize],
+  );
+
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
@@ -56,6 +71,7 @@ export default function TournamentsPage() {
             <h1 className="tournaments-title">Турниры</h1>
             <div className="tournaments-actions">
               <PrimaryButton text="Создать турнир" onClick={() => setIsCreateModalOpen(true)} />
+              <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
             </div>
           </div>
 
@@ -81,10 +97,13 @@ export default function TournamentsPage() {
                   Измените фильтры или сбросьте даты — так проще найти подходящий турнир.
                 </p>
               ) : (
-                <TournamentListCard tournaments={filteredTournaments} />
+                <TournamentListCard tournaments={pagedTournaments} />
               )}
             </div>
           </div>
+
+          <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров снизу" />
+
         </section>
         <TournamentFormModal
           isOpen={isCreateModalOpen}

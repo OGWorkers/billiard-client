@@ -14,6 +14,7 @@ type TournamentListCardProps = {
   tournaments: TournamentListItem[];
   /** Проброс `from`/`id` в URL турнира (например, переход со страницы клуба). */
   navigationContext?: { from: string; id: string | number };
+  offset?: number;
 };
 
 function statusModifier(status: string): string {
