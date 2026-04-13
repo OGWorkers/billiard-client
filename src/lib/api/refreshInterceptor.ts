@@ -1,27 +1,13 @@
 import { api } from "../api";
 import { tokenService } from "../tokenService";
 
-let isSetup = false;
-
 export function setupRefreshInterceptor() {
-    if (isSetup) return;
-    isSetup = true;
-
     api.interceptors.response.use(
         (res) => res,
         async (error) => {
             const original = error.config;
-            const status = error.response?.status;
 
-            if (!original) {
-                return Promise.reject(error);
-            }
-
-            if (status === 401 && !original._retry) {
-                if (typeof original.url === "string" && original.url.includes("/auth/refresh")) {
-                    return Promise.reject(error);
-                }
-
+            if (error.response?.status === 401 && !original._retry) {
                 original._retry = true;
 
                 try {
@@ -31,7 +17,6 @@ export function setupRefreshInterceptor() {
 
                     tokenService.set(token);
 
-                    original.headers = original.headers ?? {};
                     original.headers.Authorization = `Bearer ${token}`;
 
                     return api(original);

@@ -6,7 +6,7 @@
  * Рендерит общую вёрстку профиля через ProfileBody.
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import ProfileBody from "./ProfileBody";
 import { useAuth } from "@/store/authStore";
@@ -14,13 +14,17 @@ import { useAuth } from "@/store/authStore";
 export default function ProfilePage() {
   const router = useRouter();
   const user = useAuth((s) => s.user);
-  const initialized = useAuth((s) => s.initialized);
+  const [authReady, setAuthReady] = useState(false);
 
   useEffect(() => {
-    if (initialized && !user) router.push("/login");
-  }, [initialized, user, router]);
+    if (user !== undefined) setAuthReady(true);
+  }, [user]);
 
-  if (!initialized) return <div className="page-shell">Загрузка...</div>;
+  useEffect(() => {
+    if (authReady && !user) router.push("/login");
+  }, [authReady, user, router]);
+
+  if (!authReady) return <div className="page-shell">Загрузка...</div>;
   if (!user) return null;
 
   return (

@@ -1,12 +1,10 @@
 import { create } from "zustand";
 import { authService } from "@/services/authService";
-import { tokenService } from "@/lib/tokenService";
 import { User } from "@/types/user";
 
 type AuthState = {
   user: User | null;
   loading: boolean;
-  initialized: boolean;
 
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
@@ -16,7 +14,6 @@ type AuthState = {
 export const useAuth = create<AuthState>((set) => ({
   user: null,
   loading: false,
-  initialized: false,
 
   login: async (email, password) => {
     set({ loading: true });
@@ -32,21 +29,11 @@ export const useAuth = create<AuthState>((set) => ({
   },
 
   init: async () => {
-    const token = tokenService.get();
-    if (!token) {
-      set({ user: null, loading: false, initialized: true });
-      return;
-    }
-
-    set({ loading: true });
     try {
       const user = await authService.me();
-      set({ user, loading: false, initialized: true });
-    } catch (error: any) {
-      if (error?.response?.status === 401) {
-        set({ user: null });
-      }
-      set({ loading: false, initialized: true });
+      set({ user });
+    } catch {
+      set({ user: null });
     }
   },
 }));
