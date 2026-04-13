@@ -46,6 +46,7 @@ export default function Header2() {
   const pathname = usePathname();
 
   const user = useAuth((s) => s.user);
+  const initialized = useAuth((s) => s.initialized);
   const logout = useAuth((s) => s.logout);
   
   const [menuOpen, setMenuOpen] = useState(false);
@@ -116,7 +117,7 @@ export default function Header2() {
           </nav>
 
           <div className="header__actions">
-            {user ? (
+            {!initialized ? null : user ? (
               <div className="header__user-row">
                 <Link
                   href="/profile"
