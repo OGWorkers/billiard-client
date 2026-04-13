@@ -124,6 +124,22 @@
   margin-bottom: 0;
 }
 
+.club-page__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.club-page__actions .primary-button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
 .club-page__edit-link.primary-button {
   text-decoration: none;
   display: inline-flex;

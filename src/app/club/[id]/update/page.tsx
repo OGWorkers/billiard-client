@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import ClubForm from "@/components/club/ClubForm";
+import PrimaryButton from "@/components/button/PrimaryButton";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { clubService } from "@/services/clubService";
 import type { Club, UpdateClubRequest } from "@/types/club";
 import { useAuth } from "@/store/authStore";
@@ -38,6 +40,9 @@ export default function EditClubPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const initialPayload = useMemo(
     () => (club ? clubToPayload(club) : undefined),
@@ -90,6 +95,7 @@ export default function EditClubPage() {
   const handleSubmit = useCallback(
     async (payload: UpdateClubRequest) => {
       setSaveError(null);
+      setDeleteError(null);
       try {
         await clubService.update(clubId, payload);
         router.push(`${CLUB_LIST_PATH}/${clubId}`);
@@ -99,6 +105,22 @@ export default function EditClubPage() {
     },
     [clubId, router],
   );
+
+  const handleDeleteClub = useCallback(async () => {
+    if (!Number.isFinite(clubId) || isDeleting) return;
+
+    setDeleteError(null);
+    setIsDeleting(true);
+    try {
+      await clubService.delete(clubId);
+      setIsDeleteDialogOpen(false);
+      router.push(CLUB_LIST_PATH);
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Не удалось удалить клуб");
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [clubId, isDeleting, router]);
 
   if (!Number.isFinite(clubId)) {
     return (
@@ -121,11 +143,12 @@ export default function EditClubPage() {
             <h1 id="club-form-edit-title" className="tournaments-title club-form-page__title">
               Редактировать клуб
             </h1>
-            {(isLoading || error || saveError || (!isLoading && !error && !club)) && (
+            {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
               <div className="club-form-page__alerts">
                 {isLoading && <p className="status-text">Загрузка…</p>}
                 {error && <p className="status-text status-text--error">{error}</p>}
                 {saveError && <p className="status-text status-text--error">{saveError}</p>}
+                {deleteError && <p className="status-text status-text--error">{deleteError}</p>}
                 {!isLoading && !error && !club && (
                   <p className="status-text status-text--error">Клуб не найден.</p>
                 )}
@@ -138,6 +161,13 @@ export default function EditClubPage() {
                   initialData={initialPayload}
                   onSubmit={handleSubmit}
                   onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
+                  extraAction={
+                    <PrimaryButton
+                      text={isDeleting ? "Удаляем..." : "Удалить"}
+                      onClick={() => setIsDeleteDialogOpen(true)}
+                      disabled={isDeleting}
+                    />
+                  }
                   submitButtonText="Сохранить"
                   cancelButtonText="Отмена"
                 />
@@ -146,6 +176,15 @@ export default function EditClubPage() {
           </section>
         </div>
       </div>
+      <ConfirmDialog
+        isOpen={isDeleteDialogOpen}
+        title="Удалить клуб?"
+        description="Клуб будет удалён без возможности восстановления."
+        confirmText="Удалить"
+        isConfirming={isDeleting}
+        onCancel={() => setIsDeleteDialogOpen(false)}
+        onConfirm={() => void handleDeleteClub()}
+      />
     </main>
   );
 }

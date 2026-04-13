@@ -10,7 +10,7 @@
 .app-tooltip__content {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 8px);
+  top: calc(100% + 10px);
   transform: translateX(-50%);
   width: max-content;
   max-width: 260px;
@@ -24,7 +24,7 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  z-index: 20;
+  z-index: 1200;
   transition: opacity var(--transition-base), visibility var(--transition-base);
   box-shadow: 0 6px 14px color-mix(in srgb, black 24%, transparent);
 }

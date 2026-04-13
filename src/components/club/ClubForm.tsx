@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/tournaments/tournaments.css";
-import { useEffect, useMemo, useState } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
@@ -13,6 +13,7 @@ type ClubFormProps = {
   initialData?: CreateClubRequest | UpdateClubRequest;
   onSubmit: (payload: CreateClubRequest | UpdateClubRequest) => Promise<void> | void;
   onCancel?: () => void;
+  extraAction?: ReactNode;
   submitButtonText: string;
   cancelButtonText?: string;
 };
@@ -74,6 +75,7 @@ export default function ClubForm({
   initialData,
   onSubmit,
   onCancel,
+  extraAction,
   submitButtonText,
   cancelButtonText = "Отмена",
 }: ClubFormProps) {
@@ -318,6 +320,7 @@ export default function ClubForm({
       </div>
       <div className="tournament-create-form__actions">
         {onCancel ? <PrimaryButton text={cancelButtonText} onClick={onCancel} /> : null}
+        {extraAction}
         <PrimaryButton text={submitButtonText} onClick={handleSubmit} />
       </div>
     </div>

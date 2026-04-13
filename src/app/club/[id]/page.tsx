@@ -15,6 +15,7 @@ import "@/styles/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import Tooltip from "@/components/tooltip/Tooltip";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
@@ -60,14 +61,21 @@ function ClubDetailView({ club }: { club: Club }) {
     <div className="club-page max-w w-full">
       <div className="club-page__top-row">
         <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
-        {canEditClub ? (
-          <Link
-            href={`${CLUB_LIST_PATH}/${club.id}/update`}
-            className="primary-button club-page__edit-link"
-          >
-            Редактировать клуб
-          </Link>
-        ) : null}
+        <div className="club-page__actions">
+          {user ? (
+            canEditClub ? (
+              <PrimaryButton
+                text="Редактировать"
+                className="club-page__edit-link"
+                onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
+              />
+            ) : (
+              <Tooltip text="Вы не являетесь руководителем этого клуба">
+                <PrimaryButton text="Редактировать" className="club-page__edit-link" disabled />
+              </Tooltip>
+            )
+          ) : null}
+        </div>
       </div>
 
       <div className="club-page__layout">
