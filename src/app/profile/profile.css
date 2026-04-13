@@ -12,6 +12,65 @@
   color: var(--color-danger);
 }
 
+/* Сверху только BackLink (как у клуба); «Редактировать» — в строке с заголовком «Рейтинги» */
+.player-profile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.player-profile__top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xs);
+  width: 100%;
+}
+
+.player-profile__top-row .back-link {
+  margin-bottom: 0;
+}
+
+.player-profile__section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-md);
+  min-width: 0;
+}
+
+.player-profile__section-head .player-profile__section-title {
+  margin: 0;
+}
+
+.player-profile__section-head-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-xs);
+}
+
+.player-profile__section-head-actions .primary-button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.player-profile__edit-link.primary-button {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
 .player-profile__layout {
   display: grid;
   /* Было max 320px у карточки; +20% → 384px — колонка «Рейтинги» визуально уже за счёт первой колонки */

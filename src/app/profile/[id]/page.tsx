@@ -11,11 +11,13 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import { userService } from "@/services/userService";
+import { useAuth } from "@/store/authStore";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
 
 export default function ProfileByIdPage() {
   const params = useParams();
+  const authUser = useAuth((s) => s.user);
   const profileId = params.id != null ? Number(params.id) : NaN;
 
   const [player, setPlayer] = useState<User | null>(null);
@@ -59,14 +61,20 @@ export default function ProfileByIdPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <BackLink />
+        {!player ? <BackLink /> : null}
 
         {isLoading && <p className="profile-page__status">Загрузка профиля...</p>}
         {error && <p className="profile-page__status profile-page__status--error">{error}</p>}
         {!isLoading && !error && !player && (
           <p className="profile-page__status profile-page__status--error">Игрок не найден.</p>
         )}
-        {player && <ProfileBody player={player} />}
+        {player && (
+          <ProfileBody
+            player={player}
+            profileTopLeading={<BackLink />}
+            showEditProfileButton={Boolean(authUser && authUser.id === player.id)}
+          />
+        )}
       </div>
     </main>
   );

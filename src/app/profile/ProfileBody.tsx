@@ -6,7 +6,8 @@
  */
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListCard from "@/components/card/TournamentListCard";
@@ -43,7 +44,16 @@ const ratingColumns: Array<TableColumn<RatingRow>> = [
   { key: "winRate", header: "% побед", render: (row) => row.winRate },
 ];
 
-export default function ProfileBody({ player }: { player: User }) {
+export default function ProfileBody({
+  player,
+  showEditProfileButton = false,
+  profileTopLeading = null,
+}: {
+  player: User;
+  showEditProfileButton?: boolean;
+  /** Слот слева в верхней строке (как у клуба), обычно `BackLink`. */
+  profileTopLeading?: ReactNode;
+}) {
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
@@ -93,12 +103,24 @@ export default function ProfileBody({ player }: { player: User }) {
   ];
   const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const hasPlayerTournaments = playerTournaments.length > 0;
-
   return (
     <section className="player-profile">
+      {profileTopLeading != null ? (
+        <div className="player-profile__top-row">
+          <div className="player-profile__top-start">{profileTopLeading}</div>
+        </div>
+      ) : null}
+
       <div className="player-profile__layout">
         <div className="player-profile__ratings-col">
-          <h2 className="player-profile__section-title">Рейтинги</h2>
+          <div className="player-profile__section-head player-profile__section-head--ratings">
+            <h2 className="player-profile__section-title">Рейтинги</h2>
+            {showEditProfileButton ? (
+              <div className="player-profile__section-head-actions">
+                <PrimaryButton text="Редактировать" disabled className="player-profile__edit-link" />
+              </div>
+            ) : null}
+          </div>
           <InfoCard className="player-profile__rating-card" title="Сводка" subtitle=" — общий рейтинг">
             <DataTable
               rows={ratingRows}

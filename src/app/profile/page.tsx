@@ -26,7 +26,7 @@ export default function ProfilePage() {
   return (
     <main className="page-shell profile-page">
       <div className="page-shell__wrap max-w w-full">
-        <ProfileBody player={user} />
+        <ProfileBody player={user} showEditProfileButton />
       </div>
     </main>
   );
