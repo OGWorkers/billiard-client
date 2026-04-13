@@ -6,5 +6,6 @@ export function isUserClubManager(
   userId: number | undefined | null,
 ): boolean {
   if (club == null || userId == null) return false;
-  return club.managers.some((m) => m.id === userId);
+  const managers = Array.isArray(club.managers) ? club.managers : [];
+  return managers.some((m) => m.id === userId);
 }

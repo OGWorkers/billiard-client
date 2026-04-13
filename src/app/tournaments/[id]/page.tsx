@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import Tooltip from "@/components/tooltip/Tooltip";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import TournamentBracket from "@/components/tournament/TournamentBracket";
 
@@ -16,13 +17,14 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
 import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
+import { isUserClubManager } from "@/utils/clubManager";
 
-import type { TournamentPlayer, UpdateTournamentRequest } from "@/types/tournament";
+import type { TournamentPlayer } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
+import { useAuth } from "@/store/authStore";
+import { useRouter } from "next/navigation";
 import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
-import { useAuth } from "@/store/authStore";
-import TournamentFormModal from "@/components/form/TournamentFormModal";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -35,11 +37,10 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 export type TournamentTab = "info" | "bracket" | "players";
 
 export default function TournamentDetailsPage() {
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<TournamentTab>("info");
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [club, setClub] = useState<Club | null>(null);
   const user = useAuth((s) => s.user);
-
+  const router = useRouter();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const parsedId = useMemo(() => {
@@ -55,21 +56,20 @@ export default function TournamentDetailsPage() {
     error: playersError,
   } = useTournamentPlayers(tournament);
 
-  async function loadData() {
-    const clubsData = await clubService.getAll(user?.id);
-    setClubs(clubsData);
-  }
-
-  useEffect(() => {
-    void loadData();
-  }, []);
-
   useEffect(() => {
     const tab = searchParams.get("tab");
     if (tab === "bracket") {
       setActiveTab("bracket");
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    async function loadClub() {
+      if (!tournament?.club.id) return;
+      setClub(await clubService.getById(tournament.club.id));
+    }
+    void loadClub();
+  }, [tournament?.club.id]);
 
   const bracketModel = useMemo(() => {
     if (!tournament || players.length === 0) return null;
@@ -80,11 +80,11 @@ export default function TournamentDetailsPage() {
     return tournament ? buildTournamentInfo(tournament) : [];
   }, [tournament]);
 
-  async function handleUpdateTournament(payload: UpdateTournamentRequest) {
-    if (!tournament) return;
-    await tournamentService.update(tournament.id, payload);
-    setTournament(await tournamentService.getById(tournament.id));
-  }
+  // async function handleUpdateTournament(payload: UpdateTournamentRequest) {
+  //   if (!tournament) return;
+  //   await tournamentService.update(tournament.id, payload);
+  //   setTournament(await tournamentService.getById(tournament.id));
+  // }
 
   const handleRegisterTournament = async () => {
     if (!tournament) return;
@@ -92,12 +92,10 @@ export default function TournamentDetailsPage() {
     setTournament(await tournamentService.getById(tournament.id));
   };
 
-  const backToList = <BackLink />;
-
   if (parsedId === null) {
     return (
       <main className="tournaments-page tournament-details-page">
-        {backToList}
+        <BackLink href="/tournaments">← К списку турниров</BackLink>
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Некорректный адрес</h1>
           <p className="tournament-details__muted">Укажите числовой идентификатор турнира в URL.</p>
@@ -109,7 +107,7 @@ export default function TournamentDetailsPage() {
   if (tournament === undefined) {
     return (
       <main className="tournaments-page tournament-details-page">
-        {backToList}
+        <BackLink href="/tournaments">← К списку турниров</BackLink>
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Загрузка…</h1>
           <p className="tournament-details__muted">Получаем данные турнира.</p>
@@ -121,7 +119,7 @@ export default function TournamentDetailsPage() {
   if (loadError) {
     return (
       <main className="tournaments-page tournament-details-page">
-        {backToList}
+        <BackLink href="/tournaments">← К списку турниров</BackLink>
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Ошибка</h1>
           <p className="tournament-details__muted">{loadError}</p>
@@ -136,7 +134,7 @@ export default function TournamentDetailsPage() {
   if (!tournament) {
     return (
       <main className="tournaments-page tournament-details-page">
-        {backToList}
+        <BackLink href="/tournaments">← К списку турниров</BackLink>
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Турнир не найден</h1>
           <p className="tournament-details__muted">
@@ -149,11 +147,12 @@ export default function TournamentDetailsPage() {
 
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
+  const canEditTournament = user != null && isUserClubManager(club, user.id);
 
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        {backToList}
+        <BackLink href="/tournaments">← К списку турниров</BackLink>
 
         <div className="tournament-details__page-head">
           <div className="tournament-details__title-row">
@@ -167,7 +166,13 @@ export default function TournamentDetailsPage() {
               <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
             ) : null}
             {user ? (
-              <PrimaryButton text="Редактировать" onClick={() => setIsEditModalOpen(true)} />
+              canEditTournament ? (
+                <PrimaryButton text="Редактировать" onClick={() => router.push(`/tournaments/${tournament.id}/update`)} />
+              ) : (
+                <Tooltip text="Вы не являетесь организатором турнира">
+                  <PrimaryButton text="Редактировать" disabled />
+                </Tooltip>
+              )
             ) : null}
           </div>
         </div>
@@ -273,19 +278,6 @@ export default function TournamentDetailsPage() {
           )}
         </div>
       </div>
-      <TournamentFormModal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        onSubmit={handleUpdateTournament}
-        clubs={clubs}
-        initialValues={{
-          title: tournament.title,
-          description: tournament.description,
-          clubId: tournament.club.id,
-        }}
-        titleText="Редактировать турнир"
-        submitText="Сохранить изменения"
-      />
     </main>
   );
 }

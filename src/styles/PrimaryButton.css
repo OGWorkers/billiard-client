@@ -18,3 +18,12 @@
     outline: none;
     box-shadow: var(--focus-ring);
 }
+
+.primary-button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.primary-button:disabled:hover {
+    background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+}
