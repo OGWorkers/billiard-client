@@ -12,7 +12,7 @@ import InfoCard from "@/components/card/InfoCard";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import ProfileMetaList from "@/components/list/ProfileMetaList";
 import { tournamentService } from "@/services/tournamentsService";
-import type { TournamentListItem } from "@/types/tournament";
+import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";
 import "./profile.css";
 
@@ -44,35 +44,20 @@ const ratingColumns: Array<TableColumn<RatingRow>> = [
 ];
 
 export default function ProfileBody({ player }: { player: User }) {
-  const [playerTournaments, setPlayerTournaments] = useState<TournamentListItem[]>([]);
+  const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-  
+
     const load = async () => {
       setTournamentsLoading(true);
       setTournamentsError(null);
-  
+
       try {
-        const tournaments = await tournamentService.getAll();
-        if (cancelled) return;
-
-        const detailedTournaments = await Promise.all(
-          tournaments.map((tournament) => tournamentService.getById(tournament.id)),
-        );
-        if (cancelled) return;
-
-        // Учитываем любой статус турнира: важен только факт участия игрока.
-        const filtered = detailedTournaments.filter((tournament): tournament is NonNullable<typeof tournament> => {
-          if (!tournament) return false;
-          return (
-            tournament.players?.some((participant) => Number(participant.id) === Number(player.id)) ?? false
-          );
-        });
-
-        if (!cancelled) setPlayerTournaments(filtered);
+        const tournaments = await tournamentService.getByParticipantId(player.id);
+        if (!cancelled) setPlayerTournaments(tournaments);
       } catch {
         if (!cancelled) {
           setPlayerTournaments([]);
@@ -82,8 +67,11 @@ export default function ProfileBody({ player }: { player: User }) {
         if (!cancelled) setTournamentsLoading(false);
       }
     };
-  
-    load();
+
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, [player.id]);
 
   const profileMeta = [
@@ -132,6 +120,7 @@ export default function ProfileBody({ player }: { player: User }) {
               <p className="profile-page__status">Игрок пока не участвовал в турнирах.</p>
             )}
           </div>
+
         </div>
 
         <aside className="player-profile__player">

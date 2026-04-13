@@ -177,7 +177,7 @@ function ClubDetailView({ club }: { club: Club }) {
                   }
                 >
                   <PrimaryButton
-                    text={manager ? "Добавить ещё одного руководителя" : "Добавить руководителя"}
+                    text={manager ? "Добавить еще руководителя" : "Добавить руководителя"}
                     className="club-page__manager-add-btn"
                     onClick={handleAddManager}
                   />

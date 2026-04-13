@@ -1,4 +1,5 @@
 .header {
+  position: sticky;
   top: 0;
   z-index: 50;
   border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 18%, transparent);
@@ -6,6 +7,13 @@
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
   display: flex;
   justify-content: center;
+  transform: translateY(0);
+  transition: transform 0.24s ease;
+  will-change: transform;
+}
+
+.header--hidden-on-scroll {
+  transform: translateY(calc(-100% - 1px));
 }
 
 .header__visually-hidden {
@@ -253,9 +261,10 @@
   font-size: 0.875rem;
   font-weight: 500;
   letter-spacing: -0.01em;
-  color: color-mix(in srgb, var(--color-text) 88%, transparent);
+  color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap;
+  background: transparent;
   transition:
     background var(--transition-base),
     color var(--transition-base),
@@ -264,7 +273,7 @@
 
 .header__nav-link:hover {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
 }
 
 .header__nav-link:focus-visible {
@@ -274,8 +283,8 @@
 
 .header__nav-link--active {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent);
 }
 
 .header__actions {
@@ -299,17 +308,19 @@
   border-radius: var(--radius-pill);
   font-size: 0.875rem;
   font-weight: 500;
-  color: color-mix(in srgb, var(--color-text) 88%, transparent);
+  color: var(--color-text-muted);
   text-decoration: none;
   white-space: nowrap;
+  background: transparent;
   transition:
     background var(--transition-base),
-    color var(--transition-base);
+    color var(--transition-base),
+    box-shadow var(--transition-base);
 }
 
 .header__profile-link:hover {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-gold) 12%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
 }
 
 .header__profile-link:focus-visible {
@@ -319,8 +330,8 @@
 
 .header__profile-link--active {
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent-soft) 35%, transparent);
+  background: color-mix(in srgb, var(--color-gold) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 22%, transparent);
 }
 
 .header__action-icon {

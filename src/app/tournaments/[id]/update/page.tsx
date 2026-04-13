@@ -5,6 +5,7 @@ import "@/app/tournaments/tournaments.css";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import ConfirmDialog from "@/components/ConfirmDialog";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
@@ -18,6 +19,9 @@ export default function UpdateTournamentPage() {
     const [loadingError, setLoadingError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [clubId, setClubId] = useState("");
@@ -87,6 +91,7 @@ export default function UpdateTournamentPage() {
         if (!parsedId) return;
 
         setSaveError(null);
+        setDeleteError(null);
         setIsSaving(true);
         try {
             await tournamentService.update(parsedId, {
@@ -104,9 +109,19 @@ export default function UpdateTournamentPage() {
     }
 
     async function handleDeleteTournament() {
-        if (!parsedId) return;
-        await tournamentService.delete(parsedId);
-        router.push("/tournaments");
+        if (!parsedId || isDeleting) return;
+
+        setDeleteError(null);
+        setIsDeleting(true);
+        try {
+            await tournamentService.delete(parsedId);
+            setIsDeleteDialogOpen(false);
+            router.push("/tournaments");
+        } catch (error) {
+            setDeleteError(error instanceof Error ? error.message : "Не удалось удалить турнир");
+        } finally {
+            setIsDeleting(false);
+        }
     }
 
     function handleCancel() {
@@ -142,9 +157,10 @@ export default function UpdateTournamentPage() {
                         <p className="status-text status-text--error">{loadingError}</p>
                     ) : (
                         <div className="card tournament-create-form" style={{ width: "100%", maxWidth: "700px", margin: "0 auto" }}>
-                            {saveError ? (
+                            {saveError || deleteError ? (
                                 <div className="tournament-create-form__alerts">
-                                    <p className="status-text status-text--error">{saveError}</p>
+                                    {saveError ? <p className="status-text status-text--error">{saveError}</p> : null}
+                                    {deleteError ? <p className="status-text status-text--error">{deleteError}</p> : null}
                                 </div>
                             ) : null}
 
@@ -180,13 +196,26 @@ export default function UpdateTournamentPage() {
 
                             <div className="tournament-create-form__actions">
                                 <PrimaryButton text="Отмена" onClick={handleCancel} />
-                                <PrimaryButton text="Удалить" onClick={handleDeleteTournament} />
+                                <PrimaryButton
+                                    text={isDeleting ? "Удаляем..." : "Удалить"}
+                                    onClick={() => setIsDeleteDialogOpen(true)}
+                                    disabled={isDeleting}
+                                />
                                 <PrimaryButton text={isSaving ? "Сохраняем..." : "Сохранить"} onClick={handleUpdateTournament} />
                             </div>
                         </div>
                     )}
                 </section>
             </div>
+            <ConfirmDialog
+                isOpen={isDeleteDialogOpen}
+                title="Удалить турнир?"
+                description="Турнир будет удалён без возможности восстановления."
+                confirmText="Удалить"
+                isConfirming={isDeleting}
+                onCancel={() => setIsDeleteDialogOpen(false)}
+                onConfirm={() => void handleDeleteTournament()}
+            />
         </main>
     );
 }

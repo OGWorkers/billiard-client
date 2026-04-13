@@ -59,6 +59,14 @@ class TournamentService {
     const { data } = await api.post(`/tournaments/${tournamentId}/players`);
     return data;
   }
+
+  async getByParticipantId(userId: number): Promise<Tournament[]> {
+    const res = await api.get("/tournaments", {
+      params: { participantId: userId },
+    });
+
+    return res.data;
+  }
 }
 
 export const tournamentService = new TournamentService();

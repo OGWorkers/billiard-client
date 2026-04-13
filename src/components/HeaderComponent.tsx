@@ -2,7 +2,7 @@
 
 import "@/styles/Header.css";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import PrimaryButton from "./button/PrimaryButton";
 import { useRouter } from "next/navigation";
@@ -50,7 +50,10 @@ export default function Header2() {
   const logout = useAuth((s) => s.logout);
   
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isHiddenOnScroll, setIsHiddenOnScroll] = useState(false);
+  const lastScrollYRef = useRef(0);
   const router = useRouter();
+  const ticking = useRef(false);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -74,8 +77,48 @@ export default function Header2() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (menuOpen) {
+      setIsHiddenOnScroll(false);
+      return;
+    }
+  
+    lastScrollYRef.current = window.scrollY;
+  
+    const onScroll = () => {
+      if (ticking.current) return;
+      ticking.current = true;
+  
+      requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+        const delta = currentScrollY - lastScrollYRef.current;
+  
+        if (currentScrollY <= 8) {
+          setIsHiddenOnScroll(false);
+        } else if (delta > 4) {
+          setIsHiddenOnScroll(true);
+        } else if (delta < -4) {
+          setIsHiddenOnScroll(false);
+        }
+  
+        lastScrollYRef.current = currentScrollY;
+        ticking.current = false;
+      });
+    };
+  
+    window.addEventListener("scroll", onScroll, { passive: true });
+  
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [menuOpen]);
+
   return (
-    <header className={`header${menuOpen ? " header--menu-open" : ""} hf-paddings`}>
+    <header
+      className={`header${menuOpen ? " header--menu-open" : ""}${
+        isHiddenOnScroll ? " header--hidden-on-scroll" : ""
+      } hf-paddings`}
+    >
       <button
         type="button"
         className="header__backdrop"
