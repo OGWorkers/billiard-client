@@ -4,6 +4,7 @@ import "./tournaments.css";
 import "@/styles/TournamentFilters.css";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
 import TournamentListCard from "@/components/card/TournamentListCard";
@@ -23,6 +24,7 @@ import { useAuth } from "@/store/authStore";
 import Pagination from "@/components/page/Pagination";
 
 export default function TournamentsPage() {
+  const router = useRouter();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -48,11 +50,6 @@ export default function TournamentsPage() {
     [tournaments, filters],
   );
 
-  async function handleCreateTournament(payload: CreateTournamentRequest) {
-    await tournamentService.create(payload);
-    void loadData();
-  }
-
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(filteredTournaments.length / pageSize)),
     [filteredTournaments.length, pageSize],
@@ -70,7 +67,7 @@ export default function TournamentsPage() {
           <div className="tournaments-header">
             <h1 className="tournaments-title">Турниры</h1>
             <div className="tournaments-actions">
-              <PrimaryButton text="Создать турнир" onClick={() => setIsCreateModalOpen(true)} />
+              <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
               <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
             </div>
           </div>
@@ -105,14 +102,7 @@ export default function TournamentsPage() {
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} ariaLabel="Страницы турниров снизу" />
 
         </section>
-        <TournamentFormModal
-          isOpen={isCreateModalOpen}
-          onClose={() => setIsCreateModalOpen(false)}
-          onSubmit={handleCreateTournament}
-          clubs={clubs}
-          titleText="Создать турнир"
-          submitText="Создать турнир"
-        />
+
       </div>
     </main>
   );
