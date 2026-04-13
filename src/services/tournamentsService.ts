@@ -7,12 +7,17 @@ class TournamentService {
   async create(requestData: CreateTournamentRequest): Promise<Tournament> {
     const { data } = await api.post(`/tournaments`, requestData);
     return data;
-  } 
+  }
 
   async update(id: number, requestData: UpdateTournamentRequest): Promise<Tournament> {
     const { data } = await api.patch(`/tournaments/${id}`, requestData);
     return data;
-  } 
+  }
+
+  async delete(id: number): Promise<any> {
+    const { data } = await api.delete(`/tournaments/${id}`);
+    return data;
+  }
 
   async getAll(clubId?: number): Promise<Tournament[]> {
     let url = API_URL;

@@ -18,6 +18,16 @@ class ClubService {
     return normalizeClubPayload(data);
   }
 
+  async update(id: number, requestData: UpdateClubRequest): Promise<Club> {
+    const { data } = await api.patch(`/clubs/${id}`, requestData);
+    return normalizeClubPayload(data);
+  }
+
+  async delete(id: number): Promise<any> {
+    const { data } = await api.delete(`/clubs/${id}`);
+    return data;
+  }
+
   async getAll(userId?: number): Promise<Club[]> {
     let url = API_URL;
 
@@ -36,11 +46,6 @@ class ClubService {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("Не удалось загрузить клуб");
     return res.json();
-  }
-
-  async update(id: number, requestData: UpdateClubRequest): Promise<Club> {
-    const { data } = await api.put(`/clubs/${id}`, requestData);
-    return normalizeClubPayload(data);
   }
 }
 
