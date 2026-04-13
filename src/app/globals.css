@@ -73,7 +73,7 @@
   /* --font-main: "Inter", sans-serif;
   --font-title: "Playfair Display", serif; */
   
-  --font-sans: "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-unbounded);
   --font-heading: "Georgia", "Times New Roman", serif;
 
   --header-height: 76px;
