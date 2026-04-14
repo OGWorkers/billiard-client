@@ -145,8 +145,9 @@ export default function TournamentDetailsPage() {
 
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
-  
+
   const canEditTournament = user != null && isUserClubManager(club, user.id);
+  const isUserRegistered = user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
 
   const winnerPlayer = useMemo(
@@ -198,16 +199,17 @@ export default function TournamentDetailsPage() {
             </div>
             <div className="tournament-details__actions">
               {user ? (
-                
+                <PrimaryButton
+                  text={isUserRegistered ? "Вы уже зарегистрированы" : "Зарегистрироваться"}
+                  onClick={handleRegisterTournament}
+                  disabled={isUserRegistered}
+                />
+              ) : null}
+              {user ? (
                 canEditTournament ? (
                   <>
                     {tournament.status === "upcoming" && (
                       <>
-                        <PrimaryButton
-                          text="Зарегистрироваться"
-                          onClick={handleRegisterTournament}
-                        />
-
                         {canStartTournament ? (
                           <PrimaryButton
                             text="Начать турнир"

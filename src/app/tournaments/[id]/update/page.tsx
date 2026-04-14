@@ -189,15 +189,6 @@ export default function UpdateTournamentPage() {
                                 <div className="tournament-create-form__field tournament-create-form__field--full">
                                     <Input type="date" label="Дата начала турнира" value={startDate} onChange={setStartDate} />
                                 </div>
-                                <div className="tournament-create-form__field tournament-create-form__field--full">
-                                    <SelectDropdown
-                                        label="Статус турнира"
-                                        value={status}
-                                        options={STATUS_OPTIONS}
-                                        onChange={setStatus}
-                                        ariaLabel="Статус турнира"
-                                    />
-                                </div>
                             </div>
 
                             <div className="tournament-create-form__actions">
@@ -213,6 +204,15 @@ export default function UpdateTournamentPage() {
                     )}
                 </section>
             </div>
+            <ConfirmDialog
+                isOpen={isDeleteDialogOpen}
+                title="Удалить турнир?"
+                description="Турнир будет удалён без возможности восстановления."
+                confirmText="Удалить"
+                isConfirming={isDeleting}
+                onCancel={() => setIsDeleteDialogOpen(false)}
+                onConfirm={handleDeleteTournament}
+            />
         </main>
     );
 }
