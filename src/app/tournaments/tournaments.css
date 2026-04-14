@@ -515,6 +515,10 @@
   .tournament-details__card-block--participants {
     max-width: 100%;
   }
+
+  .up-pagination {
+    display: none !important;
+  }
 }
 
 .tournament-details__muted {

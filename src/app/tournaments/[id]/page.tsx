@@ -136,7 +136,7 @@ export default function TournamentDetailsPage() {
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Турнир не найден</h1>
           <p className="tournament-details__muted">
-            Не удалось загрузить турнир с id {parsedId}. Проверьте ссылку или вернитесь к списку.
+            Не удалось загрузить турнир.
           </p>
         </div>
       </main>
@@ -150,7 +150,7 @@ export default function TournamentDetailsPage() {
   const canStartTournament = players.length >= 2;
 
   const winnerPlayer = useMemo(
-    () => players.find((player) => player.id === winnerId) ?? null,
+    () => players.find((player) => player.userId === winnerId) ?? null,
     [players, winnerId],
   );
   const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
@@ -198,6 +198,7 @@ export default function TournamentDetailsPage() {
             </div>
             <div className="tournament-details__actions">
               {user ? (
+                
                 canEditTournament ? (
                   <>
                     {tournament.status === "upcoming" && (
@@ -272,7 +273,7 @@ export default function TournamentDetailsPage() {
                       <DataTable
                         columns={PARTICIPANTS_COLUMNS}
                         rows={players}
-                        getRowKey={(u) => u.id}
+                        getRowKey={(u) => u.userId}
                         tableClassName="tournament-details__players-table"
                       />
                     </div>
@@ -309,7 +310,7 @@ export default function TournamentDetailsPage() {
                         <div className="tournament-details__winner-avatar-wrap">
                           <Image
                             className="tournament-details__winner-avatar"
-                            src={winnerPlayer.photoUrl?.trim() || `https://picsum.photos/seed/winner-${winnerPlayer.id}/800/800`}
+                            src={winnerPlayer.photoUrl?.trim() || `https://picsum.photos/seed/winner-${winnerPlayer.userId}/800/800`}
                             alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`.trim()}
                             fill
                             unoptimized={Boolean(winnerPlayer.photoUrl?.trim())}
@@ -339,7 +340,7 @@ export default function TournamentDetailsPage() {
                       <DataTable
                         columns={PARTICIPANTS_COLUMNS}
                         rows={players}
-                        getRowKey={(u) => u.id}
+                        getRowKey={(u) => u.userId}
                         tableClassName="tournament-details__players-table"
                       />
                     </div>

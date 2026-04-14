@@ -39,7 +39,7 @@ export default function TournamentsPage() {
               {user ? (
                 <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
               ) : null}
-              <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров сверху" />
+              <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров сверху" customClass="up-pagination" />
             </div>
           </div>
 

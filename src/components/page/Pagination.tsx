@@ -7,9 +7,10 @@ type PaginationProps = {
   totalPages: number;
   onPageChange: (page: number) => void;
   ariaLabel?: string;
+  customClass?: string;
 };
 
-export default function Pagination({ page, totalPages, onPageChange, ariaLabel = "Пагинация" }: PaginationProps) {
+export default function Pagination({ page, totalPages, onPageChange, ariaLabel = "Пагинация", customClass }: PaginationProps) {
   if (totalPages <= 1) {
     return null;
   }
@@ -17,7 +18,7 @@ export default function Pagination({ page, totalPages, onPageChange, ariaLabel =
   const pageNumbers = Array.from({ length: totalPages }, (_, idx) => idx + 1);
 
   return (
-    <nav className="app-pagination" aria-label={ariaLabel}>
+    <nav className={`app-pagination ${customClass}`} aria-label={ariaLabel}>
       {pageNumbers.map((num) => (
         <button
           key={num}

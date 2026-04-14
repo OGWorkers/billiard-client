@@ -26,7 +26,7 @@ function matchKey(roundIdx: number, matchIdx: number): string {
 }
 
 function buildPlayerMap(players: TournamentPlayer[]): Map<number, TournamentPlayer> {
-  return new Map(players.map((u) => [u.id, u]));
+  return new Map(players.map((u) => [u.userId, u]));
 }
 
 function slotLabel(slot: BracketSlot, playerById: Map<number, TournamentPlayer>): string {
@@ -41,7 +41,7 @@ function slotLabel(slot: BracketSlot, playerById: Map<number, TournamentPlayer>)
         return `Игрок #${slot.playerId}`;
       }
       const name = `${u.firstName} ${u.lastName}`.trim();
-      return name.length > 0 ? name : `Игрок #${u.id}`;
+      return name.length > 0 ? name : `Игрок #${u.userId}`;
     }
   }
 }

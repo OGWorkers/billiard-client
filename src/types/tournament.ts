@@ -20,7 +20,7 @@ export type Tournament = {
 };
 
 export type TournamentPlayer = {
-	id: number;
+	userId: number;
 	firstName: string;
 	lastName: string;
 	photoUrl: string;

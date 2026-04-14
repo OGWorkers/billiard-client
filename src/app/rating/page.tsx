@@ -8,6 +8,7 @@ import "./rating.css";
 import "../tournaments/tournaments.css";
 import { User } from "@/types/user";
 import { userService } from "@/services/userService";
+import { ratingService } from "@/services/ratingService";
 
 function matchesNameQuery(player: User, raw: string): boolean {
   const q = raw.trim().toLowerCase();
@@ -35,7 +36,7 @@ export default function RatingPage() {
       setError(null);
 
       try {
-        const data = await userService.getAll();
+        const data = await ratingService.getTop();
 
         if (cancelled) return;
 

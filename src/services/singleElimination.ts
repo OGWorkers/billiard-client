@@ -67,7 +67,7 @@ function slotFromUser(u: TournamentPlayer | null): BracketMatch["top"] {
   if (u === null) {
     return { kind: "bye" };
   }
-  return { kind: "player", playerId: u.id };
+  return { kind: "player", playerId: u.userId };
 }
 
 function placeholderMatch(indexInRound: number): BracketMatch {
