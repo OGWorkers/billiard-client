@@ -6,6 +6,7 @@ import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import AuthRequiredState from "@/components/AuthRequiredState";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
@@ -135,13 +136,7 @@ export default function UpdateTournamentPage() {
     }
 
     if (!isAuthorized) {
-        return (
-            <main className="page-shell">
-                <div className="page-shell__wrap max-w w-full">
-                    <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
-                </div>
-            </main>
-        );
+        return <AuthRequiredState initialized={initialized} />;
     }
 
     return (

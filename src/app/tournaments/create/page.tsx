@@ -14,6 +14,7 @@ import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import BackLink from "@/components/BackLink";
 import { SelectOption } from "@/components/SelectDropdown"
+import AuthRequiredState from "@/components/AuthRequiredState";
 
 export default function CreateTournamentPage() {
     const [title, setTitle] = useState("");
@@ -40,13 +41,7 @@ export default function CreateTournamentPage() {
     }
 
     if (!isAuthorized) {
-        return (
-            <main className="page-shell">
-                <div className="page-shell__wrap max-w w-full">
-                    <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
-                </div>
-            </main>
-        );
+        return <AuthRequiredState initialized={initialized} />;
     }
 
     return (

@@ -7,6 +7,7 @@ import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import AuthRequiredState from "@/components/AuthRequiredState";
 import "@/app/tournaments/tournaments.css";
 import "../clubs.css";
 
@@ -31,13 +32,7 @@ export default function CreateClubPage() {
   );
 
   if (!isAuthorized) {
-    return (
-      <main className="page-shell">
-        <div className="page-shell__wrap max-w w-full">
-          <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
-        </div>
-      </main>
-    );
+    return <AuthRequiredState initialized={initialized} />;
   }
 
   return (
