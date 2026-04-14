@@ -87,20 +87,20 @@ export default function ProfileBody({
   const profileMeta = [
     { label: "Пол", value: formatGender(player.gender) },
     { label: "Город", value: player.city || "—" },
-    { label: "Рейтинг (очки)", value: String(player.rating ?? "—") },
     { label: "Email", value: player.email || "—" },
     { label: "Телефон", value: player.phone || "—" },
   ];
 
-  const ratingRows: RatingRow[] = [
-    {
-      system: "Общий рейтинг",
-      points: player.rating ?? 0,
-      matches: String(player.matches ?? "—"),
-      wins: String(player.wins ?? "—"),
-      winRate: player.winsProcent != null ? `${player.winsProcent}%` : "—",
-    },
-  ];
+  const ratingRows: RatingRow[] = (player.ratings ?? []).map((r) => {
+    return {
+      system: r.category,
+      points: r.rating,
+      matches: String(r.matchesPlayed),
+      wins: String(r.wins),
+      winRate: `${r.winsProcent}%`,
+    };
+  });
+
   const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const hasPlayerTournaments = playerTournaments.length > 0;
   return (

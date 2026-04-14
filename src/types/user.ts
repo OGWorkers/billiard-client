@@ -20,7 +20,25 @@ export type User = {
     birthDate: string;
     createdAt: string;
     updatedAt: string;
+
+    ratings: UserRating[];
 };
+
+type UserRating = {
+    category: string;
+
+    firstPlaces: number;
+    secondPlaces: number;
+    thirdPlaces: number;
+
+    rating: number;
+
+    matchesPlayed: number;
+    losses: number;
+    wins: number;
+    winsProcent: number;
+}
+
 
 export type RegisterRequest = {
     firstName: string;
