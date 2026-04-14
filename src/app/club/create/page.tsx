@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import BackLink from "@/components/BackLink";
 import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
-import { useAuth } from "@/store/authStore";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 import "@/app/tournaments/tournaments.css";
 import "../clubs.css";
 
@@ -14,14 +14,8 @@ const CLUB_LIST_PATH = "/club";
 
 export default function CreateClubPage() {
   const router = useRouter();
-  const user = useAuth((s) => s.user);
+  const { isAuthorized, initialized } = useRequireAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!user) {
-      router.replace("/login");
-    }
-  }, [user, router]);
 
   const handleSubmit = useCallback(
     async (payload: CreateClubRequest) => {
@@ -36,11 +30,11 @@ export default function CreateClubPage() {
     [router],
   );
 
-  if (!user) {
+  if (!isAuthorized) {
     return (
       <main className="page-shell">
         <div className="page-shell__wrap max-w w-full">
-          <p className="status-text">Перенаправление…</p>
+          <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
         </div>
       </main>
     );

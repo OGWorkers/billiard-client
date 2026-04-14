@@ -9,33 +9,6 @@ import "../tournaments/tournaments.css";
 import { User } from "@/types/user";
 import { userService } from "@/services/userService";
 
-// type Discipline = "Снукер" | "Пирамида" | "Пул" | "Китайский бильярд";
-// type Gender = "male" | "female";
-
-// const disciplineOptions: SelectOption[] = [
-//   { value: "Снукер", label: "Снукер" },
-//   { value: "Пирамида", label: "Пирамида" },
-//   { value: "Пул", label: "Пул" },
-//   { value: "Китайский бильярд", label: "Китайский бильярд" },
-// ];
-
-// const genderLabels: Record<Gender, string> = {
-//   male: "Мужская",
-//   female: "Женская",
-// };
-
-// const genderOptions: SelectOption[] = [
-//   { value: "male", label: genderLabels.male },
-//   { value: "female", label: genderLabels.female },
-// ];
-
-// const RATING_POLL_MS =
-//   typeof process.env.NEXT_PUBLIC_RATING_POLL_MS === "string"
-//     ? Number(process.env.NEXT_PUBLIC_RATING_POLL_MS)
-//     : process.env.NODE_ENV === "development"
-//       ? 4000
-//       : 15000;
-
 function matchesNameQuery(player: User, raw: string): boolean {
   const q = raw.trim().toLowerCase();
   if (!q) return true;
@@ -47,19 +20,12 @@ function matchesNameQuery(player: User, raw: string): boolean {
 export default function RatingPage() {
   const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
-  // const [gender, setGender] = useState<Gender>("male");
-  // const [discipline, setDiscipline] = useState<Discipline>("Снукер");
   const [page, setPage] = useState(1);
-  // const [totalPages, setTotalPages] = useState(1);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const pageSize = 40;
-  // const ratingQueryKey = useMemo(
-  //   () => ({ query, gender, discipline, page, pageSize }),
-  //   [query, gender, discipline, page, pageSize],
-  // );
 
   useEffect(() => {
     let cancelled = false;
@@ -92,9 +58,6 @@ export default function RatingPage() {
       cancelled = true;
     };
   }, []);
-  // useEffect(() => {
-  //   setPage(1);
-  // }, [query, gender, discipline]);
 
   const filteredPlayers = useMemo(
     () => players.filter((p) => matchesNameQuery(p, query)),
@@ -142,21 +105,6 @@ export default function RatingPage() {
                   label="Поиск игрока по ФИО"
                   placeholder="Введите ФИО..."
                 />
-                {/* <SelectDropdown
-              label="Категория"
-              value={gender}
-              options={genderOptions}
-              onChange={(nextValue) => setGender(nextValue as Gender)}
-              ariaLabel="Фильтр пола"
-            />
-            <SelectDropdown
-              className="discipline-filter"
-              label="Вид бильярда"
-              value={discipline}
-              options={disciplineOptions}
-              onChange={(nextValue) => setDiscipline(nextValue as Discipline)}
-              ariaLabel="Фильтр дисциплины"
-            /> */}
               </div>
               <div className="rating-toolbar__pages-col">
                 <span className="rating-toolbar__pages-spacer" aria-hidden="true" />

@@ -9,7 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
-import { useAuth } from "@/store/authStore";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -36,7 +36,7 @@ export default function UpdateTournamentPage() {
 
     const paramsId = useParams<{ id: string }>();
     const router = useRouter();
-    const user = useAuth((s) => s.user);
+    const { user, initialized, isAuthorized } = useRequireAuth();
     const parsedId = useMemo(() => {
         const n = Number(paramsId?.id);
         return Number.isInteger(n) && n > 0 ? n : null;
@@ -52,12 +52,6 @@ export default function UpdateTournamentPage() {
         ],
         [clubs],
     );
-
-    useEffect(() => {
-        if (!user) {
-            router.replace("/login");
-        }
-    }, [user, router]);
 
     useEffect(() => {
         if (!user || !parsedId) return;
@@ -140,11 +134,11 @@ export default function UpdateTournamentPage() {
         router.push(`/tournaments/${parsedId}`);
     }
 
-    if (!user) {
+    if (!isAuthorized) {
         return (
             <main className="page-shell">
                 <div className="page-shell__wrap max-w w-full">
-                    <p className="status-text">Перенаправление…</p>
+                    <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
                 </div>
             </main>
         );

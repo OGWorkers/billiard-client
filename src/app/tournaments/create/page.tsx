@@ -9,7 +9,7 @@ import { clubService } from "@/services/clubService";
 
 import { useRouter } from "next/navigation";
 import type { Club } from "@/types/club";
-import { useAuth } from "@/store/authStore";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
@@ -28,7 +28,7 @@ export default function CreateTournamentPage() {
     const [description, setDescription] = useState("");
     const [clubId, setClubId] = useState("");
 
-    const user = useAuth((s) => s.user);
+    const { user, initialized, isAuthorized } = useRequireAuth();
     const router = useRouter();
     const clubOptions: SelectOption[] = [
         { value: "", label: "Выберите клуб" },
@@ -38,17 +38,11 @@ export default function CreateTournamentPage() {
         })),
     ];
 
-    useEffect(() => {
-        if (!user) {
-            router.replace("/login");
-        }
-    }, [user, router]);
-
-    if (!user) {
+    if (!isAuthorized) {
         return (
             <main className="page-shell">
                 <div className="page-shell__wrap max-w w-full">
-                    <p className="status-text">Перенаправление…</p>
+                    <p className="status-text">{initialized ? "Перенаправление…" : "Проверка авторизации…"}</p>
                 </div>
             </main>
         );
@@ -61,7 +55,7 @@ export default function CreateTournamentPage() {
 
     useEffect(() => {
         void loadData();
-    }, []);
+    }, [user?.id]);
 
     async function handleCreateTournament() {
         try {
