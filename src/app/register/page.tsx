@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Input from "@/components/InputComponent";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -8,6 +9,7 @@ import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
+import { useAuth } from "@/store/authStore";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 
@@ -32,6 +34,7 @@ export default function RegisterPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const router = useRouter();
 
   const setField = (field: keyof RegisterRequest, value: string) => {
     setForm((prev) => ({
@@ -68,8 +71,16 @@ export default function RegisterPage() {
         return;
       }
       await authService.register(form);
-    } catch (e: any) {
-      setError(e.message);
+      await useAuth.getState().login(form.email, form.password);
+
+      router.replace("/profile");
+    } catch (e: unknown) {
+      const message =
+        (e as any)?.response?.data?.message ||
+        (e as any)?.response?.data?.error ||
+        (e as any)?.message ||
+        "Ошибка регистрации";
+      setError(message);
     }
   };
 

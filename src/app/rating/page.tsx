@@ -7,7 +7,6 @@ import Pagination from "@/components/page/Pagination";
 import "./rating.css";
 import "../tournaments/tournaments.css";
 import { User } from "@/types/user";
-import { userService } from "@/services/userService";
 import { ratingService } from "@/services/ratingService";
 
 function matchesNameQuery(player: User, raw: string): boolean {
