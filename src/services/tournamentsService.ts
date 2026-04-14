@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { CreateTournamentRequest, Tournament, UpdateTournamentRequest } from "@/types/tournament";
+import type { Bracket, CreateTournamentRequest, Tournament, UpdateTournamentRequest } from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
 
@@ -27,6 +27,24 @@ class TournamentService {
   async finish(id: number): Promise<any> {
     const { data } = await api.post(`/tournaments/${id}/finish`);
     return data;
+  }
+
+  async registerUser(tournamentId: number): Promise<any> {
+    const { data } = await api.post(`/tournaments/${tournamentId}/players`);
+    return data;
+  }
+
+  async unRegisterUser(tournamentId: number): Promise<any> {
+    const { data } = await api.delete(`/tournaments/${tournamentId}/players`);
+    return data;
+  }
+
+  async getByParticipantId(userId: number): Promise<Tournament[]> {
+    const res = await api.get("/tournaments", {
+      params: { participantId: userId },
+    });
+
+    return res.data;
   }
 
   async getAll(clubId?: number): Promise<Tournament[]> {
@@ -65,17 +83,21 @@ class TournamentService {
     return res.json();
   }
 
-  async registerUser(tournamentId: number): Promise<any> {
-    const { data } = await api.post(`/tournaments/${tournamentId}/players`);
-    return data;
-  }
-
-  async getByParticipantId(userId: number): Promise<Tournament[]> {
-    const res = await api.get("/tournaments", {
-      params: { participantId: userId },
+  async getBracket(id: number): Promise<Bracket | null> {
+    const res = await fetch(`${API_URL}/${id}/bracket`, {
+      method: "GET",
     });
 
-    return res.data;
+    if (res.status === 404) {
+      return null;
+    }
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить сетку");
+    }
+
+    return res.json();
   }
 }
 

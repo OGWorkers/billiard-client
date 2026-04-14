@@ -1,16 +1,4 @@
-export type Bracket = {
-  id: number;
-  tournamentId: number;
-  name: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-};
-
-export type BracketSlot =
-  | { kind: "player"; playerId: number }
-  | { kind: "bye" }
-  | { kind: "tbd" };
+export type BracketSlot = | { kind: "player"; playerId: number } | { kind: "bye" } | { kind: "tbd" };
 
 export type BracketMatch = {
   indexInRound: number;

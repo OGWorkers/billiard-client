@@ -6,7 +6,7 @@ export type Tournament = {
 
   clubId: number;
   club: Club;
-  //bracket: Bracket[];
+  bracket: Bracket;
 
   title: string;
   description: string;
@@ -19,11 +19,33 @@ export type Tournament = {
   players: TournamentPlayer[]
 };
 
+export type Bracket = {
+  rounds: Round[]
+  thirdPlace: Round
+}
+
+export type Round = {
+  round: number;
+  matches: Match[];
+}
+
+export type Match = {
+  id: number;
+  player1Id: number;
+  player2Id: number;
+  winnerId: number;
+  score1: number;
+  score2: number;
+  type: string;
+  nextMatchId: number;
+}
+
 export type TournamentPlayer = {
-	userId: number;
-	firstName: string;
-	lastName: string;
-	photoUrl: string;
+  id: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  photoUrl: string;
 }
 
 export type TournamentListItem = {
@@ -44,7 +66,7 @@ export type TournamentListItem = {
 export type CreateTournamentRequest = {
   title: string;
   description: string;
-  
+
   managerId?: number;
 
   clubId: number;
@@ -53,7 +75,7 @@ export type CreateTournamentRequest = {
 export type UpdateTournamentRequest = {
   title: string;
   description: string;
-  
+
   clubId: number;
 
   startDate?: string;

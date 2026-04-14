@@ -20,7 +20,7 @@ import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
 import { isUserClubManager } from "@/utils/clubManager";
 
-import type { TournamentPlayer } from "@/types/tournament";
+import { Bracket, type TournamentPlayer } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
@@ -45,6 +45,9 @@ export default function TournamentDetailsPage() {
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
+
+  const [tourBracket, setTourBracket] = useState<Bracket | null>(null);
+
   const parsedId = useMemo(() => {
     const n = Number(params?.id);
     return Number.isInteger(n) && n > 0 ? n : null;
@@ -57,6 +60,18 @@ export default function TournamentDetailsPage() {
     loading: playersLoading,
     error: playersError,
   } = useTournamentPlayers(tournament);
+
+  useEffect(() => {
+    if (!tournament?.id || tournament == undefined || tournament == null) return;
+
+    async function loadBracket() {
+      const bracket = await tournamentService.getBracket(tournament!!.id);
+      setTourBracket(bracket);
+    }
+
+    loadBracket();
+  }, [tournament?.id]);
+
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -74,11 +89,6 @@ export default function TournamentDetailsPage() {
     }
     void loadClub();
   }, [tournament?.club.id]);
-
-  const bracketModel = useMemo(() => {
-    if (!tournament || players.length === 0) return null;
-    return buildSingleEliminationBracket(tournament.id, players);
-  }, [tournament, players]);
 
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
@@ -304,7 +314,7 @@ export default function TournamentDetailsPage() {
                     <PrimaryButton text="Участники" className={`tournament-details__nav-btn${activeTab === "players" ? " tournament-details__nav-btn--active" : ""}`} onClick={() => handleTabChange("players")} />
                   </nav>
                 </section>
-                {activeTab === "bracket" && players.length > 0 && bracketModel !== null && shouldShowWinnerCard ? (
+                {activeTab === "bracket" && players.length > 0 && tourBracket !== null && shouldShowWinnerCard ? (
                   <section className="card tournament-details__panel tournament-details__winner tournament-details__card-block tournament-details__card-block--winner" aria-live="polite">
                     <h3 className="tournament-details__card-heading">Победитель</h3>
                     {winnerPlayer ? (
@@ -353,11 +363,11 @@ export default function TournamentDetailsPage() {
                   <p className="tournament-details__muted">{playersError}</p>
                 ) : players.length === 0 ? (
                   <p className="tournament-details__muted">Список участников пуст</p>
-                ) : bracketModel === null ? (
+                ) : tourBracket === null ? (
                   <p className="tournament-details__muted">Нет игроков — сетку нельзя построить.</p>
                 ) : (
                   <TournamentBracket
-                    bracket={bracketModel}
+                    bracket={tourBracket}
                     players={players}
                     onWinnerChange={setWinnerId}
                     canEditResults={canEditTournament}
