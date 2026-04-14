@@ -68,11 +68,8 @@
   --alpha-black-48: rgba(0, 0, 0, 0.48);
   --alpha-black-55: rgba(0, 0, 0, 0.55);
 
-  /* Базовые стеки (имена семейств; Geist подключается в layout через next/font → --font-geist-*) */
+  /* Единый стек: Unbounded (--font-unbounded из layout). Используем только --font-sans и --font-heading. */
 
-  /* --font-main: "Inter", sans-serif;
-  --font-title: "Playfair Display", serif; */
-  
   --font-sans: var(--font-unbounded);
   --font-heading: var(--font-unbounded);
 
@@ -104,10 +101,39 @@
   --input-pad-x: 14px;
 
   --layout-max-width: 1500px;
+  /* Таблица игроков (PlayerTable): границы и акценты */
+  /* Кромка таблицы и линия под шапкой — насыщенный #27272a */
+  --player-table-border-head: #27272a;
+  /* Горизонтали только между строками тела — заметно тише */
+  --player-table-border-row: rgba(255, 255, 255, 0.055);
+  /* Зебра: базовая строка (прозрачно — фон карточки) и вторая #0f0f11 */
+  --player-table-row-base: transparent;
+  --player-table-row-alt: #0f0f11;
+  --player-table-row-hover: rgba(22, 163, 74, 0.035);
+  --player-table-win-bar-track: var(--player-table-border-head);
+  --player-table-rank-muted-bg: rgba(39, 39, 42, 0.4);
+  --player-table-avatar-ring: #3f3f46;
+  --player-table-trend-up: #4ade80;
+  --player-table-trend-down: #f87171;
+  --player-table-trend-same: #52525b;
+  --player-table-win-fill-high: #22c55e;
+  --player-table-win-fill-mid: #eab308;
+  --player-table-win-fill-low: var(--color-neutral-500);
+  --player-table-rank-fg-muted: #a1a1aa;
+  --player-table-name-fg: #e4e4e7;
   --player-table-min-width: 900px;
   --search-max-width: 440px;
   --rating-search-field-width: 344px;
   --rating-toolbar-label-slot: calc(1.15em + var(--space-xs));
+  /* Страница /rating */
+  --rating-page-title-icon-fg: var(--color-success);
+  --rating-page-ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
+  --rating-refresh-fg: var(--color-neutral-300);
+  --rating-refresh-border: var(--color-neutral-500);
+  --rating-refresh-bg: rgba(255, 255, 255, 0.04);
+  --rating-refresh-hover-fg: var(--color-text);
+  --rating-refresh-hover-border: var(--color-accent-soft);
+  --rating-refresh-hover-bg: rgba(255, 255, 255, 0.06);
   --rating-page-btn-min-width: 48px;
   --rating-page-btn-pad-x: 13px;
   --rating-page-btn-font-size: 15px;
@@ -283,7 +309,7 @@
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: 'DM Sans', sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -430,6 +456,21 @@ body footer {
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
+}
+
+.page-shell__wrap {
+  width: 100%;
+}
+
+/* Пульс индикатора «в эфире» на странице рейтинга */
+@keyframes rating-page-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @media (max-width: 900px) {

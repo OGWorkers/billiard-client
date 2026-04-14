@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
+import "@/styles/PlayerTable.css";
 
 const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";
 
@@ -19,9 +20,9 @@ function trend(prev: number | undefined, curr: number): Trend {
 }
 
 const trendClass: Record<Trend, string> = {
-  up: "table-change table-change--up",
-  down: "table-change table-change--down",
-  same: "table-change table-change--same",
+  up: "player-table__trend player-table__trend--up",
+  down: "player-table__trend player-table__trend--down",
+  same: "player-table__trend player-table__trend--same",
 };
 
 const trendSymbol: Record<Trend, string> = {
@@ -29,6 +30,18 @@ const trendSymbol: Record<Trend, string> = {
   down: "↓",
   same: "•",
 };
+
+const rankBadgeClass: Record<number, string> = {
+  1: "player-table__rank-badge--gold",
+  2: "player-table__rank-badge--silver",
+  3: "player-table__rank-badge--bronze",
+};
+
+function winPctTier(pct: number): "high" | "mid" | "low" {
+  if (pct >= 55) return "high";
+  if (pct >= 35) return "mid";
+  return "low";
+}
 
 type PlayerTableProps = {
   players: User[];
@@ -60,7 +73,15 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
   }, [players]);
 
   const columns: Array<TableColumn<User>> = [
-    { key: "index", header: "#", render: (_, index) => offset + index + 1 },
+    {
+      key: "index",
+      header: "#",
+      render: (_, index) => {
+        const rank = offset + index + 1;
+        const mod = rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
+        return <span className={`player-table__rank-badge ${mod}`}>{rank}</span>;
+      },
+    },
     {
       key: "change",
       header: "Изм.",
@@ -85,23 +106,46 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
     },
     { key: "location", header: "Откуда", render: (item) => item.city },
     { key: "score", header: "Рейтинг", render: (item) => item.rating },
-    // { key: "title", header: "Звание/разряд", render: (item) => item.title },
-    // { key: "wins", header: "Победы", render: (item) => item.wins },
-    // { key: "matches", header: "Матчи", render: (item) => item.matches },
-    // { key: "winRate", header: "% побед", render: (item) => item.winRate },
+    { key: "wins", header: "Победы", render: (item) => item.wins },
+    { key: "matches", header: "Матчи", render: (item) => item.matches },
+    {
+      key: "winRate",
+      header: "% побед",
+      className: "player-table__cell--winpct",
+      render: (item) => {
+        const pct = item.winsProcent;
+        const tier = winPctTier(pct);
+        const clamped = Math.min(100, Math.max(0, pct));
+        return (
+          <div className="player-table__winpct">
+            <span className={`player-table__winpct-value player-table__winpct-value--${tier}`}>
+              {pct.toFixed(1)}%
+            </span>
+            <div className="player-table__win-bar">
+              <div
+                className={`player-table__win-bar-fill player-table__win-bar-fill--${tier}`}
+                style={{ width: `${clamped}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
+    },
   ];
 
   return (
-    <DataTable
-      rows={players}
-      columns={columns}
-      getRowKey={(row) => row.id}
-      tableClassName="player-table"
-      rowClassName="player-table__row"
-      onRowClick={(row) =>
-        void router.push(withNavigationFrom(`/profile/${row.id}`, { from: NAV_FROM.rating }))
-      }
-      rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
-    />
+    <div className="player-table__root">
+      <DataTable
+        rows={players}
+        columns={columns}
+        getRowKey={(row) => row.id}
+        tableClassName="player-table"
+        rowClassName="player-table__row"
+        onRowClick={(row) =>
+          void router.push(withNavigationFrom(`/profile/${row.id}`, { from: NAV_FROM.rating }))
+        }
+        rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
+      />
+    </div>
   );
 }
