@@ -145,7 +145,10 @@ export default function TournamentDetailsPage() {
 
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
+  
   const canEditTournament = user != null && isUserClubManager(club, user.id);
+  const canStartTournament = players.length >= 2;
+
   const winnerPlayer = useMemo(
     () => players.find((player) => player.id === winnerId) ?? null,
     [players, winnerId],
@@ -195,22 +198,30 @@ export default function TournamentDetailsPage() {
             </div>
             <div className="tournament-details__actions">
               {user ? (
-                <PrimaryButton text="Зарегистрироваться" onClick={handleRegisterTournament} />
-              ) : null}
-              {user ? (
                 canEditTournament ? (
                   <>
-                  {tournament.status != "finished" ? 
-                    <PrimaryButton text="Начать турнир" onClick={() => handleStartTournament()} /> :
-                    <PrimaryButton text="Турнир завершен" disabled />
-                  }
-                  {tournament.status != "finished" ? 
-                    winnerPlayer && tournament.status === "ongoing"? <PrimaryButton text="Завершить турнир" onClick={() => handleFinishTournament()} /> : 
-                      <Tooltip text="Начните турнир и выберите победителя" >
-                        <PrimaryButton text="Завершить турнир" disabled />
-                      </Tooltip>
-                     : null }
+                    {tournament.status === "upcoming" && (
+                      <>
+                        <PrimaryButton
+                          text="Зарегистрироваться"
+                          onClick={handleRegisterTournament}
+                        />
 
+                        {canStartTournament ? (
+                          <PrimaryButton
+                            text="Начать турнир"
+                            onClick={handleStartTournament}
+                          />
+                        ) : (
+                          <Tooltip text="Нужно минимум 2 участника для начала турнира">
+                            <PrimaryButton
+                              text="Начать турнир"
+                              disabled
+                            />
+                          </Tooltip>
+                        )}
+                      </>
+                    )}
                     <PrimaryButton text="Редактировать" onClick={() => router.push(`/tournaments/${tournament.id}/update`)} />
                   </>
                 ) : (

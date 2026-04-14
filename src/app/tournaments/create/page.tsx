@@ -2,34 +2,28 @@
 
 import "../tournaments.css";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { tournamentService } from "@/services/tournamentsService";
-import { clubService } from "@/services/clubService";
+import { useCreateTournament } from "@/hooks/useCreateTournament";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 import { useRouter } from "next/navigation";
-import type { Club } from "@/types/club";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import BackLink from "@/components/BackLink";
-
-export type SelectOption = {
-    value: string;
-    label: string;
-};
+import { SelectOption } from "@/components/SelectDropdown"
 
 export default function CreateTournamentPage() {
-    const [clubs, setClubs] = useState<Club[]>([]);
-    const [saveError, setSaveError] = useState<string | null>(null);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [clubId, setClubId] = useState("");
+    const router = useRouter();
 
     const { user, initialized, isAuthorized } = useRequireAuth();
-    const router = useRouter();
+    const { clubs, error, createTournament } = useCreateTournament(user?.id);
+
     const clubOptions: SelectOption[] = [
         { value: "", label: "Выберите клуб" },
         ...clubs.map((club) => ({
@@ -37,6 +31,13 @@ export default function CreateTournamentPage() {
             label: `${club.name} (${club.city})`,
         })),
     ];
+
+    function handleCancel() {
+        router.push("/tournaments");
+        setTitle("");
+        setDescription("");
+        setClubId("")
+    }
 
     if (!isAuthorized) {
         return (
@@ -48,33 +49,6 @@ export default function CreateTournamentPage() {
         );
     }
 
-    async function loadData() {
-        const clubsData = await clubService.getAll(user?.id);
-        setClubs(clubsData);
-    }
-
-    useEffect(() => {
-        void loadData();
-    }, [user?.id]);
-
-    async function handleCreateTournament() {
-        try {
-            await tournamentService.create({
-                title,
-                description,
-                clubId: Number(clubId),
-            });
-            router.push("/tournaments");
-        } catch (error) {
-            setSaveError(error instanceof Error ? error.message : "Не удалось создать турнир");
-        }
-    }
-
-    async function handleCancel() {
-        setTitle("");
-        router.push("/tournaments");
-    }
-
     return (
         <main className="page-shell">
             <div className="page-shell__wrap max-w w-full">
@@ -83,9 +57,9 @@ export default function CreateTournamentPage() {
                     <h1 className="tournaments-title">Создать турнир</h1>
 
                     <div className="card tournament-create-form" style={{ width: "100%", maxWidth: "700px", margin: "0 auto" }}>
-                        {saveError ? (
+                        {error ? (
                             <div className="tournament-create-form__alerts">
-                                <p className="status-text status-text--error">{saveError}</p>
+                                <p className="status-text status-text--error">{error}</p>
                             </div>
                         ) : null}
                         <div className="tournament-create-form__grid">
@@ -117,7 +91,16 @@ export default function CreateTournamentPage() {
 
                         <div className="tournament-create-form__actions">
                             <PrimaryButton text="Отмена" onClick={handleCancel} />
-                            <PrimaryButton text="Создать турнир" onClick={handleCreateTournament} />
+                            <PrimaryButton
+                                text="Создать турнир"
+                                onClick={() =>
+                                    createTournament({
+                                        title,
+                                        description,
+                                        clubId: Number(clubId),
+                                    })
+                                }
+                            />
                         </div>
                     </div>
                 </section>

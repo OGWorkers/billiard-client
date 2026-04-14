@@ -1,0 +1,55 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { tournamentService } from "@/services/tournamentsService";
+import { clubService } from "@/services/clubService";
+import type { Club } from "@/types/club";
+import { useRouter } from "next/navigation";
+
+export function useCreateTournament(userId?: number) {
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  async function loadClubs() {
+    if (!userId) return;
+
+    try {
+      const data = await clubService.getAll(userId);
+      setClubs(data);
+    } catch (e) {
+      setError("Ошибка загрузки клубов");
+    }
+  }
+
+  useEffect(() => {
+    void loadClubs();
+  }, [userId]);
+
+  async function createTournament(payload: {
+    title: string;
+    description: string;
+    clubId: number;
+  }) {
+    setLoading(true);
+    setError(null);
+
+    try {
+      await tournamentService.create(payload);
+      router.push("/tournaments")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка создания турнира");
+      throw e;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return {
+    clubs,
+    loading,
+    error,
+    createTournament,
+  };
+}
