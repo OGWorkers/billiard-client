@@ -13,7 +13,7 @@ import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import BackLink from "@/components/BackLink";
-import { SelectOption } from "@/components/SelectDropdown"
+import { SelectOption } from "@/components/SelectDropdown";
 import AuthRequiredState from "@/components/AuthRequiredState";
 
 export default function CreateTournamentPage() {
@@ -23,7 +23,7 @@ export default function CreateTournamentPage() {
     const router = useRouter();
 
     const { user, initialized, isAuthorized } = useRequireAuth();
-    const { clubs, error, createTournament } = useCreateTournament(user?.id);
+    const { clubs, loading, error, createTournament } = useCreateTournament(user?.id);
 
     const clubOptions: SelectOption[] = [
         { value: "", label: "Выберите клуб" },
@@ -37,7 +37,7 @@ export default function CreateTournamentPage() {
         router.push("/tournaments");
         setTitle("");
         setDescription("");
-        setClubId("")
+        setClubId("");
     }
 
     if (!isAuthorized) {
@@ -87,7 +87,7 @@ export default function CreateTournamentPage() {
                         <div className="tournament-create-form__actions">
                             <PrimaryButton text="Отмена" onClick={handleCancel} />
                             <PrimaryButton
-                                text="Создать турнир"
+                                text={loading ? "Создаем..." : "Создать турнир"}
                                 onClick={() =>
                                     createTournament({
                                         title,
@@ -95,6 +95,7 @@ export default function CreateTournamentPage() {
                                         clubId: Number(clubId),
                                     })
                                 }
+                                disabled={loading}
                             />
                         </div>
                     </div>

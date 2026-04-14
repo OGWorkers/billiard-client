@@ -9,6 +9,8 @@ import { filterTournaments } from "@/utils/tournamentFilter";
 
 type UseTournamentsClientResult = {
   data: TournamentListItem[];
+  filteredCount: number;
+  totalCount: number;
 
   page: number;
   setPage: (page: number) => void;
@@ -61,7 +63,7 @@ export function useTournamentsClient(): UseTournamentsClientResult {
     return filtered.slice((page - 1) * pageSize, page * pageSize);
   }, [filtered, page]);
 
-  const totalPages = useMemo( () => Math.max(1, Math.ceil(filtered.length / pageSize)), [filtered.length, pageSize], );
+  const totalPages = useMemo(() => Math.max(1, Math.ceil(filtered.length / pageSize)), [filtered.length]);
 
   useEffect(() => {
     setPage(1);
@@ -69,6 +71,8 @@ export function useTournamentsClient(): UseTournamentsClientResult {
 
   return {
     data: paged,
+    filteredCount: filtered.length,
+    totalCount: tournaments.length,
 
     page,
     setPage,

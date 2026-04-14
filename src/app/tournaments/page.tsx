@@ -20,6 +20,8 @@ export default function TournamentsPage() {
 
   const {
     data,
+    filteredCount,
+    totalCount,
     page,
     setPage,
     filters,
@@ -45,18 +47,18 @@ export default function TournamentsPage() {
             <TournamentFilters
               value={filters}
               onChange={setFilters}
-              filteredCount={data.length}
-              totalCount={data.length}
+              filteredCount={filteredCount}
+              totalCount={totalCount}
             />
 
             <div className="tournaments-board__main">
-              {data.length === 0 ? (
+              {totalCount === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
                   Создайте первый — кнопка «Создать турнир» справа вверху.
                 </p>
-              ) : data.length === 0 ? (
+              ) : filteredCount === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>По заданным условиям ничего не найдено.</strong>
                   <br />
