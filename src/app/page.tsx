@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import InfoCard from "@/components/card/InfoCard";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import HeroSection from "@/components/page/HeroSection"
 
 export default function MainPage() {
   const router = useRouter();
@@ -12,37 +13,7 @@ export default function MainPage() {
   return (
     <main className="home">
       <div className="home__wrap max-w w-full">
-        <section className="home__hero" aria-labelledby="home-hero-title">
-          <div className="home__hero-grid">
-            <div className="home__hero-inner">
-              <p className="home__eyebrow">Billiard Hub · 2025</p>
-              <h1 id="home-hero-title" className="home__title">
-                Играйте на своём уровне.
-                <span className="home__title-accent">Турниры, рейтинг и клубы — без хаоса в чатах</span>
-              </h1>
-              <p className="home__lead">
-                Одна экосистема для соперников и площадок: быстрый старт, понятные карточки событий и актуальная
-                таблица — чтобы вы тратили время на партию, а не на поиск информации.
-              </p>
-              <div className="home__cta">
-                <PrimaryButton text="Смотреть рейтинг" onClick={() => router.push("/rating")} />
-                <PrimaryButton text="Афиша турниров" onClick={() => router.push("/tournaments")} />
-                <Link className="home__ghost-btn" href="/club">
-                  Клубы рядом
-                </Link>
-                <p className="home__cta-note">
-                  <strong>Бесплатный вход</strong> — регистрация за минуту, кабинет для участия и истории игр.
-                </p>
-              </div>
-            </div>
-            <div className="home__hero-visual" aria-hidden>
-              <div className="home__orb home__orb--a" />
-              <div className="home__orb home__orb--b" />
-              <div className="home__orb home__orb--c" />
-            </div>
-          </div>
-        </section>
-
+        <HeroSection />
         <ul className="home__metrics">
           <li className="home__metric">
             <span className="home__metric-value">3 в 1</span>

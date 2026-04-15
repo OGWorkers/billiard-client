@@ -1,0 +1,102 @@
+'use client';
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Trophy, ArrowRight, ChevronRight } from 'lucide-react';
+
+const DISCIPLINES = ['Пул', 'Снукер', 'Русский бильярд'];
+
+export default function HeroSection() {
+  const [currentDisc, setCurrentDisc] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentDisc((prev) => (prev + 1) % DISCIPLINES?.length);
+    }, 2500);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <section className="hero-section">
+      <div className="hero-section__background">
+        <div className="hero-section__felt-grid" />
+        <div className="hero-section__radial-glow" />
+      </div>
+      <div className="hero-section__container">
+        <div className="hero-section__content">
+          <div className="hero-section__federation-badge">
+            <span className="hero-section__federation-badge-dot"></span>
+            <span className="hero-section__federation-badge-text">Международная платформа бильярда</span>
+          </div>
+
+          <h1 className="hero-section__title">
+            Здесь начинается
+          </h1>
+          <div className="hero-section__discipline-wrapper">
+            <span key={`disc-${currentDisc}`} className="hero-section__discipline-value">
+              {DISCIPLINES?.[currentDisc]}
+            </span>
+          </div>
+          <p className="hero-section__description">
+            Рейтинги, турниры, клубы и игроки — платформа, где строится современная экосистема бильярда и формируется спортивная история каждого участника.
+          </p>
+
+          <div className="hero-section__actions">
+            <Link
+              href="/rating"
+              className="hero-section__button hero-section__button--primary"
+            >
+              <Trophy size={16} />
+              Смотреть рейтинг
+              <ArrowRight size={14} />
+            </Link>
+            <Link
+              href="/tournaments"
+              className="hero-section__button hero-section__button--secondary"
+            >
+              Предстоящие турниры
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+
+          <div className="hero-section__stats">
+            {[
+              { value: '14 200+', label: 'Зарегистрированных игроков' },
+              { value: '340+', label: 'Активных клубов' },
+              { value: '1 280', label: 'Турниров в 2025 году' },
+              { value: '3', label: 'Дисциплин' },
+            ]?.map((stat) => (
+              <div key={`hero-stat-${stat?.label?.replace(/\s+/g, '-')?.toLowerCase()}`} className="hero-section__stat">
+                <div className="hero-section__stat-value">{stat?.value}</div>
+                <div className="hero-section__stat-label">{stat?.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      {/* Декоративный элемент справа */}
+      <div className="hero-section__rack-decoration">
+        <div className="hero-section__rack-grid">
+          {/* Точки расстановки шаров */}
+          {[
+            { top: '10%', left: '50%' },
+            { top: '28%', left: '35%' }, { top: '28%', left: '65%' },
+            { top: '46%', left: '20%' }, { top: '46%', left: '50%' }, { top: '46%', left: '80%' },
+            { top: '64%', left: '7%' }, { top: '64%', left: '35%' }, { top: '64%', left: '65%' }, { top: '64%', left: '93%' },
+            { top: '82%', left: '0%' }, { top: '82%', left: '22%' }, { top: '82%', left: '50%' }, { top: '82%', left: '78%' }, { top: '82%', left: '100%' },
+          ]?.map((pos, i) => (
+            <div
+              key={`rack-dot-${i}`}
+              className="hero-section__rack-dot"
+              style={{
+                top: pos?.top,
+                left: pos?.left,
+                background: i === 0 ? '#f59e0b' : i % 3 === 0 ? '#16a34a' : i % 3 === 1 ? '#dc2626' : '#2563eb',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+              }}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
