@@ -100,6 +100,7 @@
   --alpha-gold-06: rgba(214, 180, 111, 0.06);
   --alpha-gold-28: rgba(214, 180, 111, 0.28);
   --alpha-white-06: rgba(255, 255, 255, 0.06);
+  --alpha-white-08: rgba(255, 255, 255, 0.08);
   --alpha-white-10: rgba(255, 255, 255, 0.1);
 
   --alpha-black-15: rgba(0, 0, 0, 0.15);
@@ -309,6 +310,28 @@
   --success: 142 71% 45%;
   --warning: 43 74% 49%;
   --radius: 0.5rem;
+
+  /* Shared UI tokens for auth forms */
+  --color-surface-panel: #0f1012;
+  --color-border-strong: #2a2f36;
+  --color-neutral-350: #c3c4cc;
+  --color-neutral-950: #09090b;
+  --color-danger-500: #ef4444;
+  --color-danger-300: #fda4af;
+  --alpha-primary-12: rgb(var(--rgb-ui-primary) / 0.12);
+  --alpha-primary-15: rgb(var(--rgb-ui-primary) / 0.15);
+  --alpha-primary-16: rgb(var(--rgb-ui-primary) / 0.16);
+  --alpha-primary-18: rgb(var(--rgb-ui-primary) / 0.18);
+  --alpha-primary-25: rgb(var(--rgb-ui-primary) / 0.25);
+  --alpha-primary-50: rgb(var(--rgb-ui-primary) / 0.5);
+  --alpha-primary-60: rgb(var(--rgb-ui-primary) / 0.6);
+  --alpha-primary-80: rgb(var(--rgb-ui-primary) / 0.8);
+  --alpha-danger-10: rgba(239, 68, 68, 0.1);
+  --alpha-danger-40: rgba(239, 68, 68, 0.4);
+  --alpha-danger-80: rgba(239, 68, 68, 0.8);
+  --radius-control-md: 12px;
+  --color-showcase-gradient-start: #0d1a10;
+  --color-showcase-title-highlight: #c9a038;
 }
 
 @layer base {
