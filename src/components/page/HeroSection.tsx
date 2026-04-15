@@ -4,6 +4,12 @@ import Link from 'next/link';
 import { Trophy, ArrowRight, ChevronRight } from 'lucide-react';
 
 const DISCIPLINES = ['Пул', 'Снукер', 'Русский бильярд'];
+const STATS = [
+  { value: '0', label: 'Зарегистрированных игроков' },
+  { value: '0', label: 'Активных клубов' },
+  { value: '0', label: 'Турниров в 2025 году' },
+  { value: '0', label: 'Дисциплин' },
+]
 
 export default function HeroSection() {
   const [currentDisc, setCurrentDisc] = useState(0);
@@ -59,12 +65,7 @@ export default function HeroSection() {
           </div>
 
           <div className="hero-section__stats">
-            {[
-              { value: '14 200+', label: 'Зарегистрированных игроков' },
-              { value: '340+', label: 'Активных клубов' },
-              { value: '1 280', label: 'Турниров в 2025 году' },
-              { value: '3', label: 'Дисциплин' },
-            ]?.map((stat) => (
+            {STATS?.map((stat) => (
               <div key={`hero-stat-${stat?.label?.replace(/\s+/g, '-')?.toLowerCase()}`} className="hero-section__stat">
                 <div className="hero-section__stat-value">{stat?.value}</div>
                 <div className="hero-section__stat-label">{stat?.label}</div>
@@ -73,10 +74,8 @@ export default function HeroSection() {
           </div>
         </div>
       </div>
-      {/* Декоративный элемент справа */}
       <div className="hero-section__rack-decoration">
         <div className="hero-section__rack-grid">
-          {/* Точки расстановки шаров */}
           {[
             { top: '10%', left: '50%' },
             { top: '28%', left: '35%' }, { top: '28%', left: '65%' },

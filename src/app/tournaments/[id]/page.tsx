@@ -100,6 +100,12 @@ export default function TournamentDetailsPage() {
     setTournament(await tournamentService.getById(tournament.id));
   };
 
+  const handleUnRegisterTournament = async () => {
+    if (!tournament) return;
+    await tournamentService.unRegisterUser(tournament.id);
+    setTournament(await tournamentService.getById(tournament.id));
+  }
+
   if (parsedId === null) {
     return (
       <main className="tournaments-page tournament-details-page">
@@ -208,11 +214,16 @@ export default function TournamentDetailsPage() {
               </p>
             </div>
             <div className="tournament-details__actions">
-              {user ? (
+              {user && !isUserRegistered ? (
                 <PrimaryButton
-                  text={isUserRegistered ? "Вы уже зарегистрированы" : "Зарегистрироваться"}
+                  text="Зарегистрироваться"
                   onClick={handleRegisterTournament}
-                  disabled={isUserRegistered}
+                />
+              ) : null}
+              {user && isUserRegistered ? (
+                <PrimaryButton
+                  text="Отменить участие"
+                  onClick={handleUnRegisterTournament}
                 />
               ) : null}
               {user ? (
