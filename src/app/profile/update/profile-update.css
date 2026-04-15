@@ -1,0 +1,40 @@
+.profile-update-page {
+  width: 100%;
+}
+
+.profile-update-page__breadcrumbs {
+  margin-bottom: var(--space-md);
+  padding: 0 var(--space-xs);
+}
+
+.profile-update-page__card {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--alpha-gold-20);
+  background: color-mix(in srgb, var(--color-surface-soft) 74%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.profile-update-page__title {
+  margin: 0 0 var(--space-md);
+  color: var(--color-gold);
+  font-family: var(--font-heading);
+  font-size: 1.6rem;
+}
+
+.profile-update-page__status {
+  margin-top: var(--space-md);
+}
+
+.profile-update-page__btn {
+  min-width: 160px;
+}
+
+@media (max-width: 760px) {
+  .profile-update-page__card {
+    width: 100%;
+    padding: var(--space-md);
+  }
+}
