@@ -58,15 +58,51 @@ table.app-data-table.player-table tbody tr:nth-child(even) {
   background: var(--color-surface-table-zebra-b);
 }
 
-/* 8 колонок — одинаковая ширина (100% / 8) */
-table.app-data-table.player-table thead th,
-table.app-data-table.player-table tbody td {
-  width: 12.5%;
+/* Ширины колонок: плотнее по числовым полям, шире под игрока/город */
+table.app-data-table.player-table th:nth-child(1),
+table.app-data-table.player-table td:nth-child(1) {
+  width: 8%;
+}
+
+table.app-data-table.player-table th:nth-child(2),
+table.app-data-table.player-table td:nth-child(2) {
+  width: 8%;
+}
+
+table.app-data-table.player-table th:nth-child(3),
+table.app-data-table.player-table td:nth-child(3) {
+  width: 22%;
+}
+
+table.app-data-table.player-table th:nth-child(4),
+table.app-data-table.player-table td:nth-child(4) {
+  width: 16%;
+}
+
+table.app-data-table.player-table th:nth-child(5),
+table.app-data-table.player-table td:nth-child(5) {
+  width: 12%;
+}
+
+table.app-data-table.player-table th:nth-child(6),
+table.app-data-table.player-table td:nth-child(6) {
+  width: 11%;
+}
+
+table.app-data-table.player-table th:nth-child(7),
+table.app-data-table.player-table td:nth-child(7) {
+  width: 11%;
+}
+
+table.app-data-table.player-table th:nth-child(8),
+table.app-data-table.player-table td:nth-child(8) {
+  width: 12%;
 }
 
 table.app-data-table.player-table th:nth-child(1),
 table.app-data-table.player-table td:nth-child(1) {
   text-align: center;
+  padding-left: calc(var(--space-table-cell-x) + var(--space-md));
 }
 
 table.app-data-table.player-table th:nth-child(2),
@@ -89,6 +125,7 @@ table.app-data-table.player-table td:nth-child(7) {
 table.app-data-table.player-table th:nth-child(8),
 table.app-data-table.player-table td:nth-child(8) {
   text-align: right;
+  padding-right: calc(var(--space-table-cell-x) + var(--space-md));
 }
 
 table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover {
