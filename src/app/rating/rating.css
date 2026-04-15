@@ -78,7 +78,7 @@
   margin: 0;
   font-size: var(--table-font-size);
   line-height: var(--line-height-relaxed);
-  color: var(--color-text-muted);
+  color: var(--color-neutral-400);
   max-width: var(--size-prose-max-width);
 }
 

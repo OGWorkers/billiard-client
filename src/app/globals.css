@@ -40,6 +40,8 @@
   --color-neutral-600: #52525b;
   --color-neutral-700: #3f3f46;
   --color-neutral-800: #27272a;
+  --color-surface-neutral-900: #18181b;
+  --color-surface-interactive-soft: #102117;
   --color-amber-soft: #ffd38a;
 
   /* Таблица данных, ранги, тренды, шкала */
@@ -111,6 +113,12 @@
   --alpha-black-45: rgba(0, 0, 0, 0.45);
   --alpha-black-48: rgba(0, 0, 0, 0.48);
   --alpha-black-55: rgba(0, 0, 0, 0.55);
+  --alpha-neutral-700-60: rgba(63, 63, 70, 0.6);
+  --alpha-neutral-700-85: rgba(63, 63, 70, 0.85);
+  --alpha-neutral-800-50: rgba(39, 39, 42, 0.5);
+  --alpha-neutral-800-60: rgba(39, 39, 42, 0.6);
+  --alpha-hero-core-30: rgba(7, 9, 7, 0.3);
+  --alpha-hero-core-85: rgba(7, 9, 7, 0.85);
 
   /* Единый стек: Unbounded (--font-unbounded из layout). Используем только --font-sans и --font-heading. */
 
