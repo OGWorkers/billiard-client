@@ -31,9 +31,9 @@ export type Round = {
 
 export type Match = {
   id: number;
-  player1Id: number;
-  player2Id: number;
-  winnerId: number;
+  player1Id: number | null;
+  player2Id: number | null;
+  winnerId: number | null;
   score1: number;
   score2: number;
   type: string;
