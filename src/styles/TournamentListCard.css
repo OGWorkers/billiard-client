@@ -1,5 +1,4 @@
 
-/* TournamentListCard palette + hover exactly like club cards in dermo.css */
 .tournaments-page__card {
   display: block;
   background: var(--card-background);

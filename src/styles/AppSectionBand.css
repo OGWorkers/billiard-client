@@ -1,13 +1,112 @@
 .app-section-band {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
+  padding: 40px 0 40px 0;
+}
+
+.app-section-band__content {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-section-band__content-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.app-section-band__content-text p {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.app-section-band__subtitle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--primary);
+}
+
+.app-section-band__title {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.app-section-band__filters {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.app-section-band__filters-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+
+  color: var(--color-text-muted);
+}
+
+.app-section-band__filters-header span {
+  font-size: 12px;
+}
+
+.app-section-band__filters-actions {
+  width: 150px;
+}
+
+.app-section-band__search {
+  width: 320px;
+  height: 42px;
+}
+
+.app-section-band__background {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  background: radial-gradient(
+    at 30%,
+    var(--color-gradient-felt-outer) 0%,
+    var(--color-gradient-felt-mid) 40%,
+    var(--color-surface-hero-core) 100%
+  );
+}
+
+.app-section-band__radial-glow {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24rem;
+  height: 24rem;
+  border-radius: 9999px;
+  opacity: 0.1;
+  background: radial-gradient(
+    circle,
+    rgb(var(--rgb-ui-primary)) 0%,
+    transparent 70%
+  );
+  filter: blur(60px);
 }
 
 .app-section-band__pattern {
   position: absolute;
   inset: 0;
   opacity: 0.1;
-  background-image: radial-gradient(circle at 70% 50%, rgb(var(--rgb-ui-primary) / 0.5) 0%, transparent 60%);
+  background-image: radial-gradient(
+    circle at 70% 50%,
+    rgb(var(--rgb-ui-primary) / 0.5) 0%,
+    transparent 60%
+  );
 }
 
 .app-section-band__inner {
@@ -21,7 +120,8 @@
   margin-left: -64px;
   margin-right: -64px;
   margin-bottom: var(--space-lg);
-  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-700) 65%, transparent);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--color-neutral-700) 65%, transparent);
   background: linear-gradient(
     180deg,
     var(--color-gradient-felt-outer) 0%,
@@ -32,7 +132,8 @@
 
 .app-section-band__inner--profile {
   --profile-band-gutter: clamp(16px, 4vw, 64px);
-  padding: var(--space-lg) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
+  padding: var(--space-lg) var(--profile-band-gutter)
+    calc(var(--space-md) + var(--space-sm));
 }
 
 @media (max-width: 900px) {
@@ -44,13 +145,15 @@
 
   .app-section-band__inner--profile {
     --profile-band-gutter: 20px;
-    padding: var(--space-lg) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
+    padding: var(--space-lg) var(--profile-band-gutter)
+      calc(var(--space-md) + var(--space-sm));
   }
 }
 
 @media (max-width: 640px) {
   .app-section-band__inner--profile {
     --profile-band-gutter: 14px;
-    padding: var(--space-sm) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
+    padding: var(--space-sm) var(--profile-band-gutter)
+      calc(var(--space-md) + var(--space-sm));
   }
 }
