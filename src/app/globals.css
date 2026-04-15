@@ -73,6 +73,7 @@
   --color-gradient-felt-outer: #0d2818;
   --color-gradient-felt-mid: #071410;
   --color-gradient-felt-inner: #030b07;
+  --color-surface-hero-core: #070907;
 
   /* shadcn primary ≈ emerald-600: один канал для rgba-подсветок в компонентах */
   --rgb-ui-primary: 22 163 74;
