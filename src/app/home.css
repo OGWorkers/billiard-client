@@ -11,7 +11,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  overflow: hidden;
+  overflow: visible;
   min-height: 600px;
   background: radial-gradient(
     ellipse at 30% 50%,
@@ -25,9 +25,9 @@
 .hero-section__background {
   position: absolute;
   inset: 0;
-  width: 100%;
-  left: 0;
-  transform: none;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
   z-index: 0;
   background: radial-gradient(
     at 30%,
