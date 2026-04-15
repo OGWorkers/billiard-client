@@ -31,7 +31,8 @@
 }
 
 .app-section-band__inner--profile {
-  padding: var(--space-lg) 64px calc(var(--space-md) + var(--space-sm));
+  --profile-band-gutter: clamp(16px, 4vw, 64px);
+  padding: var(--space-lg) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
 }
 
 @media (max-width: 900px) {
@@ -42,12 +43,14 @@
   }
 
   .app-section-band__inner--profile {
-    padding: var(--space-lg) 20px calc(var(--space-md) + var(--space-sm));
+    --profile-band-gutter: 20px;
+    padding: var(--space-lg) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
   }
 }
 
 @media (max-width: 640px) {
   .app-section-band__inner--profile {
-    padding: 0 0 calc(var(--space-md) + var(--space-sm));
+    --profile-band-gutter: 14px;
+    padding: var(--space-sm) var(--profile-band-gutter) calc(var(--space-md) + var(--space-sm));
   }
 }
