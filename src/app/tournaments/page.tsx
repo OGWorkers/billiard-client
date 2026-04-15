@@ -44,12 +44,12 @@ export default function TournamentsPage() {
           </div>
 
           <div className="tournaments-board">
-            <TournamentFilters
+            {/* <TournamentFilters
               value={filters}
               onChange={setFilters}
               filteredCount={filteredCount}
               totalCount={totalCount}
-            />
+            /> */}
 
             <div className="tournaments-board__main">
               {totalCount === 0 ? (

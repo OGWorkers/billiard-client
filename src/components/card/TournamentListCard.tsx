@@ -6,9 +6,10 @@ import { withNavigationFrom } from "@/components/BackLink";
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import { formatDateTime } from "@/utils/formatDate";
+import { MapPin, Calendar, Users } from "lucide-react";
+import AppImage from "@/components/AppImage";
 
 import "@/styles/TournamentListCard.css";
-
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];
@@ -17,104 +18,91 @@ type TournamentListCardProps = {
   offset?: number;
 };
 
-function statusModifier(status: string): string {
-  if (status === "ongoing") return "tournament-glass-card--ongoing";
-  if (status === "finished") return "tournament-glass-card--finished";
-  return "tournament-glass-card--upcoming";
-}
-
-function IconPeople(props: { className?: string }) {
-  return (
-    <svg
-      className={props.className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-}
-
-function IconBracketTree() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" aria-hidden>
-      <rect x="2.25" y="3.5" width="7" height="6.25" rx="1.35" />
-      <rect x="2.25" y="14.25" width="7" height="6.25" rx="1.35" />
-      <rect x="14.25" y="8.25" width="7.5" height="7.5" rx="1.35" />
-      <path d="M9.25 6.5H12v2h1.75M9.25 17.5H12v-2h1.75M14.25 12H12.5" />
-    </svg>
-  );
-}
-
-export default function TournamentListCard({ tournaments, navigationContext }: TournamentListCardProps) {
-  const toDetails = (id: number) =>
-    navigationContext
-      ? withNavigationFrom(`/tournaments/${id}`, navigationContext)
-      : `/tournaments/${id}`;
-
-  const toBracket = (id: number) =>
-    navigationContext
-      ? withNavigationFrom(`/tournaments/${id}?tab=bracket`, navigationContext)
-      : `/tournaments/${id}?tab=bracket`;
+export default function TournamentListCard({
+  tournaments,
+  navigationContext,
+}: TournamentListCardProps) {
 
   return (
-    <div className="tournament-glass-list" role="list">
+    <div className="tournaments-page__grid">
       {tournaments.map((t) => (
-        <article
+        <Link
           key={t.id}
-          className={`card tournament-glass-card ${statusModifier(t.status)}`}
-          role="listitem"
+          href={`/tournaments/${t.id}`}
+          className="tournaments-page__card group"
         >
-          <Link href={toDetails(t.id)} className="tournament-glass-card__main">
-            <div className="tournament-glass-card__status-block">
-              <div className="tournament-glass-card__status-row">
-                <span className="tournament-glass-card__status-dot" aria-hidden />
-                <span className="tournament-glass-card__status-label">
-                  {tournamentStatusLabel(t.status)}
-                </span>
-              </div>
-              <time className="tournament-glass-card__start-date" dateTime={t.startDate}>
+          <div className="tournaments-page__card-media flex items-center justify-center overflow-hidden">
+            <div className="tournaments-page__card-media-info">
+              {/* статус */}
+              <span
+                className={`tournaments-page__badge tournaments-page__badge--${t.status}`}
+              >
+                {tournamentStatusLabel(t.status)}
+              </span>
+
+              {/* вместо discipline — город */}
+              <span className="tournaments-page__badge tournaments-page__badge--discipline">
+                Снукер
+              </span>
+            </div>
+            <AppImage
+              src={`https://picsum.photos/seed/avatar-${t.id + 1}/800/800`} //{t.photoUrl}
+              alt="Tournament image"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+          </div>
+
+          <div className="tournaments-page__card-body">
+            {/* title */}
+            <h3 className="tournaments-page__card-title">{t.title}</h3>
+
+            {/* вместо type — страна */}
+            <span className="tournaments-page__card-type">
+              {t.club.country}
+            </span>
+
+            {/* локация */}
+            <div className="tournaments-page__meta-line">
+              <MapPin size={15} />
+              <span>
+                {t.club.city}, {t.club.country}
+              </span>
+            </div>
+
+            {/* даты */}
+            <div className="tournaments-page__meta-line">
+              <Calendar size={15} />
+              <span>
                 {formatDateTime(t.startDate)}
-              </time>
+                {t.endDate && t.startDate !== t.endDate
+                  ? ` – ${formatDateTime(t.endDate)}`
+                  : ""}
+              </span>
             </div>
 
-            <div className="tournament-glass-card__lead">
-              <h3 className="tournament-glass-card__title">{t.title}</h3>
-              {t.description ? <p className="tournament-glass-card__desc">{t.description}</p> : null}
+            {/* прогресс (псевдо, тк нет maxParticipants) */}
+            <div className="tournaments-page__progress">
+              <div className="tournaments-page__progress-label">
+                <div className="tournaments-page__progress-label-players">                
+                  <Users size={15} />
+                  <span>{t.participantsCount}/10 участников</span></div>
+                <span>-%</span>
+              </div>
+              <div className="tournaments-page__progress-track">
+                <div
+                  className="tournaments-page__progress-fill"
+                  style={{ width: "50%" }} // заглушка
+                />
+              </div>
             </div>
 
-            <div className="tournament-glass-card__place">
-              <span>{t.club.country}</span>
-              <span>{t.club.city}</span>
+            {/* футер */}
+            <div className="tournaments-page__card-footer">
+              <span>{t.club.name}</span>
+              <span>View →</span>
             </div>
-
-            <div className="tournament-glass-card__org">
-              <span className="tournament-glass-card__org-name">{t.club.name}</span>
-            </div>
-
-            <div className="tournament-glass-card__people">
-              <IconPeople />
-              <span>{t.participantsCount}</span>
-            </div>
-          </Link>
-
-          <Link
-            href={toBracket(t.id)}
-            className="tournament-glass-card__bracket"
-            aria-label={`Сетка турнира «${t.title}»`}
-            title="Открыть сетку"
-          >
-            <IconBracketTree />
-          </Link>
-        </article>
+          </div>
+        </Link>
       ))}
     </div>
   );

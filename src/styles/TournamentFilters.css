@@ -1,7 +1,5 @@
-
 .tournaments-board {
-  display: grid;
-  grid-template-columns: minmax(0, 272px) minmax(0, 1fr);
+  display: flex;
   gap: var(--space-lg);
   align-items: start;
   width: 100%;
@@ -32,6 +30,7 @@
 }
 
 .tournament-filters__surface {
+  display: none;
   position: relative;
   border-radius: var(--radius-md);
   padding: var(--space-md);
