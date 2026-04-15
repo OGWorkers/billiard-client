@@ -169,9 +169,7 @@ function ClubDetailView({ club }: { club: Club }) {
               {club.contactPhone ? (
                 <>
                   Для связи используйте телефон{" "}
-                  <a className="club-page__phone" href={`tel:${club.contactPhone.replace(/\s+/g, "")}`}>
-                    {club.contactPhone}
-                  </a>
+                  <span className="club-page__phone">{club.contactPhone}</span>
                   .{" "}
                 </>
               ) : (

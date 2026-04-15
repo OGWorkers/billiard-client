@@ -610,15 +610,8 @@
 .club-page__phone {
   display: inline;
   color: inherit;
-  font-weight: 600;
+  font-weight: inherit;
   text-decoration: none;
-  text-underline-offset: 2px;
-  transition: color 0.18s ease;
-}
-
-.club-page__phone:hover {
-  color: var(--color-gold);
-  text-decoration: underline;
 }
 
 .club-page__manager-panel {
