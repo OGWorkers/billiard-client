@@ -104,10 +104,10 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
         </div>
       ),
     },
-    { key: "location", header: "Откуда", render: (item) => item.city },
+    { key: "location", header: "Город", render: (item) => item.city },
     { key: "score", header: "Рейтинг", render: (item) => item.rating },
+    { key: "matches", header: "Матчей", render: (item) => item.matches },
     { key: "wins", header: "Победы", render: (item) => item.wins },
-    { key: "matches", header: "Матчи", render: (item) => item.matches },
     {
       key: "winRate",
       header: "% побед",

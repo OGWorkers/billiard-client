@@ -1,42 +1,108 @@
+/* Пагинация: стрелки + номера; токены — globals.css */
+
 .app-pagination {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xs);
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--space-pagination-gap);
+}
+
+.app-pagination__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-pagination-arrow);
+  height: var(--size-pagination-arrow);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-neutral-300);
+  cursor: pointer;
+  transition: var(--transition-pagination-color);
+}
+
+.app-pagination__arrow:hover:not(:disabled) {
+  color: var(--color-text);
+}
+
+.app-pagination__arrow:disabled {
+  color: var(--color-neutral-500);
+  opacity: var(--opacity-pagination-disabled);
+  cursor: not-allowed;
 }
 
 .app-pagination__page {
-  min-width: var(--rating-page-btn-min-width);
-  border: 1px solid var(--alpha-gold-22);
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  color: var(--color-text);
-  font-size: var(--rating-page-btn-font-size);
-  padding: 8px var(--rating-page-btn-pad-x);
+  box-sizing: border-box;
+  min-width: var(--size-pagination-page);
+  height: var(--size-pagination-page);
+  padding: 0 0.35rem;
+  border: none;
+  border-radius: var(--radius-pagination);
+  background: transparent;
+  color: var(--color-neutral-300);
+  font-size: var(--font-size-pagination);
+  font-weight: 600;
+  font-family: inherit;
+  line-height: 1;
   cursor: pointer;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+  transition: var(--transition-pagination-bg);
 }
 
-.app-pagination__page:hover {
-  border-color: var(--alpha-gold-28);
-}
-
-.app-pagination__page:active {
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-}
-
-.app-pagination__page:focus-visible {
-  outline: none;
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+.app-pagination__page:hover:not(.app-pagination__page--active) {
+  color: var(--color-text);
 }
 
 .app-pagination__page--active {
-  background: color-mix(in srgb, var(--color-bg) 72%, transparent);
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
-  color: var(--color-text);
+  background: var(--color-pagination-active);
+  color: var(--color-white);
   font-weight: 700;
 }
 
 .app-pagination__page--active:hover {
-  border-color: color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  background: color-mix(in srgb, var(--color-pagination-active) 90%, var(--color-black));
+  color: var(--color-white);
+}
+
+.app-pagination__ellipsis {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--size-pagination-ellipsis-min);
+  user-select: none;
+  color: var(--color-neutral-500);
+  font-size: var(--font-size-pagination);
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.app-pagination__page:focus-visible,
+.app-pagination__arrow:focus-visible {
+  outline: 2px solid var(--alpha-accent-38);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .app-pagination__arrow {
+    width: var(--size-pagination-touch-min);
+    height: var(--size-pagination-touch-min);
+    min-width: var(--size-pagination-touch-min);
+    min-height: var(--size-pagination-touch-min);
+  }
+
+  .app-pagination__page {
+    min-width: max(var(--size-pagination-page), var(--size-pagination-touch-min));
+    min-height: var(--size-pagination-touch-min);
+    height: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-pagination {
+    gap: var(--space-pagination-gap-tight);
+    row-gap: var(--space-pagination-row-gap);
+    max-width: 100%;
+  }
 }

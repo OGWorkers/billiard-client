@@ -42,7 +42,7 @@ export default function RatingPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const pageSize = 5;
+  const pageSize = 30;
 
   const loadRating = useCallback(async () => {
     setIsLoading(true);
@@ -168,15 +168,6 @@ export default function RatingPage() {
                 value={query}
                 onChange={setQuery}
                 placeholder="Введите ФИО..."
-              />
-            </div>
-            <div className="rating-toolbar__pages-col">
-              <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-              <Pagination
-                page={page}
-                totalPages={totalPages}
-                onPageChange={setPage}
-                ariaLabel="Страницы рейтинга сверху"
               />
             </div>
           </div>

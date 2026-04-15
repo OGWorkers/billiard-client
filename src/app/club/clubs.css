@@ -68,7 +68,7 @@
 }
 
 .rating-toolbar__pages-spacer {
-  min-height: var(--rating-toolbar-label-slot);
+  min-height: var(--layout-toolbar-label-offset);
 }
 
 @media (max-width: 960px) {

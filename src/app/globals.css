@@ -32,9 +32,40 @@
   --color-brand-shine-dark: #1a2e26;
   --color-status-live: #25bd6f;
   --color-status-live-text: #7df2b0;
-  --color-neutral-500: #71717a;
+  /* Нейтральная шкала (таблица, границы, вторичный текст) */
+  --color-neutral-200: #e4e4e7;
   --color-neutral-300: #d4d4d8;
+  --color-neutral-400: #a1a1aa;
+  --color-neutral-500: #71717a;
+  --color-neutral-600: #52525b;
+  --color-neutral-700: #3f3f46;
+  --color-neutral-800: #27272a;
   --color-amber-soft: #ffd38a;
+
+  /* Таблица данных, ранги, тренды, шкала */
+  --color-border-table-row: rgba(255, 255, 255, 0.055);
+  --color-surface-table-zebra-a: transparent;
+  --color-surface-table-zebra-b: #0f0f11;
+  --color-surface-table-row-hover: rgba(34, 197, 94, 0.107);
+  --color-surface-rank-muted: rgba(39, 39, 42, 0.4);
+  --color-text-trend-up: #4ade80;
+  --color-text-trend-down: #f87171;
+  --color-fill-meter-high: #22c55e;
+  --color-fill-meter-mid: #eab308;
+  --color-rank-gold-from: #f59e0b22;
+  --color-rank-gold-to: #ca8a0411;
+  --color-rank-gold-border: #ca8a0444;
+  --color-rank-gold-fg: #f59e0b;
+  --color-rank-silver-from: #94a3b822;
+  --color-rank-silver-to: #64748b11;
+  --color-rank-silver-border: #94a3b844;
+  --color-rank-silver-fg: #94a3b8;
+  --color-rank-bronze-from: #92400e22;
+  --color-rank-bronze-to: #78350f11;
+  --color-rank-bronze-border: #92400e44;
+  --color-rank-bronze-fg: #d97706;
+  /* Пагинация */
+  --color-pagination-active: #28a745;
 
   --alpha-header-bg: rgba(7, 20, 15, 0.88);
   --alpha-gold-16: rgba(214, 180, 111, 0.16);
@@ -78,6 +109,12 @@
   --header-logo-size: 24px;
   --table-font-size: 14px;
   --badge-font-size: 12px;
+  --line-height-relaxed: 1.25rem;
+  --line-height-ui: 1rem;
+  --font-size-section-title: 1.75rem;
+  --line-height-section-title: 2rem;
+  --size-prose-max-width: 36rem;
+  --ease-pulse-soft: cubic-bezier(0.4, 0, 0.6, 1);
   --avatar-size-sm: 34px;
   --avatar-size-md: 74px;
   --club-image-height: 170px;
@@ -101,45 +138,74 @@
   --input-pad-x: 14px;
 
   --layout-max-width: 1500px;
-  /* Таблица игроков (PlayerTable): границы и акценты */
-  /* Кромка таблицы и линия под шапкой — насыщенный #27272a */
-  --player-table-border-head: #27272a;
-  /* Горизонтали только между строками тела — заметно тише */
-  --player-table-border-row: rgba(255, 255, 255, 0.055);
-  /* Зебра: базовая строка (прозрачно — фон карточки) и вторая #0f0f11 */
-  --player-table-row-base: transparent;
-  --player-table-row-alt: #0f0f11;
-  --player-table-row-hover: rgba(22, 163, 74, 0.035);
-  --player-table-win-bar-track: var(--player-table-border-head);
-  --player-table-rank-muted-bg: rgba(39, 39, 42, 0.4);
-  --player-table-avatar-ring: #3f3f46;
-  --player-table-trend-up: #4ade80;
-  --player-table-trend-down: #f87171;
-  --player-table-trend-same: #52525b;
-  --player-table-win-fill-high: #22c55e;
-  --player-table-win-fill-mid: #eab308;
-  --player-table-win-fill-low: var(--color-neutral-500);
-  --player-table-rank-fg-muted: #a1a1aa;
-  --player-table-name-fg: #e4e4e7;
-  --player-table-min-width: 900px;
+
+  /* --- Размеры и отступы: компактная таблица --- */
+  --size-table-min-width: 900px;
+  --space-table-cell-y: 0.75rem;
+  --space-table-cell-x: 0.5625rem;
+  --font-size-table-score: 1rem;
+  --size-rank-badge: 2rem;
+  --radius-rank-badge: 0.5rem;
+  --size-win-bar-width: 3.5rem;
+  --size-win-bar-height: 0.25rem;
+  --size-win-bar-max: 5.5rem;
+  --size-win-bar-min: 3.25rem;
+  --space-winpct-gap: 0.25rem;
+
+  /* --- Размеры: пагинация --- */
+  --radius-pagination: 10px;
+  --font-size-pagination: 0.9375rem;
+  --size-pagination-page: 2.5rem;
+  --size-pagination-arrow: 2.25rem;
+  --size-pagination-touch-min: 2.75rem;
+  --space-pagination-gap: 0.375rem;
+  --space-pagination-gap-tight: 0.25rem 0.35rem;
+  --space-pagination-row-gap: 0.5rem;
+  --opacity-pagination-disabled: 0.4;
+  --size-pagination-ellipsis-min: 1.25rem;
+  --transition-pagination-color: color 0.15s ease, opacity 0.15s ease;
+  --transition-pagination-bg: background 0.15s ease, color 0.15s ease;
+
+  /* --- Макет: оболочка контента и карточки (rating.css и др.) --- */
+  --layout-shell-pad-y: 2rem;
+  --layout-shell-pad-x: 1rem;
+  --layout-shell-pad-top-tight: 0.35rem;
+  --layout-shell-pad-x-md: 2rem;
+  --layout-shell-pad-top-md: 0.5rem;
+  --layout-shell-pad-x-lg: 2.5rem;
+  --layout-shell-pad-x-xl: 4rem;
+  --layout-bleed-xs: -1rem;
+  --layout-bleed-sm: -2rem;
+  --layout-bleed-md: -2.5rem;
+  --layout-bleed-lg: -4rem;
+  --layout-page-header-mb: 0.5rem;
+  --layout-page-header-row-gap: 1rem;
+  --layout-title-block-gap: 0.625rem;
+  --layout-title-block-mb: 0.5rem;
+  --layout-title-icon-box: 2rem;
+  --layout-inline-meta-gap-y: 0.5rem;
+  --layout-inline-meta-gap-x: 1rem;
+  --layout-meta-margin-top: 0.75rem;
+  --layout-meta-stat-gap: 0.375rem;
+  --size-status-dot: 0.375rem;
+  --layout-status-gap: 0.25rem;
+  --layout-toolbar-section-mb: 0.5rem;
+  --layout-toolbar-mb: 0.75rem;
+  --layout-card-status-pad-t: 0.75rem;
+  --layout-card-inline-pad: 1rem;
+  --layout-card-footer-pad-b: 1rem;
+  --layout-card-inline-pad-wide: 1.25rem;
+  --layout-table-footer-gap: 0.75rem 1rem;
+  --size-search-field-max: 344px;
+  --layout-toolbar-label-offset: calc(1.15em + var(--space-xs));
+  --size-button-compact-min: 48px;
+  --space-button-compact-px: 13px;
+  --font-size-button-compact: 15px;
+  --layout-col-min-narrow: 240px;
+
   --search-max-width: 440px;
-  --rating-search-field-width: 344px;
-  --rating-toolbar-label-slot: calc(1.15em + var(--space-xs));
-  /* Страница /rating */
-  --rating-page-title-icon-fg: var(--color-success);
-  --rating-page-ease-pulse: cubic-bezier(0.4, 0, 0.6, 1);
-  --rating-refresh-fg: var(--color-neutral-300);
-  --rating-refresh-border: var(--color-neutral-500);
-  --rating-refresh-bg: rgba(255, 255, 255, 0.04);
-  --rating-refresh-hover-fg: var(--color-text);
-  --rating-refresh-hover-border: var(--color-accent-soft);
-  --rating-refresh-hover-bg: rgba(255, 255, 255, 0.06);
-  --rating-page-btn-min-width: 48px;
-  --rating-page-btn-pad-x: 13px;
-  --rating-page-btn-font-size: 15px;
   --toolbar-control-height: 44px;
   --clubs-col-min: 260px;
-  --rating-col-min: 240px;
   --podium-card-min: 220px;
   --podium-card-max: 320px;
   --podium-gap: clamp(32px, 5.5vw, 64px);
@@ -241,21 +307,21 @@
   }
 
   .rank-gold {
-    background: linear-gradient(135deg, #f59e0b22, #ca8a0411);
-    border-color: #ca8a0444;
-    color: #f59e0b;
+    background: linear-gradient(135deg, var(--color-rank-gold-from), var(--color-rank-gold-to));
+    border-color: var(--color-rank-gold-border);
+    color: var(--color-rank-gold-fg);
   }
 
   .rank-silver {
-    background: linear-gradient(135deg, #94a3b822, #64748b11);
-    border-color: #94a3b844;
-    color: #94a3b8;
+    background: linear-gradient(135deg, var(--color-rank-silver-from), var(--color-rank-silver-to));
+    border-color: var(--color-rank-silver-border);
+    color: var(--color-rank-silver-fg);
   }
 
   .rank-bronze {
-    background: linear-gradient(135deg, #92400e22, #78350f11);
-    border-color: #92400e44;
-    color: #d97706;
+    background: linear-gradient(135deg, var(--color-rank-bronze-from), var(--color-rank-bronze-to));
+    border-color: var(--color-rank-bronze-border);
+    color: var(--color-rank-bronze-fg);
   }
 
   .nav-item-active {
@@ -462,8 +528,8 @@ body footer {
   width: 100%;
 }
 
-/* Пульс индикатора «в эфире» на странице рейтинга */
-@keyframes rating-page-live-pulse {
+/* Пульс индикатора статуса (точка «в эфире» и т.п.) */
+@keyframes keyframes-pulse-opacity {
   0%,
   100% {
     opacity: 1;

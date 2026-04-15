@@ -18,44 +18,44 @@
 }
 
 table.app-data-table.player-table {
-  min-width: var(--player-table-min-width);
+  min-width: var(--size-table-min-width);
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: 0.875rem;
-  border-left: 1px solid var(--player-table-border-head);
-  border-right: 1px solid var(--player-table-border-head);
+  font-size: var(--table-font-size);
+  border-left: 1px solid var(--color-neutral-800);
+  border-right: 1px solid var(--color-neutral-800);
 }
 
 table.app-data-table.player-table th {
-  padding: 0.75rem 0.5625rem;
-  font-size: 0.75rem;
+  padding: var(--space-table-cell-y) var(--space-table-cell-x);
+  font-size: var(--badge-font-size);
   line-height: 1rem;
   font-weight: 600;
   color: var(--color-neutral-500);
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid var(--player-table-border-head);
+  border-bottom: 1px solid var(--color-neutral-800);
   white-space: nowrap;
 }
 
 table.app-data-table.player-table td {
-  padding: 0.75rem 0.5625rem;
-  border-bottom: 1px solid var(--player-table-border-row);
+  padding: var(--space-table-cell-y) var(--space-table-cell-x);
+  border-bottom: 1px solid var(--color-border-table-row);
   color: var(--color-neutral-300);
 }
 
 /* Нижняя кромка таблицы — как шапка */
 table.app-data-table.player-table > tbody > tr:last-child > td {
-  border-bottom: 1px solid var(--player-table-border-head);
+  border-bottom: 1px solid var(--color-neutral-800);
 }
 
 table.app-data-table.player-table tbody tr:nth-child(odd) {
-  background: var(--player-table-row-base);
+  background: var(--color-surface-table-zebra-a);
 }
 
 table.app-data-table.player-table tbody tr:nth-child(even) {
-  background: var(--player-table-row-alt);
+  background: var(--color-surface-table-zebra-b);
 }
 
 /* 8 колонок — одинаковая ширина (100% / 8) */
@@ -92,7 +92,7 @@ table.app-data-table.player-table td:nth-child(8) {
 }
 
 table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover {
-  background: var(--player-table-row-hover);
+  background: var(--color-surface-table-row-hover);
 }
 
 /* Бейдж места */
@@ -100,10 +100,10 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
+  width: var(--size-rank-badge);
+  height: var(--size-rank-badge);
+  border-radius: var(--radius-rank-badge);
+  font-size: var(--table-font-size);
   line-height: 1.25rem;
   font-weight: 700;
   font-family: var(--font-sans);
@@ -112,27 +112,27 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__rank-badge--muted {
-  color: var(--player-table-rank-fg-muted);
+  color: var(--color-neutral-400);
   border-color: transparent;
-  background: var(--player-table-rank-muted-bg);
+  background: var(--color-surface-rank-muted);
 }
 
 .player-table__rank-badge--gold {
-  background: linear-gradient(135deg, #f59e0b22, #ca8a0411);
-  border-color: #ca8a0444;
-  color: #f59e0b;
+  background: linear-gradient(135deg, var(--color-rank-gold-from), var(--color-rank-gold-to));
+  border-color: var(--color-rank-gold-border);
+  color: var(--color-rank-gold-fg);
 }
 
 .player-table__rank-badge--silver {
-  background: linear-gradient(135deg, #94a3b822, #64748b11);
-  border-color: #94a3b844;
-  color: #94a3b8;
+  background: linear-gradient(135deg, var(--color-rank-silver-from), var(--color-rank-silver-to));
+  border-color: var(--color-rank-silver-border);
+  color: var(--color-rank-silver-fg);
 }
 
 .player-table__rank-badge--bronze {
-  background: linear-gradient(135deg, #92400e22, #78350f11);
-  border-color: #92400e44;
-  color: #d97706;
+  background: linear-gradient(135deg, var(--color-rank-bronze-from), var(--color-rank-bronze-to));
+  border-color: var(--color-rank-bronze-border);
+  color: var(--color-rank-bronze-fg);
 }
 
 /* Тренд рейтинга */
@@ -141,21 +141,21 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   align-items: center;
   justify-content: center;
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: var(--badge-font-size);
   font-weight: 600;
   line-height: 1rem;
 }
 
 .player-table__trend--up {
-  color: var(--player-table-trend-up);
+  color: var(--color-text-trend-up);
 }
 
 .player-table__trend--down {
-  color: var(--player-table-trend-down);
+  color: var(--color-text-trend-down);
 }
 
 .player-table__trend--same {
-  color: var(--player-table-trend-same);
+  color: var(--color-neutral-600);
 }
 
 .player-table__row:focus-visible {
@@ -174,7 +174,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 .player-table__user img {
   flex-shrink: 0;
   border-radius: var(--radius-pill);
-  box-shadow: 0 0 0 1px var(--player-table-avatar-ring);
+  box-shadow: 0 0 0 1px var(--color-neutral-700);
 }
 
 .player-table td:nth-child(3) {
@@ -182,9 +182,9 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__link {
-  color: var(--player-table-name-fg);
+  color: var(--color-neutral-200);
   font-weight: 600;
-  font-size: 0.875rem;
+  font-size: var(--table-font-size);
   line-height: 1.25rem;
   min-width: 0;
   overflow: hidden;
@@ -193,13 +193,13 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table td:nth-child(4) {
-  font-size: 0.875rem;
+  font-size: var(--table-font-size);
   line-height: 1.25rem;
   color: var(--color-neutral-300);
 }
 
 .player-table td:nth-child(5) {
-  font-size: 1rem;
+  font-size: var(--font-size-table-score);
   font-weight: 700;
   font-family: var(--font-sans);
   color: var(--color-white);
@@ -209,7 +209,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 .player-table td:nth-child(6),
 .player-table td:nth-child(7) {
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: var(--table-font-size);
   color: var(--color-neutral-300);
   font-variant-numeric: tabular-nums;
 }
@@ -224,7 +224,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.25rem;
+  gap: var(--space-winpct-gap);
 }
 
 .player-table td.player-table__cell--winpct .player-table__winpct {
@@ -232,7 +232,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__winpct-value {
-  font-size: 0.875rem;
+  font-size: var(--table-font-size);
   line-height: 1.25rem;
   font-weight: 700;
   font-family: var(--font-sans);
@@ -240,7 +240,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__winpct-value--high {
-  color: var(--player-table-trend-up);
+  color: var(--color-text-trend-up);
 }
 
 .player-table__winpct-value--mid {
@@ -252,17 +252,17 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__win-bar {
-  width: 3.5rem;
-  height: 0.25rem;
-  background: var(--player-table-win-bar-track);
+  width: var(--size-win-bar-width);
+  height: var(--size-win-bar-height);
+  background: var(--color-neutral-800);
   border-radius: var(--radius-pill);
   overflow: hidden;
 }
 
 .player-table td.player-table__cell--winpct .player-table__win-bar {
   width: 100%;
-  max-width: 5.5rem;
-  min-width: 3.25rem;
+  max-width: var(--size-win-bar-max);
+  min-width: var(--size-win-bar-min);
 }
 
 .player-table__win-bar-fill {
@@ -271,15 +271,15 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__win-bar-fill--high {
-  background: var(--player-table-win-fill-high);
+  background: var(--color-fill-meter-high);
 }
 
 .player-table__win-bar-fill--mid {
-  background: var(--player-table-win-fill-mid);
+  background: var(--color-fill-meter-mid);
 }
 
 .player-table__win-bar-fill--low {
-  background: var(--player-table-win-fill-low);
+  background: var(--color-neutral-500);
 }
 
 .player-table td:nth-child(1),

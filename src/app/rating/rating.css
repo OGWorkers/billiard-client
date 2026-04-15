@@ -2,42 +2,42 @@
 .rating-page__layout {
   margin-left: auto;
   margin-right: auto;
-  padding: 2rem 1rem;
-  padding-top: 0.35rem;
+  padding: var(--layout-shell-pad-y) var(--layout-shell-pad-x);
+  padding-top: var(--layout-shell-pad-top-tight);
 }
 
 @media (min-width: 1024px) {
   .rating-page__layout {
-    padding-left: 2rem;
-    padding-right: 2rem;
-    padding-top: 0.5rem;
+    padding-left: var(--layout-shell-pad-x-md);
+    padding-right: var(--layout-shell-pad-x-md);
+    padding-top: var(--layout-shell-pad-top-md);
   }
 }
 
 @media (min-width: 1280px) {
   .rating-page__layout {
-    padding-left: 2.5rem;
-    padding-right: 2.5rem;
+    padding-left: var(--layout-shell-pad-x-lg);
+    padding-right: var(--layout-shell-pad-x-lg);
   }
 }
 
 @media (min-width: 1536px) {
   .rating-page__layout {
-    padding-left: 4rem;
-    padding-right: 4rem;
+    padding-left: var(--layout-shell-pad-x-xl);
+    padding-right: var(--layout-shell-pad-x-xl);
   }
 }
 
 /* Шапка: заголовок, подзаголовок, мета, кнопка «Обновить» */
 .rating-page__header {
-  margin-bottom: 0.5rem;
+  margin-bottom: var(--layout-page-header-mb);
 }
 
 .rating-page__header-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--layout-page-header-row-gap);
 }
 
 .rating-page__header-main {
@@ -47,13 +47,13 @@
 .rating-page__title-block {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  margin-bottom: 0.5rem;
+  gap: var(--layout-title-block-gap);
+  margin-bottom: var(--layout-title-block-mb);
 }
 
 .rating-page__title-icon {
-  width: 2rem;
-  height: 2rem;
+  width: var(--layout-title-icon-box);
+  height: var(--layout-title-icon-box);
   border-radius: var(--radius-sm);
   background: var(--alpha-accent-15);
   display: flex;
@@ -62,37 +62,37 @@
 }
 
 .rating-page__title-icon svg {
-  color: var(--rating-page-title-icon-fg);
+  color: var(--color-success);
 }
 
 .rating-page__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 1.5rem;
-  line-height: 2rem;
+  font-size: var(--font-size-section-title);
+  line-height: var(--line-height-section-title);
   font-weight: 700;
   color: var(--color-text);
 }
 
 .rating-page__lead {
   margin: 0;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
+  font-size: var(--table-font-size);
+  line-height: var(--line-height-relaxed);
   color: var(--color-text-muted);
-  max-width: 36rem;
+  max-width: var(--size-prose-max-width);
 }
 
 .rating-page__meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
+  gap: var(--layout-inline-meta-gap-y) var(--layout-inline-meta-gap-x);
+  margin-top: var(--layout-meta-margin-top);
 }
 
 .rating-page__meta-text {
-  font-size: 0.75rem;
-  line-height: 1rem;
+  font-size: var(--badge-font-size);
+  line-height: var(--line-height-ui);
 }
 
 .rating-page__meta-text--muted {
@@ -102,9 +102,9 @@
 .rating-page__meta-rating-stat {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.375rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  gap: var(--layout-meta-stat-gap);
+  font-size: var(--badge-font-size);
+  line-height: var(--line-height-ui);
 }
 
 .rating-page__meta-last-rank {
@@ -114,28 +114,28 @@
 }
 
 .rating-page__meta-sep {
-  color: var(--player-table-avatar-ring);
-  font-size: 0.75rem;
-  line-height: 1rem;
+  color: var(--color-neutral-700);
+  font-size: var(--badge-font-size);
+  line-height: var(--line-height-ui);
   user-select: none;
 }
 
 .rating-page__meta-live {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  gap: var(--layout-status-gap);
+  font-size: var(--badge-font-size);
+  line-height: var(--line-height-ui);
   color: var(--color-status-live-text);
 }
 
 .rating-page__live-indicator {
-  width: 0.375rem;
-  height: 0.375rem;
+  width: var(--size-status-dot);
+  height: var(--size-status-dot);
   border-radius: var(--radius-pill);
   background: var(--color-status-live);
   flex-shrink: 0;
-  animation: rating-page-live-pulse 2s var(--rating-page-ease-pulse) infinite;
+  animation: keyframes-pulse-opacity 2s var(--ease-pulse-soft) infinite;
 }
 
 /* Слот под PrimaryButton «Обновить»: скрыт на узких экранах, как прежняя кнопка */
@@ -153,31 +153,31 @@
 /* Заголовок и блок поиска+таблицы: выравнивание по краям контейнера */
 .rating-page__heading,
 .rating-page__stack {
-  margin-left: -1rem;
-  margin-right: -1rem;
+  margin-left: var(--layout-bleed-xs);
+  margin-right: var(--layout-bleed-xs);
 }
 
 @media (min-width: 1024px) {
   .rating-page__heading,
   .rating-page__stack {
-    margin-left: -2rem;
-    margin-right: -2rem;
+    margin-left: var(--layout-bleed-sm);
+    margin-right: var(--layout-bleed-sm);
   }
 }
 
 @media (min-width: 1280px) {
   .rating-page__heading,
   .rating-page__stack {
-    margin-left: -2.5rem;
-    margin-right: -2.5rem;
+    margin-left: var(--layout-bleed-md);
+    margin-right: var(--layout-bleed-md);
   }
 }
 
 @media (min-width: 1536px) {
   .rating-page__heading,
   .rating-page__stack {
-    margin-left: -4rem;
-    margin-right: -4rem;
+    margin-left: var(--layout-bleed-lg);
+    margin-right: var(--layout-bleed-lg);
   }
 }
 
@@ -195,12 +195,9 @@
 }
 
 .rating-toolbar {
-  display: grid;
+  display: block;
   width: 100%;
   min-width: 0;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-md);
-  align-items: end;
 }
 
 .rating-toolbar__left {
@@ -210,23 +207,13 @@
   justify-content: start;
 }
 
-.rating-toolbar__pages-col {
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  min-width: 220px;
-}
-
-.rating-toolbar__pages-spacer {
-  min-height: var(--rating-toolbar-label-slot);
-}
-
 .rating-page__intro {
-  margin-bottom: 0.5rem;
+  margin-top: var(--space-lg);
+  margin-bottom: var(--layout-toolbar-section-mb);
 }
 
 .rating-toolbar--above-table {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--layout-toolbar-mb);
 }
 
 .rating-table-card {
@@ -234,11 +221,11 @@
 }
 
 .rating-table-card__status {
-  padding: 0.75rem 1rem 0;
+  padding: var(--layout-card-status-pad-t) var(--layout-card-inline-pad) 0;
 }
 
 .rating-table-card__footer {
-  padding: var(--space-md) 1rem 1rem;
+  padding: var(--space-md) var(--layout-card-inline-pad) var(--layout-card-footer-pad-b);
 }
 
 .rating-page__table-footer {
@@ -246,7 +233,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1rem;
+  gap: var(--layout-table-footer-gap);
 }
 
 .rating-page__showing-range {
@@ -267,13 +254,12 @@
 @media (min-width: 1024px) {
   .rating-table-card__status,
   .rating-table-card__footer {
-    padding-left: 1.25rem;
-    padding-right: 1.25rem;
+    padding-left: var(--layout-card-inline-pad-wide);
+    padding-right: var(--layout-card-inline-pad-wide);
   }
 }
 
 @media (max-width: 960px) {
-  .rating-toolbar,
   .rating-toolbar__left {
     grid-template-columns: 1fr;
   }
