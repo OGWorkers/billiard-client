@@ -94,7 +94,7 @@ function ClubDetailView({ club }: { club: Club }) {
         <AppBreadcrumbs
           className="club-profile__breadcrumbs"
           items={[
-            { label: "Главная", href: "/home-page" },
+            { label: "Главная", href: "/" },
             { label: "Клубы", href: CLUB_LIST_PATH },
             { label: club.name },
           ]}

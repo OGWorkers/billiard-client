@@ -17,6 +17,11 @@ import { Building2, MapPin } from "lucide-react";
 
 export const CLUB_LIST_PATH = "/club";
 
+function formatClubsRange(start: number, end: number, total: number): string {
+  if (total === 0) return "Показано 0 из 0 клубов";
+  return `Показано ${start}–${end} из ${total} клубов`;
+}
+
 function ClubCard({ club }: { club: Club }) {
   return (
     <article className="tournaments-page__card clubs-page__card group">
@@ -59,19 +64,11 @@ function ClubsToolbar({
   onNameQueryChange,
   cityQuery,
   onCityQueryChange,
-  page,
-  totalPages,
-  onPageChange,
-  paginationAriaLabel,
 }: {
   nameQuery: string;
   onNameQueryChange: (value: string) => void;
   cityQuery: string;
   onCityQueryChange: (value: string) => void;
-  page: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  paginationAriaLabel: string;
 }) {
   return (
     <div className="rating-toolbar rating-toolbar--top">
@@ -91,11 +88,6 @@ function ClubsToolbar({
           label="Поиск по городу"
           placeholder="Город..."
         />
-      </div>
-
-      <div className="rating-toolbar__pages-col">
-        <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
-        <Pagination page={page} totalPages={totalPages} onPageChange={onPageChange} ariaLabel={paginationAriaLabel} />
       </div>
     </div>
   );
@@ -148,6 +140,14 @@ export default function ClubsListPage() {
     return filteredClubs.slice(start, start + pageSize);
   }, [filteredClubs, effectivePage]);
 
+  const listRange = useMemo(() => {
+    const total = filteredClubs.length;
+    if (total === 0) return { start: 0, end: 0, total: 0 };
+    const start = (effectivePage - 1) * pageSize + 1;
+    const end = Math.min(effectivePage * pageSize, total);
+    return { start, end, total };
+  }, [filteredClubs.length, effectivePage]);
+
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
@@ -169,10 +169,6 @@ export default function ClubsListPage() {
           onNameQueryChange={handleNameQueryChange}
           cityQuery={cityQuery}
           onCityQueryChange={handleCityQueryChange}
-          page={effectivePage}
-          totalPages={totalPages}
-          onPageChange={setPage}
-          paginationAriaLabel="Страницы списка клубов сверху"
         />
 
         <section className="clubs-grid">
@@ -182,7 +178,9 @@ export default function ClubsListPage() {
         </section>
 
         <div className="rating-toolbar rating-toolbar--bottom">
-          <div className="rating-toolbar__left rating-toolbar__left--spacer" aria-hidden="true" />
+          <p className="clubs-page__range-text" aria-live="polite">
+            {formatClubsRange(listRange.start, listRange.end, listRange.total)}
+          </p>
           <div className="rating-toolbar__pages-col">
             <span className="rating-toolbar__pages-spacer" aria-hidden="true" />
             <Pagination
