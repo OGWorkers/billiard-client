@@ -76,6 +76,12 @@
     gap: var(--space-md);
   }
 
+  .register-page .auth-card__body--register .profile-editor-form__grid,
+  .register-page .auth-card__body--register .profile-editor-form__alert,
+  .register-page .auth-card__body--register .profile-editor-form__actions {
+    grid-column: 1 / -1;
+  }
+
   .register-page .auth-card__body--register .auth-field-span-2 {
     grid-column: 1 / -1;
   }

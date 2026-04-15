@@ -5,16 +5,14 @@
  * Подключает profile.css. Не отвечает за загрузку данных — получает готового User в props.
  */
 
-import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import { useEffect, useState } from "react";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListCard from "@/components/card/TournamentListCard";
-import ProfileMetaList from "@/components/list/ProfileMetaList";
 import { tournamentService } from "@/services/tournamentsService";
 import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";
+import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
 
 type RatingRow = {
@@ -29,30 +27,20 @@ function formatFullName(u: User): string {
   return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
 }
 
-function formatGender(g: string): string {
-  const key = g.trim().toLowerCase();
-  if (key === "male" || key === "m" || key === "мужской") return "Мужской";
-  if (key === "female" || key === "f" || key === "женский") return "Женский";
-  return g;
-}
-
 const ratingColumns: Array<TableColumn<RatingRow>> = [
   { key: "system", header: "Система", render: (row) => row.system },
-  { key: "points", header: "Очки", render: (row) => row.points },
-  { key: "matches", header: "Матчи", render: (row) => row.matches },
-  { key: "wins", header: "Победы", render: (row) => row.wins },
-  { key: "winRate", header: "% побед", render: (row) => row.winRate },
+  { key: "points", header: "Рейтинг", render: (row) => row.points, className: "player-profile__rating-col--number" },
+  { key: "matches", header: "Матчи", render: (row) => row.matches, className: "player-profile__rating-col--number" },
+  { key: "wins", header: "Победы", render: (row) => row.wins, className: "player-profile__rating-col--number" },
+  { key: "winRate", header: "Win rate", render: (row) => row.winRate, className: "player-profile__rating-col--accent" },
 ];
 
 export default function ProfileBody({
   player,
   showEditProfileButton = false,
-  profileTopLeading = null,
 }: {
   player: User;
   showEditProfileButton?: boolean;
-  /** Слот слева в верхней строке (как у клуба), обычно `BackLink`. */
-  profileTopLeading?: ReactNode;
 }) {
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
@@ -84,13 +72,6 @@ export default function ProfileBody({
     };
   }, [player.id]);
 
-  const profileMeta = [
-    { label: "Пол", value: formatGender(player.gender) },
-    { label: "Город", value: player.city || "—" },
-    { label: "Email", value: player.email || "—" },
-    { label: "Телефон", value: player.phone || "—" },
-  ];
-
   const ratingRows: RatingRow[] = (player.ratings ?? []).map((r) => {
     return {
       system: r.category,
@@ -101,35 +82,22 @@ export default function ProfileBody({
     };
   });
 
-  const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const hasPlayerTournaments = playerTournaments.length > 0;
+  const fullName = formatFullName(player);
+  const totalMatches = (player.ratings ?? []).reduce((sum, rating) => sum + rating.matchesPlayed, 0);
+  const totalWins = (player.ratings ?? []).reduce((sum, rating) => sum + rating.wins, 0);
+  const ratingsCount = ratingRows.length;
+
   return (
     <section className="player-profile">
-      {profileTopLeading != null ? (
-        <div className="player-profile__top-row">
-          <div className="player-profile__top-start">{profileTopLeading}</div>
-        </div>
-      ) : null}
+      <ProfileHeaderBlock
+        player={player}
+        fullName={fullName}
+        showEditProfileButton={showEditProfileButton}
+      />
 
       <div className="player-profile__layout">
-        <div className="player-profile__ratings-col">
-          <div className="player-profile__section-head player-profile__section-head--ratings">
-            <h2 className="player-profile__section-title">Рейтинги</h2>
-            {showEditProfileButton ? (
-              <div className="player-profile__section-head-actions">
-                <PrimaryButton text="Редактировать" disabled className="player-profile__edit-link" />
-              </div>
-            ) : null}
-          </div>
-          <InfoCard className="player-profile__rating-card" title="Сводка" subtitle=" — общий рейтинг">
-            <DataTable
-              rows={ratingRows}
-              columns={ratingColumns}
-              getRowKey={(row) => row.system}
-              tableClassName="player-profile__table"
-            />
-          </InfoCard>
-
+        <div className="player-profile__tournaments-col">
           <h2 className="player-profile__section-title">Турниры</h2>
           <div className="player-profile__tournaments">
             {tournamentsLoading ? (
@@ -142,23 +110,31 @@ export default function ProfileBody({
               <p className="profile-page__status">Игрок пока не участвовал в турнирах.</p>
             )}
           </div>
-
         </div>
 
-        <aside className="player-profile__player">
-          <div className="player-profile__avatar-wrap">
-            <Image
-              className="player-profile__avatar"
-              src={avatarSrc}
-              alt={formatFullName(player)}
-              fill
-              sizes="(max-width: 960px) 100vw, min(320px, 100vw)"
-              priority
+        <div className="player-profile__summary-col">
+          <InfoCard
+            className="player-profile__rating-card"
+            title={
+              <>
+                <span className="player-profile__summary-head">
+                  <span className="player-profile__summary-title">Сводка рейтинга</span>
+                  <span className="player-profile__summary-wins">{totalWins} побед</span>
+                </span>
+                <span className="player-profile__summary-meta">
+                  {ratingsCount} систем(ы) рейтинга · {totalMatches} матчей
+                </span>
+              </>
+            }
+          >
+            <DataTable
+              rows={ratingRows}
+              columns={ratingColumns}
+              getRowKey={(row) => row.system}
+              tableClassName="player-profile__table"
             />
-          </div>
-          <h1 className="player-profile__name">{formatFullName(player)}</h1>
-          <ProfileMetaList items={profileMeta} className="player-profile__meta" />
-        </aside>
+          </InfoCard>
+        </div>
       </div>
     </section>
   );

@@ -46,6 +46,8 @@
   --color-border-table-row: rgba(255, 255, 255, 0.055);
   --color-surface-table-zebra-a: transparent;
   --color-surface-table-zebra-b: #0f0f11;
+  --color-surface-summary-card: #0d0d0f;
+  --color-surface-summary-table-head: #0f0f11;
   --color-surface-table-row-hover: rgba(34, 197, 94, 0.107);
   --color-surface-rank-muted: rgba(39, 39, 42, 0.4);
   --color-text-trend-up: #4ade80;
