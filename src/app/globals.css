@@ -291,6 +291,9 @@
   --scrollbar-thumb-hover: var(--color-accent-soft);
 
   /* Новый стиль интеграция */
+  --card-background: rgba(24, 24, 27, 0.5);;
+  --card-background-hover: rgba(24, 24, 27, 0.8);;
+
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   --card: 240 10% 5.5%;
@@ -488,7 +491,7 @@ textarea::-webkit-scrollbar-thumb:hover {
 }
 
 .card {
-  background: var(--color-surface-soft);
+  background: var(--card-background);
   border: 1px solid var(--alpha-gold-16);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
