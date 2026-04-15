@@ -100,6 +100,7 @@
   --alpha-gold-06: rgba(214, 180, 111, 0.06);
   --alpha-gold-28: rgba(214, 180, 111, 0.28);
   --alpha-white-06: rgba(255, 255, 255, 0.06);
+  --alpha-white-10: rgba(255, 255, 255, 0.1);
 
   --alpha-black-15: rgba(0, 0, 0, 0.15);
   --alpha-black-20: rgba(0, 0, 0, 0.2);
@@ -115,10 +116,20 @@
   --alpha-black-55: rgba(0, 0, 0, 0.55);
   --alpha-neutral-700-60: rgba(63, 63, 70, 0.6);
   --alpha-neutral-700-85: rgba(63, 63, 70, 0.85);
+  --alpha-neutral-700-25: rgba(63, 63, 70, 0.25);
   --alpha-neutral-800-50: rgba(39, 39, 42, 0.5);
+  --alpha-neutral-800-80: rgba(39, 39, 42, 0.8);
   --alpha-neutral-800-60: rgba(39, 39, 42, 0.6);
   --alpha-hero-core-30: rgba(7, 9, 7, 0.3);
   --alpha-hero-core-85: rgba(7, 9, 7, 0.85);
+
+  --color-status-upcoming-dot: #c4a04a;
+  --color-status-upcoming-text-a: #e6c878;
+  --color-status-upcoming-text-b: #f5f0d8;
+  --color-status-ongoing-dot: #3dad6a;
+  --color-status-ongoing-text-b: #c8f5dd;
+  --color-status-finished-dot: #8a8f96;
+  --color-fill-meter-default: #16a34a;
 
   /* Единый стек: Unbounded (--font-unbounded из layout). Используем только --font-sans и --font-heading. */
 

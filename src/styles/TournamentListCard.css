@@ -45,21 +45,21 @@
   box-shadow:
     0 14px 44px color-mix(in srgb, var(--alpha-black-45) 75%, transparent),
     0 0 0 1px color-mix(in srgb, var(--color-gold) 18%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    inset 0 1px 0 var(--alpha-white-10);
 }
 
 .tournament-glass-card--upcoming {
-  --tglass-dot: #c4a04a;
-  --tglass-status-text: color-mix(in srgb, #e6c878 88%, #f5f0d8 12%);
+  --tglass-dot: var(--color-status-upcoming-dot);
+  --tglass-status-text: color-mix(in srgb, var(--color-status-upcoming-text-a) 88%, var(--color-status-upcoming-text-b) 12%);
 }
 
 .tournament-glass-card--ongoing {
-  --tglass-dot: #3dad6a;
-  --tglass-status-text: color-mix(in srgb, var(--color-accent-soft) 92%, #c8f5dd 8%);
+  --tglass-dot: var(--color-status-ongoing-dot);
+  --tglass-status-text: color-mix(in srgb, var(--color-accent-soft) 92%, var(--color-status-ongoing-text-b) 8%);
 }
 
 .tournament-glass-card--finished {
-  --tglass-dot: #8a8f96;
+  --tglass-dot: var(--color-status-finished-dot);
   --tglass-status-text: color-mix(in srgb, var(--color-neutral-300) 75%, var(--color-neutral-500) 25%);
 }
 
@@ -105,7 +105,7 @@
   color: var(--tglass-bracket-icon);
   background: color-mix(in srgb, var(--color-gold) 12%, transparent);
   border: 1px solid var(--alpha-gold-24);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 1px 0 var(--alpha-white-06);
   cursor: pointer;
   transition:
     background 0.18s ease,
@@ -130,6 +130,88 @@
   display: block;
   width: 18px;
   height: 18px;
+}
+
+/* TournamentListCard palette + hover exactly like club cards in dermo.css */
+.tournaments-page__card {
+  background: var(--alpha-neutral-800-50);
+  border: 1px solid var(--alpha-neutral-700-60);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.tournaments-page__card:hover {
+  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  background: var(--alpha-neutral-800-80);
+  transform: none;
+}
+
+.tournaments-page__card-media {
+  background: var(--color-neutral-800);
+}
+
+.tournaments-page__card-title {
+  color: var(--color-white);
+  transition: color 200ms ease;
+}
+
+.tournaments-page__card:hover .tournaments-page__card-title {
+  color: var(--color-text-trend-up);
+}
+
+.tournaments-page__card-image {
+  transition: transform 500ms ease;
+}
+
+.tournaments-page__card:hover .tournaments-page__card-image {
+  transform: scale(1.05);
+}
+
+.tournaments-page__card-type,
+.tournaments-page__progress-label,
+.tournaments-page__card-footer {
+  color: var(--color-neutral-600);
+}
+
+.tournaments-page__meta-line {
+  color: var(--color-neutral-500);
+}
+
+.tournaments-page__meta-line svg {
+  color: var(--color-neutral-500);
+}
+
+.tournaments-page__card-footer {
+  border-top: 1px solid var(--alpha-neutral-700-60);
+}
+
+.tournaments-page__card-footer span:last-child {
+  color: color-mix(in srgb, var(--color-fill-meter-high) 70%, transparent);
+  transition: color 200ms ease;
+}
+
+.tournaments-page__card:hover .tournaments-page__card-footer span:last-child {
+  color: var(--color-text-trend-up);
+}
+
+.tournaments-page__card-type {
+  padding: 0.25rem 0.55rem;
+  border: 1px solid var(--alpha-neutral-700-60);
+  border-radius: 0.75rem;
+  background: var(--alpha-neutral-800-60);
+  color: var(--color-neutral-400);
+}
+
+.tournaments-page__progress-track {
+  height: 0.375rem;
+  background: var(--alpha-neutral-700-25);
+}
+
+.tournaments-page__progress-fill--default {
+  background: var(--color-fill-meter-default);
+}
+
+.tournaments-page__progress-fill--full {
+  background: var(--color-rank-gold-fg);
 }
 
 .tournament-glass-card__status-block {

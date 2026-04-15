@@ -22,15 +22,22 @@ export default function TournamentListCard({
   tournaments,
   navigationContext,
 }: TournamentListCardProps) {
+  const participantsLimit = 10;
 
   return (
     <div className="tournaments-page__grid">
-      {tournaments.map((t) => (
-        <Link
-          key={t.id}
-          href={`/tournaments/${t.id}`}
-          className="tournaments-page__card group"
-        >
+      {tournaments.map((t) => {
+        const safeParticipants = Math.max(0, t.participantsCount);
+        const clampedParticipants = Math.min(safeParticipants, participantsLimit);
+        const fillPercent = Math.round((clampedParticipants / participantsLimit) * 100);
+        const isFull = safeParticipants >= participantsLimit;
+
+        return (
+          <Link
+            key={t.id}
+            href={`/tournaments/${t.id}`}
+            className="tournaments-page__card group"
+          >
           <div className="tournaments-page__card-media flex items-center justify-center overflow-hidden">
             <div className="tournaments-page__card-media-info">
               {/* статус */}
@@ -48,7 +55,7 @@ export default function TournamentListCard({
             <AppImage
               src={`https://picsum.photos/seed/avatar-${t.id + 1}/800/800`} //{t.photoUrl}
               alt="Tournament image"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="tournaments-page__card-image w-full h-full object-cover"
             />
           </div>
 
@@ -83,15 +90,20 @@ export default function TournamentListCard({
             {/* прогресс (псевдо, тк нет maxParticipants) */}
             <div className="tournaments-page__progress">
               <div className="tournaments-page__progress-label">
-                <div className="tournaments-page__progress-label-players">                
+                <div className="tournaments-page__progress-label-players">
                   <Users size={15} />
-                  <span>{t.participantsCount}/10 участников</span></div>
-                <span>-%</span>
+                  <span>{safeParticipants}/{participantsLimit} участников</span>
+                </div>
+                <span>{fillPercent}%</span>
               </div>
               <div className="tournaments-page__progress-track">
                 <div
-                  className="tournaments-page__progress-fill"
-                  style={{ width: "50%" }} // заглушка
+                  className={`tournaments-page__progress-fill ${
+                    isFull
+                      ? "tournaments-page__progress-fill--full"
+                      : "tournaments-page__progress-fill--default"
+                  }`}
+                  style={{ width: `${fillPercent}%` }}
                 />
               </div>
             </div>
@@ -102,8 +114,9 @@ export default function TournamentListCard({
               <span>View →</span>
             </div>
           </div>
-        </Link>
-      ))}
+          </Link>
+        );
+      })}
     </div>
   );
 }

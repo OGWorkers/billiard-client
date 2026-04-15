@@ -1048,3 +1048,9 @@
   gap: var(--space-md);
   margin-top: 0;
 }
+
+.clubs-page__card {
+  width: 100%;
+  max-width: 420px;
+  justify-self: center;
+}

@@ -8,35 +8,46 @@ import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
 import "./clubs.css";
 import "../tournaments/tournaments.css";
+import "@/styles/TournamentListCard.css";
 import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
+import { Building2, MapPin } from "lucide-react";
 
 export const CLUB_LIST_PATH = "/club";
 
 function ClubCard({ club }: { club: Club }) {
   return (
-    <article className="club-card">
-      <Link href={`${CLUB_LIST_PATH}/${club.id}`} className="club-card__link">
-        <Image
-          className="club-card__image"
-          src={`https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
-          alt={club.name}
-          width={640}
-          height={420}
-          sizes="(max-width: 720px) 100vw, 320px"
-        />
-        <div className="club-card__content">
-          <h2 className="club-card__title">{club.name}</h2>
-          <p className="club-card__line">
-            <span className="club-card__meta-label">Город</span>
-            <span className="club-card__meta-value">{club.city}</span>
-          </p>
-          <p className="club-card__line">
-            <span className="club-card__meta-label">Адрес</span>
-            <span className="club-card__meta-value">{club.address}</span>
-          </p>
+    <article className="tournaments-page__card clubs-page__card group">
+      <Link href={`${CLUB_LIST_PATH}/${club.id}`} className="block">
+        <div className="tournaments-page__card-media flex items-center justify-center overflow-hidden">
+          <Image
+            className="tournaments-page__card-image w-full h-full object-cover"
+            src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
+            alt={club.name}
+            width={640}
+            height={360}
+            sizes="(max-width: 720px) 100vw, 320px"
+          />
+        </div>
+        <div className="tournaments-page__card-body">
+          <h2 className="tournaments-page__card-title">{club.name}</h2>
+
+          <div className="tournaments-page__meta-line">
+            <MapPin size={15} />
+            <span>{club.city}, {club.country}</span>
+          </div>
+
+          <div className="tournaments-page__meta-line">
+            <Building2 size={15} />
+            <span>{club.address}</span>
+          </div>
+
+          <div className="tournaments-page__card-footer">
+            <span>{club.tablesCount} столов</span>
+            <span>Подробнее →</span>
+          </div>
         </div>
       </Link>
     </article>
