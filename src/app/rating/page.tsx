@@ -57,6 +57,7 @@ export default function RatingPage() {
 
     try {
       const data = await ratingService.getTop();
+      console.log("[rating] getTop response:", data);
       setPlayers(data);
       setPage(1);
     } catch (err) {

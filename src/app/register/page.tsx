@@ -86,6 +86,7 @@ export default function RegisterPage() {
     phone: "",
     gender: "",
     city: "",
+    country: "",
     password: "",
   });
   const router = useRouter();
