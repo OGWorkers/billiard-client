@@ -1,6 +1,7 @@
 "use client";
 
 import "@/styles/Input.css";
+import { ReactNode } from "react";
 
 export type InputLeadingIcon = "search" | "location";
 
@@ -17,7 +18,10 @@ type InputBase = {
   disabled?: boolean;
   className?: string;
   fieldClassName?: string;
+  controlClassName?: string;
   id?: string;
+  leadingIcon?: InputLeadingIcon | ReactNode;
+  trailingContent?: ReactNode;
 };
 
 type InputDefault = InputBase & {
@@ -26,7 +30,6 @@ type InputDefault = InputBase & {
 
 type InputThemeSearch = InputBase & {
   variant: "theme-search";
-  leadingIcon?: InputLeadingIcon;
 };
 
 export type InputProps = InputDefault | InputThemeSearch;
@@ -54,6 +57,14 @@ function IconLocation() {
   );
 }
 
+function resolveLeadingIcon(icon?: InputLeadingIcon | ReactNode) {
+  if (icon === "location") return <IconLocation />;
+  if (icon === "search") return <IconSearch />;
+  if (!icon) return null;
+
+  return <span className="app-input__leading-icon">{icon}</span>;
+}
+
 export default function Input(props: InputProps) {
   const variant = props.variant ?? "default";
 
@@ -68,8 +79,10 @@ export default function Input(props: InputProps) {
       disabled = false,
       className,
       fieldClassName,
+      controlClassName,
       id,
       leadingIcon = "search",
+      trailingContent,
     } = props as InputThemeSearch;
 
     const fieldId =
@@ -78,7 +91,18 @@ export default function Input(props: InputProps) {
       "theme-search-input";
 
     return (
-      <label className={`app-input app-input--theme-search ${className ?? ""}`.trim()} htmlFor={fieldId}>
+      <label
+        className={[
+          "app-input",
+          "app-input--theme-search",
+          resolveLeadingIcon(leadingIcon) ? "app-input--with-leading" : "",
+          trailingContent ? "app-input--with-trailing" : "",
+          className ?? "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        htmlFor={fieldId}
+      >
         {label ? (
           <span className="app-input__label">
             {label}
@@ -89,8 +113,8 @@ export default function Input(props: InputProps) {
             ) : null}
           </span>
         ) : null}
-        <span className="app-input__control">
-          {leadingIcon === "location" ? <IconLocation /> : <IconSearch />}
+        <span className={["app-input__control", controlClassName ?? ""].filter(Boolean).join(" ")}>
+          {resolveLeadingIcon(leadingIcon)}
           <input
             id={fieldId}
             className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
@@ -104,6 +128,7 @@ export default function Input(props: InputProps) {
             autoComplete="off"
             onChange={(event) => onChange?.(event.target.value)}
           />
+          {trailingContent ? <span className="app-input__trailing">{trailingContent}</span> : null}
         </span>
       </label>
     );
@@ -120,10 +145,28 @@ export default function Input(props: InputProps) {
     disabled = false,
     className,
     fieldClassName,
+    controlClassName,
+    id,
+    leadingIcon,
+    trailingContent,
   } = props;
 
+  const fieldId = id ?? (label ? label.replace(/\s+/g, "-").toLowerCase() : undefined);
+  const resolvedLeadingIcon = resolveLeadingIcon(leadingIcon);
+  const hasDecorators = Boolean(resolvedLeadingIcon || trailingContent);
+
   return (
-    <label className={`app-input ${className ?? ""}`.trim()}>
+    <label
+      className={[
+        "app-input",
+        resolvedLeadingIcon ? "app-input--with-leading" : "",
+        trailingContent ? "app-input--with-trailing" : "",
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      htmlFor={fieldId}
+    >
       {label ? (
         <span className="app-input__label">
           {label}
@@ -134,16 +177,35 @@ export default function Input(props: InputProps) {
           ) : null}
         </span>
       ) : null}
-      <input
-        className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
-          .filter(Boolean)
-          .join(" ")}
-        type={type}
-        placeholder={placeholder}
-        value={value ?? ""}
-        disabled={disabled}
-        onChange={(event) => onChange?.(event.target.value)}
-      />
+      {hasDecorators ? (
+        <span className={["app-input__control", controlClassName ?? ""].filter(Boolean).join(" ")}>
+          {resolvedLeadingIcon}
+          <input
+            id={fieldId}
+            className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
+              .filter(Boolean)
+              .join(" ")}
+            type={type}
+            placeholder={placeholder}
+            value={value ?? ""}
+            disabled={disabled}
+            onChange={(event) => onChange?.(event.target.value)}
+          />
+          {trailingContent ? <span className="app-input__trailing">{trailingContent}</span> : null}
+        </span>
+      ) : (
+        <input
+          id={fieldId}
+          className={[`app-input__field`, invalid ? "app-input__field--invalid" : "", fieldClassName ?? ""]
+            .filter(Boolean)
+            .join(" ")}
+          type={type}
+          placeholder={placeholder}
+          value={value ?? ""}
+          disabled={disabled}
+          onChange={(event) => onChange?.(event.target.value)}
+        />
+      )}
     </label>
   );
 }
