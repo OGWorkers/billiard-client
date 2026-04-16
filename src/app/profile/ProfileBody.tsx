@@ -8,7 +8,7 @@
 import { useEffect, useState } from "react";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
-import TournamentListCard from "@/components/card/TournamentListCard";
+import TournamentListTable from "@/components/list/TournamentListTable";
 import { tournamentService } from "@/services/tournamentsService";
 import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";
@@ -98,14 +98,13 @@ export default function ProfileBody({
 
       <div className="player-profile__layout">
         <div className="player-profile__tournaments-col">
-          <h2 className="player-profile__section-title">Турниры</h2>
           <div className="player-profile__tournaments">
             {tournamentsLoading ? (
               <p className="profile-page__status">Загрузка турниров...</p>
             ) : tournamentsError ? (
               <p className="profile-page__status profile-page__status--error">{tournamentsError}</p>
             ) : hasPlayerTournaments ? (
-              <TournamentListCard tournaments={playerTournaments} />
+              <TournamentListTable tournaments={playerTournaments} title="Турниры" />
             ) : (
               <p className="profile-page__status">Игрок пока не участвовал в турнирах.</p>
             )}

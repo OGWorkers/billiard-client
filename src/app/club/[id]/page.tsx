@@ -14,7 +14,7 @@ import "../clubs.css";
 import "../../tournaments/tournaments.css";
 import "@/styles/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
-import TournamentListCard from "@/components/card/TournamentListCard";
+import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Tooltip from "@/components/tooltip/Tooltip";
 import { useAuth } from "@/store/authStore";
@@ -181,14 +181,6 @@ function ClubDetailView({ club }: { club: Club }) {
           </section>
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
-            <div className="club-page__tournaments-head">
-              <h2 id="club-tournaments-heading" className="club-profile__section-title">
-                Турниры клуба
-              </h2>
-            </div>
-            <p className="club-page__tournaments-intro">
-              Турниры, в которых клуб участвовал как организатор, площадка или участник.
-            </p>
             <div className="club-page__tournaments-board-main">
               {clubTournaments.length === 0 ? (
                 <p className="tournaments-board__empty">
@@ -197,10 +189,7 @@ function ClubDetailView({ club }: { club: Club }) {
                   Когда клуб появится в турнирах, они отобразятся здесь списком.
                 </p>
               ) : (
-                <TournamentListCard
-                  tournaments={clubTournaments}
-                  navigationContext={{ from: "club", id: club.id }}
-                />
+                <TournamentListTable tournaments={clubTournaments} title="Турниры клуба" />
               )}
             </div>
           </aside>

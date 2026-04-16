@@ -1,70 +1,100 @@
-import { TournamentListItem } from "@/types/tournament";
+import Link from "next/link";
+import { CalendarDays, Trophy, Users } from "lucide-react";
+
+import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
-import DataTable, { TableColumn } from "./DataTable";
-import PrimaryButton from "../button/PrimaryButton";
-import { useRouter } from "next/navigation";
+
+import "@/styles/TournamentListTable.css";
 
 type TournamentListTableProps = {
-    tournaments: TournamentListItem[]
+  tournaments: TournamentListItem[];
+  title?: string;
+};
+
+export default function TournamentListTable({
+  tournaments,
+  title = "Tournaments",
+}: TournamentListTableProps) {
+  const sortedTournaments = [...tournaments].sort((left, right) => {
+    const leftDate = Date.parse(left.startDate);
+    const rightDate = Date.parse(right.startDate);
+
+    if (Number.isNaN(leftDate) || Number.isNaN(rightDate)) return 0;
+    return rightDate - leftDate;
+  });
+
+  return (
+    <div className="tournament-list-table">
+      <div className="tournament-list-table__head">
+        <h3 className="tournament-list-table__heading">{title}</h3>
+        <span className="tournament-list-table__total">{sortedTournaments.length} hosted total</span>
+      </div>
+
+      {sortedTournaments.map((tournament) => {
+        const statusClass = `tournament-list-table__status tournament-list-table__status--${tournament.status.toLowerCase()}`;
+        return (
+          <Link
+            key={tournament.id}
+            href={`/tournaments/${tournament.id}`}
+            className="tournament-list-table__row"
+            aria-label={`Открыть турнир ${tournament.title}`}
+          >
+            <div className="tournament-list-table__icon-wrap" aria-hidden>
+              <Trophy size={16} />
+            </div>
+
+            <div className="tournament-list-table__content">
+              <p className="tournament-list-table__title">{tournament.title}</p>
+              <div className="tournament-list-table__meta">
+                <span className="tournament-list-table__meta-item">
+                  <CalendarDays size={14} />
+                  {formatDateRange(tournament.startDate, tournament.endDate)}
+                </span>
+                <span className="tournament-list-table__meta-item">
+                  <Users size={14} />
+                  {tournament.participantsCount} игроков
+                </span>
+              </div>
+            </div>
+
+            <span className={statusClass}>{tournamentStatusLabel(tournament.status)}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
 }
 
-export default function TournamentListTable({ tournaments }: TournamentListTableProps) {
-    const router = useRouter();
+function formatDateRange(startDate: string, endDate?: string): string {
+  const start = new Date(startDate);
+  if (Number.isNaN(start.getTime())) return "Дата не указана";
 
-    const columns: Array<TableColumn<TournamentListItem>> = [
-        {
-            key: "status",
-            header: "Статус",
-            render: (row) => tournamentStatusLabel(row.status),
-        },
-        {
-            key: "startDate",
-            header: "Дата начала",
-            render: (row) => new Date(row.startDate).toLocaleString("ru-RU"),
-        },
-        {
-            key: "title",
-            header: "Название турнира",
-            render: (row) => row.title,
-        },
-        {
-            key: "description",
-            header: "Описание",
-            render: (row) => row.description,
-        },
-        {
-            key: "location",
-            header: "Локация",
-            render: (row) => `${row.club.country}, ${row.club.city}`,
-        },
-        {
-            key: "club",
-            header: "Клуб",
-            render: (row) => row.club.name,
-        },
-        {
-            key: "participantsCount",
-            header: "Кол-во участников",
-            render: (row) => row.participantsCount,
-        },
-        {
-            key: "details",
-            header: "Действие",
-            className: "tournaments-table__details",
-            render: (row) => (
-                <>
-                    <PrimaryButton text="Детали" width="100%" onClick={() => router.push(`/tournaments/${row.id}`)} />
-                </>
-            ),
-        },
-    ];
+  const startDay = start.getDate();
+  const end = endDate ? new Date(endDate) : null;
+  const isValidEnd = end != null && !Number.isNaN(end.getTime());
 
+  if (!isValidEnd) {
+    return start.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
 
-    return (<DataTable
-        columns={columns}
-        rows={tournaments}
-        getRowKey={(row) => row.id}
-        tableClassName="tournaments-table"
-        rowClassName="tournaments-table__row"
-    />)
+  if (
+    end.getFullYear() === start.getFullYear() &&
+    end.getMonth() === start.getMonth() &&
+    end.getDate() !== start.getDate()
+  ) {
+    return `${start.toLocaleDateString("en-US", { month: "short" })} ${startDay}-${end.getDate()}, ${start.getFullYear()}`;
+  }
+
+  return `${start.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+  })} - ${end.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })}`;
 }

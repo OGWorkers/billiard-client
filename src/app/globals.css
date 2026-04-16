@@ -332,6 +332,8 @@
   --radius-control-md: 12px;
   --color-showcase-gradient-start: #0d1a10;
   --color-showcase-title-highlight: #c9a038;
+  --color-tournament-list-bg: #0f1011;
+  --color-tournament-row-bg: #161719;
 }
 
 @layer base {
