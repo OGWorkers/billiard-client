@@ -2,12 +2,14 @@
 
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import BackLink from "@/components/BackLink";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import "@/styles/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import AuthRequiredState from "@/components/AuthRequiredState";
+import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../clubs.css";
 
@@ -35,32 +37,53 @@ export default function CreateClubPage() {
     return <AuthRequiredState initialized={initialized} />;
   }
 
+  const breadcrumbsItems = [
+    { label: "Главная", href: "/" },
+    { label: "Клубы", href: CLUB_LIST_PATH },
+    { label: "Создать клуб" },
+  ];
+
   return (
-    <main className="page-shell">
+    <main className="page-shell club-form-fresh-page">
       <div className="page-shell__wrap max-w w-full">
-        <div className="club-page max-w w-full">
-          <div className="club-page__top-row">
-            <BackLink href={CLUB_LIST_PATH}>← К списку клубов</BackLink>
-          </div>
-          <section className="club-form-page" aria-labelledby="club-form-create-title">
-            <h1 id="club-form-create-title" className="tournaments-title club-form-page__title">
-              Создать клуб
-            </h1>
-            {saveError ? (
-              <div className="club-form-page__alerts">
-                <p className="status-text status-text--error">{saveError}</p>
+        <section className="app-section-band club-form-fresh-page__band">
+          <div className="app-section-band__bg" />
+          <div className="app-section-band__container club-form-fresh-page__band-container">
+            <AppBreadcrumbs
+              items={breadcrumbsItems}
+              className="club-form-fresh-page__breadcrumbs"
+              ariaLabel="Навигация по созданию клуба"
+            />
+            <div className="club-form-fresh-page__hero">
+              <div className="club-form-fresh-page__hero-copy">
+                <span className="app-section-band__subtitle">
+                  <Building2 size={18} />
+                  Настройки клуба
+                </span>
+                <h1 className="club-form-fresh-page__title">Создать клуб</h1>
+                <p className="club-form-fresh-page__lead">
+                  Заполните информацию о площадке: адрес, координаты, количество столов и контакты.
+                </p>
               </div>
-            ) : null}
-            <div className="club-form-page__panel">
-              <ClubForm
-                onSubmit={handleSubmit}
-                onCancel={() => router.push(CLUB_LIST_PATH)}
-                submitButtonText="Создать клуб"
-                cancelButtonText="Отмена"
-              />
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
+
+        <section className="club-form-fresh-page__content">
+          {saveError ? (
+            <div className="club-form-page__alerts">
+              <p className="status-text status-text--error">{saveError}</p>
+            </div>
+          ) : null}
+          <div className="club-form-page__panel club-form-fresh-page__panel">
+            <ClubForm
+              onSubmit={handleSubmit}
+              onCancel={() => router.push(CLUB_LIST_PATH)}
+              submitButtonText="Создать клуб"
+              cancelButtonText="Отмена"
+            />
+          </div>
+        </section>
       </div>
     </main>
   );

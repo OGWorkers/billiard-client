@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import BackLink from "@/components/BackLink";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import "@/styles/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -11,6 +12,7 @@ import type { Club, UpdateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
 import AuthRequiredState from "@/components/AuthRequiredState";
+import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../../clubs.css";
 
@@ -138,49 +140,71 @@ export default function EditClubPage() {
     return <AuthRequiredState initialized={initialized} />;
   }
 
+  const breadcrumbsItems = [
+    { label: "Главная", href: "/" },
+    { label: "Клубы", href: CLUB_LIST_PATH },
+    { label: club ? club.name : `#${clubId}`, href: `${CLUB_LIST_PATH}/${clubId}` },
+    { label: "Редактирование" },
+  ];
+
   return (
-    <main className="page-shell">
+    <main className="page-shell club-form-fresh-page">
       <div className="page-shell__wrap max-w w-full">
-        <div className="club-page max-w w-full">
-          <div className="club-page__top-row">
-            <BackLink href={`${CLUB_LIST_PATH}/${clubId}`}>← Назад к клубу</BackLink>
+        <section className="app-section-band club-form-fresh-page__band">
+          <div className="app-section-band__bg" />
+          <div className="app-section-band__container club-form-fresh-page__band-container">
+            <AppBreadcrumbs
+              items={breadcrumbsItems}
+              className="club-form-fresh-page__breadcrumbs"
+              ariaLabel="Навигация по редактированию клуба"
+            />
+            <div className="club-form-fresh-page__hero">
+              <div className="club-form-fresh-page__hero-copy">
+                <span className="app-section-band__subtitle">
+                  <Building2 size={18} />
+                  Настройки клуба
+                </span>
+                <h1 className="club-form-fresh-page__title">Редактировать клуб</h1>
+                <p className="club-form-fresh-page__lead">
+                  Обновите описание, адрес, координаты, количество столов и контакты площадки.
+                </p>
+              </div>
+            </div>
           </div>
-          <section className="club-form-page" aria-labelledby="club-form-edit-title">
-            <h1 id="club-form-edit-title" className="tournaments-title club-form-page__title">
-              Редактировать клуб
-            </h1>
-            {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
-              <div className="club-form-page__alerts">
-                {isLoading && <p className="status-text">Загрузка…</p>}
-                {error && <p className="status-text status-text--error">{error}</p>}
-                {saveError && <p className="status-text status-text--error">{saveError}</p>}
-                {deleteError && <p className="status-text status-text--error">{deleteError}</p>}
-                {!isLoading && !error && !club && (
-                  <p className="status-text status-text--error">Клуб не найден.</p>
-                )}
-              </div>
-            )}
-            {club && user && isUserClubManager(club, user.id) ? (
-              <div className="club-form-page__panel">
-                <ClubForm
-                  key={club.id}
-                  initialData={initialPayload}
-                  onSubmit={handleSubmit}
-                  onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
-                  extraAction={
-                    <PrimaryButton
-                      text={isDeleting ? "Удаляем..." : "Удалить"}
-                      onClick={() => setIsDeleteDialogOpen(true)}
-                      disabled={isDeleting}
-                    />
-                  }
-                  submitButtonText="Сохранить"
-                  cancelButtonText="Отмена"
-                />
-              </div>
-            ) : null}
-          </section>
-        </div>
+        </section>
+
+        <section className="club-form-fresh-page__content">
+          {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
+            <div className="club-form-page__alerts">
+              {isLoading && <p className="status-text">Загрузка…</p>}
+              {error && <p className="status-text status-text--error">{error}</p>}
+              {saveError && <p className="status-text status-text--error">{saveError}</p>}
+              {deleteError && <p className="status-text status-text--error">{deleteError}</p>}
+              {!isLoading && !error && !club && (
+                <p className="status-text status-text--error">Клуб не найден.</p>
+              )}
+            </div>
+          )}
+          {club && user && isUserClubManager(club, user.id) ? (
+            <div className="club-form-page__panel club-form-fresh-page__panel">
+              <ClubForm
+                key={club.id}
+                initialData={initialPayload}
+                onSubmit={handleSubmit}
+                onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
+                extraAction={
+                  <PrimaryButton
+                    text={isDeleting ? "Удаляем..." : "Удалить"}
+                    onClick={() => setIsDeleteDialogOpen(true)}
+                    disabled={isDeleting}
+                  />
+                }
+                submitButtonText="Сохранить"
+                cancelButtonText="Отмена"
+              />
+            </div>
+          ) : null}
+        </section>
       </div>
       <ConfirmDialog
         isOpen={isDeleteDialogOpen}

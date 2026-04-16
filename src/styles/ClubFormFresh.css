@@ -1,0 +1,205 @@
+.club-form-fresh {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.club-form-fresh__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.club-form-fresh__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.club-form-fresh__field--full {
+  grid-column: 1 / -1;
+}
+
+.club-form-fresh__field > span {
+  color: var(--color-neutral-350);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.club-form-fresh__req {
+  color: var(--color-danger-500);
+  font-weight: 800;
+}
+
+.club-form-fresh__input-wrap,
+.club-form-fresh__textarea-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.club-form-fresh__textarea-wrap {
+  align-items: flex-start;
+}
+
+.club-form-fresh__input-wrap > svg,
+.club-form-fresh__textarea-wrap > svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-neutral-500);
+}
+
+.club-form-fresh__textarea-wrap > svg {
+  top: 14px;
+  transform: none;
+}
+
+.club-form-fresh__grid input,
+.club-form-fresh__grid textarea {
+  width: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-white);
+  font-size: 0.9rem;
+}
+
+.club-form-fresh__grid input {
+  padding: 10px 14px 10px 36px;
+}
+
+.club-form-fresh__grid textarea {
+  min-height: 120px;
+  resize: vertical;
+  padding: 10px 14px 10px 36px;
+  line-height: 1.45;
+  font: inherit;
+}
+
+.club-form-fresh__grid input::placeholder,
+.club-form-fresh__grid textarea::placeholder {
+  color: var(--color-neutral-500);
+}
+
+.club-form-fresh__grid input:focus,
+.club-form-fresh__grid textarea:focus {
+  outline: none;
+  border-color: var(--alpha-primary-60);
+  box-shadow: none;
+}
+
+.club-form-fresh__control--invalid {
+  border-color: var(--alpha-danger-80) !important;
+}
+
+.club-form-fresh__actions {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding-top: 14px;
+  border-top: 1px solid var(--alpha-white-08);
+}
+
+@media (max-width: 760px) {
+  .club-form-fresh__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .club-form-fresh__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Page layout (create/update club) – merged from app/club/club-form-fresh-page.css.
+   Placed AFTER form styles to keep this file highest priority. */
+
+.club-form-fresh-page {
+  width: 100%;
+}
+
+.club-form-fresh-page__band {
+  margin-bottom: var(--space-lg);
+}
+
+.club-form-fresh-page__band-container {
+  width: 100%;
+}
+
+.club-form-fresh-page__breadcrumbs {
+  margin-bottom: var(--space-md);
+}
+
+.club-form-fresh-page__hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.club-form-fresh-page__hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.club-form-fresh-page__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.club-form-fresh-page__lead {
+  margin: 0;
+  max-width: 46rem;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.club-form-fresh-page__content {
+  width: min(100%, 860px);
+  margin: 0 auto;
+}
+
+.club-form-fresh-page__panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: none;
+}
+
+/* Ensure we override clubs.css panel card styles */
+.club-form-page__panel.club-form-fresh-page__panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  max-width: none;
+}
+
+@media (max-width: 760px) {
+  .club-form-fresh-page__content {
+    width: 100%;
+    padding: var(--space-md);
+  }
+
+  .club-form-fresh-page__title {
+    font-size: 30px;
+  }
+}
+
