@@ -24,7 +24,7 @@ export default function FooterComponent() {
           <section className="footer__brand">
             <div className="footer__logo-wrap">
               <span className="footer__logo-text">
-                Billiard<span className="footer__logo-accent">Fed</span>
+                Billiard
               </span>
             </div>
             <p className="footer__desc">
