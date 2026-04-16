@@ -181,7 +181,7 @@ function ClubDetailView({ club }: { club: Club }) {
           </section>
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
-            <div className="club-page__tournaments-board-main">
+              <div className="club-page__tournaments-board-main">
               {clubTournaments.length === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>

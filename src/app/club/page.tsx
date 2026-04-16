@@ -14,7 +14,6 @@ import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import { useAuth } from "@/store/authStore";
 import { Building2, MapPin } from "lucide-react";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
 import { ClubsToolbar } from "@/components/club/ClubsToolbar";
 
 export const CLUB_LIST_PATH = "/club";
