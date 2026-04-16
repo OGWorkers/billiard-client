@@ -12,8 +12,8 @@ export function ClubsToolbar({
   onCityQueryChange: (value: string) => void;
 }) {
   return (
-    <div className="rating-toolbar rating-toolbar--top">
-      <div className="rating-toolbar__left rating-toolbar__left--clubs">
+    <div className="clubs-toolbar clubs-toolbar--top">
+      <div className="clubs-toolbar__left clubs-toolbar__left--clubs">
         <Input
           variant="theme-search"
           value={nameQuery}

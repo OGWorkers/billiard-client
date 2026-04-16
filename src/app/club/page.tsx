@@ -128,7 +128,7 @@ const filteredClubs = useMemo(() => {
             ))}
           </section>
 
-          <div className="rating-toolbar rating-toolbar--bottom">
+          <div className="clubs-toolbar clubs-toolbar--bottom">
             <p className="clubs-page__range-text" aria-live="polite">
               {formatClubsRange(
                 listRange.start,
@@ -136,9 +136,9 @@ const filteredClubs = useMemo(() => {
                 listRange.total,
               )}
             </p>
-            <div className="rating-toolbar__pages-col">
+            <div className="clubs-toolbar__pages-col">
               <span
-                className="rating-toolbar__pages-spacer"
+                className="clubs-toolbar__pages-spacer"
                 aria-hidden="true"
               />
               <Pagination

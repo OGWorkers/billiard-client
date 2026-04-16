@@ -276,7 +276,7 @@
   color: var(--color-neutral-400);
 }
 
-.rating-toolbar {
+.clubs-toolbar {
   display: grid;
   width: 100%;
   min-width: 0;
@@ -285,26 +285,26 @@
   align-items: end;
 }
 
-.rating-toolbar--top {
+.clubs-toolbar--top {
   margin-bottom: var(--space-lg);
 }
 
-.rating-toolbar--bottom {
+.clubs-toolbar--bottom {
   margin-top: var(--space-md);
   padding-top: var(--space-sm);
   border-top: 1px solid var(--alpha-white-10);
   align-items: center;
 }
 
-.rating-toolbar--bottom .rating-toolbar__pages-spacer {
+.clubs-toolbar--bottom .clubs-toolbar__pages-spacer {
   display: none;
 }
 
-.rating-toolbar--bottom .app-pagination {
+.clubs-toolbar--bottom .app-pagination {
   justify-content: flex-end;
 }
 
-.rating-toolbar__left {
+.clubs-toolbar__left {
   display: grid;
   grid-template-columns: repeat(3, minmax(200px, 280px));
   gap: var(--space-sm);
@@ -312,11 +312,11 @@
 }
 
 /* Два поля поиска — без «третьей» колонки, как сетка ближе к рейтингу */
-.rating-toolbar__left--clubs {
+.clubs-toolbar__left--clubs {
   grid-template-columns: repeat(2, minmax(180px, min(280px, 100%)));
 }
 
-.rating-toolbar__left--spacer {
+.clubs-toolbar__left--spacer {
   min-height: 1px;
 }
 
@@ -327,14 +327,14 @@
   line-height: var(--line-height-ui);
 }
 
-.rating-toolbar__pages-col {
+.clubs-toolbar__pages-col {
   display: flex;
   flex-direction: column;
   justify-content: end;
   min-width: 220px;
 }
 
-.rating-toolbar__pages-spacer {
+.clubs-toolbar__pages-spacer {
   min-height: var(--layout-toolbar-label-offset);
 }
 
@@ -362,18 +362,18 @@
     grid-template-columns: 1fr;
   }
 
-  .rating-toolbar:not(.rating-toolbar--bottom),
-  .rating-toolbar__left,
-  .rating-toolbar__left--clubs {
+  .clubs-toolbar:not(.clubs-toolbar--bottom),
+  .clubs-toolbar__left,
+  .clubs-toolbar__left--clubs {
     grid-template-columns: 1fr;
   }
 
-  .rating-toolbar--bottom {
+  .clubs-toolbar--bottom {
     grid-template-columns: minmax(0, 1fr);
     justify-items: stretch;
   }
 
-  .rating-toolbar--bottom > .rating-toolbar__left--spacer {
+  .clubs-toolbar--bottom > .clubs-toolbar__left--spacer {
     display: none;
   }
 
@@ -381,11 +381,11 @@
     text-align: center;
   }
 
-  .rating-toolbar--bottom .app-pagination {
+  .clubs-toolbar--bottom .app-pagination {
     justify-content: center;
   }
 
-  .rating-toolbar__pages-col {
+  .clubs-toolbar__pages-col {
     min-width: 0;
     width: 100%;
   }
