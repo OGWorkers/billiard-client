@@ -48,7 +48,12 @@
   margin-right: -64px;
   margin-bottom: var(--space-lg);
   border-bottom: 1px solid var(--alpha-neutral-800-60);
-  background: linear-gradient(180deg, var(--color-toolbar-search-bg) 0%, var(--color-surface-hero-core) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--color-gradient-felt-outer) 0%,
+    var(--color-gradient-felt-mid) 60%,
+    var(--color-surface-hero-core) 100%
+  );
 }
 
 .club-profile__header-inner {
@@ -287,7 +292,7 @@
 .rating-toolbar--bottom {
   margin-top: var(--space-md);
   padding-top: var(--space-sm);
-  border-top: 1px solid var(--color-border-table-row);
+  border-top: 1px solid var(--alpha-white-10);
   align-items: center;
 }
 

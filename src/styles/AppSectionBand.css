@@ -1,7 +1,7 @@
 .app-section-band {
   position: relative;
   overflow: visible;
-  padding: 40px 0 40px 0;
+  padding: 40px 0 20px 0;
 }
 
 .app-section-band__content {
@@ -64,6 +64,11 @@
 .app-section-band__search {
   width: 320px;
   height: 42px;
+}
+
+.app-section-band__actions {
+  margin-left: auto;
+  align-self: flex-start;
 }
 
 .app-section-band__bg {

@@ -14,11 +14,12 @@ type AppSectionBandProps = {
   greenTitle: string;
   title: string;
   icon: LucideIcon;
-  type: "clubs" | "tournaments";
+  type: "clubs" | "tournaments" | "rating";
   filters?: boolean;
   tournamentsCount?: number;
   clubsCount?: number;
   manager?: boolean;
+  showSearch?: boolean;
 };
 
 export default function AppSectionBandFresh({
@@ -30,7 +31,8 @@ export default function AppSectionBandFresh({
   title,
   tournamentsCount,
   clubsCount,
-  manager
+  manager,
+  showSearch = true,
 }: AppSectionBandProps) {
   const [status, setStatus] = useState("all");
   const pathname = usePathname();
@@ -42,8 +44,9 @@ export default function AppSectionBandFresh({
 
       let label = segment;
 
-      if (segment === "clubs") label = "Клубы";
+      if (segment === "clubs" || segment === "club") label = "Клубы";
       if (segment === "tournaments") label = "Турниры";
+      if (segment === "rating") label = "Рейтинг";
 
       if (!isNaN(Number(segment))) label = `#${segment}`;
 
@@ -61,6 +64,15 @@ export default function AppSectionBandFresh({
     { label: "В процессе", value: "ongoing" },
     { label: "Завершенные", value: "finished" },
   ];
+
+  const isManager = Boolean(user && manager);
+  const clubsActionButton =
+    isManager && type === "clubs" ? (
+      <PrimaryButton
+        text="Создать клуб"
+        onClick={() => router.push("/club/create")}
+      />
+    ) : null;
 
   return (
     <section className={`app-section-band ${className}`}>
@@ -86,18 +98,22 @@ export default function AppSectionBandFresh({
             ) : null}
           </div>
 
-          <div className="app-section-band__search">
-            <Input
-              type="text"
-              variant="theme-search"
-              leadingIcon="search"
-              placeholder={
-                type === "tournaments"
-                  ? "Искать по названию турнира"
-                  : "Искать по названию клуба, городу или адресу"
-              }
-            />
-          </div>
+          {showSearch ? (
+            <div className="app-section-band__search">
+              <Input
+                type="text"
+                variant="theme-search"
+                leadingIcon="search"
+                placeholder={
+                  type === "tournaments"
+                    ? "Искать по названию турнира"
+                    : "Искать по названию клуба, городу или адресу"
+                }
+              />
+            </div>
+          ) : null}
+
+          {clubsActionButton ? <div className="app-section-band__actions">{clubsActionButton}</div> : null}
         </div>
 
         {filters && type === "tournaments" && (
@@ -116,20 +132,13 @@ export default function AppSectionBandFresh({
             </div>
           </div>
         )}
-        {/* Добавить actions */}
-        {user && manager ? (
-          type === "tournaments" ? (
-            <PrimaryButton
-              text="Создать турнир"
-              onClick={() => router.push("/tournaments/create")}
-            />
-          ) : (
-            <PrimaryButton
-              text="Создать клуб"
-              onClick={() => router.push("/clubs/create")}
-            />
-          )
+        {isManager && type === "tournaments" ? (
+          <PrimaryButton
+            text="Создать турнир"
+            onClick={() => router.push("/tournaments/create")}
+          />
         ) : null}
+
       </div>
     </section>
   );

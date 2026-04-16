@@ -6,12 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
+import AppSectionBandFresh from "@/components/AppSectionBandFresh";
 import "./clubs.css";
 import "../tournaments/tournaments.css";
 import "@/styles/TournamentListCard.css";
 import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
-import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
 import { Building2, MapPin } from "lucide-react";
 
@@ -151,19 +151,16 @@ export default function ClubsListPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
+        <AppSectionBandFresh
+          greenTitle="Федерация клубов"
+          title="Клубы"
+          type="clubs"
+          icon={Building2}
+          clubsCount={clubs.length}
+          manager={true}
+          showSearch={false}
+        />
         <section className="tournaments">
-          <div className="tournaments-header">
-            <h1 className="tournaments-title">Клубы</h1>
-          {user ? (
-            <div className="tournaments-actions">
-              <PrimaryButton
-                text="Создать клуб"
-                onClick={() => router.push(`${CLUB_LIST_PATH}/create`)}
-              />
-            </div>
-          ) : null}
-          </div>
-
         <ClubsToolbar
           nameQuery={nameQuery}
           onNameQueryChange={handleNameQueryChange}

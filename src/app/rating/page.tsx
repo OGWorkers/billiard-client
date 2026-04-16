@@ -6,6 +6,8 @@ import PlayerTable from "@/components/list/PlayerTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import "@/styles/AppSectionBand.css";
 import "./rating.css";
 import { User } from "@/types/user";
 import { ratingService } from "@/services/ratingService";
@@ -102,20 +104,40 @@ export default function RatingPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full rating-page__layout">
-        <div className="rating-page__heading rating-page__header">
-          <div className="rating-page__header-row">
-            <div className="rating-page__header-main">
-              <div className="rating-page__title-block">
-                <div className="rating-page__title-icon" aria-hidden="true">
-                  <BarChart2 size={16} />
+        <section className="app-section-band">
+          <div className="app-section-band__bg" />
+          <div className="app-section-band__container">
+            <div className="rating-page__heading rating-page__header">
+              <AppBreadcrumbs
+                items={[
+                  { label: "Главная", href: "/" },
+                  { label: "Рейтинг" },
+                ]}
+                className="app-section-band__breadcrumbs"
+                ariaLabel="Навигация по рейтингу"
+              />
+              <div className="rating-page__header-row">
+                <div className="rating-page__header-main">
+                  <div className="app-section-band__subtitle">
+                    <BarChart2 size={18} />
+                    Рейтинг игроков
+                  </div>
+                  <h1 className="rating-page__title">Рейтинг</h1>
+                  <p className="rating-page__lead">
+                    Список игроков по рейтинговым очкам на основе результатов матчей и турниров.
+                  </p>
                 </div>
-                <h1 className="rating-page__title">Рейтинг</h1>
+                <div className="rating-page__refresh-slot">
+                  <PrimaryButton
+                    text="Обновить"
+                    onClick={() => {
+                      window.location.reload();
+                    }}
+                  />
+                </div>
               </div>
-              <p className="rating-page__lead">
-                Список игроков по рейтинговым очкам на основе результатов матчей и турниров.
-              </p>
               <div className="rating-page__meta">
-                <span className="rating-page__meta-text rating-page__meta-text--muted">Сезон 2025–2026</span>
+                <span className="rating-page__meta-text rating-page__meta-text--muted">Сезон 2026–2027</span>
                 <span className="rating-page__meta-sep" aria-hidden="true">
                   ·
                 </span>
@@ -149,16 +171,8 @@ export default function RatingPage() {
                 </span>
               </div>
             </div>
-            <div className="rating-page__refresh-slot">
-              <PrimaryButton
-                text="Обновить"
-                onClick={() => {
-                  window.location.reload();
-                }}
-              />
-            </div>
           </div>
-        </div>
+        </section>
 
         <div className="rating-page__stack">
           <div className="rating-page__intro rating-toolbar rating-toolbar--above-table">

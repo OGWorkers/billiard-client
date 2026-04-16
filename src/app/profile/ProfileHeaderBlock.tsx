@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Building2, MapPin, Phone } from "lucide-react";
+import { Building2, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
 import { NAV_FROM } from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
@@ -89,6 +89,7 @@ export default function ProfileHeaderBlock({
   }, [player.id]);
 
   const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
+  const genderLabel = player.gender === "male" ? "Мужской" : player.gender === "female" ? "Женский" : "—";
   const cueFedSourceRating =
     player.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed"))?.rating ??
     player.ratings?.[0]?.rating ??
@@ -117,9 +118,6 @@ export default function ProfileHeaderBlock({
 
         <div className="profile-header-block__content">
           <div className="profile-header-block__avatar-wrap">
-            <div className="profile-header-block__rank-badge" aria-label={`Ранг игрока: ${rankBadgeText}`}>
-              <span className="profile-header-block__rank-badge-text">{rankBadgeText}</span>
-            </div>
             <Image
               className="profile-header-block__avatar"
               src={avatarSrc}
@@ -146,6 +144,10 @@ export default function ProfileHeaderBlock({
 
             <div className="profile-header-block__contacts" aria-label="Контакты и клуб">
               <span className="profile-header-block__contacts-item">
+                <Globe size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                {player.country || "—"}
+              </span>
+              <span className="profile-header-block__contacts-item">
                 <MapPin size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {player.city || "—"}
               </span>
@@ -154,8 +156,16 @@ export default function ProfileHeaderBlock({
                 {clubNames}
               </span>
               <span className="profile-header-block__contacts-item">
+                <UserRound size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                {genderLabel}
+              </span>
+              <span className="profile-header-block__contacts-item">
                 <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {player.phone || "—"}
+              </span>
+              <span className="profile-header-block__contacts-item">
+                <Mail size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                {player.email || "—"}
               </span>
             </div>
 

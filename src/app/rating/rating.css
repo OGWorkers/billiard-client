@@ -3,14 +3,13 @@
   margin-left: auto;
   margin-right: auto;
   padding: var(--layout-shell-pad-y) var(--layout-shell-pad-x);
-  padding-top: var(--layout-shell-pad-top-tight);
+  padding-top: 0;
 }
 
 @media (min-width: 1024px) {
   .rating-page__layout {
-    padding-left: var(--layout-shell-pad-x-md);
     padding-right: var(--layout-shell-pad-x-md);
-    padding-top: var(--layout-shell-pad-top-md);
+    padding-top: 0;
   }
 }
 
@@ -42,6 +41,9 @@
 
 .rating-page__header-main {
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .rating-page__title-block {
@@ -68,17 +70,17 @@
 .rating-page__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: var(--font-size-section-title);
-  line-height: var(--line-height-section-title);
+  font-size: 36px;
+  line-height: 1.1;
   font-weight: 700;
   color: var(--color-text);
 }
 
 .rating-page__lead {
   margin: 0;
-  font-size: var(--table-font-size);
-  line-height: var(--line-height-relaxed);
-  color: var(--color-neutral-400);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--color-text-muted);
   max-width: var(--size-prose-max-width);
 }
 
@@ -208,7 +210,7 @@
 }
 
 .rating-page__intro {
-  margin-top: var(--space-lg);
+
   margin-bottom: var(--layout-toolbar-section-mb);
 }
 
