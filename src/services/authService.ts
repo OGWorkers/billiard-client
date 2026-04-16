@@ -21,7 +21,7 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
 
 export const authService = {
   async login(data: LoginRequest): Promise<User> {
-    const { data: res } = await api.post("/users/login", data);
+    const { data: res } = await api.post("/auth/login", data);
 
     tokenService.set(res.accessToken);
 
@@ -34,7 +34,7 @@ export const authService = {
       birthDate: toRfc3339BirthDate(data.birthDate),
     };
 
-    const { data: res } = await api.post("/users/register", payload);
+    const { data: res } = await api.post("/auth/register", payload);
 
     tokenService.set(res.accessToken);
 
