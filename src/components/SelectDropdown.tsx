@@ -15,6 +15,8 @@ type SelectDropdownProps = {
   label?: string;
   /** Показать красную звёздочку (обязательное поле) */
   required?: boolean;
+  /** Ошибка валидации — красная обводка как у `Input` */
+  invalid?: boolean;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -25,6 +27,7 @@ type SelectDropdownProps = {
 export default function SelectDropdown({
   label,
   required,
+  invalid = false,
   value,
   options,
   onChange,
@@ -105,7 +108,13 @@ export default function SelectDropdown({
       <button
         ref={triggerRef}
         type="button"
-        className={`app-select__trigger ${!value ? "app-select__trigger--placeholder" : ""}`}
+        className={[
+          "app-select__trigger",
+          !value ? "app-select__trigger--placeholder" : "",
+          invalid ? "app-select__trigger--invalid" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
         onClick={toggleMenu}
         aria-expanded={open}
         aria-haspopup="listbox"

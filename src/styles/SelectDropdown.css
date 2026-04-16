@@ -70,6 +70,15 @@
   box-shadow: none;
 }
 
+.app-select__trigger--invalid {
+  border-color: var(--alpha-danger-80);
+}
+
+.app-select__trigger--invalid:focus,
+.app-select__trigger--invalid:focus-visible {
+  border-color: var(--alpha-danger-80);
+}
+
 .app-select__menu {
   position: fixed;
   padding: 0;
