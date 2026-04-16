@@ -1,12 +1,12 @@
 "use client";
 
 import "../tournaments.css";
-import "./tournamentsDetail.css"
+import "./tournamentsDetail.css";
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import AppImage from "@/components/AppImage"
+import AppImage from "@/components/AppImage";
 
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -27,7 +27,12 @@ import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
 import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
+import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
+import { Info } from "lucide-react";
+import PlayerTable from "@/components/list/PlayerTable";
+import TournamentPlayersTable from "@/components/list/TournamentPlayersTable";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -37,10 +42,8 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   },
 ];
 
-export type TournamentTab = "info" | "bracket" | "players";
-
 export default function TournamentDetailsPage() {
-  const [activeTab, setActiveTab] = useState<TournamentTab>("info");
+  const [activeTab, setActiveTab] = useState<Tab>("info");
   const [club, setClub] = useState<Club | null>(null);
   const [winnerId, setWinnerId] = useState<number | null>(null);
   const user = useAuth((s) => s.user);
@@ -182,7 +185,7 @@ export default function TournamentDetailsPage() {
   );
   const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
 
-  function handleTabChange(nextTab: TournamentTab) {
+  function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
     setActiveTab(nextTab);
 
@@ -215,27 +218,120 @@ export default function TournamentDetailsPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <div className="relative h-56 md:h-72 overflow-hidden">
-          <AppImage src={`https://picsum.photos/seed/avatar-${tournament.id + 1}/800/800`} alt="Картинка турнира" width={1400} height={288} className="w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/60 to-zinc-950/20" />
-          <div className="absolute inset-0 bg-gradient-to-r from-zinc-950/80 via-transparent to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 max-w-screen-2xl mx-auto px-4 lg:px-8 xl:px-10 2xl:px-16 pb-6">
+        <div className="tournament-hero">
+          <AppImage
+            src={`https://picsum.photos/seed/avatar-${tournament.id + 1}/800/800`}
+            alt="Картинка турнира"
+            width={1400}
+            height={288}
+            className="tournament-hero__image"
+          />
+
+          <div className="tournament-hero__overlay tournament-hero__overlay--top" />
+
+          <div className="tournament-hero__content">
             <AppBreadcrumbs />
-            <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-md border flex items-center gap-1 ${tournament.status}`}>
-                {tournament.status === 'active' && <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />}
-                {tournament.status}
+
+            <div className="tournament-hero__badges">
+              <span className={`badge badge--status ${tournament.status}`}>
+                {tournament.status === "ongoing" && (
+                  <span className="badge__dot badge__dot--pulse" />
+                )}
+                {tournamentStatusLabel(tournament.status)}
               </span>
-              <span className={`text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-md border`}>
-                Снукер
-              </span>
-              <span className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase bg-zinc-800/60 px-2 py-0.5 rounded-md border border-zinc-700/40">
-                Открытый
-              </span>
+
+              <span className="badge badge--game">Снукер</span>
+
+              <span className="badge badge--type">Открытый</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-bold text-white leading-tight">{tournament.title}</h1>
+
+            <h1 className="tournament-hero__title">{tournament.title}</h1>
           </div>
         </div>
+        {tournament.status === "upcoming" && (
+          <div className="registration-cta">
+            <div className="registration-cta__info">
+              <p className="registration-cta__title">Регистрация открыта</p>
+            </div>
+
+            {!isUserRegistered ? (
+              <PrimaryButton
+                text="Зарегистрироваться"
+                onClick={handleRegisterTournament}
+                className="registration-cta__button"
+              />
+            ) : (
+              <PrimaryButton
+                text="Отменить регистрацию"
+                onClick={handleUnRegisterTournament}
+                className="registration-cta__button registration-cta__button--danger"
+              />
+            )}
+          </div>
+        )}
+        <TournamentTabs
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          playersCount={tournament.players.length}
+        />
+        {activeTab === "info" && (
+          <div className="tournament-info">
+            <div className="tournament-info__main">
+              <div className="card">
+                <h3 className="card__title">
+                  <Info size={14} className="card__icon" />
+                  Описание
+                </h3>
+
+                <p className="card__text">{tournament.description}</p>
+              </div>
+
+              <div className="card">
+                <h3 className="card__title">Формат проведения</h3>
+
+                <div className="card__badge">Single Elimination · BO5 </div>
+
+                <p className="card__text">
+                  Single Elimination - это турнирная система, при которой
+                  участник или команда выбывает из соревнований сразу после
+                  первого поражения.
+                </p>
+              </div>
+            </div>
+
+            <div className="tournament-info__side">
+              <div className="card">
+                <h3 className="card__title">Детали</h3>
+
+                <div className="details">
+                  {[
+                    { label: "Организатор", value: tournament.club.name },
+                    {
+                      label: "Страна",
+                      value: `${tournament.club.city}, ${tournament.club.country}`,
+                    },
+                    { label: "Адрес", value: tournament.club.address },
+                    {
+                      label: "Дата начала",
+                      value: formatDateTime(tournament.startDate),
+                    },
+                    //{ label: "Призовой", value: tournament.prizePool },
+                  ].map(({ label, value }) => (
+                    <div key={label} className="details__row">
+                      <span className="details__label">{label}</span>
+                      <span className="details__value">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+        {activeTab === "players" && (
+          <div className="tournament-players">
+            <TournamentPlayersTable players={tournament.players} />
+          </div>
+        )}
       </div>
     </main>
   );

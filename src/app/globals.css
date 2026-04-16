@@ -30,8 +30,12 @@
   --color-brand-patch-mid: #0f241c;
   --color-brand-shine-mid: #c8d4cf;
   --color-brand-shine-dark: #1a2e26;
-  --color-status-live: #25bd6f;
-  --color-status-live-text: #7df2b0;
+  --color-status-live: #4ade80a2;
+  --color-status-live-text: #00ff5e;
+  --color-status-upcoming: #7dd4fca9;
+  --color-status-upcoming-text: #00aeff;
+  --color-status-finished: #94a3b89c;
+  --color-status-finished-text: #94a3b8;
   /* Нейтральная шкала (таблица, границы, вторичный текст) */
   --color-neutral-200: #e4e4e7;
   --color-neutral-300: #d4d4d8;
@@ -536,13 +540,13 @@ textarea::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
-.card {
+/* .card {
   background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-16);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-soft);
   padding: var(--space-lg);
-}
+} */
 
 .col {
   flex-direction: column;
