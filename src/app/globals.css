@@ -258,17 +258,27 @@
   --move-player-hover: -5px;
 
   /* кольца фокуса: тоньше (2px), тени — color-mix 75% */
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--alpha-accent-15) 75%, transparent);
-  --focus-ring-input: 0 0 0 2px color-mix(in srgb, var(--color-gold) 24%, transparent);
+  --focus-ring: 0 0 0 2px
+    color-mix(in srgb, var(--alpha-accent-15) 75%, transparent);
+  --focus-ring-input: 0 0 0 2px
+    color-mix(in srgb, var(--color-gold) 24%, transparent);
 
-  --shadow-soft: 0 8px 24px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
-  --shadow-card: 0 14px 36px color-mix(in srgb, var(--alpha-black-34) 75%, transparent);
-  --shadow-card-hover: 0 18px 36px color-mix(in srgb, var(--alpha-black-44) 75%, transparent);
-  --shadow-aside-card: 0 12px 32px color-mix(in srgb, var(--alpha-black-35) 75%, transparent);
-  --shadow-input-focus-extra: 0 8px 28px color-mix(in srgb, var(--alpha-black-22) 75%, transparent);
-  --shadow-home-orb-b: 0 16px 32px color-mix(in srgb, var(--alpha-black-40) 75%, transparent);
-  --shadow-home-orb-c: 0 12px 28px color-mix(in srgb, var(--alpha-black-38) 75%, transparent);
-  --shadow-home-feature-icon: 0 8px 20px color-mix(in srgb, var(--alpha-black-22) 75%, transparent);
+  --shadow-soft: 0 8px 24px
+    color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+  --shadow-card: 0 14px 36px
+    color-mix(in srgb, var(--alpha-black-34) 75%, transparent);
+  --shadow-card-hover: 0 18px 36px
+    color-mix(in srgb, var(--alpha-black-44) 75%, transparent);
+  --shadow-aside-card: 0 12px 32px
+    color-mix(in srgb, var(--alpha-black-35) 75%, transparent);
+  --shadow-input-focus-extra: 0 8px 28px
+    color-mix(in srgb, var(--alpha-black-22) 75%, transparent);
+  --shadow-home-orb-b: 0 16px 32px
+    color-mix(in srgb, var(--alpha-black-40) 75%, transparent);
+  --shadow-home-orb-c: 0 12px 28px
+    color-mix(in srgb, var(--alpha-black-38) 75%, transparent);
+  --shadow-home-feature-icon: 0 8px 20px
+    color-mix(in srgb, var(--alpha-black-22) 75%, transparent);
   --shadow-home-orb-a:
     0 0 0 1px color-mix(in srgb, var(--alpha-black-40) 75%, transparent) inset,
     0 24px 48px color-mix(in srgb, var(--alpha-black-45) 75%, transparent);
@@ -292,8 +302,8 @@
   --scrollbar-thumb-hover: var(--color-accent-soft);
 
   /* Новый стиль интеграция */
-  --card-background: rgba(24, 24, 27, 0.);
-  --card-background-hover: rgba(24, 24, 27, 0.8);;
+  --card-background: rgba(24, 24, 27, 0);
+  --card-background-hover: rgba(24, 24, 27, 0.8);
 
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
@@ -337,8 +347,6 @@
 }
 
 @layer base {
-
-
   html {
     scroll-behavior: smooth;
   }
@@ -379,19 +387,31 @@
   }
 
   .rank-gold {
-    background: linear-gradient(135deg, var(--color-rank-gold-from), var(--color-rank-gold-to));
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-gold-from),
+      var(--color-rank-gold-to)
+    );
     border-color: var(--color-rank-gold-border);
     color: var(--color-rank-gold-fg);
   }
 
   .rank-silver {
-    background: linear-gradient(135deg, var(--color-rank-silver-from), var(--color-rank-silver-to));
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-silver-from),
+      var(--color-rank-silver-to)
+    );
     border-color: var(--color-rank-silver-border);
     color: var(--color-rank-silver-fg);
   }
 
   .rank-bronze {
-    background: linear-gradient(135deg, var(--color-rank-bronze-from), var(--color-rank-bronze-to));
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-bronze-from),
+      var(--color-rank-bronze-to)
+    );
     border-color: var(--color-rank-bronze-border);
     color: var(--color-rank-bronze-fg);
   }

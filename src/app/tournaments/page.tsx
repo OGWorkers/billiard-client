@@ -44,9 +44,6 @@ export default function TournamentsPage() {
           manager={true}
         />
         <section className="tournaments">
-          <div className="tournaments-header">
-          </div>
-
           <div className="tournaments-board">
             {/* <TournamentFilters
               value={filters}
