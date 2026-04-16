@@ -11,7 +11,8 @@ type BreadcrumbItem = {
 };
 
 type AppBreadcrumbsProps = {
-  items: BreadcrumbItem[];
+  /** Зарезервировано; крошки строятся по текущему pathname */
+  items?: BreadcrumbItem[];
   ariaLabel?: string;
   className?: string;
 };

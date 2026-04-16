@@ -27,7 +27,7 @@ export default function TournamentListTable({
     <div className="tournament-list-table">
       <div className="tournament-list-table__head">
         <h3 className="tournament-list-table__heading">{title}</h3>
-        <span className="tournament-list-table__total">{sortedTournaments.length} hosted total</span>
+        <span className="tournament-list-table__total">Принято участий {sortedTournaments.length} </span>
       </div>
 
       {sortedTournaments.map((tournament) => {

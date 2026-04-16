@@ -54,13 +54,14 @@
 
 .tournament-list-table__row:hover {
   transform: translateY(-1px);
-  border-color: var(--alpha-white-10);
+  border-color: var(--alpha-primary-60);
   box-shadow: var(--shadow-soft);
 }
 
 .tournament-list-table__row:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  border-color: var(--alpha-primary-60);
+  box-shadow: var(--shadow-soft);
 }
 
 .tournament-list-table__icon-wrap {

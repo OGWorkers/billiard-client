@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import "@/styles/PrimaryButton.css";
 import { useEffect, useState } from "react";
-import AppSectionBand from "@/components/AppSectionBand";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
@@ -86,70 +85,59 @@ function ClubDetailView({ club }: { club: Club }) {
         <div className="club-profile__cover-overlay" aria-hidden />
       </section>
 
-      <AppSectionBand
-        className="club-profile__header-band"
-        innerClassName="club-profile__header-inner"
-        showPattern={false}
-      >
-        <AppBreadcrumbs
-          className="club-profile__breadcrumbs"
-          items={[
-            { label: "Главная", href: "/" },
-            { label: "Клубы", href: CLUB_LIST_PATH },
-            { label: club.name },
-          ]}
-        />
+      <section className="club-profile__header-band">
+        <div className="club-profile__header-inner">
+          <AppBreadcrumbs className="club-profile__breadcrumbs" />
 
-        <div className="club-profile__header-row">
-          <div className="club-profile__identity">
-            <div className="club-profile__identity-icon" aria-hidden>
-              <Image
-                className="club-profile__identity-avatar"
-                src={coverSrc}
-                alt=""
-                width={88}
-                height={88}
-                unoptimized={rawPhoto !== "" || !coverSrc.startsWith("https://picsum.photos")}
-              />
-            </div>
-            <div className="club-profile__identity-content">
-              <h1 id="club-page-title" className="club-profile__title">
-                {club.name}
-              </h1>
-              <div className="club-profile__meta">
-                <span className="club-profile__meta-item">
-                  <MapPin size={14} />
-                  {club.city}
-                </span>
-                <span className="club-profile__meta-item">
-                  <Building2 size={14} />
-                  {club.tablesCount} столов
-                </span>
-                <span className="club-profile__meta-item">
-                  <Trophy size={14} />
-                  {clubTournaments.length} турниров
-                </span>
+          <div className="club-profile__header-row">
+            <div className="club-profile__identity">
+              <div className="club-profile__identity-icon" aria-hidden>
+                <Image
+                  className="club-profile__identity-avatar"
+                  src={coverSrc}
+                  alt=""
+                  width={88}
+                  height={88}
+                  unoptimized={rawPhoto !== "" || !coverSrc.startsWith("https://picsum.photos")}
+                />
+              </div>
+              <div className="club-profile__identity-content">
+                <h1 id="club-page-title" className="club-profile__title">
+                  {club.name}
+                </h1>
+                <div className="club-profile__meta">
+                  <span className="club-profile__meta-item">
+                    <MapPin size={14} />
+                    {club.city}
+                  </span>
+                  <span className="club-profile__meta-item">
+                    <Building2 size={14} />
+                    {club.tablesCount} столов
+                  </span>
+                  <span className="club-profile__meta-item">
+                    <Trophy size={14} />
+                    {clubTournaments.length} турниров
+                  </span>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="club-profile__actions">
-            {user ? (
-              canEditClub ? (
-                <PrimaryButton
-                  text="Редактировать"
-                  className="club-page__edit-link"
-                  onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
-                />
-              ) : (
-                <Tooltip text="Вы не являетесь руководителем этого клуба">
-                  <PrimaryButton text="Редактировать" className="club-page__edit-link" disabled />
-                </Tooltip>
-              )
-            ) : null}
+            <div className="club-profile__actions">
+              {user && canEditClub ? (
+                  <PrimaryButton
+                    text="Редактировать"
+                    className="club-page__edit-link"
+                    onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
+                  />
+                ) : null}
+
+                {/* //   // <Tooltip text="Вы не являетесь руководителем этого клуба">
+                //   //   <PrimaryButton text="Редактировать" className="club-page__edit-link" disabled />
+                //   // </Tooltip> */}
+            </div>
           </div>
         </div>
-      </AppSectionBand>
+      </section>
 
       <div className="club-profile__layout">
         <div className="club-profile__main-col">
@@ -159,25 +147,11 @@ function ClubDetailView({ club }: { club: Club }) {
                 О клубе
               </h2>
             </div>
-            <p className="club-profile__about-text">
-              Клуб находится в стране {countryLabel}, город {club.city}, по адресу {club.address}.{" "}
-              {managerName ? (
-                <>Руководитель клуба: {managerName}. </>
-              ) : (
-                <>Руководитель клуба пока не назначен. </>
-              )}
-              {club.contactPhone ? (
-                <>
-                  Для связи используйте телефон{" "}
-                  <span className="club-page__phone">{club.contactPhone}</span>
-                  .{" "}
-                </>
-              ) : (
-                <>Контактный телефон не указан. </>
-              )}
-              В клубе доступно {club.tablesCount} столов для игры и тренировок. Клуб участвовал в{" "}
-              {tournamentsCount} {getTournamentWord(tournamentsCount)}.
-            </p>
+            {club.description?.trim() ? (
+              <p className="club-profile__about-text club-profile__about-description">
+                {club.description.trim()}
+              </p>
+            ) : null}
           </section>
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">

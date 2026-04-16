@@ -43,6 +43,9 @@
 }
 
 .club-profile__header-band {
+  position: relative;
+  overflow-x: visible;
+  /* Было у обёртки .app-section-band на этой странице */
   width: calc(100% + 128px);
   margin-left: -64px;
   margin-right: -64px;
@@ -198,6 +201,16 @@
   color: var(--color-neutral-400);
   font-size: 0.95rem;
   line-height: 1.6;
+}
+
+.club-profile__about-description {
+  margin-bottom: var(--space-md);
+  white-space: pre-wrap;
+  color: var(--color-neutral-300);
+}
+
+.club-profile__about-summary {
+  margin-top: 0;
 }
 
 .club-profile__details-list {
