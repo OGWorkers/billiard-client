@@ -229,7 +229,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  align-items: flex-end;
+  align-items: flex-stretch;
   justify-content: flex-start;
   padding-top: 2px;
 }
@@ -239,6 +239,31 @@
   min-height: 44px;
   font-size: 13px;
   padding: 10px 14px;
+}
+
+.profile-header-block__visibility-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 220px;
+  padding: 0;
+}
+
+.profile-header-block__visibility-controls .app-checkbox {
+  color: var(--color-neutral-400);
+  gap: 10px;
+}
+
+.profile-header-block__visibility-controls .app-checkbox__label {
+  color: inherit;
+  font-size: 13px;
+}
+
+.profile-header-block__visibility-controls .app-checkbox__input {
+  width: 16px;
+  height: 16px;
+  accent-color: rgb(var(--rgb-ui-primary));
 }
 
 .profile-header-block__badges {
@@ -504,6 +529,11 @@
   .profile-header-block__edit-button.primary-button,
   .profile-header-block__ghost-button {
     min-width: max(180px, 48%);
+    flex: 1 1 220px;
+  }
+
+  .profile-header-block__visibility-controls {
+    max-width: 100%;
     flex: 1 1 220px;
   }
 }

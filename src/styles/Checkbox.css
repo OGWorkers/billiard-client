@@ -9,7 +9,7 @@
 .app-checkbox__input {
   width: 18px;
   height: 18px;
-  accent-color: var(--color-accent);
+  color: rgb(var(--rgb-ui-primary));
   cursor: pointer;
 }
 

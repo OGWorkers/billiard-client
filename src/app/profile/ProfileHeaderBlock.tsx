@@ -1,9 +1,9 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Building2, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
-import { NAV_FROM } from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import Checkbox from "@/components/Сheckbox";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import AppSectionBand from "@/components/AppSectionBand";
 import type { User } from "@/types/user";
@@ -15,6 +15,15 @@ type ProfileHeaderBlockProps = {
   fullName: string;
   showEditProfileButton: boolean;
 };
+
+type ContactVisibilityFlags = Partial<{
+  showPhone: boolean;
+  showEmail: boolean;
+  isPhonePublic: boolean;
+  isEmailPublic: boolean;
+  phoneVisible: boolean;
+  emailVisible: boolean;
+}>;
 
 function formatDateLabel(dateValue?: string): string {
   if (!dateValue) return "—";
@@ -38,7 +47,6 @@ export default function ProfileHeaderBlock({
   showEditProfileButton,
 }: ProfileHeaderBlockProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [clubNames, setClubNames] = useState<string>("—");
   const [worldRank, setWorldRank] = useState<string>("—");
 
@@ -98,20 +106,20 @@ export default function ProfileHeaderBlock({
   const rankBadgeText = worldRankNumber !== "—" ? worldRankNumber : cueFedSourceRating > 0 ? String(cueFedSourceRating) : "—";
   const cueFedRating = cueFedSourceRating > 0 ? cueFedSourceRating.toLocaleString("ru-RU") : "—";
   const birthDate = formatDateLabel(player.birthDate);
-  const from = searchParams.get("from");
-  const breadcrumbsItems =
-    from === NAV_FROM.rating
-      ? [
-          { label: "Главная", href: "/" },
-          { label: "Рейтинг", href: "/rating" },
-          { label: fullName },
-        ]
-      : [{ label: "Главная", href: "/" }, { label: fullName }];
+  const visibility = player as User & ContactVisibilityFlags;
+  const initialPhoneVisible = Boolean(visibility.showPhone ?? visibility.isPhonePublic ?? visibility.phoneVisible);
+  const initialEmailVisible = Boolean(visibility.showEmail ?? visibility.isEmailPublic ?? visibility.emailVisible);
+  const [isPhoneVisible, setIsPhoneVisible] = useState(initialPhoneVisible);
+  const [isEmailVisible, setIsEmailVisible] = useState(initialEmailVisible);
+
+  useEffect(() => {
+    setIsPhoneVisible(initialPhoneVisible);
+    setIsEmailVisible(initialEmailVisible);
+  }, [initialPhoneVisible, initialEmailVisible, player.id]);
 
   return (
     <AppSectionBand className="app-section-band--profile" innerClassName="app-section-band__inner--profile">
         <AppBreadcrumbs
-          items={breadcrumbsItems}
           ariaLabel="Навигация по профилю"
           className="profile-header-block__breadcrumbs"
         />
@@ -159,16 +167,19 @@ export default function ProfileHeaderBlock({
                 <UserRound size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {genderLabel}
               </span>
-              <span className="profile-header-block__contacts-item">
-                <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                {player.phone || "—"}
-              </span>
-              <span className="profile-header-block__contacts-item">
-                <Mail size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                {player.email || "—"}
-              </span>
+              {isPhoneVisible ? (
+                <span className="profile-header-block__contacts-item">
+                  <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                  {player.phone || "—"}
+                </span>
+              ) : null}
+              {isEmailVisible ? (
+                <span className="profile-header-block__contacts-item">
+                  <Mail size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                  {player.email || "—"}
+                </span>
+              ) : null}
             </div>
-
             <div className="profile-header-block__rating-highlights">
               <div>
                 <div className="profile-header-block__caption">Рейтинг</div>
@@ -193,6 +204,10 @@ export default function ProfileHeaderBlock({
                 onClick={() => router.push("/profile/update")}
               />
             ) : null}
+            <div className="profile-header-block__visibility-controls" aria-label="Настройки видимости контактов">
+              <Checkbox label="Показывать телефон" checked={isPhoneVisible} onChange={setIsPhoneVisible} />
+              <Checkbox label="Показывать email" checked={isEmailVisible} onChange={setIsEmailVisible} />
+            </div>
           </div>
         </div>
     </AppSectionBand>
