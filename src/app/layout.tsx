@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Unbounded  } from "next/font/google";
 import "./globals.css";
-import Header2 from "@/components/HeaderComponent";
-import Footer from "@/components/FooterComponent";
+import LayoutChrome from "@/components/LayoutChrome";
 import { AuthBootstrap } from "@/providers/AuthBootstrap";
 
 const geistSans = Geist({
@@ -38,9 +37,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AuthBootstrap>
-          <Header2 />
-          {children}
-          <Footer />
+          <LayoutChrome>{children}</LayoutChrome>
         </AuthBootstrap>
       </body>
     </html>
