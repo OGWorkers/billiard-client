@@ -1,7 +1,7 @@
 import "@/styles/AppSectionBand.css";
 import AppBreadcrumbs from "./AppBreadcrumbs";
 import Input from "./InputComponent";
-import { Filter, LucideIcon } from "lucide-react";
+import { ChefHat, Filter, LucideIcon } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -19,6 +19,8 @@ type AppSectionBandProps = {
   tournamentsCount?: number;
   clubsCount?: number;
   manager?: boolean;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 };
 
 export default function AppSectionBandFresh({
@@ -30,7 +32,9 @@ export default function AppSectionBandFresh({
   title,
   tournamentsCount,
   clubsCount,
-  manager
+  manager,
+  searchValue,
+  onSearchChange,
 }: AppSectionBandProps) {
   const [status, setStatus] = useState("all");
   const pathname = usePathname();
@@ -42,16 +46,18 @@ export default function AppSectionBandFresh({
 
       let label = segment;
 
-      if (segment === "clubs") label = "Клубы";
+      if (segment === "club") label = "Клубы";
       if (segment === "tournaments") label = "Турниры";
+      if (segment === "rating") label = "Рейтинг";
+      if (segment === "profile") label = "Профиль";
 
       if (!isNaN(Number(segment))) label = `#${segment}`;
 
       return { label, href };
     }),
   ];
-    const user = useAuth((s) => s.user);
-    const router = useRouter();
+  const user = useAuth((s) => s.user);
+  const router = useRouter();
 
   const Icon = icon;
 
@@ -90,46 +96,54 @@ export default function AppSectionBandFresh({
             <Input
               type="text"
               variant="theme-search"
+              value={searchValue}
+              onChange={(value) => onSearchChange?.(value)}
               leadingIcon="search"
               placeholder={
                 type === "tournaments"
-                  ? "Искать по названию турнира"
-                  : "Искать по названию клуба, городу или адресу"
+                  ? "Название турнира"
+                  : "Название клуба, города"
               }
             />
           </div>
         </div>
-
-        {filters && type === "tournaments" && (
-          <div className="app-section-band__filters">
-            <div className="app-section-band__filters-header">
-              <Filter size={13} />
-              <span>Фильтры:</span>
+        <div className="app-section-band__actions-container">
+          {filters && type === "tournaments" && (
+            <div className="app-section-band__filters">
+              <div className="app-section-band__filters-header">
+                <Filter size={13} />
+                <span>Фильтры:</span>
+              </div>
+              <div className="app-section-band__filters-actions">
+                <SelectDropdown
+                  value={status}
+                  options={statusOptions}
+                  onChange={setStatus}
+                  ariaLabel="Все"
+                />
+              </div>
             </div>
-            <div className="app-section-band__filters-actions">
-              <SelectDropdown
-                value={status}
-                options={statusOptions}
-                onChange={setStatus}
-                ariaLabel="Все"
-              />
+          )}
+          {user && manager ? (
+            <div className="app-section-band__actions">
+              <div className="app-section-band__actions-text">
+                <ChefHat size={13} />
+                <span>Действия:</span>
+              </div>
+              {type === "tournaments" ? (
+                <PrimaryButton
+                  text="Создать турнир"
+                  onClick={() => router.push("/tournaments/create")}
+                />
+              ) : (
+                <PrimaryButton
+                  text="Создать клуб"
+                  onClick={() => router.push("/club/create")}
+                />
+              )}
             </div>
-          </div>
-        )}
-        {/* Добавить actions */}
-        {user && manager ? (
-          type === "tournaments" ? (
-            <PrimaryButton
-              text="Создать турнир"
-              onClick={() => router.push("/tournaments/create")}
-            />
-          ) : (
-            <PrimaryButton
-              text="Создать клуб"
-              onClick={() => router.push("/clubs/create")}
-            />
-          )
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </section>
   );

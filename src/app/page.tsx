@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import InfoCard from "@/components/card/InfoCard";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import HeroSection from "@/components/page/HeroSection"
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
-import { Trophy } from "lucide-react";
 
 export default function MainPage() {
   const router = useRouter();
