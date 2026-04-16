@@ -11,6 +11,7 @@ import {
   authStepDuration,
 } from "@/app/(auth)/authMotion";
 import Input from "@/components/InputComponent";
+import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
@@ -88,6 +89,11 @@ export default function RegisterPage() {
     password: "",
   });
   const router = useRouter();
+  const genderOptions = [
+    { value: "", label: "Выберите" },
+    { value: "male", label: "Мужской" },
+    { value: "female", label: "Женский" },
+  ];
 
   const handleRegister = async () => {
     try {
@@ -337,17 +343,15 @@ export default function RegisterPage() {
                     leadingIcon={<Calendar size={14} />}
                   />
                 </label>
-                <label className="register-field">
-                  <span>Пол</span>
-                  <select
+                <div className="register-field">
+                  <SelectDropdown
+                    label="Пол"
                     value={form.gender}
-                    onChange={(e) => setForm((prev) => ({ ...prev, gender: e.target.value }))}
-                  >
-                    <option value="">Выберите</option>
-                    <option value="male">Мужской</option>
-                    <option value="female">Женский</option>
-                  </select>
-                </label>
+                    options={genderOptions}
+                    onChange={(value) => setForm((prev) => ({ ...prev, gender: value }))}
+                    ariaLabel="Пол"
+                  />
+                </div>
                 <label className="register-field">
                   <Input
                     label="Номер телефона"

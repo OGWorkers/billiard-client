@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ChevronDown } from "lucide-react";
 import "@/styles/SelectDropdown.css";
 
 export type SelectOption = {
@@ -28,50 +30,116 @@ export default function SelectDropdown({
 }: SelectDropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
+  const [menuStyle, setMenuStyle] = useState<{ top: number; left: number; width: number } | null>(null);
   const selected = options.find((option) => option.value === value);
 
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-      }
+  const updatePosition = useCallback(() => {
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      const scrollY = window.scrollY;
+
+      setMenuStyle({
+        top: rect.bottom + scrollY + 4,
+        left: rect.left + window.scrollX,
+        width: rect.width,
+      });
+    }
+  }, []);
+
+  const toggleMenu = () => {
+    if (!open) {
+      updatePosition();
     }
 
+    setOpen(!open);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+
+      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) {
+        return;
+      }
+
+      setOpen(false);
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("mousedown", handleClickOutside);
-    return () => window.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, true);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open, updatePosition]);
 
   return (
     <div className={`app-select ${className ?? ""}`.trim()} ref={rootRef}>
-      {label ? <span className="app-select__label">{label}</span> : null}
+      {label && <span className="app-select__label">{label}</span>}
       <button
+        ref={triggerRef}
         type="button"
-        className={["app-select__trigger", value === "" ? "app-select__trigger--placeholder" : ""]
-          .filter(Boolean)
-          .join(" ")}
-        onClick={() => setOpen((prev) => !prev)}
+        className={`app-select__trigger ${!value ? "app-select__trigger--placeholder" : ""}`}
+        onClick={toggleMenu}
         aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-controls={menuId}
         aria-label={ariaLabel}
       >
-        {selected?.label ?? value}
+        <span className="app-select__value">{selected?.label ?? "Выберите..."}</span>
+        <span className={`app-select__icon ${open ? "app-select__icon--open" : ""}`}>
+          <ChevronDown size={18} />
+        </span>
       </button>
-      {open && (
-        <div className="app-select__menu" role="listbox" aria-label={ariaLabel}>
-          {options.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={`app-select__option ${value === option.value ? "app-select__option--active" : ""}`}
-              onClick={() => {
-                onChange(option.value);
-                setOpen(false);
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {open &&
+        menuStyle &&
+        createPortal(
+          <div
+            ref={menuRef}
+            id={menuId}
+            role="listbox"
+            className="app-select__menu"
+            style={{
+              position: "absolute",
+              top: `${menuStyle.top}px`,
+              left: `${menuStyle.left}px`,
+              width: `${menuStyle.width}px`,
+              zIndex: 10,
+            }}
+          >
+            {options.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="option"
+                aria-selected={value === option.value}
+                className={`app-select__option ${value === option.value ? "app-select__option--active" : ""}`}
+                onClick={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                  triggerRef.current?.focus();
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
