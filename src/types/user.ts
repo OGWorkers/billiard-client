@@ -6,6 +6,8 @@ export type User = {
     lastName: string;
     middleName?: string;
 
+    photoUrl?: string;
+
     email: string;
     phone: string;
 

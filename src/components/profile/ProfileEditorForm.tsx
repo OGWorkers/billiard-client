@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, Mail, MapPin, Phone, User } from "lucide-react";
+import { Calendar, ImageIcon, Mail, MapPin, Phone, User } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/InputComponent";
 import type { UserUpdateRequest } from "@/types/user";
@@ -42,6 +42,17 @@ function formatPhoneNumber(value: string): string {
   }
 
   return result;
+}
+
+function isOptionalPhotoUrl(value: string): boolean {
+  const v = value.trim();
+  if (!v) return true;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
 }
 
 function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
@@ -115,6 +126,7 @@ export default function ProfileEditorForm({
       country: form.country.trim().length > 0,
       city: form.city.trim().length > 0,
       gender: form.gender === "male" || form.gender === "female",
+      photoUrl: isOptionalPhotoUrl(form.photoUrl ?? ""),
     };
   }, [form]);
 
@@ -234,6 +246,18 @@ export default function ProfileEditorForm({
             placeholder="Введите город"
             invalid={attemptedSubmit && !fieldOk.city}
             leadingIcon={<MapPin size={14} />}
+          />
+        </label>
+
+        <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+          <Input
+            label="URL фотографии (необязательно)"
+            type="text"
+            value={form.photoUrl}
+            onChange={(value) => setField("photoUrl", value)}
+            placeholder="https://…"
+            invalid={attemptedSubmit && !fieldOk.photoUrl}
+            leadingIcon={<ImageIcon size={14} />}
           />
         </label>
       </div>

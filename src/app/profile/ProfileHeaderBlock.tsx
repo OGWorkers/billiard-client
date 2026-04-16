@@ -96,7 +96,8 @@ export default function ProfileHeaderBlock({
     };
   }, [player.id]);
 
-  const avatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
+  const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
+  const userPhotoSrc = player.photoUrl?.trim() || "";
   const genderLabel = player.gender === "male" ? "Мужской" : player.gender === "female" ? "Женский" : "—";
   const cueFedSourceRating =
     player.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed"))?.rating ??
@@ -126,14 +127,23 @@ export default function ProfileHeaderBlock({
 
         <div className="profile-header-block__content">
           <div className="profile-header-block__avatar-wrap">
-            <Image
-              className="profile-header-block__avatar"
-              src={avatarSrc}
-              alt={fullName}
-              fill
-              sizes="(max-width: 960px) 100vw, min(240px, 100vw)"
-              priority
-            />
+            {userPhotoSrc ? (
+              // Произвольный URL с бэка — без привязки к remotePatterns в next.config
+              <img
+                className="profile-header-block__avatar profile-header-block__avatar--user"
+                src={userPhotoSrc}
+                alt={fullName}
+              />
+            ) : (
+              <Image
+                className="profile-header-block__avatar"
+                src={fallbackAvatarSrc}
+                alt={fullName}
+                fill
+                sizes="(max-width: 960px) 100vw, min(240px, 100vw)"
+                priority
+              />
+            )}
           </div>
 
           <div className="profile-header-block__main">

@@ -49,19 +49,12 @@ export default function ProfileUpdatePage() {
         gender: user?.gender ?? "",
         country: user?.country ?? "",
         city: user?.city ?? "",
-        // @ts-ignore - если в типе User еще нет photoUrl, игнорим ошибку для отладки
-        photoUrl: user?.photoUrl ?? "", 
+        photoUrl: user?.photoUrl ?? "",
       };
       return data;
     },
     [user],
   );
-
-  const breadcrumbsItems = [
-    { label: "Главная", href: "/" },
-    { label: "Профиль", href: "/profile" },
-    { label: "Редактирование профиля" },
-  ];
 
   const handleSave = async (payload: UserUpdateRequest) => {
 
@@ -100,7 +93,6 @@ export default function ProfileUpdatePage() {
           <div className="app-section-band__bg" />
           <div className="app-section-band__container profile-update-page__band-container">
             <AppBreadcrumbs
-              items={breadcrumbsItems}
               className="profile-update-page__breadcrumbs"
               ariaLabel="Навигация по редактированию профиля"
             />

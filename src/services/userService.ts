@@ -47,9 +47,13 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
     }
 
     async updateMe(requestData: UserUpdateRequest): Promise<User> {
+      const { photoUrl, ...rest } = requestData;
+      const trimmedPhoto = photoUrl?.trim();
+
       const payload: UserUpdateRequest = {
-        ...requestData,
+        ...rest,
         birthDate: toRfc3339BirthDate(requestData.birthDate),
+        ...(trimmedPhoto ? { photoUrl: trimmedPhoto } : {}),
       };
 
       const { data } = await api.patch<User>(`/users/me`, payload);

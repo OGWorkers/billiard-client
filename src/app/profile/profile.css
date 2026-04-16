@@ -110,6 +110,15 @@
   object-fit: cover;
 }
 
+.profile-header-block__avatar--user {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .profile-header-block__rank-badge {
   position: absolute;
   right: -8px;

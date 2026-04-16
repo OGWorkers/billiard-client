@@ -97,12 +97,25 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
     {
       key: "player",
       header: "Игрок",
-      render: (item) => (
-        <div className="player-table__user">
-          <Image src={`https://picsum.photos/seed/avatar-${item.id + 1}/120/120`} alt={item.lastName+' '+item.firstName} width={34} height={34} />
-          <span className="player-table__link">{item.lastName+' '+item.firstName}</span>
-        </div>
-      ),
+      render: (item) => {
+        const name = `${item.lastName} ${item.firstName}`.trim();
+        const photo = item.photoUrl?.trim();
+        return (
+          <div className="player-table__user">
+            {photo ? (
+              <img src={photo} alt="" width={34} height={34} />
+            ) : (
+              <Image
+                src={`https://picsum.photos/seed/avatar-${item.id}/68/68`}
+                alt={name}
+                width={34}
+                height={34}
+              />
+            )}
+            <span className="player-table__link">{name}</span>
+          </div>
+        );
+      },
     },
     { key: "country", header: "Страна", render: (item) => item.country },
     { key: "city", header: "Город", render: (item) => item.city },
