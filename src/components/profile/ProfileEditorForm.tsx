@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Calendar, ImageIcon, Mail, MapPin, Phone, User } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/InputComponent";
+import SelectDropdown from "@/components/SelectDropdown";
 import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
@@ -54,6 +55,12 @@ function isOptionalPhotoUrl(value: string): boolean {
     return false;
   }
 }
+
+const genderOptions = [
+  { value: "", label: "Выберите" },
+  { value: "male", label: "Мужской" },
+  { value: "female", label: "Женский" },
+];
 
 function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
   return {
@@ -225,18 +232,17 @@ export default function ProfileEditorForm({
           />
         </label>
 
-        <label className="profile-editor-form__field register-field">
-          <span>Пол</span>
-          <select
+        <div className="profile-editor-form__field register-field">
+          <SelectDropdown
+            label="Пол"
+            required
             value={form.gender}
-            onChange={(event) => setField("gender", event.target.value)}
-            className={attemptedSubmit && !fieldOk.gender ? "profile-editor-form__control--invalid" : ""}
-          >
-            <option value="">Выберите</option>
-            <option value="male">Мужской</option>
-            <option value="female">Женский</option>
-          </select>
-        </label>
+            options={genderOptions}
+            onChange={(value) => setField("gender", value)}
+            ariaLabel="Пол"
+            invalid={attemptedSubmit && !fieldOk.gender}
+          />
+        </div>
 
         <label className="profile-editor-form__field register-field">
           <Input

@@ -214,10 +214,10 @@ export default function ProfileHeaderBlock({
                 onClick={() => router.push("/profile/update")}
               />
             ) : null}
-            <div className="profile-header-block__visibility-controls" aria-label="Настройки видимости контактов">
+            {/* <div className="profile-header-block__visibility-controls" aria-label="Настройки видимости контактов">
               <Checkbox label="Показывать телефон" checked={isPhoneVisible} onChange={setIsPhoneVisible} />
               <Checkbox label="Показывать email" checked={isEmailVisible} onChange={setIsEmailVisible} />
-            </div>
+            </div> */}
           </div>
         </div>
     </AppSectionBand>
