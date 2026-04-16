@@ -9,7 +9,7 @@ import {
   authMotionEase,
   authMotionY,
   authStepDuration,
-} from "../(auth)/authMotion";
+} from "@/app/(auth)/authMotion";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
@@ -131,16 +131,16 @@ export default function RegisterPage() {
     <main className="register-layout">
       <motion.section
         className="register-showcase"
-        initial={{ opacity: 0, y: authMotionY }}
+        initial={{ opacity: 0, y: 1 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={authFadeUpTransition(0)}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       >
         <div className="register-showcase__overlay" />
         <motion.div
           className="register-showcase__content"
-          initial={{ opacity: 0, y: authMotionY }}
+          initial={{ opacity: 0, y: 1 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={authFadeUpTransition(0.1)}
+          transition={{ duration: 0.3, ease: "easeOut" }}
         >
           <p className="register-showcase__kicker">Регистрация игрока</p>
           <h2>
@@ -172,16 +172,16 @@ export default function RegisterPage() {
 
       <motion.section
         className="register-panel"
-        initial={{ opacity: 0, y: authMotionY }}
+        initial={{ opacity: 0, y: 1 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={authFadeUpTransition(0)}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       >
         <div className="register-card">
           <motion.div
             className="register-tabs"
-            initial={{ opacity: 0, y: authMotionY }}
+            initial={{ opacity: 0, y: 1 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={authFadeUpTransition(0.1)}
+            transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <Link href="/login" className="register-tab">
               Вход
@@ -191,9 +191,9 @@ export default function RegisterPage() {
 
           <motion.div
             className="register-card__header"
-            initial={{ opacity: 0, y: authMotionY }}
+            initial={{ opacity: 0, y: 1 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={authFadeUpTransition(0.2)}
+            transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <div>
               <h1 className="register-card__title">{registerStep === 1 ? "Создание аккаунта" : "Личные данные"}</h1>
@@ -212,10 +212,10 @@ export default function RegisterPage() {
             <motion.div
               key="register-step-1"
               className="register-step1"
-              initial={{ opacity: 0, y: authMotionY }}
+              initial={{ opacity: 0, y: 1 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: authStepDuration, ease: authMotionEase }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
             >
               <div className="register-role-grid">
                 <button
@@ -267,10 +267,10 @@ export default function RegisterPage() {
           ) : (
             <motion.div
               key="register-step-2"
-              initial={{ opacity: 0, y: authMotionY }}
+              initial={{ opacity: 0, y: 1 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: authStepDuration, ease: authMotionEase }}
+              transition={{ duration: 0.3, ease: "easeOut" }}
             >
               <div className="register-top-row">
                 <button type="button" className="register-back" onClick={() => setRegisterStep(1)}>
