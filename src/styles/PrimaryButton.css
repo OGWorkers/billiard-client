@@ -34,7 +34,11 @@
 }
 
 .primary-button:hover {
-  background-color: var(--color-fill-meter-high);
+    background-color: color-mix(
+        in srgb,
+        rgb(var(--rgb-ui-primary)) 90%,
+        var(--color-black)
+      );
 }
 
 .custom-button:active {
