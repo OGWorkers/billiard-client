@@ -235,13 +235,23 @@ function ClubDetailView({ club }: { club: Club }) {
                 className="club-page__manager-row club-page__manager-row--profile"
               >
                 <div className="club-page__manager-photo club-page__manager-photo--sm">
-                  <Image
-                    className="club-page__manager-img"
-                    src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
-                    alt={formatClubManagerName(manager)}
-                    width={88}
-                    height={88}
-                  />
+                  {manager.photoUrl?.trim() ? (
+                    <img
+                      className="club-page__manager-img"
+                      src={manager.photoUrl}
+                      alt={formatClubManagerName(manager)}
+                      width={88}
+                      height={88}
+                    />
+                  ) : (
+                    <Image
+                      className="club-page__manager-img"
+                      src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
+                      alt={formatClubManagerName(manager)}
+                      width={88}
+                      height={88}
+                    />
+                  )}
                 </div>
                 <div className="club-page__manager-info">
                   <p className="club-page__manager-name">{formatClubManagerName(manager)}</p>

@@ -19,6 +19,7 @@ type ClubFormProps = {
   extraAction?: ReactNode;
   submitButtonText: string;
   cancelButtonText?: string;
+  showPhotoUrlField?: boolean;
 };
 
 type FieldInvalid = {
@@ -108,6 +109,7 @@ export default function ClubForm({
   extraAction,
   submitButtonText,
   cancelButtonText = "Отмена",
+  showPhotoUrlField = true,
 }: ClubFormProps) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -212,10 +214,9 @@ export default function ClubForm({
     const lonN = Number(longitude.replace(",", "."));
     const tablesN = Number(tablesCount);
 
-    await onSubmit({
+    const basePayload = {
       name: name.trim(),
       description: description.trim(),
-      photoUrl: photoUrl.trim(),
 
       country: country.trim(),
       city: city.trim(),
@@ -226,6 +227,11 @@ export default function ClubForm({
       tablesCount: Math.max(1, Math.floor(tablesN)),
 
       contactPhone: contactPhone.trim(),
+    };
+
+    await onSubmit({
+      ...basePayload,
+      ...(showPhotoUrlField ? { photoUrl: photoUrl.trim() } : {}),
     });
   }
 
@@ -347,16 +353,18 @@ export default function ClubForm({
           />
         </label>
 
-        <label className="club-form-fresh__field club-form-fresh__field--full">
-          <Input
-            label="URL фото"
-            value={photoUrl}
-            onChange={setPhotoUrl}
-            placeholder="https://... (необязательно)"
-            invalid={show && invalid.photoUrl}
-            leadingIcon={<ImageIcon size={14} />}
-          />
-        </label>
+        {showPhotoUrlField ? (
+          <label className="club-form-fresh__field club-form-fresh__field--full">
+            <Input
+              label="URL фото"
+              value={photoUrl}
+              onChange={setPhotoUrl}
+              placeholder="https://... (необязательно)"
+              invalid={show && invalid.photoUrl}
+              leadingIcon={<ImageIcon size={14} />}
+            />
+          </label>
+        ) : null}
       </div>
 
       <div className="club-form-fresh__actions">

@@ -3,7 +3,7 @@
   top: 0;
   z-index: 50;
   border-bottom: 1px solid var(--alpha-white-10);
-  background: var(--color-surface-hero-core);
+  background: #0D0D0F;
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
   display: flex;
   justify-content: center;
@@ -35,7 +35,6 @@
   border: none;
   padding: 0;
   margin: 0;
-  background: var(--alpha-black-48);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -60,7 +59,6 @@
   grid-template-areas: "brand mid";
   align-items: center;
   gap: clamp(var(--space-sm), 2vw, var(--space-lg));
-  background: var(--color-surface-hero-core);
 }
 
 .header__brand {
@@ -432,7 +430,7 @@
     margin-right: calc(-1 * var(--space-md));
     padding-left: var(--space-md);
     padding-right: var(--space-md);
-    background: var(--color-surface-hero-core);
+    background: transparent;
   }
 
   .header--menu-open .header__mid {

@@ -81,6 +81,7 @@ export default function CreateClubPage() {
               onCancel={() => router.push(CLUB_LIST_PATH)}
               submitButtonText="Создать клуб"
               cancelButtonText="Отмена"
+              showPhotoUrlField={false}
             />
           </div>
         </section>

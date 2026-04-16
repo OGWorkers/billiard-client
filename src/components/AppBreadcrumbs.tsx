@@ -5,7 +5,13 @@ import { ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import "@/styles/AppBreadcrumbs.css";
 
+type BreadcrumbItem = {
+  label: string;
+  href?: string;
+};
+
 type AppBreadcrumbsProps = {
+  items: BreadcrumbItem[];
   ariaLabel?: string;
   className?: string;
 };
