@@ -4,12 +4,15 @@ import Link from "next/link";
 import { Trophy, ArrowRight, ChevronRight } from "lucide-react";
 import { statsService } from "@/services/statsService";
 import { StatsResponse } from "@/types/stats";
+import PrimaryButton from "../button/PrimaryButton";
+import { useRouter } from "next/navigation";
 
 const DISCIPLINES = ["Пул", "Снукер", "Русский бильярд"];
 
 export default function HeroSection() {
   const [currentDisc, setCurrentDisc] = useState(0);
   const [statsData, setStatsData] = useState<StatsResponse>();
+  const router = useRouter();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -63,21 +66,8 @@ export default function HeroSection() {
           </p>
 
           <div className="hero-section__actions">
-            <Link
-              href="/rating"
-              className="hero-section__button hero-section__button--primary"
-            >
-              <Trophy size={16} />
-              Смотреть рейтинг
-              <ArrowRight size={14} />
-            </Link>
-            <Link
-              href="/tournaments"
-              className="hero-section__button hero-section__button--secondary"
-            >
-              Предстоящие турниры
-              <ChevronRight size={14} />
-            </Link>
+            <PrimaryButton text="Смотреть рейтинг" onClick={() => router.push("/club")} buttonIcon={Trophy} buttonArrow={ArrowRight} glowEffect={true}/>
+            <PrimaryButton text="Предстоящие турниры" onClick={() => router.push("/tournaments")} buttonArrow={ChevronRight} secondaryType={true}/>
           </div>
 
           <div className="hero-section__stats">
