@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import type { RegisterRequest } from "@/types/user";
+import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 import "@/styles/ProfileEditorForm.css";
@@ -15,7 +15,7 @@ const GENDER_OPTIONS: SelectOption[] = [
   { value: "female", label: "Женский" },
 ];
 
-function normalizeForm(source: Partial<RegisterRequest>): RegisterRequest {
+function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
   return {
     firstName: source.firstName ?? "",
     lastName: source.lastName ?? "",
@@ -24,16 +24,18 @@ function normalizeForm(source: Partial<RegisterRequest>): RegisterRequest {
     email: source.email ?? "",
     phone: source.phone ?? "",
     gender: source.gender ?? "",
+    country: source.country ?? "",
     city: source.city ?? "",
-    password: source.password ?? "",
+    // Обязательно передаем, даже если не меняем в этой форме
+    photoUrl: source.photoUrl ?? "", 
   };
 }
 
 type ProfileEditorFormProps = {
-  initialData: Partial<RegisterRequest>;
+  initialData: Partial<UserUpdateRequest>;
   formKey?: string | number;
   submitText: string;
-  onSubmit: (form: RegisterRequest) => Promise<void> | void;
+  onSubmit: (form: UserUpdateRequest) => Promise<void> | void;
   externalError?: string | null;
   invalidMessage?: string;
   showCancelButton?: boolean;
@@ -54,9 +56,10 @@ export default function ProfileEditorForm({
   onCancel,
   submitButtonClassName,
 }: ProfileEditorFormProps) {
-  const [form, setForm] = useState<RegisterRequest>(() => normalizeForm(initialData));
+  const [form, setForm] = useState<UserUpdateRequest>(() => normalizeForm(initialData));
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [isLoading] = useState(false);
 
   useEffect(() => {
     setForm(normalizeForm(initialData));
@@ -64,7 +67,7 @@ export default function ProfileEditorForm({
     setValidationError(null);
   }, [formKey, initialData]);
 
-  const setField = (field: keyof RegisterRequest, value: string) => {
+  const setField = (field: keyof UserUpdateRequest, value: string) => {
     setForm((prev) => ({
       ...prev,
       [field]: value,
@@ -75,13 +78,14 @@ export default function ProfileEditorForm({
     return {
       firstName: form.firstName.trim().length > 0,
       lastName: form.lastName.trim().length > 0,
-      middleName: (form.middleName ?? "").trim().length > 0,
+      // Отчество теперь может быть пустым
+      middleName: true, 
       birthDate: (form.birthDate ?? "").trim().length > 0,
       email: isValidEmail(form.email),
       phone: isValidContactPhone(form.phone),
+      country: form.country.trim().length > 0,
       city: form.city.trim().length > 0,
       gender: form.gender === "male" || form.gender === "female",
-      password: form.password.length > 0,
     };
   }, [form]);
 
@@ -156,6 +160,14 @@ export default function ProfileEditorForm({
         />
 
         <Input
+          placeholder="Страна"
+          value={form.country}
+          onChange={(v) => setField("country", v)}
+          className="auth-input"
+          fieldClassName="auth-input__field"
+          invalid={attemptedSubmit && !fieldOk.country}
+        />
+        <Input
           placeholder="Город"
           value={form.city}
           onChange={(v) => setField("city", v)}
@@ -173,16 +185,6 @@ export default function ProfileEditorForm({
               ? "profile-editor-form__select profile-editor-form__select--invalid"
               : "profile-editor-form__select"
           }
-        />
-
-        <Input
-          type="password"
-          placeholder="Пароль"
-          value={form.password}
-          onChange={(v) => setField("password", v)}
-          className="auth-input profile-editor-form__field-span-2"
-          fieldClassName="auth-input__field"
-          invalid={attemptedSubmit && !fieldOk.password}
         />
       </div>
 
@@ -206,6 +208,7 @@ export default function ProfileEditorForm({
         <PrimaryButton
           text={submitText}
           onClick={() => void handleSubmit()}
+          disabled={isLoading}
           className={["profile-editor-form__button", submitButtonClassName].filter(Boolean).join(" ")}
         />
       </div>

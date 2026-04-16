@@ -10,6 +10,7 @@ export type User = {
     phone: string;
 
     gender: string;
+    country: string;
     city: string;
 
     rating: number;
@@ -56,6 +57,23 @@ export type RegisterRequest = {
     password: string;
 };
 
+export type UserUpdateRequest = {
+    firstName: string;
+    lastName: string;
+    middleName?: string;
+
+    photoUrl?: string;
+    
+    birthDate?: string;
+
+    email: string;
+    phone: string;
+
+    gender: string;
+    country: string;
+    city: string;
+};
+
 export type LoginRequest = {
     email: string;
     password: string;
@@ -73,3 +91,4 @@ export type ClubManagerResponse = {
     lastName: string;
     photoUrl: string;
 }
+

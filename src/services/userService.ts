@@ -1,31 +1,60 @@
-import { LoginRequest, LoginResponse, RegisterRequest, User } from "@/types/user";
+  import { api } from "@/lib/api";
+  import { User, UserUpdateRequest } from "@/types/user";
 
-const API_URL = "/api/users";
 
-class UserService {
-  async getAll(): Promise<User[]> {
-    const res = await fetch(`${API_URL}/top`);
+  const API_URL = "/api/users"; 
 
-    if (!res.ok) {
-      throw new Error("Не удалось загрузить игроков");
-    }
+function toRfc3339BirthDate(birthDate?: string): string | undefined {
+  const value = birthDate?.trim();
+  if (!value) return undefined;
 
-    return res.json();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return `${value}T00:00:00Z`;
   }
 
-  async getById(id: number): Promise<User | null> {
-    const res = await fetch(`${API_URL}/${id}`);
-
-    if (res.status === 404) {
-      return null;
-    }
-
-    if (!res.ok) {
-      throw new Error("Не удалось загрузить игрока");
-    }
-
-    return res.json();
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return value;
   }
+
+  return parsed.toISOString();
 }
 
-export const userService = new UserService();
+
+  class UserService {
+    async getAll(): Promise<User[]> {
+      const res = await fetch(`${API_URL}/top`);
+
+      if (!res.ok) {
+        throw new Error("Не удалось загрузить игроков");
+      }
+
+      return res.json();
+    }
+
+    async getById(id: number): Promise<User | null> {
+      const res = await fetch(`${API_URL}/${id}`);
+
+      if (res.status === 404) {
+        return null;
+      }
+
+      if (!res.ok) {
+        throw new Error("Не удалось загрузить игрока");
+      }
+
+      return res.json();
+    }
+
+    async updateMe(requestData: UserUpdateRequest): Promise<User> {
+      const payload: UserUpdateRequest = {
+        ...requestData,
+        birthDate: toRfc3339BirthDate(requestData.birthDate),
+      };
+
+      const { data } = await api.patch<User>(`/users/me`, payload);
+      return data;
+    }
+  }
+
+  export const userService = new UserService();
