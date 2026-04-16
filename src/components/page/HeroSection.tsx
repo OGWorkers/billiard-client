@@ -21,13 +21,14 @@ export default function HeroSection() {
     return () => clearInterval(interval);
   }, []);
 
+  async function loadData() {
+    const data = await statsService.getStats();
+    setStatsData(data);
+  }
+
   useEffect(() => {
-    async function loadData() {
-      const data = await statsService.getStats();
-      setStatsData(data);
-    }
-    loadData();
-  });
+    loadData()
+  }, []);
 
   const stats = [
     { value: statsData?.users, label: "Зарегистрированных игроков" },
@@ -66,8 +67,19 @@ export default function HeroSection() {
           </p>
 
           <div className="hero-section__actions">
-            <PrimaryButton text="Смотреть рейтинг" onClick={() => router.push("/club")} buttonIcon={Trophy} buttonArrow={ArrowRight} glowEffect={true}/>
-            <PrimaryButton text="Предстоящие турниры" onClick={() => router.push("/tournaments")} buttonArrow={ChevronRight} secondaryType={true}/>
+            <PrimaryButton
+              text="Смотреть рейтинг"
+              onClick={() => router.push("/club")}
+              buttonIcon={Trophy}
+              buttonArrow={ArrowRight}
+              glowEffect={true}
+            />
+            <PrimaryButton
+              text="Предстоящие турниры"
+              onClick={() => router.push("/tournaments")}
+              buttonArrow={ChevronRight}
+              secondaryType={true}
+            />
           </div>
 
           <div className="hero-section__stats">
