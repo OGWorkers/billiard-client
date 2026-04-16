@@ -107,10 +107,7 @@ export default function AppSectionBandFresh({
     <section className={`app-section-band ${className}`}>
       <div className="app-section-band__bg" />
       <div className="app-section-band__container">
-        <AppBreadcrumbs
-          items={breadcrumbs}
-          className="app-section-band__breadcrumbs"
-        />
+        <AppBreadcrumbs />
 
         <div className="app-section-band__content">
           <div className="app-section-band__content-text">

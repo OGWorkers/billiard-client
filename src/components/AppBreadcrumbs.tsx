@@ -1,37 +1,69 @@
+"use client";
+
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { usePathname } from "next/navigation";
 import "@/styles/AppBreadcrumbs.css";
 
-type BreadcrumbItem = {
-  label: string;
-  href?: string;
-};
-
 type AppBreadcrumbsProps = {
-  items: BreadcrumbItem[];
   ariaLabel?: string;
   className?: string;
 };
 
+function getLabel(segment: string) {
+  if (segment === "club") return "Клубы";
+  if (segment === "tournaments") return "Турниры";
+  if (segment === "rating") return "Рейтинг";
+
+  if (!isNaN(Number(segment))) return `#${segment}`;
+
+  return segment;
+}
+
 export default function AppBreadcrumbs({
-  items,
   ariaLabel = "Хлебные крошки",
   className,
 }: AppBreadcrumbsProps) {
+  const pathname = usePathname();
+
+  const segments = pathname.split("/").filter(Boolean);
+
+  const items = [
+    { label: "Главная", href: "/" },
+    ...segments.map((segment, index) => {
+      const href = "/" + segments.slice(0, index + 1).join("/");
+
+      return {
+        label: getLabel(segment),
+        href,
+      };
+    }),
+  ];
+
   return (
-    <nav className={["app-breadcrumbs", className].filter(Boolean).join(" ")} aria-label={ariaLabel}>
+    <nav
+      className={["app-breadcrumbs", className].filter(Boolean).join(" ")}
+      aria-label={ariaLabel}
+    >
       {items.map((item, index) => {
         const isLast = index === items.length - 1;
+
         return (
-          <span className="app-breadcrumbs__item" key={`${item.label}-${index}`}>
+          <span
+            className="app-breadcrumbs__item"
+            key={`${item.label}-${index}`}
+          >
             {item.href && !isLast ? (
               <Link href={item.href} className="app-breadcrumbs__link">
                 {item.label}
               </Link>
             ) : (
-              <span className="app-breadcrumbs__current">{item.label}</span>
+              <span className="app-breadcrumbs__current">
+                {item.label}
+              </span>
             )}
-            {!isLast ? <ChevronRight size={11} aria-hidden /> : null}
+
+            {!isLast && <ChevronRight size={11} />}
           </span>
         );
       })}

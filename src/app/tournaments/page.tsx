@@ -3,23 +3,15 @@
 import "./tournaments.css";
 import "@/styles/TournamentFilters.css";
 
-import { useRouter } from "next/navigation";
-
-import PrimaryButton from "@/components/button/PrimaryButton";
 import TournamentListCard from "@/components/card/TournamentListCard";
-import TournamentFilters from "@/components/tournament/TournamentFilters";
-
-import { useAuth } from "@/store/authStore";
 import Pagination from "@/components/page/Pagination";
-
-import { useTournamentsClient } from "@/hooks/useTournamentsClient";
-import { Trophy } from "lucide-react";
 import AppSectionBandFresh from "@/components/AppSectionBandFresh";
 
-export default function TournamentsPage() {
-  const router = useRouter();
-  const user = useAuth((s) => s.user);
+import { useTournamentsClient } from "@/hooks/useTournamentsClient";
 
+import { Trophy } from "lucide-react";
+
+export default function TournamentsPage() {
   const {
     data,
     filteredCount,
@@ -45,13 +37,6 @@ export default function TournamentsPage() {
         />
         <section className="tournaments">
           <div className="tournaments-board">
-            {/* <TournamentFilters
-              value={filters}
-              onChange={setFilters}
-              filteredCount={filteredCount}
-              totalCount={totalCount}
-            /> */}
-
             <div className="tournaments-board__main">
               {totalCount === 0 ? (
                 <p className="tournaments-board__empty">
