@@ -153,36 +153,6 @@
 }
 
 /* Заголовок и блок поиска+таблицы: выравнивание по краям контейнера */
-.rating-page__heading,
-.rating-page__stack {
-  margin-left: var(--layout-bleed-xs);
-  margin-right: var(--layout-bleed-xs);
-}
-
-@media (min-width: 1024px) {
-  .rating-page__heading,
-  .rating-page__stack {
-    margin-left: var(--layout-bleed-sm);
-    margin-right: var(--layout-bleed-sm);
-  }
-}
-
-@media (min-width: 1280px) {
-  .rating-page__heading,
-  .rating-page__stack {
-    margin-left: var(--layout-bleed-md);
-    margin-right: var(--layout-bleed-md);
-  }
-}
-
-@media (min-width: 1536px) {
-  .rating-page__heading,
-  .rating-page__stack {
-    margin-left: var(--layout-bleed-lg);
-    margin-right: var(--layout-bleed-lg);
-  }
-}
-
 .rating-page__heading {
   margin-top: 0;
 }

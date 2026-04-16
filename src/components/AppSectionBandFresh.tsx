@@ -1,13 +1,28 @@
 import "@/styles/AppSectionBand.css";
 import AppBreadcrumbs from "./AppBreadcrumbs";
 import Input from "./InputComponent";
-import { ChefHat, Filter, LucideIcon, Trophy, ArrowRight } from "lucide-react";
+import {
+  ChefHat,
+  Filter,
+  LucideIcon,
+  Trophy,
+  ArrowRight,
+  RotateCcw,
+} from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
 import PrimaryButton from "./button/PrimaryButton";
+import { ratingService } from "@/services/ratingService";
+
+type ActionConfigItem = {
+  text: string;
+  path?: string;
+  onClick?: () => void;
+  btnArrow?: LucideIcon;
+};
 
 type AppSectionBandProps = {
   className?: string;
@@ -18,6 +33,7 @@ type AppSectionBandProps = {
   filters?: boolean;
   tournamentsCount?: number;
   clubsCount?: number;
+  playersCount?: number;
   manager?: boolean;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
@@ -35,6 +51,7 @@ export default function AppSectionBandFresh({
   manager,
   searchValue,
   onSearchChange,
+  playersCount,
 }: AppSectionBandProps) {
   const [status, setStatus] = useState("all");
   const pathname = usePathname();
@@ -68,6 +85,24 @@ export default function AppSectionBandFresh({
     { label: "Завершенные", value: "finished" },
   ];
 
+  const actionConfig: Record<string, ActionConfigItem> = {
+    tournaments: {
+      text: "Создать турнир",
+      path: "/tournaments/create",
+    },
+    clubs: {
+      text: "Создать клуб",
+      path: "/club/create",
+    },
+    rating: {
+      text: "Обновить",
+      onClick:  async () => await ratingService.getTop(),
+      btnArrow: RotateCcw,
+    },
+  };
+
+  const action = actionConfig[type];
+
   return (
     <section className={`app-section-band ${className}`}>
       <div className="app-section-band__bg" />
@@ -84,7 +119,12 @@ export default function AppSectionBandFresh({
               {greenTitle}
             </span>
             <span className="app-section-band__title">{title}</span>
-
+            {type === "rating" ? (
+              <p>
+                Список игроков по рейтинговым очкам на основе результатов матчей
+                и турниров.
+              </p>
+            ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
               <p>{tournamentsCount} официально зарегистрированных турнира</p>
             ) : clubsCount !== undefined ? (
@@ -102,12 +142,28 @@ export default function AppSectionBandFresh({
               placeholder={
                 type === "tournaments"
                   ? "Название турнира"
-                  : "Название клуба, города"
+                  : type === "clubs"
+                    ? "Название клуба, города"
+                    : type === "rating"
+                      ? "Введите ФИО"
+                      : ""
               }
             />
           </div>
         </div>
+
         <div className="app-section-band__actions-container">
+          <div className="rating-page__meta">
+            <span className="rating-page__meta-text rating-page__meta-text--muted">
+              Сезон 2026–2027
+            </span>
+            <span className="rating-page__meta-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="rating-page__meta-text rating-page__meta-text--muted">
+              {playersCount} игроков рейтинга
+            </span>
+          </div>
           {filters && type === "tournaments" && (
             <div className="app-section-band__filters">
               <div className="app-section-band__filters-header">
@@ -124,23 +180,43 @@ export default function AppSectionBandFresh({
               </div>
             </div>
           )}
-          {user && manager ? (
+          {type === "rating" ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
                 <ChefHat size={13} />
                 <span>Действия:</span>
               </div>
-              {type === "tournaments" ? (
+
+              {action && (
                 <PrimaryButton
-                  text="Создать турнир"
-                  onClick={() => router.push("/tournaments/create")}
-                  buttonArrow={ArrowRight}
-                  glowEffect={true}
+                  text={action.text}
+                  onClick={
+                    action.onClick
+                      ? action.onClick
+                      : () => action.path && router.push(action.path)
+                  }
+                  buttonArrow={action.btnArrow ?? ArrowRight}
+                  glowEffect
                 />
-              ) : (
+              )}
+            </div>
+          ) : user && manager ? (
+            <div className="app-section-band__actions">
+              <div className="app-section-band__actions-text">
+                <ChefHat size={13} />
+                <span>Действия:</span>
+              </div>
+
+              {action && (
                 <PrimaryButton
-                  text="Создать клуб"
-                  onClick={() => router.push("/club/create")}
+                  text={action.text}
+                  onClick={
+                    action.onClick
+                      ? action.onClick
+                      : () => action.path && router.push(action.path)
+                  }
+                  buttonArrow={action.btnArrow ?? ArrowRight}
+                  glowEffect
                 />
               )}
             </div>

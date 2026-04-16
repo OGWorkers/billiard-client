@@ -29,7 +29,7 @@ const AppImage = memo(function AppImage({
     height,
     className = '',
     priority = false,
-    quality = 70,
+    quality = 75,
     placeholder = 'empty',
     blurDataURL,
     fill = false,

@@ -44,6 +44,11 @@
 .app-section-band__content-text p {
   color: var(--color-text-muted);
   font-size: 14px;
+
+  max-width: 800px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: break-word;
 }
 
 .app-section-band__subtitle {
