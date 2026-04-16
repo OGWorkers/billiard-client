@@ -171,11 +171,11 @@ export default function ProfileHeaderBlock({
 
             <div className="profile-header-block__rating-highlights">
               <div>
-                <div className="profile-header-block__caption">Ранг CueFed</div>
+                <div className="profile-header-block__caption">Рейтинг</div>
                 <div className="profile-header-block__value">{cueFedRating}</div>
               </div>
               <div>
-                <div className="profile-header-block__caption">Мировой ранг</div>
+                <div className="profile-header-block__caption">Ранг</div>
                 <div className="profile-header-block__value profile-header-block__value--gold">{worldRank}</div>
               </div>
               <div>

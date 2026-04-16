@@ -3,11 +3,13 @@
 import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import "@/styles/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import { userService } from "@/services/userService";
 import { useAuth } from "@/store/authStore";
+import { PencilLine } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import "../profile.css";
 import "./profile-update.css";
@@ -94,11 +96,30 @@ export default function ProfileUpdatePage() {
   return (
     <main className="page-shell profile-update-page">
       <div className="page-shell__wrap max-w w-full">
-        <AppBreadcrumbs items={breadcrumbsItems} />
+        <section className="app-section-band profile-update-page__band">
+          <div className="app-section-band__bg" />
+          <div className="app-section-band__container profile-update-page__band-container">
+            <AppBreadcrumbs
+              items={breadcrumbsItems}
+              className="profile-update-page__breadcrumbs"
+              ariaLabel="Навигация по редактированию профиля"
+            />
+            <div className="profile-update-page__hero">
+              <div className="profile-update-page__hero-copy">
+                <span className="app-section-band__subtitle">
+                  <PencilLine size={18} />
+                  Настройки профиля
+                </span>
+                <h1 className="profile-update-page__title">Редактирование профиля</h1>
+                <p className="profile-update-page__lead">
+                  Обновите личные данные, чтобы профиль, контакты и информация игрока отображались актуально.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section className="profile-update-page__card">
-          <h1 className="profile-update-page__title">Редактирование профиля</h1>
-
           <ProfileEditorForm
             initialData={initialData}
             formKey={user?.id ?? "guest"}
@@ -110,7 +131,11 @@ export default function ProfileUpdatePage() {
             submitButtonClassName="profile-update-page__btn"
           />
 
-          {status && <p className="success-message" style={{ color: 'green', marginTop: '10px' }}>{status}</p>}
+          {status ? (
+            <p className="profile-update-page__status" role="status">
+              {status}
+            </p>
+          ) : null}
         </section>
       </div>
     </main>
