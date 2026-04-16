@@ -300,6 +300,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Имя"
+                    required
                     value={form.firstName}
                     onChange={(value) => setForm((prev) => ({ ...prev, firstName: value }))}
                     placeholder="Введите имя"
@@ -309,6 +310,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Фамилия"
+                    required
                     value={form.lastName}
                     onChange={(value) => setForm((prev) => ({ ...prev, lastName: value }))}
                     placeholder="Введите фамилию"
@@ -327,6 +329,7 @@ export default function RegisterPage() {
                 <label className="register-field register-field--full">
                   <Input
                     label="Электронная почта"
+                    required
                     type="email"
                     value={form.email}
                     onChange={(value) => setForm((prev) => ({ ...prev, email: value }))}
@@ -337,6 +340,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Дата рождения"
+                    required
                     type="date"
                     value={form.birthDate}
                     onChange={(value) => setForm((prev) => ({ ...prev, birthDate: value }))}
@@ -346,6 +350,7 @@ export default function RegisterPage() {
                 <div className="register-field">
                   <SelectDropdown
                     label="Пол"
+                    required
                     value={form.gender}
                     options={genderOptions}
                     onChange={(value) => setForm((prev) => ({ ...prev, gender: value }))}
@@ -355,6 +360,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Номер телефона"
+                    required
                     type="tel"
                     value={form.phone}
                     onChange={(value) =>
@@ -370,6 +376,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Город"
+                    required
                     type="text"
                     value={form.city}
                     onChange={(value) => setForm((prev) => ({ ...prev, city: value }))}
@@ -380,6 +387,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Пароль"
+                    required
                     type={showPassword ? "text" : "password"}
                     value={form.password}
                     onChange={(value) => setForm((prev) => ({ ...prev, password: value }))}
@@ -400,6 +408,7 @@ export default function RegisterPage() {
                 <label className="register-field">
                   <Input
                     label="Подтвердите пароль"
+                    required
                     type={showConfirmPassword ? "text" : "password"}
                     value={confirmPassword}
                     onChange={setConfirmPassword}
@@ -418,16 +427,6 @@ export default function RegisterPage() {
                   />
                 </label>
               </div>
-              <label className="register-check">
-                <input
-                  type="checkbox"
-                  checked={agreeTerms}
-                  onChange={(e) => setAgreeTerms(e.target.checked)}
-                />
-                <span>
-                  Я принимаю <a href="#">Условия использования</a> и <a href="#">Политику конфиденциальности</a>
-                </span>
-              </label>
 
               {error ? (
                 <div className="register-alert" role="alert">

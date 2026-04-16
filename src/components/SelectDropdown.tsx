@@ -13,6 +13,8 @@ export type SelectOption = {
 type SelectDropdownProps = {
   /** Если не задан — подпись над полем не показывается. */
   label?: string;
+  /** Показать красную звёздочку (обязательное поле) */
+  required?: boolean;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -22,6 +24,7 @@ type SelectDropdownProps = {
 
 export default function SelectDropdown({
   label,
+  required,
   value,
   options,
   onChange,
@@ -89,7 +92,16 @@ export default function SelectDropdown({
 
   return (
     <div className={`app-select ${className ?? ""}`.trim()} ref={rootRef}>
-      {label && <span className="app-select__label">{label}</span>}
+      {label && (
+        <span className="app-select__label">
+          {label}
+          {required ? (
+            <span className="app-input__label-star" aria-hidden="true">
+              {" *"}
+            </span>
+          ) : null}
+        </span>
+      )}
       <button
         ref={triggerRef}
         type="button"

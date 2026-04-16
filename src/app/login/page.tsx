@@ -179,14 +179,6 @@ export default function LoginPage() {
               />
             </label>
 
-            <label className="auth-check">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-              />
-              <span>Запомнить меня на 30 дней</span>
-            </label>
 
             {error ? (
               <div className="auth-alert auth-alert--error" role="alert">

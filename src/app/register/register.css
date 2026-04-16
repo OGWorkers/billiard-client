@@ -20,9 +20,9 @@ body main.register-layout {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  padding: 0;
+  padding: 58px 0;
   position: relative;
   border-right: 1px solid var(--alpha-white-06);
 }
@@ -124,8 +124,10 @@ body main.register-layout {
   flex: 0 0 50%;
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: flex-start;
   padding: 0;
+  padding-top: 58px;
+  padding-bottom: 58px;
 }
 
 .register-card {
@@ -459,6 +461,10 @@ body main.register-layout {
   background: var(--alpha-danger-10);
   color: var(--color-danger-300);
   font-size: 0.88rem;
+}
+
+.register-submit {
+  margin-top: 18px;
 }
 
 
