@@ -1,6 +1,7 @@
 import DataTable, { TableColumn } from "./DataTable";
 import "@/styles/PlayerTable.css";
 import { TournamentPlayer } from "@/types/tournament";
+import { User as UserIcon } from "lucide-react";
 
 type Props = {
   players: TournamentPlayer[];
@@ -15,6 +16,25 @@ export default function TournamentPlayersTable({ players }: Props) {
         <span className="player-table__rank-badge player-table__rank-badge--muted">
           {index + 1}
         </span>
+      ),
+    },
+    {
+      key: "player",
+      header: "Аватар",
+      render: (item) => (
+        <div className="player-table__user">
+          {item.photoUrl ? (
+            <img
+              src={item.photoUrl}
+              alt={`${item.firstName} ${item.lastName}`}
+              className="player-table__avatar"
+            />
+          ) : (
+            <div className="player-table__avatar player-table__avatar--fallback">
+              <UserIcon size={16} />
+            </div>
+          )}
+        </div>
       ),
     },
     {

@@ -386,5 +386,27 @@
 }
 
 .tournament-players {
-  width: 400px;
+  width: 600px;
+}
+
+.tournament-players .player-table__user {
+  justify-content: center;
+}
+
+.tournament-players table.app-data-table.player-table th:nth-child(3), table.app-data-table.player-table td:nth-child(3) {
+    width: 10% !important;
+}
+
+.tournament-detail__actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.tournament-detail__actions-manager-buttons {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
 }

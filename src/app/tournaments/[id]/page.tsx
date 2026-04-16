@@ -30,7 +30,7 @@ import { clubService } from "@/services/clubService";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
-import { Info } from "lucide-react";
+import { Accessibility, Flag, Info, Pen } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentPlayersTable from "@/components/list/TournamentPlayersTable";
 
@@ -230,7 +230,7 @@ export default function TournamentDetailsPage() {
           <div className="tournament-hero__overlay tournament-hero__overlay--top" />
 
           <div className="tournament-hero__content">
-            <AppBreadcrumbs />
+            <AppBreadcrumbs items={[]}/>
 
             <div className="tournament-hero__badges">
               <span className={`badge badge--status ${tournament.status}`}>
@@ -248,7 +248,7 @@ export default function TournamentDetailsPage() {
             <h1 className="tournament-hero__title">{tournament.title}</h1>
           </div>
         </div>
-        {tournament.status === "upcoming" && (
+        {tournament.status === "upcoming" && user && (
           <div className="registration-cta">
             <div className="registration-cta__info">
               <p className="registration-cta__title">Регистрация открыта</p>
@@ -269,11 +269,59 @@ export default function TournamentDetailsPage() {
             )}
           </div>
         )}
-        <TournamentTabs
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          playersCount={tournament.players.length}
-        />
+        <div className="tournament-detail__actions">
+          <TournamentTabs
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            playersCount={tournament.players.length}
+          />
+          {isUserRegistered && canEditTournament && (
+            <div className="tournament-detail__actions-manager-buttons">
+              <PrimaryButton
+                text="Редактировать"
+                secondaryType
+                buttonIcon={Pen}
+                onClick={() => router.push(`${parsedId}/update`)}
+              />
+              {tournament.status === "upcoming" &&
+                (canStartTournament ? (
+                  <PrimaryButton
+                    text="Начать турнир"
+                    secondaryType
+                    buttonIcon={Accessibility}
+                    onClick={handleStartTournament}
+                  />
+                ) : (
+                  <Tooltip text="Нужно минимум 2 игрока">
+                    <PrimaryButton
+                      text="Начать турнир"
+                      secondaryType
+                      buttonIcon={Accessibility}
+                      disabled
+                    />
+                  </Tooltip>
+                ))}
+              {tournament.status === "ongoing" &&
+                (winnerPlayer ? (
+                  <PrimaryButton
+                    text="Завершить турнир"
+                    secondaryType
+                    buttonIcon={Flag}
+                    onClick={handleFinishTournament}
+                  />
+                ) : (
+                  <Tooltip text="Выберите победителя перед завершением">
+                    <PrimaryButton
+                      text="Завершить турнир"
+                      secondaryType
+                      buttonIcon={Flag}
+                      disabled
+                    />
+                  </Tooltip>
+                ))}
+            </div>
+          )}
+        </div>
         {activeTab === "info" && (
           <div className="tournament-info">
             <div className="tournament-info__main">
