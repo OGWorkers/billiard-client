@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { tokenService } from "@/lib/tokenService";
-import { LoginRequest, RegisterRequest, User } from "@/types/user";
+import { ChangePasswordRequest, LoginRequest, RegisterRequest, User } from "@/types/user";
 
 function toRfc3339BirthDate(birthDate?: string): string | undefined {
   const value = birthDate?.trim();
@@ -39,6 +39,11 @@ export const authService = {
     tokenService.set(res.accessToken);
 
     return res.user;
+  },
+
+  async changePass(data: ChangePasswordRequest): Promise<any> {
+    const { data: res } = await api.patch("/auth/password", data);
+    return res;
   },
 
   async me(): Promise<User> {

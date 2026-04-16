@@ -63,7 +63,7 @@ export type UserUpdateRequest = {
     middleName?: string;
 
     photoUrl?: string;
-    
+
     birthDate?: string;
 
     email: string;
@@ -77,6 +77,11 @@ export type UserUpdateRequest = {
 export type LoginRequest = {
     email: string;
     password: string;
+};
+
+export type ChangePasswordRequest = {
+    oldPassword: string;
+    newPassword: string;
 };
 
 export type LoginResponse = {
