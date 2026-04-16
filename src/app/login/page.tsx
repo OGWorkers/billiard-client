@@ -6,14 +6,16 @@ import { useRouter } from "next/navigation";
 import { motion, spring } from "motion/react";
 import { authFadeUpTransition, authMotionY } from "@/app/(auth)/authMotion";
 import "./login.css";
+import Input from "@/components/InputComponent";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAuth } from "@/store/authStore";
 import { isValidEmail } from "@/utils/email";
 import {
-  ChevronRight,
+  ArrowRight,
   Eye,
   EyeOff,
-  Mail,
   Lock,
+  Mail,
   CheckCircle2,
 } from "lucide-react";
 
@@ -117,7 +119,9 @@ export default function LoginPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <span className="auth-tab auth-tab--active">Вход</span>
+            <span className="auth-tab auth-tab--active">
+              Вход 
+            </span>
             <Link href="/register" className="auth-tab">
               Регистрация
             </Link>
@@ -142,43 +146,37 @@ export default function LoginPage() {
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <label className="auth-field">
-              <span>Электронная почта</span>
-              <div className="auth-input-wrap">
-                <Mail size={15} />
-                <input
-                  type="email"
-                  placeholder="Введите почту"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={attemptedSubmit && !fieldOk.email ? "invalid" : ""}
-                />
-              </div>
+              <Input
+                label="Электронная почта"
+                type="email"
+                placeholder="Введите почту"
+                value={email}
+                onChange={setEmail}
+                invalid={attemptedSubmit && !fieldOk.email}
+                leadingIcon={<Mail size={15} />}
+              />
             </label>
 
             <label className="auth-field">
-              <span>Пароль</span>
-              <div className="auth-input-wrap">
-                <Lock size={15} />
-                <input
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className={
-                    attemptedSubmit && !fieldOk.password ? "invalid" : ""
-                  }
-                />
-                <button
-                  type="button"
-                  className="auth-input-wrap__toggle"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={
-                    showPassword ? "Скрыть пароль" : "Показать пароль"
-                  }
-                >
-                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
-                </button>
-              </div>
+              <Input
+                label="Пароль"
+                type={showPassword ? "text" : "password"}
+                placeholder="••••••••"
+                value={password}
+                onChange={setPassword}
+                invalid={attemptedSubmit && !fieldOk.password}
+                leadingIcon={<Lock size={15} />}
+                trailingContent={
+                  <button
+                    type="button"
+                    className="auth-input-wrap__toggle"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                  >
+                    {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+                  </button>
+                }
+              />
             </label>
 
             <label className="auth-check">
@@ -196,9 +194,13 @@ export default function LoginPage() {
               </div>
             ) : null}
 
-            <button type="button" className="auth-submit" onClick={handleLogin}>
-              Войти <ChevronRight size={15} />
-            </button>
+            <PrimaryButton
+              text="Войти"
+              onClick={handleLogin}
+              className="auth-submit"
+              buttonArrow={ArrowRight}
+              width="100%"
+            />
           </motion.div>
 
           <p className="auth-card__footer">

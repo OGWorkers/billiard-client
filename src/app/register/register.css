@@ -157,8 +157,8 @@ body main.register-layout {
 }
 
 .register-tab--active {
-  color: var(--color-neutral-950);
-  background: var(--color-fill-meter-high);
+  color: var(--color-white);
+  background: rgb(var(--rgb-ui-primary));
 }
 
 .register-card__header {
@@ -461,26 +461,6 @@ body main.register-layout {
   font-size: 0.88rem;
 }
 
-.register-submit {
-  width: 100%;
-  margin-top: 12px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-fill-meter-high);
-  color: var(--color-neutral-950);
-  height: 44px;
-  font-size: 0.84rem;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.register-submit:hover {
-  background: var(--color-text-trend-up);
-}
 
 .register-back-home {
   display: inline-flex;

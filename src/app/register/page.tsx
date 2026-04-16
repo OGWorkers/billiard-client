@@ -10,16 +10,18 @@ import {
   authMotionY,
   authStepDuration,
 } from "@/app/(auth)/authMotion";
+import Input from "@/components/InputComponent";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
 import { useAuth } from "@/store/authStore";
 import {
   ArrowLeft,
+  ArrowRight,
   Building2,
   Calendar,
   CheckCircle2,
-  ChevronRight,
   Eye,
   EyeOff,
   Lock,
@@ -184,7 +186,7 @@ export default function RegisterPage() {
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <Link href="/login" className="register-tab">
-              Вход
+              Вход 
             </Link>
             <span className="register-tab register-tab--active">Регистрация</span>
           </motion.div>
@@ -260,9 +262,13 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <button type="button" className="register-submit" onClick={() => setRegisterStep(2)}>
-                Продолжить как {role === "individual" ? "физическое лицо" : "юридическое лицо"} <ChevronRight size={15} />
-              </button>
+              <PrimaryButton
+                text={`Продолжить как ${role === "individual" ? "физическое лицо" : "юридическое лицо"}`}
+                onClick={() => setRegisterStep(2)}
+                className="register-submit"
+                buttonArrow={ArrowRight}
+                width="100%"
+              />
             </motion.div>
           ) : (
             <motion.div
@@ -286,60 +292,50 @@ export default function RegisterPage() {
 
               <div className="register-card__grid">
                 <label className="register-field">
-                  <span>Имя</span>
-                  <div className="register-input-wrap">
-                    <User size={14} />
-                    <input
-                      value={form.firstName}
-                      onChange={(e) => setForm((prev) => ({ ...prev, firstName: e.target.value }))}
-                      placeholder="Введите имя"
-                    />
-                  </div>
+                  <Input
+                    label="Имя"
+                    value={form.firstName}
+                    onChange={(value) => setForm((prev) => ({ ...prev, firstName: value }))}
+                    placeholder="Введите имя"
+                    leadingIcon={<User size={14} />}
+                  />
                 </label>
                 <label className="register-field">
-                  <span>Фамилия</span>
-                  <div className="register-input-wrap">
-                    <User size={14} />
-                    <input
-                      value={form.lastName}
-                      onChange={(e) => setForm((prev) => ({ ...prev, lastName: e.target.value }))}
-                      placeholder="Введите фамилию"
-                    />
-                  </div>
+                  <Input
+                    label="Фамилия"
+                    value={form.lastName}
+                    onChange={(value) => setForm((prev) => ({ ...prev, lastName: value }))}
+                    placeholder="Введите фамилию"
+                    leadingIcon={<User size={14} />}
+                  />
                 </label>
                 <label className="register-field register-field--full">
-                  <span>Отчество (необязательно)</span>
-                  <div className="register-input-wrap">
-                    <User size={14} />
-                    <input
-                      value={form.middleName}
-                      onChange={(e) => setForm((prev) => ({ ...prev, middleName: e.target.value }))}
-                      placeholder="Введите отчество"
-                    />
-                  </div>
+                  <Input
+                    label="Отчество (необязательно)"
+                    value={form.middleName}
+                    onChange={(value) => setForm((prev) => ({ ...prev, middleName: value }))}
+                    placeholder="Введите отчество"
+                    leadingIcon={<User size={14} />}
+                  />
                 </label>
                 <label className="register-field register-field--full">
-                  <span>Электронная почта</span>
-                  <div className="register-input-wrap">
-                    <Mail size={14} />
-                    <input
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
-                      placeholder="Введите почту"
-                    />
-                  </div>
+                  <Input
+                    label="Электронная почта"
+                    type="email"
+                    value={form.email}
+                    onChange={(value) => setForm((prev) => ({ ...prev, email: value }))}
+                    placeholder="Введите почту"
+                    leadingIcon={<Mail size={14} />}
+                  />
                 </label>
                 <label className="register-field">
-                  <span>Дата рождения</span>
-                  <div className="register-input-wrap">
-                    <Calendar size={14} />
-                    <input
-                      type="date"
-                      value={form.birthDate}
-                      onChange={(e) => setForm((prev) => ({ ...prev, birthDate: e.target.value }))}
-                    />
-                  </div>
+                  <Input
+                    label="Дата рождения"
+                    type="date"
+                    value={form.birthDate}
+                    onChange={(value) => setForm((prev) => ({ ...prev, birthDate: value }))}
+                    leadingIcon={<Calendar size={14} />}
+                  />
                 </label>
                 <label className="register-field">
                   <span>Пол</span>
@@ -353,73 +349,69 @@ export default function RegisterPage() {
                   </select>
                 </label>
                 <label className="register-field">
-                  <span>Номер телефона</span>
-                  <div className="register-input-wrap">
-                    <Phone size={14} />
-                    <input
-                      type="tel"
-                      value={form.phone}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          phone: formatPhoneNumber(e.target.value),
-                        }))
-                      }
-                      placeholder="+7 000 000-00-00"
-                    />
-                  </div>
+                  <Input
+                    label="Номер телефона"
+                    type="tel"
+                    value={form.phone}
+                    onChange={(value) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        phone: formatPhoneNumber(value),
+                      }))
+                    }
+                    placeholder="+7 000 000-00-00"
+                    leadingIcon={<Phone size={14} />}
+                  />
                 </label>
                 <label className="register-field">
-                  <span>Город</span>
-                  <div className="register-input-wrap">
-                    <MapPin size={14} />
-                    <input
-                      type="text"
-                      value={form.city}
-                      onChange={(e) => setForm((prev) => ({ ...prev, city: e.target.value }))}
-                      placeholder="Введите город"
-                    />
-                  </div>
+                  <Input
+                    label="Город"
+                    type="text"
+                    value={form.city}
+                    onChange={(value) => setForm((prev) => ({ ...prev, city: value }))}
+                    placeholder="Введите город"
+                    leadingIcon={<MapPin size={14} />}
+                  />
                 </label>
                 <label className="register-field">
-                  <span>Пароль</span>
-                  <div className="register-input-wrap">
-                    <Lock size={14} />
-                    <input
-                      type={showPassword ? "text" : "password"}
-                      value={form.password}
-                      onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
-                      placeholder="Пароль"
-                    />
-                    <button
-                      type="button"
-                      className="register-toggle"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-                    >
-                      {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </div>
+                  <Input
+                    label="Пароль"
+                    type={showPassword ? "text" : "password"}
+                    value={form.password}
+                    onChange={(value) => setForm((prev) => ({ ...prev, password: value }))}
+                    placeholder="Пароль"
+                    leadingIcon={<Lock size={14} />}
+                    trailingContent={
+                      <button
+                        type="button"
+                        className="register-toggle"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                      >
+                        {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                    }
+                  />
                 </label>
                 <label className="register-field">
-                  <span>Подтвердите пароль</span>
-                  <div className="register-input-wrap">
-                    <Lock size={14} />
-                    <input
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="Повторите пароль"
-                    />
-                    <button
-                      type="button"
-                      className="register-toggle"
-                      onClick={() => setShowConfirmPassword((prev) => !prev)}
-                      aria-label={showConfirmPassword ? "Скрыть пароль" : "Показать пароль"}
-                    >
-                      {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
-                    </button>
-                  </div>
+                  <Input
+                    label="Подтвердите пароль"
+                    type={showConfirmPassword ? "text" : "password"}
+                    value={confirmPassword}
+                    onChange={setConfirmPassword}
+                    placeholder="Повторите пароль"
+                    leadingIcon={<Lock size={14} />}
+                    trailingContent={
+                      <button
+                        type="button"
+                        className="register-toggle"
+                        onClick={() => setShowConfirmPassword((prev) => !prev)}
+                        aria-label={showConfirmPassword ? "Скрыть пароль" : "Показать пароль"}
+                      >
+                        {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                      </button>
+                    }
+                  />
                 </label>
               </div>
               <label className="register-check">
@@ -439,9 +431,13 @@ export default function RegisterPage() {
                 </div>
               ) : null}
 
-              <button type="button" className="register-submit" onClick={handleRegister}>
-                Создать аккаунт <ChevronRight size={15} />
-              </button>
+              <PrimaryButton
+                text="Создать аккаунт"
+                onClick={handleRegister}
+                className="register-submit"
+                buttonArrow={ArrowRight}
+                width="100%"
+              />
             </motion.div>
           )}
           </AnimatePresence>
