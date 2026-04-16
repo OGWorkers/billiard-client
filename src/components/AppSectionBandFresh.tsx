@@ -1,7 +1,7 @@
 import "@/styles/AppSectionBand.css";
 import AppBreadcrumbs from "./AppBreadcrumbs";
 import Input from "./InputComponent";
-import { ChefHat, Filter, LucideIcon } from "lucide-react";
+import { ChefHat, Filter, LucideIcon, Trophy, ArrowRight } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
@@ -67,15 +67,6 @@ export default function AppSectionBandFresh({
     { label: "В процессе", value: "ongoing" },
     { label: "Завершенные", value: "finished" },
   ];
-
-  const isManager = Boolean(user && manager);
-  const clubsActionButton =
-    isManager && type === "clubs" ? (
-      <PrimaryButton
-        text="Создать клуб"
-        onClick={() => router.push("/club/create")}
-      />
-    ) : null;
 
   return (
     <section className={`app-section-band ${className}`}>
@@ -143,6 +134,8 @@ export default function AppSectionBandFresh({
                 <PrimaryButton
                   text="Создать турнир"
                   onClick={() => router.push("/tournaments/create")}
+                  buttonArrow={ArrowRight}
+                  glowEffect={true}
                 />
               ) : (
                 <PrimaryButton
