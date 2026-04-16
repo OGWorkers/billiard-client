@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, Mail, MapPin, Phone, User } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import Input from "@/components/InputComponent";
 import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
@@ -135,95 +136,81 @@ export default function ProfileEditorForm({
     <>
       <div className="profile-editor-form__grid register-card__grid">
         <label className="profile-editor-form__field register-field">
-          <span>Имя</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <User size={14} />
-            <input
-              value={form.firstName}
-              onChange={(event) => setField("firstName", event.target.value)}
-              placeholder="Введите имя"
-              className={attemptedSubmit && !fieldOk.firstName ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Имя"
+            value={form.firstName}
+            onChange={(value) => setField("firstName", value)}
+            placeholder="Введите имя"
+            invalid={attemptedSubmit && !fieldOk.firstName}
+            leadingIcon={<User size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Фамилия</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <User size={14} />
-            <input
-              value={form.lastName}
-              onChange={(event) => setField("lastName", event.target.value)}
-              placeholder="Введите фамилию"
-              className={attemptedSubmit && !fieldOk.lastName ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Фамилия"
+            value={form.lastName}
+            onChange={(value) => setField("lastName", value)}
+            placeholder="Введите фамилию"
+            invalid={attemptedSubmit && !fieldOk.lastName}
+            leadingIcon={<User size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Дата рождения</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <Calendar size={14} />
-            <input
-              type="date"
-              value={form.birthDate}
-              onChange={(event) => setField("birthDate", event.target.value)}
-              className={attemptedSubmit && !fieldOk.birthDate ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Дата рождения"
+            type="date"
+            value={form.birthDate}
+            onChange={(value) => setField("birthDate", value)}
+            invalid={attemptedSubmit && !fieldOk.birthDate}
+            leadingIcon={<Calendar size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Отчество (необязательно)</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <User size={14} />
-            <input
-              value={form.middleName}
-              onChange={(event) => setField("middleName", event.target.value)}
-              placeholder="Введите отчество"
-            />
-          </div>
+          <Input
+            label="Отчество (необязательно)"
+            value={form.middleName}
+            onChange={(value) => setField("middleName", value)}
+            placeholder="Введите отчество"
+            leadingIcon={<User size={14} />}
+          />
         </label>
 
-        <label className="profile-editor-form__field register-field register-field--full">
-          <span>Электронная почта</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <Mail size={14} />
-            <input
-              type="email"
-              value={form.email}
-              onChange={(event) => setField("email", event.target.value)}
-              placeholder="Введите почту"
-              className={attemptedSubmit && !fieldOk.email ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+        <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+          <Input
+            label="Электронная почта"
+            type="email"
+            value={form.email}
+            onChange={(value) => setField("email", value)}
+            placeholder="Введите почту"
+            invalid={attemptedSubmit && !fieldOk.email}
+            leadingIcon={<Mail size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Номер телефона</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <Phone size={14} />
-            <input
-              type="tel"
-              value={form.phone}
-              onChange={(event) => setField("phone", formatPhoneNumber(event.target.value))}
-              placeholder="+7 000 000-00-00"
-              className={attemptedSubmit && !fieldOk.phone ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Номер телефона"
+            type="tel"
+            value={form.phone}
+            onChange={(value) => setField("phone", formatPhoneNumber(value))}
+            placeholder="+7 000 000-00-00"
+            invalid={attemptedSubmit && !fieldOk.phone}
+            leadingIcon={<Phone size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Страна</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <MapPin size={14} />
-            <input
-              value={form.country}
-              onChange={(event) => setField("country", event.target.value)}
-              placeholder="Введите страну"
-              className={attemptedSubmit && !fieldOk.country ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Страна"
+            value={form.country}
+            onChange={(value) => setField("country", value)}
+            placeholder="Введите страну"
+            invalid={attemptedSubmit && !fieldOk.country}
+            leadingIcon={<MapPin size={14} />}
+          />
         </label>
 
         <label className="profile-editor-form__field register-field">
@@ -240,16 +227,14 @@ export default function ProfileEditorForm({
         </label>
 
         <label className="profile-editor-form__field register-field">
-          <span>Город</span>
-          <div className="profile-editor-form__input-wrap register-input-wrap">
-            <MapPin size={14} />
-            <input
-              value={form.city}
-              onChange={(event) => setField("city", event.target.value)}
-              placeholder="Введите город"
-              className={attemptedSubmit && !fieldOk.city ? "profile-editor-form__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Город"
+            value={form.city}
+            onChange={(value) => setField("city", value)}
+            placeholder="Введите город"
+            invalid={attemptedSubmit && !fieldOk.city}
+            leadingIcon={<MapPin size={14} />}
+          />
         </label>
       </div>
 
