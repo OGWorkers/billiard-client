@@ -3,9 +3,7 @@ import { LoginRequest, LoginResponse, RegisterRequest, User } from "@/types/user
 const API_URL = "/api/";
 
 class RatingService {
-  async getTop(): Promise<User[]> {
-    const categoryId = 0;
-
+  async getTop(categoryId: number = 1): Promise<User[]> {
     const res = await fetch(`${API_URL}ratings/top?categoryId=${categoryId}`);
 
     if (!res.ok) {
