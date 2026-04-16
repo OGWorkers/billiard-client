@@ -5,6 +5,9 @@ import { Filter, LucideIcon } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/store/authStore";
+import { useRouter } from "next/navigation";
+import PrimaryButton from "./button/PrimaryButton";
 
 type AppSectionBandProps = {
   className?: string;
@@ -13,6 +16,9 @@ type AppSectionBandProps = {
   icon: LucideIcon;
   type: "clubs" | "tournaments";
   filters?: boolean;
+  tournamentsCount?: number;
+  clubsCount?: number;
+  manager?: boolean;
 };
 
 export default function AppSectionBandFresh({
@@ -22,6 +28,9 @@ export default function AppSectionBandFresh({
   filters,
   type,
   title,
+  tournamentsCount,
+  clubsCount,
+  manager
 }: AppSectionBandProps) {
   const [status, setStatus] = useState("all");
   const pathname = usePathname();
@@ -41,10 +50,10 @@ export default function AppSectionBandFresh({
       return { label, href };
     }),
   ];
+    const user = useAuth((s) => s.user);
+    const router = useRouter();
 
   const Icon = icon;
-  const totalTournaments = 42; // Заглушка, заменить на реальное значение
-  const totalClubs = 17; // Заглушка, заменить на реальное значение
 
   const statusOptions = [
     { label: "Все", value: "all" },
@@ -55,61 +64,73 @@ export default function AppSectionBandFresh({
 
   return (
     <section className={`app-section-band ${className}`}>
-      <AppBreadcrumbs
-        items={breadcrumbs}
-        className="app-section-band__breadcrumbs"
-      />
+      <div className="app-section-band__bg" />
+      <div className="app-section-band__container">
+        <AppBreadcrumbs
+          items={breadcrumbs}
+          className="app-section-band__breadcrumbs"
+        />
 
-      <div className="app-section-band__content">
-        <div className="app-section-band__content-text">
-          <span className="app-section-band__subtitle">
-            <Icon size={18} />
-            {greenTitle}
-          </span>
-          <span className="app-section-band__title">{title}</span>
-          {type === "tournaments" ? (
-            <p>{totalTournaments} зарегистрированные турниры</p>
-          ) : (
-            <p>{totalClubs} зарегистрированные клубы</p>
-          )}
-        </div>
-        {type === "tournaments" ? (
+        <div className="app-section-band__content">
+          <div className="app-section-band__content-text">
+            <span className="app-section-band__subtitle">
+              <Icon size={18} />
+              {greenTitle}
+            </span>
+            <span className="app-section-band__title">{title}</span>
+
+            {type === "tournaments" && tournamentsCount !== undefined ? (
+              <p>{tournamentsCount} официально зарегистрированных турнира</p>
+            ) : clubsCount !== undefined ? (
+              <p>{clubsCount} официально зарегистрированных клуба</p>
+            ) : null}
+          </div>
+
           <div className="app-section-band__search">
             <Input
               type="text"
               variant="theme-search"
               leadingIcon="search"
-              placeholder="Искать по названию турнира"
+              placeholder={
+                type === "tournaments"
+                  ? "Искать по названию турнира"
+                  : "Искать по названию клуба, городу или адресу"
+              }
             />
           </div>
-        ) : (
-          <div className="app-section-band__search">
-            <Input
-              type="text"
-              variant="theme-search"
-              leadingIcon="search"
-              placeholder="Искать по названию клуба, городу или адресу"
-            />
+        </div>
+
+        {filters && type === "tournaments" && (
+          <div className="app-section-band__filters">
+            <div className="app-section-band__filters-header">
+              <Filter size={13} />
+              <span>Фильтры:</span>
+            </div>
+            <div className="app-section-band__filters-actions">
+              <SelectDropdown
+                value={status}
+                options={statusOptions}
+                onChange={setStatus}
+                ariaLabel="Все"
+              />
+            </div>
           </div>
         )}
-      </div>
-
-      {filters && type === "tournaments" ? (
-        <div className="app-section-band__filters">
-          <div className="app-section-band__filters-header">
-            <Filter size={13} />
-            <span>Фильтры:</span>
-          </div>
-          <div className="app-section-band__filters-actions">
-            <SelectDropdown
-              value={status}
-              options={statusOptions}
-              onChange={setStatus}
-              ariaLabel="Все"
+        {/* Добавить actions */}
+        {user && manager ? (
+          type === "tournaments" ? (
+            <PrimaryButton
+              text="Создать турнир"
+              onClick={() => router.push("/tournaments/create")}
             />
-          </div>
-        </div>
-      ) : null}
+          ) : (
+            <PrimaryButton
+              text="Создать клуб"
+              onClick={() => router.push("/clubs/create")}
+            />
+          )
+        ) : null}
+      </div>
     </section>
   );
 }

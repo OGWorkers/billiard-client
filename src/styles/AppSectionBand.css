@@ -58,7 +58,7 @@
 }
 
 .app-section-band__filters-actions {
-  width: 150px;
+  width: 180px;
 }
 
 .app-section-band__search {
@@ -66,52 +66,27 @@
   height: 42px;
 }
 
-.app-section-band__background {
+.app-section-band__bg {
   position: absolute;
-  inset: 0;
-  width: 100vw;
-  left: 50%;
-  transform: translateX(-50%);
+  inset: 0 0 0 50%;
   z-index: 0;
-  background: radial-gradient(
-    at 30%,
+
+  background: linear-gradient(
+    180deg,
     var(--color-gradient-felt-outer) 0%,
-    var(--color-gradient-felt-mid) 40%,
+    var(--color-gradient-felt-mid) 60%,
     var(--color-surface-hero-core) 100%
   );
+  width: 100vw;
+  transform: translateX(-50%);
 }
 
-.app-section-band__radial-glow {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 24rem;
-  height: 24rem;
-  border-radius: 9999px;
-  opacity: 0.1;
-  background: radial-gradient(
-    circle,
-    rgb(var(--rgb-ui-primary)) 0%,
-    transparent 70%
-  );
-  filter: blur(60px);
-}
-
-.app-section-band__pattern {
-  position: absolute;
-  inset: 0;
-  opacity: 0.1;
-  background-image: radial-gradient(
-    circle at 70% 50%,
-    rgb(var(--rgb-ui-primary) / 0.5) 0%,
-    transparent 60%
-  );
-}
-
-.app-section-band__inner {
+/* КОНТЕНТ С ОГРАНИЧЕНИЕМ */
+.app-section-band__container {
   position: relative;
   z-index: 1;
+
+  max-width: var(--layout-max-width);
 }
 
 .app-section-band--profile {

@@ -13,6 +13,8 @@ import { useAuth } from "@/store/authStore";
 import Pagination from "@/components/page/Pagination";
 
 import { useTournamentsClient } from "@/hooks/useTournamentsClient";
+import { Trophy } from "lucide-react";
+import AppSectionBandFresh from "@/components/AppSectionBandFresh";
 
 export default function TournamentsPage() {
   const router = useRouter();
@@ -32,15 +34,17 @@ export default function TournamentsPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
+        <AppSectionBandFresh
+          greenTitle="Федерашн евентс"
+          title="Турниры"
+          type="tournaments"
+          icon={Trophy}
+          filters={true}
+          tournamentsCount={totalCount}
+          manager={true}
+        />
         <section className="tournaments">
           <div className="tournaments-header">
-            <h1 className="tournaments-title">Турниры</h1>
-            <div className="tournaments-actions">
-              {user ? (
-                <PrimaryButton text="Создать турнир" onClick={() => router.push("/tournaments/create")} />
-              ) : null}
-              <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров сверху" customClass="up-pagination" />
-            </div>
           </div>
 
           <div className="tournaments-board">
@@ -62,7 +66,8 @@ export default function TournamentsPage() {
                 <p className="tournaments-board__empty">
                   <strong>По заданным условиям ничего не найдено.</strong>
                   <br />
-                  Измените фильтры или сбросьте даты — так проще найти подходящий турнир.
+                  Измените фильтры или сбросьте даты — так проще найти
+                  подходящий турнир.
                 </p>
               ) : (
                 <TournamentListCard tournaments={data} />
@@ -70,12 +75,14 @@ export default function TournamentsPage() {
             </div>
           </div>
 
-          <Pagination page={page} totalPages={total} onPageChange={setPage} ariaLabel="Страницы турниров снизу" />
-
+          <Pagination
+            page={page}
+            totalPages={total}
+            onPageChange={setPage}
+            ariaLabel="Страницы турниров снизу"
+          />
         </section>
-
       </div>
     </main>
   );
-
 }

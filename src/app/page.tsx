@@ -15,7 +15,6 @@ export default function MainPage() {
   return (
     <main className="home">
       <div className="home__wrap max-w w-full">
-        <AppSectionBandFresh greenTitle="Федерашн евентс" title="Турниры" type="tournaments" icon={Trophy} filters={true} />
         <HeroSection />
         <ul className="home__metrics">
           <li className="home__metric">
