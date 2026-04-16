@@ -3,6 +3,7 @@
 import "@/app/tournaments/tournaments.css";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import Input from "@/components/InputComponent";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { Building2, Image as ImageIcon, MapPin, Phone, Text, Hash, Globe } from "lucide-react";
@@ -232,18 +233,15 @@ export default function ClubForm({
     <div className={["club-form-fresh", className].filter(Boolean).join(" ")}>
       <div className="club-form-fresh__grid">
         <label className="club-form-fresh__field club-form-fresh__field--full">
-          <span>
-            Название клуба <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Building2 size={14} />
-            <input
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="Например: Night Club"
-              className={show && invalid.name ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Название клуба"
+            required
+            value={name}
+            onChange={setName}
+            placeholder="Например: Night Club"
+            invalid={show && invalid.name}
+            leadingIcon={<Building2 size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field club-form-fresh__field--full">
@@ -262,125 +260,102 @@ export default function ClubForm({
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Страна <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Globe size={14} />
-            <input
-              value={country}
-              onChange={(event) => setCountry(event.target.value)}
-              placeholder="Россия"
-              className={show && invalid.country ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Страна"
+            required
+            value={country}
+            onChange={setCountry}
+            placeholder="Россия"
+            invalid={show && invalid.country}
+            leadingIcon={<Globe size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Город <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <MapPin size={14} />
-            <input
-              value={city}
-              onChange={(event) => setCity(event.target.value)}
-              placeholder="Москва"
-              className={show && invalid.city ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Город"
+            required
+            value={city}
+            onChange={setCity}
+            placeholder="Москва"
+            invalid={show && invalid.city}
+            leadingIcon={<MapPin size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field club-form-fresh__field--full">
-          <span>
-            Адрес <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <MapPin size={14} />
-            <input
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder="Улица, дом"
-              className={show && invalid.address ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Адрес"
+            required
+            value={address}
+            onChange={setAddress}
+            placeholder="Улица, дом"
+            invalid={show && invalid.address}
+            leadingIcon={<MapPin size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Широта <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Hash size={14} />
-            <input
-              type="number"
-              value={latitude}
-              onChange={(event) => setLatitude(event.target.value)}
-              placeholder="55.7558"
-              className={show && invalid.latitude ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Широта"
+            required
+            type="number"
+            value={latitude}
+            onChange={setLatitude}
+            placeholder="55.7558"
+            invalid={show && invalid.latitude}
+            leadingIcon={<Hash size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Долгота <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Hash size={14} />
-            <input
-              type="number"
-              value={longitude}
-              onChange={(event) => setLongitude(event.target.value)}
-              placeholder="37.6173"
-              className={show && invalid.longitude ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Долгота"
+            required
+            type="number"
+            value={longitude}
+            onChange={setLongitude}
+            placeholder="37.6173"
+            invalid={show && invalid.longitude}
+            leadingIcon={<Hash size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Количество столов <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Hash size={14} />
-            <input
-              type="number"
-              value={tablesCount}
-              onChange={(event) => setTablesCount(event.target.value)}
-              placeholder="Введите количество"
-              className={show && invalid.tablesCount ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Количество столов"
+            required
+            type="number"
+            value={tablesCount}
+            onChange={setTablesCount}
+            placeholder="Введите количество"
+            invalid={show && invalid.tablesCount}
+            leadingIcon={<Hash size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field">
-          <span>
-            Контактный телефон <span className="club-form-fresh__req">*</span>
-          </span>
-          <div className="club-form-fresh__input-wrap">
-            <Phone size={14} />
-            <input
-              type="tel"
-              value={contactPhone}
-              onChange={(event) => setContactPhone(formatPhoneNumber(event.target.value))}
-              placeholder="+7 000 000-00-00"
-              className={show && invalid.contactPhone ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="Контактный телефон"
+            required
+            type="tel"
+            value={contactPhone}
+            onChange={(value) => setContactPhone(formatPhoneNumber(value))}
+            placeholder="+7 000 000-00-00"
+            invalid={show && invalid.contactPhone}
+            leadingIcon={<Phone size={14} />}
+          />
         </label>
 
         <label className="club-form-fresh__field club-form-fresh__field--full">
-          <span>URL фото</span>
-          <div className="club-form-fresh__input-wrap">
-            <ImageIcon size={14} />
-            <input
-              value={photoUrl}
-              onChange={(event) => setPhotoUrl(event.target.value)}
-              placeholder="https://... (необязательно)"
-              className={show && invalid.photoUrl ? "club-form-fresh__control--invalid" : ""}
-            />
-          </div>
+          <Input
+            label="URL фото"
+            value={photoUrl}
+            onChange={setPhotoUrl}
+            placeholder="https://... (необязательно)"
+            invalid={show && invalid.photoUrl}
+            leadingIcon={<ImageIcon size={14} />}
+          />
         </label>
       </div>
 
