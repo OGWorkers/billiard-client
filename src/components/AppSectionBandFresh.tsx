@@ -96,7 +96,7 @@ export default function AppSectionBandFresh({
     },
     rating: {
       text: "Обновить",
-      onClick:  async () => await ratingService.getTop(),
+      onClick: async () => await ratingService.getTop(),
       btnArrow: RotateCcw,
     },
   };
@@ -151,19 +151,20 @@ export default function AppSectionBandFresh({
             />
           </div>
         </div>
-
         <div className="app-section-band__actions-container">
-          <div className="rating-page__meta">
-            <span className="rating-page__meta-text rating-page__meta-text--muted">
-              Сезон 2026–2027
-            </span>
-            <span className="rating-page__meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span className="rating-page__meta-text rating-page__meta-text--muted">
-              {playersCount} игроков рейтинга
-            </span>
-          </div>
+          {type === "rating" ? (
+            <div className="rating-page__meta">
+              <span className="rating-page__meta-text rating-page__meta-text--muted">
+                Сезон 2026–2027
+              </span>
+              <span className="rating-page__meta-sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="rating-page__meta-text rating-page__meta-text--muted">
+                {playersCount} игроков рейтинга
+              </span>
+            </div>
+          ) : null}
           {filters && type === "tournaments" && (
             <div className="app-section-band__filters">
               <div className="app-section-band__filters-header">
