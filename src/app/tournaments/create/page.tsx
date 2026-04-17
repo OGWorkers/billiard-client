@@ -1,8 +1,10 @@
 "use client";
 
 import "../tournaments.css";
+import "@/styles/AppSectionBand.css";
 
 import { useState } from "react";
+import { Building2, Text, Trophy } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -12,7 +14,7 @@ import { useRouter } from "next/navigation";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import BackLink from "@/components/BackLink";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import { SelectOption } from "@/components/SelectDropdown";
 import AuthRequiredState from "@/components/AuthRequiredState";
 
@@ -45,13 +47,26 @@ export default function CreateTournamentPage() {
     }
 
     return (
-        <main className="page-shell">
+        <main className="page-shell tournament-create-page">
             <div className="page-shell__wrap max-w w-full">
-                <BackLink href="/tournaments">← К списку турниров</BackLink>
-                <section className="tournaments">
-                    <h1 className="tournaments-title">Создать турнир</h1>
+                <section className="app-section-band tournament-create-page__band">
+                    <div className="app-section-band__bg" />
+                    <div className="app-section-band__container tournament-create-page__band-container">
+                        <AppBreadcrumbs className="tournament-create-page__back-link" ariaLabel="Навигация по созданию турнира" />
+                        <div className="tournament-create-page__hero">
+                            <div className="tournament-create-page__hero-copy">
+                                <span className="app-section-band__subtitle">Управление турнирами</span>
+                                <h1 className="tournament-create-page__title">Создание турнира</h1>
+                                <p className="tournament-create-page__lead">
+                                    Заполните основные данные о турнире и выберите клуб, в котором пройдет соревнование.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
-                    <div className="card tournament-create-form" style={{ width: "100%", maxWidth: "700px", margin: "0 auto" }}>
+                <section className="tournaments tournament-create-page__card">
+                    <div className="tournament-create-form">
                         {error ? (
                             <div className="tournament-create-form__alerts">
                                 <p className="status-text status-text--error">{error}</p>
@@ -59,27 +74,48 @@ export default function CreateTournamentPage() {
                         ) : null}
                         <div className="tournament-create-form__grid">
                             <div className="tournament-create-form__field tournament-create-form__field--full">
-                                <Input label="Название турнира" value={title} onChange={setTitle} />
+                                <Input
+                                    label="Название турнира"
+                                    required
+                                    placeholder="Название турнира"
+                                    value={title}
+                                    onChange={setTitle}
+                                    leadingIcon={<Trophy size={14} />}
+                                />
                             </div>
 
                             <div className="tournament-create-form__field tournament-create-form__field--full">
-                                <label className="app-input">
-                                    <span className="app-input__label">Описание турнира</span>
-                                    <textarea
-                                        className="app-input__field tournament-create-form__textarea"
-                                        value={description}
-                                        onChange={(event) => setDescription(event.target.value)}
-                                    />
+                                <label className="app-input app-input--with-leading">
+                                    <span className="app-input__label">
+                                        Описание турнира
+                                        <span className="app-input__label-star" aria-hidden="true">
+                                            {" *"}
+                                        </span>
+                                    </span>
+                                    <span className="app-input__control tournament-create-form__textarea-control">
+                                        <span className="app-input__leading-icon">
+                                            <Text size={14} />
+                                        </span>
+                                        <textarea
+                                            className="app-input__field tournament-create-form__textarea"
+                                            value={description}
+                                            placeholder="Краткое описание турнира"
+                                            onChange={(event) => setDescription(event.target.value)}
+                                            rows={5}
+                                        />
+                                    </span>
                                 </label>
                             </div>
 
                             <div className="tournament-create-form__field tournament-create-form__field--full">
                                 <SelectDropdown
                                     label="Клуб"
+                                    required
                                     value={clubId}
                                     options={clubOptions}
                                     onChange={setClubId}
                                     ariaLabel="Клуб"
+                                    leadingIcon={<Building2 size={14} />}
                                 />
                             </div>
                         </div>
