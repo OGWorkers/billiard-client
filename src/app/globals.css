@@ -30,9 +30,10 @@
   --color-brand-patch-mid: #0f241c;
   --color-brand-shine-mid: #c8d4cf;
   --color-brand-shine-dark: #1a2e26;
-  --color-status-live: #4ade80a2;
-  --color-status-live-text: #00ff5e;
-  --color-status-upcoming: #7dd4fca9;
+  /* фреш статусы */
+  --color-status-live: #34a15c;
+  --color-status-live-text: #4ade80;
+  --color-status-upcoming: #007cb6;
   --color-status-upcoming-text: #00aeff;
   --color-status-finished: #94a3b89c;
   --color-status-finished-text: #94a3b8;
