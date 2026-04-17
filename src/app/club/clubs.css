@@ -21,18 +21,14 @@
 /* Клуб: детальная страница в композиции hero/header/content */
 .club-profile__cover {
   position: relative;
-  width: 100vw;
-  max-width: 100vw;
+  width: calc(100% + 128px);
   height: clamp(200px, 30vw, 320px);
-  margin-top: calc(-1 * var(--space-lg));
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-  left: auto;
-  right: auto;
-  transform: none;
+  margin-top: 20px;
+  margin-left: -64px;
+  margin-right: -64px;
   overflow: hidden;
-  border-bottom: 1px solid var(--alpha-neutral-800-60);
-  border-radius: 0;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
   background: var(--color-surface-hero-core);
 }
 
@@ -43,7 +39,11 @@
 .club-profile__cover-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--alpha-hero-core-30) 0%, var(--alpha-hero-core-85) 100%);
+  background: linear-gradient(
+    180deg,
+    var(--alpha-hero-core-30) 0%,
+    var(--color-gradient-felt-outer) 100%
+  );
 }
 
 .club-profile__header-band {
@@ -181,7 +181,11 @@
 }
 
 .club-profile__card:not(.club-page__tournaments-aside) {
-  background: color-mix(in srgb, var(--color-surface-neutral-900) 50%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-surface-neutral-900) 50%,
+    transparent
+  );
   border: 1px solid var(--alpha-neutral-800-60);
   border-radius: var(--radius-md);
   box-shadow: none;
@@ -260,7 +264,8 @@
   line-height: 1.45;
 }
 
-.club-profile__card[aria-labelledby="club-contact-heading"] .club-profile__contact-row {
+.club-profile__card[aria-labelledby="club-contact-heading"]
+  .club-profile__contact-row {
   align-items: center;
 }
 
@@ -357,13 +362,9 @@
 
 @media (max-width: 960px) {
   .club-profile__cover {
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
-    left: auto;
-    right: auto;
-    transform: none;
+    width: calc(100% + 40px);
+    margin-left: -20px;
+    margin-right: -20px;
     margin-top: calc(-1 * var(--space-md));
   }
 
@@ -495,7 +496,8 @@
   background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+  box-shadow: 0 6px 22px
+    color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
 }
 
 .club-form-page__panel .tournament-create-form {
@@ -574,7 +576,8 @@
   background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+  box-shadow: 0 6px 22px
+    color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-lg);
   overflow: hidden;
 }
@@ -663,7 +666,8 @@
   background: var(--color-surface-soft);
   border: 1px solid var(--alpha-gold-22);
   border-radius: var(--radius-md);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
+  box-shadow: 0 6px 22px
+    color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
   padding: var(--space-md) var(--space-lg);
 }
 
@@ -678,7 +682,8 @@
 .club-page__manager-panel[role="link"]:hover {
   border-color: var(--alpha-neutral-700-85);
   background: var(--color-surface-interactive-soft);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--alpha-black-34) 75%, transparent);
+  box-shadow: 0 10px 28px
+    color-mix(in srgb, var(--alpha-black-34) 75%, transparent);
 }
 
 .club-page__manager-panel[role="link"]:focus-visible {
@@ -812,13 +817,21 @@
 }
 
 .club-page__manager-row--profile .club-page__manager-hint {
-  color: color-mix(in srgb, var(--color-neutral-400) 76%, var(--color-neutral-500) 24%);
+  color: color-mix(
+    in srgb,
+    var(--color-neutral-400) 76%,
+    var(--color-neutral-500) 24%
+  );
 }
 
 .club-page__manager-chevron {
   flex-shrink: 0;
   font-size: 1.15rem;
-  color: color-mix(in srgb, var(--color-neutral-300) 62%, var(--color-neutral-500) 38%);
+  color: color-mix(
+    in srgb,
+    var(--color-neutral-300) 62%,
+    var(--color-neutral-500) 38%
+  );
   opacity: 0.82;
   transform: translateX(0);
   transition:
@@ -829,11 +842,16 @@
 
 .club-page__manager-panel[role="link"]:hover .club-page__manager-chevron {
   transform: translateX(3px);
-  color: color-mix(in srgb, var(--color-neutral-200) 80%, var(--color-neutral-400) 20%);
+  color: color-mix(
+    in srgb,
+    var(--color-neutral-200) 80%,
+    var(--color-neutral-400) 20%
+  );
   opacity: 0.96;
 }
 
-.club-page__manager-panel[role="link"]:focus-visible .club-page__manager-chevron {
+.club-page__manager-panel[role="link"]:focus-visible
+  .club-page__manager-chevron {
   transform: translateX(3px);
   opacity: 0.96;
 }
@@ -1009,7 +1027,8 @@
 }
 
 .club-card__link:focus-visible {
-  outline: 1px solid color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
+  outline: 1px solid
+    color-mix(in srgb, var(--color-gold) 45%, var(--alpha-gold-35));
   outline-offset: 1px;
 }
 
@@ -1089,7 +1108,10 @@
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--clubs-col-min), 100%), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(var(--clubs-col-min), 100%), 1fr)
+  );
   grid-auto-flow: row;
   gap: var(--space-md);
   margin-top: 0;
