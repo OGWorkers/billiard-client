@@ -481,20 +481,123 @@ body main.register-layout {
 }
 
 @media (max-width: 1120px) {
+  body main.register-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
   .register-layout {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
   }
 
   .register-showcase {
-    display: none;
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--alpha-white-06);
+    align-items: stretch;
+    padding: 42px 0 30px;
   }
 
   .register-panel {
-    min-height: 100vh;
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    align-items: stretch;
+    padding: 28px 0 36px;
+  }
+
+  .register-showcase__content {
+    width: min(100%, 620px);
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .register-showcase__desc {
+    max-width: 100%;
+  }
+
+  .register-showcase__features {
+    align-items: center;
+  }
+
+  .register-card {
+    width: min(100%, 620px);
+    margin: 0 auto;
+    padding: 0 20px;
+    box-sizing: border-box;
   }
 }
 
 @media (max-width: 760px) {
+  .register-showcase {
+    padding: 28px 0 22px;
+  }
+
+  .register-panel {
+    padding: 20px 0 28px;
+  }
+
+  .register-showcase h2 {
+    font-size: clamp(1.6rem, 7vw, 2rem);
+  }
+
+  .register-showcase__desc {
+    font-size: 0.9rem;
+  }
+
+  .register-showcase__content {
+    padding: 0 16px;
+  }
+
+  .register-card {
+    padding: 0 16px;
+  }
+
+  .register-showcase__features {
+    margin-top: 20px;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .register-showcase__feature {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+    line-height: 1.35;
+  }
+
+  .register-showcase__feature span {
+    overflow-wrap: anywhere;
+  }
+
+  .register-capability {
+    align-items: flex-start;
+  }
+
+  .register-capability p {
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .register-top-row {
+    flex-wrap: wrap;
+    white-space: normal;
+    align-items: flex-start;
+  }
+
+  .register-back,
+  .register-role-badge {
+    white-space: normal;
+  }
+
   .register-role-grid {
     grid-template-columns: 1fr;
   }
