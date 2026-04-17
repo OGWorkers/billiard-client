@@ -32,6 +32,8 @@ import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Accessibility, Flag, Info, Pen } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
+import BracketMatchCard from "@/components/tournament/BracketMatchCard";
+import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -43,6 +45,7 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
+  const [club, setClub] = useState<Club | null>(null);
   const [winnerId, setWinnerId] = useState<number | null>(null);
   const user = useAuth((s) => s.user);
   const router = useRouter();
@@ -80,6 +83,7 @@ export default function TournamentDetailsPage() {
 
     loadBracket();
   }, [tournament?.id]);
+  console.log(tourBracket)
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -89,6 +93,15 @@ export default function TournamentDetailsPage() {
     }
     setActiveTab("info");
   }, [searchParams]);
+
+  //TODO: РАЗОБРАТЬСЯ ЗДЕСЬ ДЕРЬМО РЕАЛИЗАЦИЯ ПРОВЕРКИ СОЗДАТЕЛЯ ТУРНИРА CANEDIT
+  useEffect(() => {
+    async function loadClub() {
+      if (!tournament?.club.id) return;
+      setClub(await clubService.getById(tournament.club.id));
+    }
+    void loadClub();
+  }, [tournament?.club.id]);
 
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
@@ -164,8 +177,7 @@ export default function TournamentDetailsPage() {
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
 
-  const canEditTournament =
-    user != null && user.clubs?.some((club) => club.id === tournament.clubId);
+  const canEditTournament = user != null && isUserClubManager(club, user.id);
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
@@ -175,9 +187,6 @@ export default function TournamentDetailsPage() {
     [players, winnerId],
   );
   const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
-
-  console.log(user?.clubs);
-  console.log(tournament.club.id);
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -352,7 +361,7 @@ export default function TournamentDetailsPage() {
                       label: "Страна",
                       value: `${tournament.club.city}, ${tournament.club.country}`,
                     },
-                    { label: "Адрес", value: tournament.club.address },
+                    { label: "Адрес", value: club?.address },
                     {
                       label: "Дата начала",
                       value: formatDateTime(tournament.startDate),
@@ -376,6 +385,12 @@ export default function TournamentDetailsPage() {
               players={tournament.players ?? []}
             />
           </div>
+        )}
+        {activeTab === "bracket" && (
+          <TournamentBracketTab
+            tournament={tournament}
+            canEdit={canEditTournament}
+          />
         )}
       </div>
     </main>
