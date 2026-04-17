@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Building2 } from "lucide-react";
 import Input from "@/components/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -133,6 +134,7 @@ export default function TournamentFormModal({
               options={venueOptions}
               onChange={(v) => handleChange("clubId", v)}
               ariaLabel="Клуб"
+              leadingIcon={<Building2 size={14} />}
             />
           </div>
 

@@ -174,6 +174,7 @@ export default function AppSectionBandFresh({
                   options={statusOptions}
                   onChange={setStatus}
                   ariaLabel="Все"
+                  leadingIcon={<Filter size={14} />}
                 />
               </div>
             </div>

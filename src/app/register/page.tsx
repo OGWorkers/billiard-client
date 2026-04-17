@@ -356,6 +356,7 @@ export default function RegisterPage() {
                     options={genderOptions}
                     onChange={(value) => setForm((prev) => ({ ...prev, gender: value }))}
                     ariaLabel="Пол"
+                    leadingIcon={<User size={14} />}
                   />
                 </div>
                 <label className="register-field">

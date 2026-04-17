@@ -241,6 +241,7 @@ export default function ProfileEditorForm({
             onChange={(value) => setField("gender", value)}
             ariaLabel="Пол"
             invalid={attemptedSubmit && !fieldOk.gender}
+            leadingIcon={<User size={14} />}
           />
         </div>
 

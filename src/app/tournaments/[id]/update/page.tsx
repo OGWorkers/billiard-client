@@ -13,6 +13,7 @@ import type { Club } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { Building2 } from "lucide-react";
 
 const STATUS_OPTIONS = [
     { value: "upcoming", label: "Предстоит" },
@@ -184,6 +185,7 @@ export default function UpdateTournamentPage() {
                                         options={clubOptions}
                                         onChange={setClubId}
                                         ariaLabel="Клуб"
+                                        leadingIcon={<Building2 size={14} />}
                                     />
                                 </div>
                                 <div className="tournament-create-form__field tournament-create-form__field--full">

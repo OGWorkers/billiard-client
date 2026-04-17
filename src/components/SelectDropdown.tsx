@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import "@/styles/SelectDropdown.css";
@@ -21,6 +22,7 @@ type SelectDropdownProps = {
   options: SelectOption[];
   onChange: (value: string) => void;
   ariaLabel: string;
+  leadingIcon?: ReactNode;
   className?: string;
 };
 
@@ -32,6 +34,7 @@ export default function SelectDropdown({
   options,
   onChange,
   ariaLabel,
+  leadingIcon,
   className,
 }: SelectDropdownProps) {
   const [open, setOpen] = useState(false);
@@ -112,6 +115,7 @@ export default function SelectDropdown({
           "app-select__trigger",
           !value ? "app-select__trigger--placeholder" : "",
           invalid ? "app-select__trigger--invalid" : "",
+          leadingIcon ? "app-select__trigger--with-leading" : "",
         ]
           .filter(Boolean)
           .join(" ")}
@@ -121,6 +125,7 @@ export default function SelectDropdown({
         aria-controls={menuId}
         aria-label={ariaLabel}
       >
+        {leadingIcon ? <span className="app-select__leading-icon">{leadingIcon}</span> : null}
         <span className="app-select__value">{selected?.label ?? "Выберите..."}</span>
         <span className={`app-select__icon ${open ? "app-select__icon--open" : ""}`}>
           <ChevronDown size={18} />
