@@ -69,7 +69,7 @@ export default function HeroSection() {
           <div className="hero-section__actions">
             <PrimaryButton
               text="Смотреть рейтинг"
-              onClick={() => router.push("/club")}
+              onClick={() => router.push("/rating")}
               buttonIcon={Trophy}
               buttonArrow={ArrowRight}
               glowEffect={true}
