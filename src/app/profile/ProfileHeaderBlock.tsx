@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Globe, Mail, MapPin, Phone, UserRound } from "lucide-react";
+import { Building2, Globe, Mail, MapPin, Pen, Phone, UserRound } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Checkbox from "@/components/Сheckbox";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
@@ -210,6 +210,7 @@ export default function ProfileHeaderBlock({
             {showEditProfileButton ? (
               <PrimaryButton
                 text="Редактировать"
+                buttonIcon={Pen}
                 className="profile-header-block__edit-button"
                 onClick={() => router.push("/profile/update")}
               />

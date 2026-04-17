@@ -19,7 +19,7 @@ import Tooltip from "@/components/tooltip/Tooltip";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
-import { Building2, MapPin, Phone, Trophy } from "lucide-react";
+import { Building2, MapPin, Pen, Phone, Trophy } from "lucide-react";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -126,6 +126,7 @@ function ClubDetailView({ club }: { club: Club }) {
               {user && canEditClub ? (
                   <PrimaryButton
                     text="Редактировать"
+                    buttonIcon={Pen}
                     className="club-page__edit-link"
                     onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
                   />
