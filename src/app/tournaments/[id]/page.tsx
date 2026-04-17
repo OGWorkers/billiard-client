@@ -32,7 +32,6 @@ import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Accessibility, Flag, Info, Pen } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
-import TournamentPlayersTable from "@/components/list/TournamentPlayersTable";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -44,7 +43,6 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
-  const [club, setClub] = useState<Club | null>(null);
   const [winnerId, setWinnerId] = useState<number | null>(null);
   const user = useAuth((s) => s.user);
   const router = useRouter();
@@ -91,14 +89,6 @@ export default function TournamentDetailsPage() {
     }
     setActiveTab("info");
   }, [searchParams]);
-
-  useEffect(() => {
-    async function loadClub() {
-      if (!tournament?.club.id) return;
-      setClub(await clubService.getById(tournament.club.id));
-    }
-    void loadClub();
-  }, [tournament?.club.id]);
 
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
@@ -174,7 +164,8 @@ export default function TournamentDetailsPage() {
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
 
-  const canEditTournament = user != null && isUserClubManager(club, user.id);
+  const canEditTournament =
+    user != null && user.clubs?.some((club) => club.id === tournament.clubId);
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
@@ -184,6 +175,9 @@ export default function TournamentDetailsPage() {
     [players, winnerId],
   );
   const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
+
+  console.log(user?.clubs);
+  console.log(tournament.club.id);
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -230,7 +224,7 @@ export default function TournamentDetailsPage() {
           <div className="tournament-hero__overlay tournament-hero__overlay--top" />
 
           <div className="tournament-hero__content">
-            <AppBreadcrumbs items={[]}/>
+            <AppBreadcrumbs items={[]} />
 
             <div className="tournament-hero__badges">
               <span className={`badge badge--status ${tournament.status}`}>
@@ -273,9 +267,9 @@ export default function TournamentDetailsPage() {
           <TournamentTabs
             activeTab={activeTab}
             setActiveTab={setActiveTab}
-            playersCount={tournament.players.length}
+            playersCount={tournament.players?.length ?? 0}
           />
-          {isUserRegistered && canEditTournament && (
+          {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
               <PrimaryButton
                 text="Редактировать"
@@ -377,7 +371,10 @@ export default function TournamentDetailsPage() {
         )}
         {activeTab === "players" && (
           <div className="tournament-players">
-            <TournamentPlayersTable players={tournament.players} />
+            <PlayerTable
+              variant="tournament"
+              players={tournament.players ?? []}
+            />
           </div>
         )}
       </div>

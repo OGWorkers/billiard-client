@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
+import { TournamentPlayer } from "@/types/tournament";
 import "@/styles/PlayerTable.css";
+import { CircleUser } from "lucide-react";
 
 const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";
 
@@ -44,42 +46,61 @@ function winPctTier(pct: number): "high" | "mid" | "low" {
 }
 
 type PlayerTableProps = {
-  players: User[];
+  players: User[] | TournamentPlayer[];
   offset?: number;
+  variant?: "rating" | "tournament";
 };
 
-export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
+export default function PlayerTable({
+  players,
+  offset = 0,
+  variant = "rating",
+}: PlayerTableProps) {
   const router = useRouter();
   const [prevById, setPrevById] = useState<Record<number, number>>({});
 
   useEffect(() => {
+    if (variant !== "rating") return;
+
     try {
-      setPrevById(JSON.parse(localStorage.getItem(RATING_SNAPSHOT_KEY) || "{}"));
+      setPrevById(
+        JSON.parse(localStorage.getItem(RATING_SNAPSHOT_KEY) || "{}"),
+      );
     } catch {
       setPrevById({});
     }
-  }, []);
+  }, [variant]);
 
   useEffect(() => {
+    if (variant !== "rating") return;
     if (!players.length) return;
+
     try {
       const raw = localStorage.getItem(RATING_SNAPSHOT_KEY);
       const next: Record<number, number> = raw ? JSON.parse(raw) : {};
-      for (const p of players) next[p.id] = p.rating;
+
+      for (const p of players as User[]) {
+        next[p.id] = p.rating;
+      }
+
       localStorage.setItem(RATING_SNAPSHOT_KEY, JSON.stringify(next));
     } catch {
       /* ignore */
     }
-  }, [players]);
+  }, [players, variant]);
 
-  const columns: Array<TableColumn<User>> = [
+  const ratingColumns: Array<TableColumn<User>> = [
     {
       key: "index",
       header: "#",
       render: (_, index) => {
         const rank = offset + index + 1;
-        const mod = rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
-        return <span className={`player-table__rank-badge ${mod}`}>{rank}</span>;
+        const mod =
+          rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
+
+        return (
+          <span className={`player-table__rank-badge ${mod}`}>{rank}</span>
+        );
       },
     },
     {
@@ -87,11 +108,8 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
       header: "Изм.",
       render: (item) => {
         const t = trend(prevById[item.id], item.rating);
-        return (
-          <span className={trendClass[t]} title={t === "same" ? "Без изменений" : t === "up" ? "Рейтинг вырос" : "Рейтинг снизился"}>
-            {trendSymbol[t]}
-          </span>
-        );
+
+        return <span className={trendClass[t]}>{trendSymbol[t]}</span>;
       },
     },
     {
@@ -100,10 +118,11 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
       render: (item) => {
         const name = `${item.lastName} ${item.firstName}`.trim();
         const photo = item.photoUrl?.trim();
+
         return (
           <div className="player-table__user">
             {photo ? (
-              <img src={photo} alt="" width={34} height={34} />
+              <img src={photo} alt={name} className="player-table__avatar" />
             ) : (
               <Image
                 src={`https://picsum.photos/seed/avatar-${item.id}/68/68`}
@@ -112,6 +131,7 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
                 height={34}
               />
             )}
+
             <span className="player-table__link">{name}</span>
           </div>
         );
@@ -125,16 +145,19 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
     {
       key: "winRate",
       header: "% побед",
-      className: "player-table__cell--winpct",
       render: (item) => {
         const pct = item.winsProcent;
         const tier = winPctTier(pct);
         const clamped = Math.min(100, Math.max(0, pct));
+
         return (
           <div className="player-table__winpct">
-            <span className={`player-table__winpct-value player-table__winpct-value--${tier}`}>
+            <span
+              className={`player-table__winpct-value player-table__winpct-value--${tier}`}
+            >
               {pct.toFixed(1)}%
             </span>
+
             <div className="player-table__win-bar">
               <div
                 className={`player-table__win-bar-fill player-table__win-bar-fill--${tier}`}
@@ -147,18 +170,71 @@ export default function PlayerTable({ players, offset = 0 }: PlayerTableProps) {
     },
   ];
 
+  const tournamentColumns: Array<TableColumn<TournamentPlayer>> = [
+    {
+      key: "index",
+      header: "№",
+      className: "player-table__col-index",
+      render: (_, index) => (
+        <span className="player-table__rank-badge player-table__rank-badge--muted">
+          {index + 1}
+        </span>
+      ),
+    },
+    {
+      key: "player",
+      header: "Игрок",
+      render: (item) => {
+        const name = `${item.firstName} ${item.lastName}`;
+
+        return (
+          <div className="player-table__user">
+            {item.photoUrl ? (
+              <img
+                src={item.photoUrl}
+                alt={name}
+                className="player-table__avatar"
+              />
+            ) : (
+              <div className="player-table__avatar player-table__avatar--fallback">
+                <CircleUser />
+              </div>
+            )}
+
+            <span className="player-table__link">{name}</span>
+          </div>
+        );
+      },
+    },
+  ];
+
+  const columns =
+    variant === "tournament"
+      ? (tournamentColumns as Array<TableColumn<any>>)
+      : (ratingColumns as Array<TableColumn<any>>);
+
   return (
-    <div className="player-table__root">
+    <div
+      className={`player-table__root ${
+        variant === "tournament" ? "player-table__root--compact" : ""
+      }`}
+    >
       <DataTable
-        rows={players}
+        rows={players as any}
         columns={columns}
         getRowKey={(row) => row.id}
         tableClassName="player-table"
         rowClassName="player-table__row"
-        onRowClick={(row) =>
-          void router.push(withNavigationFrom(`/profile/${row.id}`, { from: NAV_FROM.rating }))
+        onRowClick={
+          variant === "rating"
+            ? (row) =>
+                void router.push(
+                  withNavigationFrom(`/profile/${row.id}`, {
+                    from: NAV_FROM.rating,
+                  }),
+                )
+            : undefined
         }
-        rowAriaLabel={(row) => `Открыть профиль ${row.firstName}`}
       />
     </div>
   );

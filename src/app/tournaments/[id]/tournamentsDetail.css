@@ -386,15 +386,11 @@
 }
 
 .tournament-players {
-  width: 600px;
+  width: 400px;
 }
 
 .tournament-players .player-table__user {
   justify-content: center;
-}
-
-.tournament-players table.app-data-table.player-table th:nth-child(3), table.app-data-table.player-table td:nth-child(3) {
-    width: 10% !important;
 }
 
 .tournament-detail__actions {
@@ -409,4 +405,14 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
+}
+
+.player-table__col-index {
+  width: 4% !important;
+}
+
+.tournament-tabs__item.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
 }

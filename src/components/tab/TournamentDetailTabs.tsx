@@ -1,4 +1,4 @@
-import "@/styles/TournamentDetailTabs.css"
+import "@/styles/TournamentDetailTabs.css";
 
 export type Tab = "info" | "players" | "bracket";
 
@@ -21,21 +21,29 @@ export default function TournamentTabs({
     bracket: "Сетка",
   };
 
+  const isPlayersDisabled = playersCount === 0;
+
   return (
     <div className="tournament-tabs">
-      {tabs.map((tab) => (
-        <button
-          key={tab}
-          onClick={() => setActiveTab(tab)}
-          className={`tournament-tabs__item ${
-            activeTab === tab
-              ? "is-active"
-              : "is-inactive"
-          }`}
-        >
-          {labels[tab]}
-        </button>
-      ))}
+      {tabs.map((tab) => {
+        const disabled = tab === "players" && isPlayersDisabled;
+
+        return (
+          <button
+            key={tab}
+            disabled={disabled}
+            onClick={() => {
+              if (disabled) return;
+              setActiveTab(tab);
+            }}
+            className={`tournament-tabs__item ${
+              activeTab === tab ? "is-active" : "is-inactive"
+            } ${disabled ? "is-disabled" : ""}`}
+          >
+            {labels[tab]}
+          </button>
+        );
+      })}
     </div>
   );
 }

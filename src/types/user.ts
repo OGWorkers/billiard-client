@@ -1,4 +1,6 @@
 
+
+
 export type User = {
     id: number;
 
@@ -10,6 +12,7 @@ export type User = {
 
     email: string;
     phone: string;
+    clubs: ManagedClub[];
 
     gender: string;
     country: string;
@@ -98,5 +101,10 @@ export type ClubManagerResponse = {
     firstName: string;
     lastName: string;
     photoUrl: string;
+}
+
+export type ManagedClub = {
+    id: number;
+    name: string;
 }
 
