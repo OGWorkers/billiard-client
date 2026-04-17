@@ -1,25 +1,20 @@
 "use client";
 
-import BackLink from "@/components/BackLink";
 import "@/app/tournaments/tournaments.css";
+import "@/styles/AppSectionBand.css";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AuthRequiredState from "@/components/AuthRequiredState";
+import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Building2 } from "lucide-react";
-
-const STATUS_OPTIONS = [
-    { value: "upcoming", label: "Предстоит" },
-    { value: "ongoing", label: "В процессе" },
-    { value: "finished", label: "Завершен" },
-];
+import { Building2, Calendar, Text, Trophy } from "lucide-react";
 
 export default function UpdateTournamentPage() {
     const [clubs, setClubs] = useState<Club[]>([]);
@@ -31,7 +26,6 @@ export default function UpdateTournamentPage() {
     const [description, setDescription] = useState("");
     const [clubId, setClubId] = useState("");
     const [startDate, setStartDate] = useState("");
-    const [status, setStatus] = useState("upcoming");
     const [isDeleting, setIsDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -80,7 +74,6 @@ export default function UpdateTournamentPage() {
                 setDescription(tournamentData.description ?? "");
                 setClubId(String(tournamentData.clubId ?? ""));
                 setStartDate(tournamentData.startDate ?? "");
-                setStatus(tournamentData.status ?? "upcoming");
             } catch (error) {
                 setLoadingError(error instanceof Error ? error.message : "Не удалось загрузить турнир");
             } finally {
@@ -141,12 +134,25 @@ export default function UpdateTournamentPage() {
     }
 
     return (
-        <main className="page-shell">
+        <main className="page-shell tournament-create-page">
             <div className="page-shell__wrap max-w w-full">
-                <BackLink href={`/tournaments/${parsedId}`}>← К турниру</BackLink>
-                <section className="tournaments">
-                    <h1 className="tournaments-title">Редактировать турнир</h1>
+                <section className="app-section-band tournament-create-page__band">
+                    <div className="app-section-band__bg" />
+                    <div className="app-section-band__container tournament-create-page__band-container">
+                        <AppBreadcrumbs className="tournament-create-page__back-link" ariaLabel="Навигация по редактированию турнира" />
+                        <div className="tournament-create-page__hero">
+                            <div className="tournament-create-page__hero-copy">
+                                <span className="app-section-band__subtitle">Управление турнирами</span>
+                                <h1 className="tournament-create-page__title">Редактирование турнира</h1>
+                                <p className="tournament-create-page__lead">
+                                    Обновите данные турнира, чтобы участники видели актуальные описание, клуб и дату проведения.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
 
+                <section className="tournaments tournament-create-page__card">
                     {!parsedId ? (
                         <p className="status-text status-text--error">Некорректный id турнира</p>
                     ) : isLoading ? (
@@ -154,7 +160,7 @@ export default function UpdateTournamentPage() {
                     ) : loadingError ? (
                         <p className="status-text status-text--error">{loadingError}</p>
                     ) : (
-                        <div className="card tournament-create-form" style={{ width: "100%", maxWidth: "700px", margin: "0 auto" }}>
+                        <div className="tournament-create-form">
                             {saveError || deleteError ? (
                                 <div className="tournament-create-form__alerts">
                                     {saveError ? <p className="status-text status-text--error">{saveError}</p> : null}
@@ -164,23 +170,43 @@ export default function UpdateTournamentPage() {
 
                             <div className="tournament-create-form__grid">
                                 <div className="tournament-create-form__field tournament-create-form__field--full">
-                                    <Input label="Название турнира" value={title} onChange={setTitle} />
+                                    <Input
+                                        label="Название турнира"
+                                        required
+                                        placeholder="Название турнира"
+                                        value={title}
+                                        onChange={setTitle}
+                                        leadingIcon={<Trophy size={14} />}
+                                    />
                                 </div>
 
                                 <div className="tournament-create-form__field tournament-create-form__field--full">
-                                    <label className="app-input">
-                                        <span className="app-input__label">Описание турнира</span>
-                                        <textarea
-                                            className="app-input__field tournament-create-form__textarea"
-                                            value={description}
-                                            onChange={(event) => setDescription(event.target.value)}
-                                        />
+                                    <label className="app-input app-input--with-leading">
+                                        <span className="app-input__label">
+                                            Описание турнира
+                                            <span className="app-input__label-star" aria-hidden="true">
+                                                {" *"}
+                                            </span>
+                                        </span>
+                                        <span className="app-input__control tournament-create-form__textarea-control">
+                                            <span className="app-input__leading-icon">
+                                                <Text size={14} />
+                                            </span>
+                                            <textarea
+                                                className="app-input__field tournament-create-form__textarea"
+                                                value={description}
+                                                placeholder="Краткое описание турнира"
+                                                onChange={(event) => setDescription(event.target.value)}
+                                                rows={5}
+                                            />
+                                        </span>
                                     </label>
                                 </div>
 
                                 <div className="tournament-create-form__field tournament-create-form__field--full">
                                     <SelectDropdown
                                         label="Клуб"
+                                        required
                                         value={clubId}
                                         options={clubOptions}
                                         onChange={setClubId}
@@ -189,7 +215,25 @@ export default function UpdateTournamentPage() {
                                     />
                                 </div>
                                 <div className="tournament-create-form__field tournament-create-form__field--full">
-                                    <Input type="date" label="Дата начала турнира" value={startDate} onChange={setStartDate} />
+                                    <Input
+                                        type="date"
+                                        label="Дата начала турнира"
+                                        required
+                                        value={startDate}
+                                        onChange={setStartDate}
+                                        leadingIcon={<Calendar size={14} />}
+                                    />
+                                </div>
+                                <div className="tournament-create-form__field tournament-create-form__field--full">
+                                    <SelectDropdown
+                                        label="Тип сетки"
+                                        required
+                                        value={clubId}
+                                        options={clubOptions}
+                                        onChange={setClubId}
+                                        ariaLabel="Тип сетки"
+                                        leadingIcon={<Building2 size={14} />}
+                                    />
                                 </div>
                             </div>
 
