@@ -173,10 +173,6 @@ export default function ProfileHeaderBlock({
                 <Building2 size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {clubNames}
               </span>
-              <span className="profile-header-block__contacts-item">
-                <UserRound size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                {genderLabel}
-              </span>
               {isPhoneVisible ? (
                 <span className="profile-header-block__contacts-item">
                   <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />

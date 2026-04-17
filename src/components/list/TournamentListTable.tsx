@@ -13,7 +13,7 @@ type TournamentListTableProps = {
 
 export default function TournamentListTable({
   tournaments,
-  title = "Tournaments",
+  title,
 }: TournamentListTableProps) {
   const sortedTournaments = [...tournaments].sort((left, right) => {
     const leftDate = Date.parse(left.startDate);

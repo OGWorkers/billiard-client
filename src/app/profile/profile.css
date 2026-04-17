@@ -164,7 +164,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm) var(--space-md);
-  margin: 2px 0 var(--space-sm);
+  margin: 8px 0 var(--space-sm);
   color: var(--color-neutral-400);
   font-size: 13px;
 }
