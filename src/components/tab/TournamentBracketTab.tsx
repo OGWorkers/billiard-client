@@ -122,6 +122,7 @@ export default function TournamentBracketTab({
 }: Props) {
   const BASE_MATCH_HEIGHT = 74;
   const BASE_MATCH_GAP = 18;
+  const canManageMatches = canEdit && tournament.status === "ongoing";
 
   const rounds = bracket?.rounds ?? [];
   const thirdPlaceMatches = bracket?.thirdPlace?.matches ?? [];
@@ -144,7 +145,7 @@ export default function TournamentBracketTab({
 
   return (
     <div className="bracket">
-      <div className="overflow-x-auto pb-4">
+      <div className="bracket-container">
         <div className="bracket-main">
           {rounds.map((round, roundIndex) => (
             <div
@@ -191,7 +192,7 @@ export default function TournamentBracketTab({
                             isLoser={isLoser(match, p2?.userId ?? null)}
                           />
                           <MatchActions
-                            canEdit={canEdit}
+                            canEdit={canManageMatches}
                             match={match}
                             tournamentId={tournament.id}
                             setBracket={setBracket}
@@ -234,7 +235,7 @@ export default function TournamentBracketTab({
                           isLoser={isLoser(match, p2?.userId ?? null)}
                         />
                         <MatchActions
-                          canEdit={canEdit}
+                          canEdit={canManageMatches}
                           match={match}
                           tournamentId={tournament.id}
                           setBracket={setBracket}
