@@ -7,7 +7,7 @@ import type { TournamentFilterState } from "@/types/tournamentFilters";
 import { defaultTournamentFilterState } from "@/types/tournamentFilters";
 import { filterTournaments } from "@/utils/tournamentFilter";
 
-type UseTournamentsClientResult = {
+type UseTournamentsClientResultProps = {
   data: TournamentListItem[];
   filteredCount: number;
   totalCount: number;
@@ -25,7 +25,9 @@ type UseTournamentsClientResult = {
 
 const pageSize = 10;
 
-export function useTournamentsClient(): UseTournamentsClientResult {
+export function useTournamentsClient(
+  searchQuery: string
+): UseTournamentsClientResultProps {
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,18 +58,30 @@ export function useTournamentsClient(): UseTournamentsClientResult {
   }, [load]);
 
   const filtered = useMemo(() => {
-    return filterTournaments(tournaments, filters);
-  }, [tournaments, filters]);
+    const base = filterTournaments(tournaments, filters);
+
+    const q = searchQuery.toLowerCase().trim();
+    if (!q) return base;
+
+    return base.filter((tournament) =>
+      tournament.title.toLowerCase().includes(q) ||
+      tournament.description.toLowerCase().includes(q) ||
+      tournament.club?.name?.toLowerCase().includes(q)
+    );
+  }, [tournaments, filters, searchQuery]);
 
   const paged = useMemo(() => {
     return filtered.slice((page - 1) * pageSize, page * pageSize);
   }, [filtered, page]);
 
-  const totalPages = useMemo(() => Math.max(1, Math.ceil(filtered.length / pageSize)), [filtered.length]);
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(filtered.length / pageSize)),
+    [filtered.length]
+  );
 
   useEffect(() => {
     setPage(1);
-  }, [filters]);
+  }, [filters, searchQuery]);
 
   return {
     data: paged,

@@ -54,25 +54,6 @@ export default function AppSectionBandFresh({
   playersCount,
 }: AppSectionBandProps) {
   const [status, setStatus] = useState("all");
-  const pathname = usePathname();
-  const pathSegments = pathname.split("/").filter(Boolean);
-  const breadcrumbs = [
-    { label: "Главная", href: "/" },
-    ...pathSegments.map((segment, index) => {
-      const href = "/" + pathSegments.slice(0, index + 1).join("/");
-
-      let label = segment;
-
-      if (segment === "club") label = "Клубы";
-      if (segment === "tournaments") label = "Турниры";
-      if (segment === "rating") label = "Рейтинг";
-      if (segment === "profile") label = "Профиль";
-
-      if (!isNaN(Number(segment))) label = `#${segment}`;
-
-      return { label, href };
-    }),
-  ];
   const user = useAuth((s) => s.user);
   const router = useRouter();
 

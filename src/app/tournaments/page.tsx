@@ -3,6 +3,8 @@
 import "./tournaments.css";
 import "@/styles/TournamentFilters.css";
 
+import { useState } from "react";
+
 import TournamentListCard from "@/components/card/TournamentListCard";
 import Pagination from "@/components/page/Pagination";
 import AppSectionBandFresh from "@/components/AppSectionBandFresh";
@@ -12,6 +14,8 @@ import { useTournamentsClient } from "@/hooks/useTournamentsClient";
 import { Trophy } from "lucide-react";
 
 export default function TournamentsPage() {
+  const [searchQuery, setSearchQuery] = useState("");
+
   const {
     data,
     filteredCount,
@@ -21,7 +25,7 @@ export default function TournamentsPage() {
     filters,
     setFilters,
     total,
-  } = useTournamentsClient();
+  } = useTournamentsClient(searchQuery);
 
   return (
     <main className="page-shell">
@@ -34,7 +38,10 @@ export default function TournamentsPage() {
           filters={true}
           tournamentsCount={totalCount}
           manager={true}
+          searchValue={searchQuery}
+          onSearchChange={setSearchQuery}
         />
+
         <section className="tournaments">
           <div className="tournaments-board">
             <div className="tournaments-board__main">
@@ -46,10 +53,9 @@ export default function TournamentsPage() {
                 </p>
               ) : filteredCount === 0 ? (
                 <p className="tournaments-board__empty">
-                  <strong>По заданным условиям ничего не найдено.</strong>
+                  <strong>Ничего не найдено.</strong>
                   <br />
-                  Измените фильтры или сбросьте даты — так проще найти
-                  подходящий турнир.
+                  Попробуйте изменить поиск или фильтры.
                 </p>
               ) : (
                 <TournamentListCard tournaments={data} />
