@@ -47,7 +47,7 @@ export default function HeroSection() {
           <div className="hero-section__federation-badge">
             <span className="hero-section__federation-badge-dot"></span>
             <span className="hero-section__federation-badge-text">
-              Международная платформа бильярда
+              Бильярдное игровое сообщество
             </span>
           </div>
 
