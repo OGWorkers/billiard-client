@@ -148,6 +148,7 @@ export default function LoginPage() {
             <label className="auth-field">
               <Input
                 label="Электронная почта"
+                required
                 type="email"
                 placeholder="Введите почту"
                 value={email}
@@ -160,6 +161,7 @@ export default function LoginPage() {
             <label className="auth-field">
               <Input
                 label="Пароль"
+                required
                 type={showPassword ? "text" : "password"}
                 placeholder="••••••••"
                 value={password}

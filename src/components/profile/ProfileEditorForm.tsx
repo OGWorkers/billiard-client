@@ -157,6 +157,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Имя"
+            required
             value={form.firstName}
             onChange={(value) => setField("firstName", value)}
             placeholder="Введите имя"
@@ -168,6 +169,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Фамилия"
+            required
             value={form.lastName}
             onChange={(value) => setField("lastName", value)}
             placeholder="Введите фамилию"
@@ -179,6 +181,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Дата рождения"
+            required
             type="date"
             value={form.birthDate}
             onChange={(value) => setField("birthDate", value)}
@@ -200,6 +203,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
           <Input
             label="Электронная почта"
+            required
             type="email"
             value={form.email}
             onChange={(value) => setField("email", value)}
@@ -212,6 +216,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Номер телефона"
+            required
             type="tel"
             value={form.phone}
             onChange={(value) => setField("phone", formatPhoneNumber(value))}
@@ -224,6 +229,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Страна"
+            required
             value={form.country}
             onChange={(value) => setField("country", value)}
             placeholder="Введите страну"
@@ -248,6 +254,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Город"
+            required
             value={form.city}
             onChange={(value) => setField("city", value)}
             placeholder="Введите город"
