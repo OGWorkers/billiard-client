@@ -242,7 +242,7 @@
 .header__nav-list {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
   margin: 0;
   padding: 4px;
   list-style: none;

@@ -28,7 +28,7 @@ import { clubService } from "@/services/clubService";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
-import { Accessibility, Flag, Info, Pen } from "lucide-react";
+import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 
@@ -43,7 +43,6 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
   const [club, setClub] = useState<Club | null>(null);
-  const [winnerId, setWinnerId] = useState<number | null>(null);
   const user = useAuth((s) => s.user);
   const router = useRouter();
   const params = useParams<{ id: string }>();
@@ -185,12 +184,18 @@ export default function TournamentDetailsPage() {
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
+  
+  const finalWinnerId = useMemo(() => {
+    const finalRound = tourBracket?.rounds.at(-1);
+    const finalMatch = finalRound?.matches.at(0);
+    return finalMatch?.winnerId ?? null;
+  }, [tourBracket]);
 
   const winnerPlayer = useMemo(
-    () => players.find((player) => player.userId === winnerId) ?? null,
-    [players, winnerId],
+    () => players.find((player) => player.userId === finalWinnerId) ?? null,
+    [players, finalWinnerId],
   );
-  const shouldShowWinnerCard = canEditTournament || winnerPlayer !== null;
+  const shouldShowWinnerCard = winnerPlayer !== null && tournament.status === "finished";
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -295,7 +300,7 @@ export default function TournamentDetailsPage() {
                   <PrimaryButton
                     text="Начать турнир"
                     secondaryType
-                    buttonIcon={Accessibility}
+                    buttonIcon={Play}
                     onClick={handleStartTournament}
                   />
                 ) : (
@@ -303,7 +308,7 @@ export default function TournamentDetailsPage() {
                     <PrimaryButton
                       text="Начать турнир"
                       secondaryType
-                      buttonIcon={Accessibility}
+                      buttonIcon={Play}
                       disabled
                     />
                   </Tooltip>
@@ -355,6 +360,32 @@ export default function TournamentDetailsPage() {
             </div>
 
             <div className="tournament-info__side">
+              {shouldShowWinnerCard && winnerPlayer && (
+                <div className="card winner-card">
+                  <h3 className="card__title">
+                    <Trophy size={14} className="card__icon" />
+                    Победитель турнира
+                  </h3>
+
+                  <div className="winner-card__content">
+                    <AppImage
+                      src={winnerPlayer.photoUrl || `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`}
+                      alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`}
+                      width={72}
+                      height={72}
+                      className="winner-card__avatar"
+                    />
+
+                    <div className="winner-card__meta">
+                      <span className="winner-card__label">Определен по финальному матчу</span>
+                      <strong className="winner-card__name">
+                        {[winnerPlayer.lastName, winnerPlayer.firstName].filter(Boolean).join(" ")}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div className="card">
                 <h3 className="card__title">Детали</h3>
 

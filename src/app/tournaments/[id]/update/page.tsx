@@ -263,26 +263,10 @@ export default function UpdateTournamentPage() {
                     leadingIcon={<Calendar size={14} />}
                   />
                 </div>
-                <div className="tournament-create-form__field tournament-create-form__field--full">
-                  <SelectDropdown
-                    label="Тип сетки"
-                    required
-                    value={clubId}
-                    options={bracketOptions}
-                    onChange={setClubId}
-                    ariaLabel="Тип сетки"
-                    leadingIcon={<Split size={14} />}
-                  />
-                </div>
               </div>
 
               <div className="tournament-create-form__actions">
                 <PrimaryButton text="Отмена" onClick={handleCancel} />
-                <PrimaryButton
-                  text={isDeleting ? "Удаляем..." : "Удалить"}
-                  onClick={() => setIsDeleteDialogOpen(true)}
-                  disabled={isDeleting}
-                />
                 <PrimaryButton
                   text={isSaving ? "Сохраняем..." : "Сохранить"}
                   onClick={handleUpdateTournament}

@@ -95,8 +95,14 @@ export default function TournamentListCard({
                 </span>
               </div>
 
-              {/* прогресс (псевдо, тк нет maxParticipants) */}
-              <div className="tournaments-page__progress">
+              <div className="tournaments-page__meta-line">
+                <Users size={15} />
+                <span>
+                  {safeParticipants} участников
+                </span>
+              </div>
+
+              {/* <div className="tournaments-page__progress">
                 <div className="tournaments-page__progress-label">
                   <div className="tournaments-page__progress-label-players">
                     <Users size={15} />
@@ -116,7 +122,7 @@ export default function TournamentListCard({
                     style={{ width: `${fillPercent}%` }}
                   />
                 </div>
-              </div>
+              </div> */}
 
               {/* футер */}
               <div className="tournaments-page__card-footer">

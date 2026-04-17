@@ -192,13 +192,6 @@ export default function EditClubPage() {
                 initialData={initialPayload}
                 onSubmit={handleSubmit}
                 onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
-                extraAction={
-                  <PrimaryButton
-                    text={isDeleting ? "Удаляем..." : "Удалить"}
-                    onClick={() => setIsDeleteDialogOpen(true)}
-                    disabled={isDeleting}
-                  />
-                }
                 submitButtonText="Сохранить"
                 cancelButtonText="Отмена"
               />

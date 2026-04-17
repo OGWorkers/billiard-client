@@ -143,6 +143,8 @@ export default function TournamentBracketTab({
     return match.winnerId !== playerId;
   };
 
+  let displayMatchNumber = 1;
+
   return (
     <div className="bracket">
       <div className="bracket-container">
@@ -173,7 +175,7 @@ export default function TournamentBracketTab({
                       key={match.id}
                       className={`bracket-match-wrapper ${hasNextRound ? "bracket-match-wrapper--connect" : ""} ${matchIndex % 2 === 0 ? "bracket-match-wrapper--top" : "bracket-match-wrapper--bottom"}`}
                     >
-                      <span className="bracket-match-number">{match.id}</span>
+                      <span className="bracket-match-number">{displayMatchNumber++}</span>
                       <div className={`bracket-match bracket-match--${match.status} flex row`}>
                         <div className="flex col w-100">
                           <BracketRow
@@ -216,7 +218,7 @@ export default function TournamentBracketTab({
 
                 return (
                   <div key={match.id} className="bracket-match-wrapper">
-                    <span className="bracket-match-number">#{match.id}</span>
+                    <span className="bracket-match-number">{displayMatchNumber++}</span>
                     <div className={`bracket-match bracket-match--${match.status} flex row`}>
                       <div className="flex col w-100">
                         <BracketRow

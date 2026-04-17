@@ -73,7 +73,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(true);
   const [registerStep, setRegisterStep] = useState<1 | 2>(1);
   const [role, setRole] = useState<RoleType>("individual");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -86,7 +86,7 @@ export default function RegisterPage() {
     phone: "",
     gender: "",
     city: "",
-    country: "",
+    country: "Казахстан",
     password: "",
   });
   const router = useRouter();

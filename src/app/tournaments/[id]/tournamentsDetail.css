@@ -268,6 +268,46 @@
   gap: 20px;
 }
 
+.winner-card {
+  background:
+    radial-gradient(circle at top right, rgba(250, 204, 21, 0.18), transparent 42%),
+    rgba(24, 24, 27, 0.72);
+}
+
+.winner-card__content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.winner-card__avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 999px;
+  object-fit: cover;
+  border: 2px solid rgba(250, 204, 21, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+.winner-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.winner-card__label {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #facc15;
+}
+
+.winner-card__name {
+  font-size: 18px;
+  line-height: 1.3;
+  color: #fafafa;
+}
+
 /* Card */
 .card {
   background: rgba(24, 24, 27, 0.5);
