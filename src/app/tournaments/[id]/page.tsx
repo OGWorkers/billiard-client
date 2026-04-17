@@ -394,6 +394,7 @@ export default function TournamentDetailsPage() {
           <TournamentBracketTab
             tournament={tournament}
             bracket={tourBracket}
+            setBracket={setTourBracket}
             canEdit={canEditTournament}
           />
         )}

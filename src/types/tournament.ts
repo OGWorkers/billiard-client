@@ -1,4 +1,5 @@
 import type { Club } from "@/types/club";
+import { Match } from "./match";
 //import type { Bracket } from "@/types/bracket";
 
 export type Tournament = {
@@ -27,17 +28,6 @@ export type Bracket = {
 export type Round = {
   round: number;
   matches: Match[];
-}
-
-export type Match = {
-  id: number;
-  player1Id: number | null;
-  player2Id: number | null;
-  winnerId: number | null;
-  score1: number;
-  score2: number;
-  type: string;
-  nextMatchId: number;
 }
 
 export type TournamentPlayer = {
