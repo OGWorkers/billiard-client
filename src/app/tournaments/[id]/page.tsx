@@ -3,7 +3,6 @@
 import "../tournaments.css";
 import "./tournamentsDetail.css";
 
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import AppImage from "@/components/AppImage";
@@ -11,8 +10,7 @@ import AppImage from "@/components/AppImage";
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Tooltip from "@/components/tooltip/Tooltip";
-import DataTable, { type TableColumn } from "@/components/list/DataTable";
-import TournamentBracket from "@/components/tournament/TournamentBracket";
+import { type TableColumn } from "@/components/list/DataTable";
 
 import { useTournament } from "@/hooks/useTournament";
 import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
@@ -32,7 +30,6 @@ import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Accessibility, Flag, Info, Pen } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
-import BracketMatchCard from "@/components/tournament/BracketMatchCard";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
@@ -73,15 +70,22 @@ export default function TournamentDetailsPage() {
   } = useTournamentPlayers(tournament);
 
   useEffect(() => {
-    if (!tournament?.id || tournament == undefined || tournament == null)
-      return;
+    if (!tournament?.id) return;
+
+    let cancelled = false;
 
     async function loadBracket() {
       const bracket = await tournamentService.getBracket(tournament!!.id);
-      setTourBracket(bracket);
+      if (!cancelled) {
+        setTourBracket(bracket);
+      }
     }
 
     loadBracket();
+
+    return () => {
+      cancelled = true;
+    };
   }, [tournament?.id]);
   console.log(tourBracket)
 
@@ -389,6 +393,7 @@ export default function TournamentDetailsPage() {
         {activeTab === "bracket" && (
           <TournamentBracketTab
             tournament={tournament}
+            bracket={tourBracket}
             canEdit={canEditTournament}
           />
         )}

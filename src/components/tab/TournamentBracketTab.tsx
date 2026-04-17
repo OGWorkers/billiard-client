@@ -1,17 +1,19 @@
 "use client";
 
-import type { Tournament } from "@/types/tournament";
+import type { Bracket, Tournament } from "@/types/tournament";
 
 type Props = {
   tournament: Tournament;
+  bracket: Bracket | null;
   canEdit: boolean;
 };
 
 export default function TournamentBracketTab({
   tournament,
+  bracket,
   canEdit,
 }: Props) {
-  const rounds = tournament.bracket?.rounds ?? [];
+  const rounds = bracket?.rounds ?? [];
 
   const players = tournament.players ?? [];
 
