@@ -148,9 +148,9 @@
   flex-shrink: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--color-gold) 32%, transparent);
+  border: 0;
   border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--color-white) 5%, transparent);
+  background: transparent;
   color: var(--color-text);
   cursor: pointer;
   transition:
@@ -159,13 +159,13 @@
 }
 
 .header__menu-toggle:hover {
-  border-color: color-mix(in srgb, var(--color-gold) 50%, transparent);
-  background: color-mix(in srgb, var(--color-gold) 10%, transparent);
+  border-color: transparent;
+  background: transparent;
 }
 
 .header__menu-toggle:focus-visible {
   outline: none;
-  box-shadow: var(--focus-ring);
+  box-shadow: none;
 }
 
 .header__menu-toggle-bars {
@@ -437,7 +437,7 @@
     max-height: min(85vh, 620px);
     overflow-y: auto;
     overflow-x: hidden;
-    border-top-color: color-mix(in srgb, var(--color-gold) 22%, transparent);
+    border-top: 1px solid var(--alpha-white-10);
     padding-top: var(--space-md);
     margin-top: var(--space-sm);
     gap: var(--space-sm);
