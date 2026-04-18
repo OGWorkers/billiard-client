@@ -25,8 +25,16 @@ const unbounded = Unbounded({
 });
 
 export const metadata: Metadata = {
-  title: "Billiard",
+  title: {
+    default: "Billiard",
+    template: "%s | Billiard",
+  },
   description: "Billiard - платформа для игроков: турниры, рейтинги, клубы и маркет.",
+  icons: {
+    icon: "/logo.svg",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

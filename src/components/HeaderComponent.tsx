@@ -1,6 +1,7 @@
 "use client";
 
 import "@/styles/Header.css";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -128,7 +129,9 @@ export default function Header2() {
       />
       <div className="header__shell max-w w-full">
         <Link href="/" className="header__brand">
-          <span className="header__brand-mark" aria-hidden />
+          <span className="header__brand-mark" aria-hidden>
+            <Image src="/logo.png" alt="" width={40} height={40} className="header__brand-logo" />
+          </span>
           <span className="header__brand-text">
             <span className="header__brand-name">Billiard </span>
             <span className="header__brand-tag">турниры и рейтинг</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 import HeaderComponent from "@/components/HeaderComponent";
@@ -12,9 +13,33 @@ type LayoutChromeProps = {
 
 const HIDE_CHROME_PATHS = new Set(["/login", "/register"]);
 
+function resolvePageTitle(pathname: string | null): string {
+  if (!pathname || pathname === "/") return "Главная";
+  if (pathname === "/rating") return "Рейтинг";
+  if (pathname === "/club") return "Клубы";
+  if (pathname === "/club/create") return "Создание клуба";
+  if (/^\/club\/[^/]+\/update$/.test(pathname)) return "Редактирование клуба";
+  if (/^\/club\/[^/]+$/.test(pathname)) return "Клуб";
+  if (pathname === "/tournaments") return "Турниры";
+  if (pathname === "/tournaments/create") return "Создание турнира";
+  if (/^\/tournaments\/[^/]+\/update$/.test(pathname)) return "Редактирование турнира";
+  if (/^\/tournaments\/[^/]+$/.test(pathname)) return "Турнир";
+  if (pathname === "/profile") return "Профиль";
+  if (pathname === "/profile/update") return "Редактирование профиля";
+  if (/^\/profile\/[^/]+$/.test(pathname)) return "Профиль игрока";
+  if (pathname === "/login") return "Вход";
+  if (pathname === "/register") return "Регистрация";
+  return "Billiard";
+}
+
 export default function LayoutChrome({ children }: LayoutChromeProps) {
   const pathname = usePathname();
   const shouldHideChrome = pathname != null && HIDE_CHROME_PATHS.has(pathname);
+
+  useEffect(() => {
+    const pageTitle = resolvePageTitle(pathname);
+    document.title = pageTitle === "Billiard" ? "Billiard" : `${pageTitle} | Billiard`;
+  }, [pathname]);
 
   if (shouldHideChrome) {
     return <>{children}</>;
