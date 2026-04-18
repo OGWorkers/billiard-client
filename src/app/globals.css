@@ -6,7 +6,6 @@
   --color-surface: #0d2119;
   --color-surface-soft: #132c22;
   --color-surface-deep: #0b1c16;
-  --color-toolbar-search-bg: #0a1a14;
   --color-accent: #1f8d64;
   --color-accent-soft: #2ca678;
   --color-text: #e7efe8;
@@ -17,10 +16,8 @@
   --color-success: #4dc57f;
   --color-danger: #df6f74;
   /* глубокий зелёный для градиентов кнопок и «глубины» */
-  --color-accent-deep: #0a301f;
   /* декоративные поверхности / бейджи */
   --color-decorative-emerald: #1a3d2e;
-  --color-text-shimmer-mid: #f2e6b8;
   --color-surface-mist: #e8ebe9;
   --color-surface-moss: #2a3d35;
   --color-trophy-light: #f4e9c8;
@@ -47,7 +44,6 @@
   --color-neutral-800: #27272a;
   --color-surface-neutral-900: #18181b;
   --color-surface-interactive-soft: #102117;
-  --color-amber-soft: #ffd38a;
 
   /* Таблица данных, ранги, тренды, шкала */
   --color-border-table-row: rgba(255, 255, 255, 0.055);
@@ -87,29 +83,18 @@
   /* shadcn primary ≈ emerald-600: один канал для rgba-подсветок в компонентах */
   --rgb-ui-primary: 22 163 74;
 
-  --alpha-header-bg: rgba(7, 20, 15, 0.88);
   --alpha-gold-16: rgba(214, 180, 111, 0.16);
   --alpha-gold-20: rgba(214, 180, 111, 0.2);
   --alpha-gold-22: rgba(214, 180, 111, 0.22);
   --alpha-gold-24: rgba(214, 180, 111, 0.24);
   --alpha-gold-35: rgba(214, 180, 111, 0.35);
-  --alpha-gold-40: rgba(214, 180, 111, 0.4);
-  --alpha-accent-08: rgba(31, 141, 100, 0.08);
-  --alpha-accent-14: rgba(31, 141, 100, 0.14);
   --alpha-accent-15: rgba(44, 166, 120, 0.15);
-  --alpha-accent-16: rgba(31, 141, 100, 0.16);
-  --alpha-accent-28: rgba(31, 141, 100, 0.28);
   --alpha-accent-38: rgba(31, 141, 100, 0.38);
-  --alpha-accent-42: rgba(31, 141, 100, 0.42);
-  --alpha-accent-45: rgba(31, 141, 100, 0.45);
-  --alpha-gold-06: rgba(214, 180, 111, 0.06);
   --alpha-gold-28: rgba(214, 180, 111, 0.28);
   --alpha-white-06: rgba(255, 255, 255, 0.06);
   --alpha-white-08: rgba(255, 255, 255, 0.08);
   --alpha-white-10: rgba(255, 255, 255, 0.1);
 
-  --alpha-black-15: rgba(0, 0, 0, 0.15);
-  --alpha-black-20: rgba(0, 0, 0, 0.2);
   --alpha-black-22: rgba(0, 0, 0, 0.22);
   --alpha-black-28: rgba(0, 0, 0, 0.28);
   --alpha-black-34: rgba(0, 0, 0, 0.34);
@@ -124,17 +109,11 @@
   --alpha-neutral-700-85: rgba(63, 63, 70, 0.85);
   --alpha-neutral-700-25: rgba(63, 63, 70, 0.25);
   --alpha-neutral-800-50: rgba(39, 39, 42, 0.5);
-  --alpha-neutral-800-80: rgba(39, 39, 42, 0.8);
   --alpha-neutral-800-60: rgba(39, 39, 42, 0.6);
   --alpha-hero-core-30: rgba(7, 9, 7, 0.3);
-  --alpha-hero-core-85: rgba(7, 9, 7, 0.85);
 
-  --color-status-upcoming-dot: #c4a04a;
-  --color-status-upcoming-text-a: #e6c878;
-  --color-status-upcoming-text-b: #f5f0d8;
   --color-status-ongoing-dot: #3dad6a;
   --color-status-ongoing-text-b: #c8f5dd;
-  --color-status-finished-dot: #8a8f96;
   --color-fill-meter-default: #16a34a;
 
   /* Единый стек: Unbounded (--font-unbounded из layout). Используем только --font-sans и --font-heading. */
@@ -144,17 +123,11 @@
 
   --header-height: 76px;
   --page-title-size: 40px;
-  --header-logo-size: 24px;
   --table-font-size: 14px;
   --badge-font-size: 12px;
-  --line-height-relaxed: 1.25rem;
   --line-height-ui: 1rem;
-  --font-size-section-title: 1.75rem;
-  --line-height-section-title: 2rem;
   --size-prose-max-width: 36rem;
   --ease-pulse-soft: cubic-bezier(0.4, 0, 0.6, 1);
-  --avatar-size-sm: 34px;
-  --avatar-size-md: 74px;
   --club-image-height: 170px;
 
   --radius-sm: 10px;
@@ -172,9 +145,6 @@
   --header-link-pad-x: 10px;
   --table-cell-pad-y: 14px;
   --table-cell-pad-x: 12px;
-  --input-pad-y: 12px;
-  --input-pad-x: 14px;
-
   --layout-max-width: 1500px;
 
   /* --- Размеры и отступы: компактная таблица --- */
@@ -207,15 +177,9 @@
   /* --- Макет: оболочка контента и карточки (rating.css и др.) --- */
   --layout-shell-pad-y: 2rem;
   --layout-shell-pad-x: 1rem;
-  --layout-shell-pad-top-tight: 0.35rem;
   --layout-shell-pad-x-md: 2rem;
-  --layout-shell-pad-top-md: 0.5rem;
   --layout-shell-pad-x-lg: 2.5rem;
   --layout-shell-pad-x-xl: 4rem;
-  --layout-bleed-xs: -1rem;
-  --layout-bleed-sm: -2rem;
-  --layout-bleed-md: -2.5rem;
-  --layout-bleed-lg: -4rem;
   --layout-page-header-mb: 0.5rem;
   --layout-page-header-row-gap: 1rem;
   --layout-title-block-gap: 0.625rem;
@@ -236,37 +200,13 @@
   --layout-table-footer-gap: 0.75rem 1rem;
   --size-search-field-max: 344px;
   --layout-toolbar-label-offset: calc(1.15em + var(--space-xs));
-  --size-button-compact-min: 48px;
-  --space-button-compact-px: 13px;
-  --font-size-button-compact: 15px;
-  --layout-col-min-narrow: 240px;
-
-  --search-max-width: 440px;
-  --toolbar-control-height: 44px;
   --clubs-col-min: 260px;
-  --podium-card-min: 220px;
-  --podium-card-max: 320px;
-  --podium-gap: clamp(32px, 5.5vw, 64px);
-  --podium-section-y: calc(var(--space-xl) + var(--space-md));
-  --podium-card-pad: calc(var(--space-lg) + 12px);
-  /* топ-3: ширина фото на высоту (ниже квадрата) */
-  --podium-avatar-aspect: 3 / 2;
-  --podium-card-surface-a: 97%;
-  --podium-card-surface-b: 99%;
-  --podium-first-offset: -24px;
-  --podium-side-offset: 22px;
-  --podium-first-height: 88px;
-  --podium-second-height: 66px;
-  --podium-third-height: 56px;
 
   --move-card-hover: -6px;
-  --move-player-hover: -5px;
 
   /* кольца фокуса: тоньше (2px), тени — color-mix 75% */
   --focus-ring: 0 0 0 2px
     color-mix(in srgb, var(--alpha-accent-15) 75%, transparent);
-  --focus-ring-input: 0 0 0 2px
-    color-mix(in srgb, var(--color-gold) 24%, transparent);
 
   --shadow-soft: 0 8px 24px
     color-mix(in srgb, var(--alpha-black-28) 75%, transparent);
@@ -274,10 +214,6 @@
     color-mix(in srgb, var(--alpha-black-34) 75%, transparent);
   --shadow-card-hover: 0 18px 36px
     color-mix(in srgb, var(--alpha-black-44) 75%, transparent);
-  --shadow-aside-card: 0 12px 32px
-    color-mix(in srgb, var(--alpha-black-35) 75%, transparent);
-  --shadow-input-focus-extra: 0 8px 28px
-    color-mix(in srgb, var(--alpha-black-22) 75%, transparent);
   --shadow-home-orb-b: 0 16px 32px
     color-mix(in srgb, var(--alpha-black-40) 75%, transparent);
   --shadow-home-orb-c: 0 12px 28px
@@ -290,17 +226,7 @@
   --shadow-header-brand-mark:
     0 0 0 1px color-mix(in srgb, var(--alpha-black-35) 75%, transparent) inset,
     0 8px 20px color-mix(in srgb, var(--alpha-black-35) 75%, transparent);
-  --shadow-primary-cta:
-    0 0 0 1px color-mix(in srgb, var(--alpha-black-20) 75%, transparent) inset,
-    0 10px 28px color-mix(in srgb, var(--alpha-accent-28) 75%, transparent);
-  --shadow-primary-cta-hover:
-    0 0 0 1px color-mix(in srgb, var(--alpha-black-15) 75%, transparent) inset,
-    0 14px 36px color-mix(in srgb, var(--alpha-accent-38) 75%, transparent);
-  --shadow-primary-cta-focus:
-    var(--focus-ring),
-    0 10px 28px color-mix(in srgb, var(--alpha-accent-28) 75%, transparent);
   --transition-base: 0.3s ease;
-  --blur-header: blur(10px);
 
   --scrollbar-track: var(--color-surface-deep);
   --scrollbar-thumb: var(--color-accent);
@@ -313,17 +239,10 @@
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   --card: 240 10% 5.5%;
-  --card-foreground: 0 0% 98%;
   --border: 240 6% 12%;
   --muted: 240 5% 15%;
-  --muted-foreground: 240 5% 55%;
   --primary: #21c458;
-  --primary-foreground: 0 0% 100%;
   --accent: 43 74% 49%;
-  --accent-foreground: 0 0% 5%;
-  --destructive: 0 72% 51%;
-  --success: 142 71% 45%;
-  --warning: 43 74% 49%;
   --radius: 0.5rem;
 
   /* Shared UI tokens for auth forms */
