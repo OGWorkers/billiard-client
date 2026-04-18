@@ -448,9 +448,21 @@ body main.register-layout {
   font-size: 0.8rem;
 }
 
+.register-check [data-slot="checkbox"] {
+  margin-top: 2px;
+}
+
+.register-check span {
+  line-height: 1.45;
+}
+
 .register-check a {
   color: var(--color-fill-meter-high);
   text-decoration: none;
+}
+
+.register-check a:hover {
+  color: var(--color-status-live-text);
 }
 
 .register-alert {

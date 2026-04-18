@@ -13,6 +13,7 @@ import {
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
@@ -73,7 +74,7 @@ export default function RegisterPage() {
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(true);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [registerStep, setRegisterStep] = useState<1 | 2>(1);
   const [role, setRole] = useState<RoleType>("individual");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -86,7 +87,7 @@ export default function RegisterPage() {
     phone: "",
     gender: "",
     city: "",
-    country: "Казахстан",
+    country: "",
     password: "",
   });
   const router = useRouter();
@@ -388,6 +389,17 @@ export default function RegisterPage() {
                 </label>
                 <label className="register-field">
                   <Input
+                    label="Страна"
+                    required
+                    type="text"
+                    value={form.country}
+                    onChange={(value) => setForm((prev) => ({ ...prev, country: value }))}
+                    placeholder="Введите страну"
+                    leadingIcon={<MapPin size={14} />}
+                  />
+                </label>
+                <label className="register-field">
+                  <Input
                     label="Пароль"
                     required
                     type={showPassword ? "text" : "password"}
@@ -429,6 +441,17 @@ export default function RegisterPage() {
                   />
                 </label>
               </div>
+
+              <label className="register-check">
+                <Checkbox
+                  checked={agreeTerms}
+                  onCheckedChange={(checked) => setAgreeTerms(checked === true)}
+                  aria-label="Принять условия использования"
+                />
+                <span>
+                  Я принимаю <Link href="/terms">Условия использования</Link>
+                </span>
+              </label>
 
               {error ? (
                 <div className="register-alert" role="alert">
