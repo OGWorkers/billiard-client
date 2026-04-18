@@ -15,6 +15,18 @@
   --color-black: #000000;
   --color-success: #4dc57f;
   --color-danger: #df6f74;
+  /* глубокий зелёный для градиентов кнопок и «глубины» */
+  /* декоративные поверхности / бейджи */
+  --color-decorative-emerald: #1a3d2e;
+  --color-surface-mist: #e8ebe9;
+  --color-surface-moss: #2a3d35;
+  --color-trophy-light: #f4e9c8;
+  --color-trophy-mid: #8a7348;
+  --color-trophy-dark: #1a1510;
+  --color-brand-patch-start: #2a4a3c;
+  --color-brand-patch-mid: #0f241c;
+  --color-brand-shine-mid: #c8d4cf;
+  --color-brand-shine-dark: #1a2e26;
   /* фреш статусы */
   --color-status-live: #34a15c;
   --color-status-live-text: #4ade80;
@@ -182,11 +194,147 @@
   --primary: #21c458;
   --accent: 43 74% 49%;
   --radius: 0.5rem;
+
+  /* Shared UI tokens for auth forms */
+  --color-surface-panel: #0f1012;
+  --color-border-strong: #2a2f36;
+  --color-neutral-350: #c3c4cc;
+  --color-neutral-950: #09090b;
+  --color-danger-500: #ef4444;
+  --color-danger-300: #fda4af;
+  --alpha-primary-12: rgb(var(--rgb-ui-primary) / 0.12);
+  --alpha-primary-15: rgb(var(--rgb-ui-primary) / 0.15);
+  --alpha-primary-16: rgb(var(--rgb-ui-primary) / 0.16);
+  --alpha-primary-18: rgb(var(--rgb-ui-primary) / 0.18);
+  --alpha-primary-25: rgb(var(--rgb-ui-primary) / 0.25);
+  --alpha-primary-50: rgb(var(--rgb-ui-primary) / 0.5);
+  --alpha-primary-60: rgb(var(--rgb-ui-primary) / 0.6);
+  --alpha-primary-80: rgb(var(--rgb-ui-primary) / 0.8);
+  --alpha-danger-10: rgba(239, 68, 68, 0.1);
+  --alpha-danger-40: rgba(239, 68, 68, 0.4);
+  --alpha-danger-80: rgba(239, 68, 68, 0.8);
+  --radius-control-md: 12px;
+  --color-showcase-gradient-start: #0d1a10;
+  --color-showcase-title-highlight: #c9a038;
+  --color-tournament-list-bg: #0f1011;
+  --color-tournament-row-bg: #161719;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .felt-gradient {
+    background: radial-gradient(
+      ellipse at center,
+      var(--color-gradient-felt-outer) 0%,
+      var(--color-gradient-felt-mid) 50%,
+      var(--color-gradient-felt-inner) 100%
+    );
+  }
+
+  .gold-text {
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-gold-fg) 0%,
+      var(--color-rank-gold-mid) 50%,
+      var(--color-rank-bronze-fg) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .green-glow {
+    box-shadow:
+      0 0 20px rgb(var(--rgb-ui-primary) / 0.15),
+      0 0 40px rgb(var(--rgb-ui-primary) / 0.05);
+  }
+
+  .card-surface {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+  }
+
+  .rank-gold {
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-gold-from),
+      var(--color-rank-gold-to)
+    );
+    border-color: var(--color-rank-gold-border);
+    color: var(--color-rank-gold-fg);
+  }
+
+  .rank-silver {
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-silver-from),
+      var(--color-rank-silver-to)
+    );
+    border-color: var(--color-rank-silver-border);
+    color: var(--color-rank-silver-fg);
+  }
+
+  .rank-bronze {
+    background: linear-gradient(
+      135deg,
+      var(--color-rank-bronze-from),
+      var(--color-rank-bronze-to)
+    );
+    border-color: var(--color-rank-bronze-border);
+    color: var(--color-rank-bronze-fg);
+  }
+
+  .nav-item-active {
+    color: hsl(var(--primary));
+    background: rgb(var(--rgb-ui-primary) / 0.08);
+    border-radius: 0.375rem;
+  }
+
+  .table-row-hover:hover {
+    background: rgb(var(--rgb-ui-primary) / 0.04);
+    cursor: pointer;
+  }
+
+  .stat-card-positive {
+    border-left: 3px solid hsl(var(--primary));
+  }
+
+  .stat-card-warning {
+    border-left: 3px solid hsl(var(--accent));
+  }
+
+  .badge-discipline {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    text-transform: uppercase;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 
@@ -293,6 +441,7 @@ body footer {
   padding-left: 64px;
   padding-right: 64px;
 }
+
 
 .page-shell {
   /* Воздух перед подвалом — как вертикальные отступы .footer__container */
