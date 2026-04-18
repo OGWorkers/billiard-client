@@ -32,6 +32,16 @@ import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 import SecondaryButton from "@/components/button/SecondaryButton";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -184,7 +194,7 @@ export default function TournamentDetailsPage() {
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
-  
+
   const finalWinnerId = useMemo(() => {
     const finalRound = tourBracket?.rounds.at(-1);
     const finalMatch = finalRound?.matches.at(0);
@@ -195,7 +205,8 @@ export default function TournamentDetailsPage() {
     () => players.find((player) => player.userId === finalWinnerId) ?? null,
     [players, finalWinnerId],
   );
-  const shouldShowWinnerCard = winnerPlayer !== null && tournament.status === "finished";
+  const shouldShowWinnerCard =
+    winnerPlayer !== null && tournament.status === "finished";
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -226,8 +237,8 @@ export default function TournamentDetailsPage() {
     await tournamentService.finish(tournament.id);
     setTournament(await tournamentService.getById(tournament.id));
   };
-  const bracket = tournamentService.getBracket(parsedId)
-  console.log(bracket)
+  const bracket = tournamentService.getBracket(parsedId);
+  console.log(bracket);
 
   return (
     <main className="page-shell">
@@ -296,13 +307,48 @@ export default function TournamentDetailsPage() {
                 buttonIcon={Pen}
                 onClick={() => router.push(`${parsedId}/update`)}
               />
+              <Dialog>
+                <DialogTrigger asChild>
+                  <SecondaryButton text="Начать турнир" buttonIcon={Play} />
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Вы уверены?</DialogTitle>
+                    <DialogDescription>
+                      После того как вы начнете турнир, редактировать его будет
+                      невозможно.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter showCloseButton>
+                    <PrimaryButton
+                      text="Начать турнир"
+                      onClick={handleStartTournament}
+                    />
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
               {tournament.status === "upcoming" &&
                 (canStartTournament ? (
-                  <SecondaryButton
-                    text="Начать турнир"
-                    buttonIcon={Play}
-                    onClick={handleStartTournament}
-                  />
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <SecondaryButton text="Начать турнир" buttonIcon={Play} />
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Вы уверены?</DialogTitle>
+                        <DialogDescription>
+                          После того как вы начнете турнир, редактировать его
+                          будет невозможно.
+                        </DialogDescription>
+                      </DialogHeader>
+                      <DialogFooter showCloseButton>
+                        <PrimaryButton
+                          text="Начать турнир"
+                          onClick={handleStartTournament}
+                        />
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
                 ) : (
                   <Tooltip text="Нужно минимум 2 игрока">
                     <SecondaryButton
@@ -366,7 +412,10 @@ export default function TournamentDetailsPage() {
 
                   <div className="winner-card__content">
                     <AppImage
-                      src={winnerPlayer.photoUrl || `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`}
+                      src={
+                        winnerPlayer.photoUrl ||
+                        `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`
+                      }
                       alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`}
                       width={72}
                       height={72}
@@ -374,9 +423,13 @@ export default function TournamentDetailsPage() {
                     />
 
                     <div className="winner-card__meta">
-                      <span className="winner-card__label">Определен по финальному матчу</span>
+                      <span className="winner-card__label">
+                        Определен по финальному матчу
+                      </span>
                       <strong className="winner-card__name">
-                        {[winnerPlayer.lastName, winnerPlayer.firstName].filter(Boolean).join(" ")}
+                        {[winnerPlayer.lastName, winnerPlayer.firstName]
+                          .filter(Boolean)
+                          .join(" ")}
                       </strong>
                     </div>
                   </div>
