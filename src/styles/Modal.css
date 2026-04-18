@@ -6,7 +6,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background: var(--alpha-black-55);
+  background: color-mix(in srgb, var(--alpha-black-55) 78%, transparent);
+  backdrop-filter: blur(6px);
 }
 
 .app-modal {
@@ -14,11 +15,19 @@
   max-height: calc(100vh - 80px);
   display: flex;
   flex-direction: column;
-  overflow:  visible;
-  background: var(--color-surface-soft);
-  border: 1px solid var(--alpha-gold-20);
+  overflow: visible;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface-panel) 94%, var(--color-surface-soft)) 0%,
+      color-mix(in srgb, var(--color-surface-neutral-900) 96%, var(--color-surface-soft)) 100%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 78%, var(--alpha-primary-25));
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-card);
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 rgb(255 255 255 / 0.03),
+    inset 0 0 0 1px rgb(var(--rgb-ui-primary) / 0.05);
   padding: var(--space-lg);
 }
 
@@ -29,9 +38,13 @@
   gap: var(--space-md);
   margin-bottom: var(--space-md);
   flex-shrink: 0;
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-neutral-800) 70%, transparent);
 }
 
 .app-modal__title {
+  margin: 0;
+  color: var(--color-neutral-200);
   font-size: 1.35rem;
   font-weight: 700;
 }
@@ -40,14 +53,22 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid var(--alpha-gold-22);
-  background: var(--color-surface);
-  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 88%, transparent);
+  color: var(--color-neutral-400);
   cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .app-modal__close:hover {
-  border-color: var(--alpha-gold-40);
+  border-color: var(--alpha-primary-50);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 78%, var(--alpha-primary-12));
+  color: var(--color-neutral-200);
+  transform: translateY(-1px);
 }
 
 .app-modal__content {

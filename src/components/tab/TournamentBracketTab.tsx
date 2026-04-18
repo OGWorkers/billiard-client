@@ -6,10 +6,13 @@ import "../../styles/tab/bracket.css"
 import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
+import PrimaryButton from "../button/PrimaryButton";
+import Input from "../InputComponent";
+import Modal from "../modal/Modal";
 import { matchService } from "@/services/matchService";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
-import { Dispatch, SetStateAction } from "react";
+import { Dispatch, SetStateAction, useState } from "react";
 
 
 type Props = {
@@ -19,7 +22,7 @@ type Props = {
   canEdit: boolean;
 };
 
-function formatCellText(p: TournamentPlayer | null, slot: number): string {
+function formatCellText(p: TournamentPlayer | null): string {
   return p ? `${p.lastName} ${p.firstName}` : ""
 }
 
@@ -33,16 +36,15 @@ function getRoundLabel(roundIndex: number, totalRounds: number): string {
 type BracketRowProps = {
   player: TournamentPlayer | null;
   score: number;
-  slot: number;
   isLoser?: boolean;
   position: "top" | "bottom";
 };
 
-export function BracketRow({ player, score, slot, isLoser, position, }: BracketRowProps) {
+export function BracketRow({ player, score, isLoser, position, }: BracketRowProps) {
   return (
     <div className={`bracket-row ${isLoser ? "bracket-row--loser" : ""}`}>
       <span className="bracket-name">
-        {formatCellText(player, slot)}
+        {formatCellText(player)}
       </span>
 
       <div
@@ -60,11 +62,18 @@ export function BracketRow({ player, score, slot, isLoser, position, }: BracketR
 type MatchActionsProps = {
   canEdit: boolean;
   match: Match;
+  player1: TournamentPlayer | null;
+  player2: TournamentPlayer | null;
   tournamentId: number;
   setBracket: Dispatch<SetStateAction<Bracket | null>>;
 };
 
-function MatchActions({ canEdit, match, tournamentId, setBracket }: MatchActionsProps) {
+function MatchActions({ canEdit, match, player1, player2, tournamentId, setBracket }: MatchActionsProps) {
+  const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
+  const [score1, setScore1] = useState(String(match.score1 ?? 0));
+  const [score2, setScore2] = useState(String(match.score2 ?? 0));
+  const [isSavingScore, setIsSavingScore] = useState(false);
+
   if (!canEdit) return null;
 
   const refreshBracket = async () => {
@@ -87,29 +96,91 @@ function MatchActions({ canEdit, match, tournamentId, setBracket }: MatchActions
     await refreshBracket();
   };
 
-  const handleEditScore = async () => {
-    const score1 = Number(prompt("Score 1"));
-    const score2 = Number(prompt("Score 2"));
-
-    if (Number.isNaN(score1) || Number.isNaN(score2)) return;
-
-    await matchService.update(match.id, {
-      score1,
-      score2,
-    });
-    await refreshBracket();
+  const handleOpenScoreModal = () => {
+    setScore1(String(match.score1 ?? 0));
+    setScore2(String(match.score2 ?? 0));
+    setIsScoreModalOpen(true);
   };
+
+  const handleCloseScoreModal = () => {
+    if (isSavingScore) return;
+    setIsScoreModalOpen(false);
+  };
+
+  const handleEditScore = async () => {
+    const nextScore1 = Number(score1);
+    const nextScore2 = Number(score2);
+
+    if (Number.isNaN(nextScore1) || Number.isNaN(nextScore2)) return;
+
+    setIsSavingScore(true);
+    try {
+      await matchService.update(match.id, {
+        score1: nextScore1,
+        score2: nextScore2,
+      });
+      await refreshBracket();
+      setIsScoreModalOpen(false);
+    } finally {
+      setIsSavingScore(false);
+    }
+  };
+
+  const player1ScoreLabel = `Счет игрока ${formatCellText(player1) || "1"}`;
+  const player2ScoreLabel = `Счет игрока ${formatCellText(player2) || "2"}`;
+
   return (
-    <div className="bracket-actions">
-      {match.status === "upcoming" && (<IconButton icon={PlayIcon} onClick={handleStart} />)}
-      {match.status === "paused" && (<IconButton icon={PlayIcon} onClick={handleResume} />)}
-      {match.status === "ongoing" && (
-        <>
-          <IconButton icon={PauseIcon} onClick={handlePause} />
-          <IconButton icon={Edit2Icon} onClick={handleEditScore} />
-        </>)
-      }
-    </div>
+    <>
+      <div className="bracket-actions">
+        {match.status === "upcoming" && (<IconButton icon={PlayIcon} onClick={handleStart} />)}
+        {match.status === "paused" && (<IconButton icon={PlayIcon} onClick={handleResume} />)}
+        {match.status === "ongoing" && (
+          <>
+            <IconButton icon={PauseIcon} onClick={handlePause} />
+            <IconButton icon={Edit2Icon} onClick={handleOpenScoreModal} />
+          </>)
+        }
+      </div>
+
+      <Modal isOpen={isScoreModalOpen} onClose={handleCloseScoreModal} title="Результаты матча">
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void handleEditScore();
+          }}
+          className="flex col"
+          style={{ gap: "16px", minWidth: "320px" }}
+        >
+          <Input
+            label={player1ScoreLabel}
+            type="number"
+            value={score1}
+            onChange={setScore1}
+            disabled={isSavingScore}
+          />
+          <Input
+            label={player2ScoreLabel}
+            type="number"
+            value={score2}
+            onChange={setScore2}
+            disabled={isSavingScore}
+          />
+          <div className="flex" style={{ gap: "12px", justifyContent: "flex-end" }}>
+            <PrimaryButton
+              text="Отмена"
+              onClick={handleCloseScoreModal}
+              disabled={isSavingScore}
+              secondaryType
+            />
+            <PrimaryButton
+              text={isSavingScore ? "Сохранение..." : "Сохранить"}
+              onClick={() => void handleEditScore()}
+              disabled={isSavingScore}
+            />
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }
 
@@ -181,7 +252,6 @@ export default function TournamentBracketTab({
                           <BracketRow
                             player={p1}
                             score={match.score1 ?? 0}
-                            slot={1}
                             position="top"
                             isLoser={isLoser(match, p1?.userId ?? null)}
                           />
@@ -189,13 +259,14 @@ export default function TournamentBracketTab({
                           <BracketRow
                             player={p2}
                             score={match.score2 ?? 0}
-                            slot={2}
                             position="bottom"
                             isLoser={isLoser(match, p2?.userId ?? null)}
                           />
                           <MatchActions
                             canEdit={canManageMatches}
                             match={match}
+                            player1={p1}
+                            player2={p2}
                             tournamentId={tournament.id}
                             setBracket={setBracket}
                           />
@@ -224,7 +295,6 @@ export default function TournamentBracketTab({
                         <BracketRow
                           player={p1}
                           score={match.score1 ?? 0}
-                          slot={1}
                           position="top"
                           isLoser={isLoser(match, p1?.userId ?? null)}
                         />
@@ -232,13 +302,14 @@ export default function TournamentBracketTab({
                         <BracketRow
                           player={p2}
                           score={match.score2 ?? 0}
-                          slot={2}
                           position="bottom"
                           isLoser={isLoser(match, p2?.userId ?? null)}
                         />
                         <MatchActions
                           canEdit={canManageMatches}
                           match={match}
+                          player1={p1}
+                          player2={p2}
                           tournamentId={tournament.id}
                           setBracket={setBracket}
                         />
