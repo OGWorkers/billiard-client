@@ -31,6 +31,7 @@ import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
+import SecondaryButton from "@/components/button/SecondaryButton";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -290,25 +291,22 @@ export default function TournamentDetailsPage() {
           />
           {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
-              <PrimaryButton
+              <SecondaryButton
                 text="Редактировать"
-                secondaryType
                 buttonIcon={Pen}
                 onClick={() => router.push(`${parsedId}/update`)}
               />
               {tournament.status === "upcoming" &&
                 (canStartTournament ? (
-                  <PrimaryButton
+                  <SecondaryButton
                     text="Начать турнир"
-                    secondaryType
                     buttonIcon={Play}
                     onClick={handleStartTournament}
                   />
                 ) : (
                   <Tooltip text="Нужно минимум 2 игрока">
-                    <PrimaryButton
+                    <SecondaryButton
                       text="Начать турнир"
-                      secondaryType
                       buttonIcon={Play}
                       disabled
                     />
@@ -316,17 +314,15 @@ export default function TournamentDetailsPage() {
                 ))}
               {tournament.status === "ongoing" &&
                 (winnerPlayer ? (
-                  <PrimaryButton
+                  <SecondaryButton
                     text="Завершить турнир"
-                    secondaryType
                     buttonIcon={Flag}
                     onClick={handleFinishTournament}
                   />
                 ) : (
                   <Tooltip text="Выберите победителя перед завершением">
-                    <PrimaryButton
+                    <SecondaryButton
                       text="Завершить турнир"
-                      secondaryType
                       buttonIcon={Flag}
                       disabled
                     />

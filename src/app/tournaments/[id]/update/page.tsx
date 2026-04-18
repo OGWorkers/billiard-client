@@ -14,7 +14,7 @@ import type { Club } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Calendar, Split, Text, Trophy } from "lucide-react";
+import { Building2, Calendar, Save, Split, Text, Trophy, X } from "lucide-react";
 import { Bracket } from "@/types/tournament";
 
 export default function UpdateTournamentPage() {
@@ -312,12 +312,13 @@ export default function UpdateTournamentPage() {
               </div>
 
               <div className="tournament-create-form__actions">
-                <PrimaryButton text="Отмена" onClick={handleCancel} />
+                <PrimaryButton text="Отмена" onClick={handleCancel} buttonIcon={X}/>
 
                 <PrimaryButton
                   text={isSaving ? "Сохраняем..." : "Сохранить"}
                   onClick={handleUpdateTournament}
                   disabled={!isChanged || isSaving}
+                  buttonIcon={Save}
                 />
               </div>
             </div>

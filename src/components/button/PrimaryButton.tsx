@@ -10,7 +10,6 @@ interface PrimaryButtonProps {
   buttonIcon?: LucideIcon;
   buttonArrow?: LucideIcon;
   glowEffect?: boolean;
-  secondaryType?: boolean;
 }
 
 export default function PrimaryButton({
@@ -22,7 +21,6 @@ export default function PrimaryButton({
   buttonIcon,
   buttonArrow,
   glowEffect,
-  secondaryType,
 }: PrimaryButtonProps) {
   const BtnIcon = buttonIcon;
   const BtnArrow = buttonArrow;
@@ -30,9 +28,9 @@ export default function PrimaryButton({
     <button
       type="button"
       className={`custom-button 
-                    ${secondaryType ? "secondary" : "primary"}-button 
+                    primary-button 
                     ${className ?? ""} 
-                    ${glowEffect && !secondaryType ? "glow" : ""}
+                    ${glowEffect ? "glow" : ""}
                 `}
       style={{ width: width }}
       onClick={onClick}

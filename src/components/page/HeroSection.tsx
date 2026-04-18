@@ -6,6 +6,7 @@ import { statsService } from "@/services/statsService";
 import { StatsResponse } from "@/types/stats";
 import PrimaryButton from "../button/PrimaryButton";
 import { useRouter } from "next/navigation";
+import SecondaryButton from "../button/SecondaryButton";
 
 const DISCIPLINES = ["Пул", "Снукер", "Русский бильярд"];
 
@@ -74,11 +75,10 @@ export default function HeroSection() {
               buttonArrow={ArrowRight}
               glowEffect={true}
             />
-            <PrimaryButton
+            <SecondaryButton
               text="Предстоящие турниры"
               onClick={() => router.push("/tournaments")}
               buttonArrow={ChevronRight}
-              secondaryType={true}
             />
           </div>
 

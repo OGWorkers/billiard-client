@@ -7,6 +7,7 @@ import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
+import SecondaryButton from "../button/SecondaryButton";
 import Input from "../InputComponent";
 import Modal from "../modal/Modal";
 import { matchService } from "@/services/matchService";
@@ -166,11 +167,10 @@ function MatchActions({ canEdit, match, player1, player2, tournamentId, setBrack
             disabled={isSavingScore}
           />
           <div className="flex" style={{ gap: "12px", justifyContent: "flex-end" }}>
-            <PrimaryButton
+            <SecondaryButton
               text="Отмена"
               onClick={handleCloseScoreModal}
               disabled={isSavingScore}
-              secondaryType
             />
             <PrimaryButton
               text={isSavingScore ? "Сохранение..." : "Сохранить"}
