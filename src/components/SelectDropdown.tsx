@@ -144,7 +144,6 @@ export default function SelectDropdown({
               top: `${menuStyle.top}px`,
               left: `${menuStyle.left}px`,
               width: `${menuStyle.width}px`,
-              zIndex: 10,
             }}
           >
             {options.map((option) => (

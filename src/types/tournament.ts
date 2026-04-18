@@ -21,6 +21,9 @@ export type Tournament = {
 };
 
 export type Bracket = {
+  type: string;
+  matchesRule: "race_to" | "best_of";
+
   rounds: Round[]
   thirdPlace: Round
 }
@@ -69,6 +72,9 @@ export type UpdateTournamentRequest = {
   clubId: number;
 
   startDate?: string;
+
+  bracketType: string;
+  matchesRule: string;
 }
 
 export type TournamentRegisterRequest = {

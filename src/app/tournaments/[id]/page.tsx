@@ -86,7 +86,6 @@ export default function TournamentDetailsPage() {
       cancelled = true;
     };
   }, [tournament?.id]);
-  console.log(tourBracket)
 
   useEffect(() => {
     const tab = searchParams.get("tab");
@@ -226,6 +225,8 @@ export default function TournamentDetailsPage() {
     await tournamentService.finish(tournament.id);
     setTournament(await tournamentService.getById(tournament.id));
   };
+  const bracket = tournamentService.getBracket(parsedId)
+  console.log(bracket)
 
   return (
     <main className="page-shell">

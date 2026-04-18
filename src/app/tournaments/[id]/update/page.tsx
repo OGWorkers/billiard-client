@@ -26,12 +26,13 @@ export default function UpdateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [clubId, setClubId] = useState("");
-  const [bracketId, setBracketId] = useState("");
   const [startDate, setStartDate] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const [tourBracket, setTourBracket] = useState<Bracket | null>(null);
+  const [matchesRule, setMatchesRule] = useState("");
+  const [bracketType, setBracketType] = useState("");
+  const [initialData, setInitialData] = useState<any>(null);
 
   const paramsId = useParams<{ id: string }>();
   const router = useRouter();
@@ -51,11 +52,15 @@ export default function UpdateTournamentPage() {
     ],
     [clubs],
   );
-
-  const bracketOptions = useMemo(
-    () => [{ value: "", label: "Формат сетки" }],
-    [clubs],
-  );
+  const matchRuleOptions = [
+    { value: "", label: "Формат матча" },
+    { value: "race_to", label: "До побед (Race to)" },
+    { value: "best_of", label: "Серия (Best of)" },
+  ];
+  const bracketTypeOptions = [
+    { value: "", label: "Тип сетки" },
+    { value: "single_elimination", label: "Одиночная" },
+  ];
 
   useEffect(() => {
     if (!user || !parsedId) return;
@@ -78,12 +83,22 @@ export default function UpdateTournamentPage() {
           return;
         }
 
-        setBracketId(String(tournamentData.bracket ?? ""));
+        setInitialData({
+          title: tournamentData.title ?? "",
+          description: tournamentData.description ?? "",
+          clubId: String(tournamentData.clubId ?? ""),
+          startDate: tournamentData.startDate?.slice(0, 10) ?? "",
+          matchesRule: bracket?.matchesRule ?? "",
+          bracketType: bracket?.type ?? "",
+        });
+
         setClubs(clubsData);
         setTitle(tournamentData.title ?? "");
         setDescription(tournamentData.description ?? "");
         setClubId(String(tournamentData.clubId ?? ""));
         setStartDate(tournamentData.startDate ?? "");
+        setMatchesRule(bracket?.matchesRule ?? "");
+        setBracketType(bracket?.type ?? "");
       } catch (error) {
         setLoadingError(
           error instanceof Error
@@ -100,6 +115,7 @@ export default function UpdateTournamentPage() {
 
   async function handleUpdateTournament() {
     if (!parsedId) return;
+    if (!isChanged) return;
 
     setSaveError(null);
     setDeleteError(null);
@@ -109,7 +125,9 @@ export default function UpdateTournamentPage() {
         title,
         description,
         clubId: Number(clubId),
-        startDate: new Date(startDate).toISOString(),
+        startDate: startDate ? new Date(startDate).toISOString() : undefined,
+        matchesRule,
+        bracketType,
       });
       router.push(`/tournaments/${parsedId}`);
     } catch (error) {
@@ -150,6 +168,15 @@ export default function UpdateTournamentPage() {
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;
   }
+
+  const isChanged =
+    initialData &&
+    (title !== initialData.title ||
+      description !== initialData.description ||
+      clubId !== initialData.clubId ||
+      startDate !== initialData.startDate ||
+      matchesRule !== initialData.matchesRule ||
+      bracketType !== initialData.bracketType);
 
   return (
     <main className="page-shell tournament-create-page">
@@ -263,13 +290,34 @@ export default function UpdateTournamentPage() {
                     leadingIcon={<Calendar size={14} />}
                   />
                 </div>
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <SelectDropdown
+                    label="Формат матча"
+                    value={matchesRule}
+                    options={matchRuleOptions}
+                    onChange={setMatchesRule}
+                    ariaLabel="Формат матча"
+                  />
+                </div>
+
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <SelectDropdown
+                    label="Тип сетки"
+                    value={bracketType}
+                    options={bracketTypeOptions}
+                    onChange={setBracketType}
+                    ariaLabel="Тип сетки"
+                  />
+                </div>
               </div>
 
               <div className="tournament-create-form__actions">
                 <PrimaryButton text="Отмена" onClick={handleCancel} />
+
                 <PrimaryButton
                   text={isSaving ? "Сохраняем..." : "Сохранить"}
                   onClick={handleUpdateTournament}
+                  disabled={!isChanged || isSaving}
                 />
               </div>
             </div>
