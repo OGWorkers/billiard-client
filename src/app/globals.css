@@ -42,6 +42,15 @@
 
   --dialog-bg: rgba(24, 24, 27);
   --dialog-border: rgba(39, 39, 42);
+
+  --bracket-bg: #181818;
+  --bracket-match-bg: #111;
+  --bracket-match-border: #222;
+  --bracket-score: #252525;
+  --bracket-action-start: #1f8d64;
+  --bracket-action-pause: #c580008e;
+  --bracket-action-edit: #000dc08e;
+
   /* Нейтральная шкала (таблица, границы, вторичный текст) */
   --color-neutral-200: #e4e4e7;
   --color-neutral-300: #d4d4d8;

@@ -31,12 +31,12 @@ export default function TournamentsPage() {
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <AppSectionBandFresh
-          greenTitle="Федерашн евентс"
+          greenTitle="Мероприятия"
           title="Турниры"
           type="tournaments"
           icon={Trophy}
           filters={true}
-          tournamentsCount={totalCount}
+          tournamentsCount={totalCount} 
           manager={true}
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}

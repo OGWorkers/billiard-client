@@ -26,7 +26,7 @@ export default function IconButton({
             onClick={onClick}
             disabled={disabled}
         >
-            {BtnIcon && <BtnIcon size={20} />}
+            {BtnIcon && <BtnIcon size={15} />}
         </button>
     );
 }
