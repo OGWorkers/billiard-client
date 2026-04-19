@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   description: "Billiard - платформа для игроков: турниры, рейтинги, клубы и маркет.",
   icons: {
     icon: "/logo.svg",
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    shortcut: "/logo.svg",
+    apple: "/logo.svg",
   },
 };
 
