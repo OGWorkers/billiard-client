@@ -195,6 +195,7 @@ export default function AppSectionBandFresh({
                       ? action.onClick
                       : () => action.path && router.push(action.path)
                   }
+                  className="band-button"
                   buttonArrow={action.btnArrow ?? ArrowRight}
                   glowEffect
                 />

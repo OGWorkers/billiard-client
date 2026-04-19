@@ -172,6 +172,51 @@
     calc(var(--space-md) + var(--space-sm));
 }
 
+@media (max-width: 670px) {
+  .app-section-band__content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .app-section-band__actions-container {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .app-section-band__actions{
+    margin-left: 0; 
+  }
+}
+
+@media (max-width: 590px) {
+  .app-section-band__content {
+    width: 100%;
+  }
+  .app-section-band__search {
+    width: 100%;
+  }
+}
+
+@media (max-width: 440px) {
+.app-section-band__filters-header{
+  display: none;
+}
+.app-section-band__actions-text{
+  display: none;
+}
+
+.app-section-band__actions {
+  width: 100%;
+}
+
+.band-button{
+  width: 100%;
+}
+
+.app-section-band__filters-actions{
+  width: 100%;
+}
+}
+
 @media (max-width: 900px) {
   .app-section-band--profile {
     width: calc(100% + 40px);

@@ -44,19 +44,6 @@ export default function TournamentListCard({
             className="tournaments-page__card group"
           >
             <div className="tournaments-page__card-media">
-              <div className="tournaments-page__card-media-info">
-                {/* статус */}
-                <span
-                  className={`tournaments-page__badge tournaments-page__badge--${t.status}`}
-                >
-                  {tournamentStatusLabel(t.status)}
-                </span>
-
-                {/* вместо discipline — город */}
-                <span className="tournaments-page__badge tournaments-page__badge--discipline">
-                  Снукер
-                </span>
-              </div>
               <div className="tournament-image-wrapper">
                 <AppImage
                   src={`https://picsum.photos/seed/avatar-${t.id + 1}/800/800`} //{t.photoUrl}
@@ -68,41 +55,51 @@ export default function TournamentListCard({
             </div>
 
             <div className="tournaments-page__card-body">
-              {/* title */}
-              <h3 className="tournaments-page__card-title">{t.title}</h3>
+              <div className="tournaments-page__card-body-title">
+                {/* title */}
+                <h3 className="tournaments-page__card-title">{t.title}</h3>
+                <div className="tournaments-page__card-title-info">
+                  {/* статус */}
+                  <span
+                    className={`tournaments-page__badge tournaments-page__badge--${t.status}`}
+                  >
+                    {tournamentStatusLabel(t.status)}
+                  </span>
 
-              {/* вместо type — страна */}
-              <span className="tournaments-page__card-type">
-                {t.club.country}
-              </span>
-
-              {/* локация */}
-              <div className="tournaments-page__meta-line">
-                <MapPin size={15} />
-                <span>
-                  {t.club.city}, {t.club.country}
-                </span>
+                  {/* вместо discipline — город */}
+                  <span className="tournaments-page__badge tournaments-page__badge--discipline">
+                    Снукер
+                  </span>
+                </div>
               </div>
+              <div className="tournaments-page__card-body-subtitle">
+                <div className="tournaments-page__card-body-info">
 
-              {/* даты */}
-              <div className="tournaments-page__meta-line">
-                <Calendar size={15} />
-                <span>
-                  {formatDateTime(t.startDate)}
-                  {t.endDate && t.startDate !== t.endDate
-                    ? ` – ${formatDateTime(t.endDate)}`
-                    : ""}
-                </span>
-              </div>
+                  {/* локация */}
+                  <div className="tournaments-page__meta-line">
+                    <MapPin size={15} />
+                    <span>
+                      {t.club.city}, {t.club.country}
+                    </span>
+                  </div>
 
-              <div className="tournaments-page__meta-line">
-                <Users size={15} />
-                <span>
-                  {safeParticipants} участников
-                </span>
-              </div>
+                  {/* даты */}
+                  <div className="tournaments-page__meta-line">
+                    <Calendar size={15} />
+                    <span>
+                      {formatDateTime(t.startDate)}
+                      {t.endDate && t.startDate !== t.endDate
+                        ? ` – ${formatDateTime(t.endDate)}`
+                        : ""}
+                    </span>
+                  </div>
 
-              {/* <div className="tournaments-page__progress">
+                  <div className="tournaments-page__meta-line">
+                    <Users size={15} />
+                    <span>{safeParticipants} участников</span>
+                  </div>
+
+                  {/* <div className="tournaments-page__progress">
                 <div className="tournaments-page__progress-label">
                   <div className="tournaments-page__progress-label-players">
                     <Users size={15} />
@@ -123,11 +120,13 @@ export default function TournamentListCard({
                   />
                 </div>
               </div> */}
+                </div>
 
-              {/* футер */}
-              <div className="tournaments-page__card-footer">
-                <span>{t.club.name}</span>
-                <span>Детали →</span>
+                {/* футер */}
+                <div className="tournaments-page__card-footer">
+                  <span>{t.club.name}</span>
+                  <span>Детали →</span>
+                </div>
               </div>
             </div>
           </Link>
