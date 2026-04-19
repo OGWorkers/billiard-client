@@ -257,7 +257,7 @@ export default function TournamentDetailsPage() {
           <div className="tournament-hero__overlay tournament-hero__overlay--top" />
 
           <div className="tournament-hero__content">
-            <AppBreadcrumbs items={[]} />
+            <AppBreadcrumbs items={[]} className="tournament-hero__breadcrumbs"/>
 
             <div className="tournament-hero__badges">
               <span className={`badge badge--status ${tournament.status}`}>
@@ -373,8 +373,11 @@ export default function TournamentDetailsPage() {
                   <Info size={14} className="card__icon" />
                   Описание
                 </h3>
-
-                <p className="card__text">{tournament.description}</p>
+                {tournament.description != "" ? (
+                  <p className="card__text">{tournament.description}</p>
+                ) : (
+                  <p className="card__text">Нет описания.</p>
+                )}
               </div>
 
               <div className="card">

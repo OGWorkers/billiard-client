@@ -247,12 +247,6 @@ export default function UpdateTournamentPage() {
                   <label className="app-input app-input--with-leading">
                     <span className="app-input__label">
                       Описание турнира
-                      <span
-                        className="app-input__label-star"
-                        aria-hidden="true"
-                      >
-                        {" *"}
-                      </span>
                     </span>
                     <span className="app-input__control tournament-create-form__textarea-control">
                       <span className="app-input__leading-icon">
