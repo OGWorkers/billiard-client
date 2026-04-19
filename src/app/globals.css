@@ -235,6 +235,8 @@
   --color-showcase-title-highlight: #c9a038;
   --color-tournament-list-bg: #0f1011;
   --color-tournament-row-bg: #161719;
+
+  --transition-base: 0.3s ease;
 }
 
 @layer base {
