@@ -58,7 +58,7 @@ export type RegisterRequest = {
 
     gender: string;
     city: string;
-    country: string;
+    countryCode: string;
 
     password: string;
 };
