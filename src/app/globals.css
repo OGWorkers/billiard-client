@@ -28,12 +28,14 @@
   --color-brand-shine-mid: #c8d4cf;
   --color-brand-shine-dark: #1a2e26;
   /* фреш статусы */
-  --color-status-live: #34a15c;
-  --color-status-live-text: #4ade80;
-  --color-status-upcoming: #007cb6;
-  --color-status-upcoming-text: #00aeff;
-  --color-status-finished: #6c7888;
-  --color-status-finished-text: #94a3b8;
+  --color-status-live: 52, 161, 92;
+  --color-status-live-text: 74, 222, 128;
+
+  --color-status-upcoming: 0, 124, 182;
+  --color-status-upcoming-text: 0, 174, 255;
+
+  --color-status-finished: 108, 120, 136;
+  --color-status-finished-text: 148, 163, 184;
 
   --card-bg: rgba(24, 24, 27, 0.5);
   --card-border: rgba(39, 39, 42, 0.6);
@@ -447,7 +449,6 @@ body footer {
   padding-left: 64px;
   padding-right: 64px;
 }
-
 
 .page-shell {
   /* Воздух перед подвалом — как вертикальные отступы .footer__container */
