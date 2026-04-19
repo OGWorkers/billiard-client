@@ -462,7 +462,7 @@ body main.register-layout {
 }
 
 .register-check a:hover {
-  color: var(--color-status-live-text);
+  color: rgb(var(--color-status-live-text));
 }
 
 .register-alert {

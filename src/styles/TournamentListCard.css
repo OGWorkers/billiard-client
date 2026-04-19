@@ -125,36 +125,36 @@
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: var(--color-status-live);
-  background: var(--color-status-live);
-  color: var(--color-status-live-text);
+  border-color: rgb(var(--color-status-live));
+  background: rgb(var(--color-status-live));
+  color: rgb(var(--color-status-live-text));
 }
 
 .tournaments-page__badge--finished {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: var(--color-status-finished);
-  background: var(--color-status-finished);
-  color: var(--color-status-finished-text);
+  border-color: rgb(var(--color-status-finished));
+  background: rgb(var(--color-status-finished));
+  color: rgb(var(--color-status-finished-text));
 }
 
 .tournaments-page__badge--upcoming {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: var(--color-status-upcoming);
-  background: var(--color-status-upcoming);
-  color: var(--color-status-upcoming-text);
+  border-color: rgb(var(--color-status-upcoming));
+  background: rgb(var(--color-status-upcoming));
+  color: rgb(var(--color-status-upcoming-text));
 }
 
 .tournaments-page__badge--discipline {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: var(--color-status-live);
-  background: var(--color-status-live);
-  color: var(--color-status-live-text);
+  border-color: rgb(var(--color-status-live));
+  background: rgb(var(--color-status-live));
+  color: rgb(var(--color-status-live-text));
 }
 
 .tournaments-page__card-footer {

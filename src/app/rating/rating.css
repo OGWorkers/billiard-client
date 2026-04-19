@@ -128,14 +128,14 @@
   gap: var(--layout-status-gap);
   font-size: var(--badge-font-size);
   line-height: var(--line-height-ui);
-  color: var(--color-status-live-text);
+  color: rgb(var(--color-status-live-text));
 }
 
 .rating-page__live-indicator {
   width: var(--size-status-dot);
   height: var(--size-status-dot);
   border-radius: var(--radius-pill);
-  background: var(--color-status-live);
+  background: rgb(var(--color-status-live));
   flex-shrink: 0;
   animation: keyframes-pulse-opacity 2s var(--ease-pulse-soft) infinite;
 }
