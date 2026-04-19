@@ -54,6 +54,7 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
   const [club, setClub] = useState<Club | null>(null);
+  const [open, setOpen] = useState(false);
   const user = useAuth((s) => s.user);
   const router = useRouter();
   const params = useParams<{ id: string }>();
@@ -229,6 +230,7 @@ export default function TournamentDetailsPage() {
   const handleStartTournament = async () => {
     if (!tournament) return;
     await tournamentService.start(tournament.id);
+    setOpen(false);
     setTournament(await tournamentService.getById(tournament.id));
   };
 
@@ -302,36 +304,22 @@ export default function TournamentDetailsPage() {
           />
           {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
-              <SecondaryButton
-                text="Редактировать"
-                buttonIcon={Pen}
-                onClick={() => router.push(`${parsedId}/update`)}
-              />
-              <Dialog>
-                <DialogTrigger asChild>
-                  <SecondaryButton text="Начать турнир" buttonIcon={Play} />
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Вы уверены?</DialogTitle>
-                    <DialogDescription>
-                      После того как вы начнете турнир, редактировать его будет
-                      невозможно.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <DialogFooter showCloseButton>
-                    <PrimaryButton
-                      text="Начать турнир"
-                      onClick={handleStartTournament}
-                    />
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+              {tournament.status === "upcoming" ? (
+                <SecondaryButton
+                  text="Редактировать"
+                  buttonIcon={Pen}
+                  onClick={() => router.push(`${parsedId}/update`)}
+                />
+              ) : null}
               {tournament.status === "upcoming" &&
                 (canStartTournament ? (
-                  <Dialog>
+                  <Dialog open={open} onOpenChange={setOpen}>
                     <DialogTrigger asChild>
-                      <SecondaryButton text="Начать турнир" buttonIcon={Play} />
+                      <SecondaryButton
+                        text="Начать турнир"
+                        buttonIcon={Play}
+                        onClick={() => setOpen(true)}
+                      />
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>

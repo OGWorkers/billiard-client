@@ -32,8 +32,14 @@
   --color-status-live-text: #4ade80;
   --color-status-upcoming: #007cb6;
   --color-status-upcoming-text: #00aeff;
-  --color-status-finished: #94a3b89c;
+  --color-status-finished: #6c7888;
   --color-status-finished-text: #94a3b8;
+
+  --card-bg: rgba(24, 24, 27, 0.5);
+  --card-border: rgba(39, 39, 42, 0.6);
+
+  --dialog-bg: rgba(24, 24, 27);
+  --dialog-border: rgba(39, 39, 42);
   /* Нейтральная шкала (таблица, границы, вторичный текст) */
   --color-neutral-200: #e4e4e7;
   --color-neutral-300: #d4d4d8;
