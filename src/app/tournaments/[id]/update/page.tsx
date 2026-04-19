@@ -4,7 +4,7 @@ import "@/app/tournaments/tournaments.css";
 import "@/styles/AppSectionBand.css";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
@@ -312,13 +312,13 @@ export default function UpdateTournamentPage() {
               </div>
 
               <div className="tournament-create-form__actions">
-                <PrimaryButton text="Отмена" onClick={handleCancel} buttonIcon={X}/>
+                <PrimaryIconButton text="Отмена" onClick={handleCancel} icon={X} />
 
-                <PrimaryButton
+                <PrimaryIconButton
                   text={isSaving ? "Сохраняем..." : "Сохранить"}
                   onClick={handleUpdateTournament}
                   disabled={!isChanged || isSaving}
-                  buttonIcon={Save}
+                  icon={Save}
                 />
               </div>
             </div>

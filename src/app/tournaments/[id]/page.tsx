@@ -9,6 +9,7 @@ import AppImage from "@/components/AppImage";
 
 import BackLink from "@/components/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import Tooltip from "@/components/tooltip/Tooltip";
 import { type TableColumn } from "@/components/list/DataTable";
 
@@ -31,7 +32,6 @@ import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
-import SecondaryButton from "@/components/button/SecondaryButton";
 import {
   Dialog,
   DialogClose,
@@ -305,9 +305,9 @@ export default function TournamentDetailsPage() {
           {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
               {tournament.status === "upcoming" ? (
-                <SecondaryButton
+                <SecondaryIconButton
                   text="Редактировать"
-                  buttonIcon={Pen}
+                  icon={Pen}
                   onClick={() => router.push(`${parsedId}/update`)}
                 />
               ) : null}
@@ -315,9 +315,9 @@ export default function TournamentDetailsPage() {
                 (canStartTournament ? (
                   <Dialog open={open} onOpenChange={setOpen}>
                     <DialogTrigger asChild>
-                      <SecondaryButton
+                      <SecondaryIconButton
                         text="Начать турнир"
-                        buttonIcon={Play}
+                        icon={Play}
                         onClick={() => setOpen(true)}
                       />
                     </DialogTrigger>
@@ -339,25 +339,25 @@ export default function TournamentDetailsPage() {
                   </Dialog>
                 ) : (
                   <Tooltip text="Нужно минимум 2 игрока">
-                    <SecondaryButton
+                    <SecondaryIconButton
                       text="Начать турнир"
-                      buttonIcon={Play}
+                      icon={Play}
                       disabled
                     />
                   </Tooltip>
                 ))}
               {tournament.status === "ongoing" &&
                 (winnerPlayer ? (
-                  <SecondaryButton
+                  <SecondaryIconButton
                     text="Завершить турнир"
-                    buttonIcon={Flag}
+                    icon={Flag}
                     onClick={handleFinishTournament}
                   />
                 ) : (
                   <Tooltip text="Выберите победителя перед завершением">
-                    <SecondaryButton
+                    <SecondaryIconButton
                       text="Завершить турнир"
-                      buttonIcon={Flag}
+                      icon={Flag}
                       disabled
                     />
                   </Tooltip>

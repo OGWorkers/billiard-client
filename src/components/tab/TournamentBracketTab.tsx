@@ -5,9 +5,7 @@ import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
-import SecondaryButton from "../button/SecondaryButton";
 import Input from "../InputComponent";
-import Modal from "../modal/Modal";
 import { matchService } from "@/services/matchService";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
@@ -114,11 +112,6 @@ function MatchActions({
     setScore1(String(match.score1 ?? 0));
     setScore2(String(match.score2 ?? 0));
     setIsScoreModalOpen(true);
-  };
-
-  const handleCloseScoreModal = () => {
-    if (isSavingScore) return;
-    setIsScoreModalOpen(false);
   };
 
   const handleEditScore = async () => {

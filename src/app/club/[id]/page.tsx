@@ -15,7 +15,7 @@ import "@/styles/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import Tooltip from "@/components/tooltip/Tooltip";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
@@ -124,9 +124,9 @@ function ClubDetailView({ club }: { club: Club }) {
 
             <div className="club-profile__actions">
               {user && canEditClub ? (
-                  <PrimaryButton
+                  <PrimaryIconButton
                     text="Редактировать"
-                    buttonIcon={Pen}
+                    icon={Pen}
                     className="club-page__edit-link"
                     onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
                   />

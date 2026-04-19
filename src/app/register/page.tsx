@@ -12,7 +12,7 @@ import {
 } from "@/app/(auth)/authMotion";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
@@ -270,11 +270,11 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <PrimaryButton
+              <PrimaryArrowButton
                 text={`Продолжить как ${role === "individual" ? "физическое лицо" : "юридическое лицо"}`}
                 onClick={() => setRegisterStep(2)}
                 className="register-submit"
-                buttonArrow={ArrowRight}
+                arrow={ArrowRight}
                 width="100%"
               />
             </motion.div>
@@ -459,11 +459,11 @@ export default function RegisterPage() {
                 </div>
               ) : null}
 
-              <PrimaryButton
+              <PrimaryArrowButton
                 text="Создать аккаунт"
                 onClick={handleRegister}
                 className="register-submit"
-                buttonArrow={ArrowRight}
+                arrow={ArrowRight}
                 width="100%"
               />
             </motion.div>

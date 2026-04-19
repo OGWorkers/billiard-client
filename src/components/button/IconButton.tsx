@@ -1,12 +1,13 @@
 import "@/styles/PrimaryButton.css";
 import { LucideIcon } from "lucide-react";
+import ButtonBase from "./ButtonBase";
 
-interface PrimaryButtonProps {
+interface IconButtonProps {
     width?: string;
     onClick?: () => void;
     className?: string;
     disabled?: boolean;
-    icon?: LucideIcon;
+    icon: LucideIcon;
 }
 
 export default function IconButton({
@@ -15,18 +16,17 @@ export default function IconButton({
     className,
     disabled = false,
     icon,
-}: PrimaryButtonProps) {
-    const BtnIcon = icon;
+}: IconButtonProps) {
+    const Icon = icon;
     return (
-        <button
-            type="button"
-            className={`custom-button icon-button ${className ?? ""} 
-                `}
-            style={{ width: width }}
+        <ButtonBase
+            width={width}
             onClick={onClick}
+            className={className}
             disabled={disabled}
+            variantClassName="custom-button icon-button"
         >
-            {BtnIcon && <BtnIcon size={15} />}
-        </button>
+            <Icon size={15} />
+        </ButtonBase>
     );
 }

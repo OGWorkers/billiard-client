@@ -1,5 +1,5 @@
 import "@/styles/SecondaryButton.css";
-import { LucideIcon } from "lucide-react";
+import ButtonBase from "./ButtonBase";
 
 interface SecondaryButtonProps {
   text: string;
@@ -7,8 +7,6 @@ interface SecondaryButtonProps {
   onClick?: () => void;
   className?: string;
   disabled?: boolean;
-  buttonIcon?: LucideIcon;
-  buttonArrow?: LucideIcon;
 }
 
 export default function SecondaryButton({
@@ -17,23 +15,16 @@ export default function SecondaryButton({
   onClick,
   className,
   disabled = false,
-  buttonIcon,
-  buttonArrow,
 }: SecondaryButtonProps) {
-  const BtnIcon = buttonIcon;
-  const BtnArrow = buttonArrow;
-
   return (
-    <button
-      type="button"
-      className={`secondary-button ${className ?? ""}`}
-      style={{ width }}
+    <ButtonBase
+      width={width}
       onClick={onClick}
+      className={className}
       disabled={disabled}
+      variantClassName="secondary-button"
     >
-      {BtnIcon && <BtnIcon size={20} />}
       {text}
-      {BtnArrow && <BtnArrow size={14} />}
-    </button>
+    </ButtonBase>
   );
 }

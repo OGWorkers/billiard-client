@@ -1,12 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import { Trophy, ArrowRight, ChevronRight } from "lucide-react";
 import { statsService } from "@/services/statsService";
 import { StatsResponse } from "@/types/stats";
-import PrimaryButton from "../button/PrimaryButton";
+import PrimaryIconArrowButton from "../button/PrimaryIconArrowButton";
 import { useRouter } from "next/navigation";
-import SecondaryButton from "../button/SecondaryButton";
+import SecondaryArrowButton from "../button/SecondaryArrowButton";
 
 const DISCIPLINES = ["Пул", "Снукер", "Русский бильярд"];
 
@@ -68,17 +67,17 @@ export default function HeroSection() {
           </p>
 
           <div className="hero-section__actions">
-            <PrimaryButton
+            <PrimaryIconArrowButton
               text="Смотреть рейтинг"
               onClick={() => router.push("/rating")}
-              buttonIcon={Trophy}
-              buttonArrow={ArrowRight}
+              icon={Trophy}
+              arrow={ArrowRight}
               glowEffect={true}
             />
-            <SecondaryButton
+            <SecondaryArrowButton
               text="Предстоящие турниры"
               onClick={() => router.push("/tournaments")}
-              buttonArrow={ChevronRight}
+              arrow={ChevronRight}
             />
           </div>
 

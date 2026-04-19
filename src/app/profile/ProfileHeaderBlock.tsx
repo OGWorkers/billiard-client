@@ -2,13 +2,13 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Building2, Globe, Mail, MapPin, Pen, Phone, UserRound } from "lucide-react";
-import PrimaryButton from "@/components/button/PrimaryButton";
 import Checkbox from "@/components/Сheckbox";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import AppSectionBand from "@/components/AppSectionBand";
 import type { User } from "@/types/user";
 import { clubService } from "@/services/clubService";
 import { ratingService } from "@/services/ratingService";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 
 type ProfileHeaderBlockProps = {
   player: User;
@@ -204,9 +204,9 @@ export default function ProfileHeaderBlock({
 
           <div className="profile-header-block__actions">
             {showEditProfileButton ? (
-              <PrimaryButton
+              <PrimaryIconButton
                 text="Редактировать"
-                buttonIcon={Pen}
+                icon={Pen}
                 className="profile-header-block__edit-button"
                 onClick={() => router.push("/profile/update")}
               />
@@ -221,3 +221,5 @@ export default function ProfileHeaderBlock({
     
   );
 }
+
+

@@ -5,16 +5,14 @@ import {
   ChefHat,
   Filter,
   LucideIcon,
-  Trophy,
   ArrowRight,
   RotateCcw,
 } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useState } from "react";
-import { usePathname } from "next/navigation";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
-import PrimaryButton from "./button/PrimaryButton";
+import PrimaryArrowButton from "./button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
 
 type ActionConfigItem = {
@@ -168,14 +166,14 @@ export default function AppSectionBandFresh({
               </div>
 
               {action && (
-                <PrimaryButton
+                <PrimaryArrowButton
                   text={action.text}
                   onClick={
                     action.onClick
                       ? action.onClick
                       : () => action.path && router.push(action.path)
                   }
-                  buttonArrow={action.btnArrow ?? ArrowRight}
+                  arrow={action.btnArrow ?? ArrowRight}
                   glowEffect
                 />
               )}
@@ -188,7 +186,7 @@ export default function AppSectionBandFresh({
               </div>
 
               {action && (
-                <PrimaryButton
+                <PrimaryArrowButton
                   text={action.text}
                   onClick={
                     action.onClick
@@ -196,7 +194,7 @@ export default function AppSectionBandFresh({
                       : () => action.path && router.push(action.path)
                   }
                   className="band-button"
-                  buttonArrow={action.btnArrow ?? ArrowRight}
+                  arrow={action.btnArrow ?? ArrowRight}
                   glowEffect
                 />
               )}

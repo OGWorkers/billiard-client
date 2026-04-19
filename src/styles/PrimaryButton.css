@@ -12,6 +12,11 @@
   cursor: pointer;
 }
 
+.icon-button {
+  padding: 0.5rem;
+  line-height: 0;
+}
+
 .glow {
   box-shadow:
     0 0 20px rgb(var(--rgb-ui-primary) / 0.15),

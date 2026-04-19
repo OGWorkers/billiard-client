@@ -1,5 +1,5 @@
 import "@/styles/PrimaryButton.css";
-import { LucideIcon } from "lucide-react";
+import ButtonBase from "./ButtonBase";
 
 interface PrimaryButtonProps {
   text: string;
@@ -7,8 +7,6 @@ interface PrimaryButtonProps {
   onClick?: () => void;
   className?: string;
   disabled?: boolean;
-  buttonIcon?: LucideIcon;
-  buttonArrow?: LucideIcon;
   glowEffect?: boolean;
 }
 
@@ -18,27 +16,17 @@ export default function PrimaryButton({
   onClick,
   className,
   disabled = false,
-  buttonIcon,
-  buttonArrow,
-  glowEffect,
+  glowEffect = false,
 }: PrimaryButtonProps) {
-  const BtnIcon = buttonIcon;
-  const BtnArrow = buttonArrow;
   return (
-    <button
-      type="button"
-      className={`custom-button 
-                    primary-button 
-                    ${className ?? ""} 
-                    ${glowEffect ? "glow" : ""}
-                `}
-      style={{ width: width }}
+    <ButtonBase
+      width={width}
       onClick={onClick}
+      className={className}
       disabled={disabled}
+      variantClassName={`custom-button primary-button ${glowEffect ? "glow" : ""}`.trim()}
     >
-      {BtnIcon && <BtnIcon size={20}/>}
       {text}
-      {BtnArrow && <BtnArrow size={14}/>}
-    </button>
+    </ButtonBase>
   );
 }

@@ -7,7 +7,7 @@ import { motion, spring } from "motion/react";
 import { authFadeUpTransition, authMotionY } from "@/app/(auth)/authMotion";
 import "./login.css";
 import Input from "@/components/InputComponent";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { useAuth } from "@/store/authStore";
 import { isValidEmail } from "@/utils/email";
 import {
@@ -188,11 +188,11 @@ export default function LoginPage() {
               </div>
             ) : null}
 
-            <PrimaryButton
+            <PrimaryArrowButton
               text="Войти"
               onClick={handleLogin}
               className="auth-submit"
-              buttonArrow={ArrowRight}
+              arrow={ArrowRight}
               width="100%"
             />
           </motion.div>
