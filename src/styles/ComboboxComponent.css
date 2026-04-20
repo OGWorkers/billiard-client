@@ -1,0 +1,104 @@
+/* wrapper */
+.app-combobox {
+  position: relative;
+  width: 100%;
+  z-index: 500;
+}
+
+/* label */
+.app-combobox__label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--color-neutral-350);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* input / trigger */
+.app-combobox__trigger {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-white);
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    background-color 0.18s ease;
+  position: relative;
+  z-index: 101;
+}
+
+.app-combobox__container:focus-within {
+  border: 1px solid var(--alpha-primary-60);
+}
+
+.app-combobox__container button {
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+/* icon */
+.app-combobox__trigger svg {
+  color: var(--color-neutral-500);
+}
+
+/* placeholder */
+.app-combobox__trigger::placeholder {
+  color: var(--color-neutral-500);
+}
+
+/* menu */
+.app-combobox__menu {
+  position: fixed;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-neutral-900);
+  box-shadow: 0 16px 36px rgb(0 0 0 / 0.36);
+  z-index: 9999999;
+  max-height: 220px;
+  left: -35px;
+  width: 254px;
+  overflow-y: auto;
+}
+
+/* option */
+.app-combobox__option {
+  width: 100%;
+  background: transparent;
+  color: var(--color-white);
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+/* hover / active */
+.app-combobox__option:hover,
+.app-combobox__option:focus-visible,
+.app-combobox__option--active {
+  outline: none;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--color-white);
+}
+
+/* empty */
+.app-combobox__empty {
+  padding: 10px 12px;
+  color: var(--color-neutral-500);
+}
