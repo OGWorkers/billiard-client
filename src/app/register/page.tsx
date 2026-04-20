@@ -33,6 +33,7 @@ import {
   User,
 } from "lucide-react";
 import { geoService } from "@/services/geoService";
+import ComboboxComponent from "@/components/ComboxComponent";
 
 type RoleType = "individual" | "organization";
 
@@ -98,7 +99,9 @@ export default function RegisterPage() {
     { value: "female", label: "Женский" },
   ];
 
-  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
+  const [countries, setCountries] = useState<
+    { value: string; label: string }[]
+  >([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
   useEffect(() => {
@@ -110,7 +113,7 @@ export default function RegisterPage() {
           data.map((c) => ({
             value: c.code,
             label: c.name,
-          }))
+          })),
         );
       } catch (e) {
         console.error("Failed to load countries", e);
@@ -126,12 +129,13 @@ export default function RegisterPage() {
     const loadCities = async () => {
       try {
         const data = await geoService.getCities(form.countryCode);
+        console.log("ДЕРЬМО: " + data);
 
         setCities(
           data.map((c) => ({
             value: c,
             label: c,
-          }))
+          })),
         );
       } catch (e) {
         console.error(e);
@@ -169,17 +173,17 @@ export default function RegisterPage() {
   const roleCapabilities =
     role === "individual"
       ? [
-        "Просмотр национального рейтинга",
-        "Регистрация на турниры",
-        "Личная статистика игрока",
-        "Связь с клубами и тренерами",
-      ]
+          "Просмотр национального рейтинга",
+          "Регистрация на турниры",
+          "Личная статистика игрока",
+          "Связь с клубами и тренерами",
+        ]
       : [
-        "Управление клубом/организацией",
-        "Публикация и ведение турниров",
-        "Управление составами и заявками",
-        "Доступ к инструментам платформы",
-      ];
+          "Управление клубом/организацией",
+          "Публикация и ведение турниров",
+          "Управление составами и заявками",
+          "Доступ к инструментам платформы",
+        ];
 
   return (
     <main className="register-layout">
@@ -201,8 +205,9 @@ export default function RegisterPage() {
             Создайте <span>личный кабинет</span>
           </h2>
           <p className="register-showcase__desc">
-            Заполните профиль для доступа к турнирам, рейтингу и клубам платформы.
-            После регистрации вы получите персональный кабинет игрока, историю матчей.
+            Заполните профиль для доступа к турнирам, рейтингу и клубам
+            платформы. После регистрации вы получите персональный кабинет
+            игрока, историю матчей.
           </p>
           <p className="register-showcase__desc">
             Для организаций доступны инструменты управления клубом, публикации
@@ -240,7 +245,9 @@ export default function RegisterPage() {
             <Link href="/login" className="register-tab">
               Вход
             </Link>
-            <span className="register-tab register-tab--active">Регистрация</span>
+            <span className="register-tab register-tab--active">
+              Регистрация
+            </span>
           </motion.div>
 
           <motion.div
@@ -250,9 +257,13 @@ export default function RegisterPage() {
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
             <div>
-              <h1 className="register-card__title">{registerStep === 1 ? "Создание аккаунта" : "Личные данные"}</h1>
+              <h1 className="register-card__title">
+                {registerStep === 1 ? "Создание аккаунта" : "Личные данные"}
+              </h1>
               <p className="register-card__subtitle">
-                {registerStep === 1 ? "Выберите тип аккаунта для начала" : "Заполните данные ниже"}
+                {registerStep === 1
+                  ? "Выберите тип аккаунта для начала"
+                  : "Заполните данные ниже"}
               </p>
             </div>
             <div className="register-steps" aria-hidden>
@@ -281,8 +292,12 @@ export default function RegisterPage() {
                       <User size={17} />
                     </div>
                     <div>
-                      <p className="register-role-card__title">Физическое лицо</p>
-                      <p className="register-role-card__desc">Игрок, любитель или болельщик</p>
+                      <p className="register-role-card__title">
+                        Физическое лицо
+                      </p>
+                      <p className="register-role-card__desc">
+                        Игрок, любитель или болельщик
+                      </p>
                     </div>
                   </button>
                   <button
@@ -294,15 +309,21 @@ export default function RegisterPage() {
                       <Building2 size={17} />
                     </div>
                     <div>
-                      <p className="register-role-card__title">Юридическое лицо</p>
-                      <p className="register-role-card__desc">Клуб, объединение или площадка</p>
+                      <p className="register-role-card__title">
+                        Юридическое лицо
+                      </p>
+                      <p className="register-role-card__desc">
+                        Клуб, объединение или площадка
+                      </p>
                     </div>
                   </button>
                 </div>
 
                 <div className="register-capabilities">
                   <p className="register-capabilities__title">
-                    {role === "individual" ? "Возможности для игрока" : "Возможности для организации"}
+                    {role === "individual"
+                      ? "Возможности для игрока"
+                      : "Возможности для организации"}
                   </p>
                   <div className="register-capabilities__list">
                     {roleCapabilities.map((item) => (
@@ -331,14 +352,22 @@ export default function RegisterPage() {
                 transition={{ duration: 0.3, ease: "easeOut" }}
               >
                 <div className="register-top-row">
-                  <button type="button" className="register-back" onClick={() => setRegisterStep(1)}>
+                  <button
+                    type="button"
+                    className="register-back"
+                    onClick={() => setRegisterStep(1)}
+                  >
                     <ArrowLeft size={13} />
                     Назад к выбору типа
                   </button>
 
                   <div className="register-role-badge">
                     <User size={13} />
-                    <span>{role === "individual" ? "Физическое лицо" : "Юридическое лицо"}</span>
+                    <span>
+                      {role === "individual"
+                        ? "Физическое лицо"
+                        : "Юридическое лицо"}
+                    </span>
                   </div>
                 </div>
 
@@ -348,7 +377,9 @@ export default function RegisterPage() {
                       label="Имя"
                       required
                       value={form.firstName}
-                      onChange={(value) => setForm((prev) => ({ ...prev, firstName: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, firstName: value }))
+                      }
                       placeholder="Введите имя"
                       leadingIcon={<User size={14} />}
                     />
@@ -358,7 +389,9 @@ export default function RegisterPage() {
                       label="Фамилия"
                       required
                       value={form.lastName}
-                      onChange={(value) => setForm((prev) => ({ ...prev, lastName: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, lastName: value }))
+                      }
                       placeholder="Введите фамилию"
                       leadingIcon={<User size={14} />}
                     />
@@ -367,7 +400,9 @@ export default function RegisterPage() {
                     <Input
                       label="Отчество (необязательно)"
                       value={form.middleName}
-                      onChange={(value) => setForm((prev) => ({ ...prev, middleName: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, middleName: value }))
+                      }
                       placeholder="Введите отчество"
                       leadingIcon={<User size={14} />}
                     />
@@ -378,7 +413,9 @@ export default function RegisterPage() {
                       required
                       type="email"
                       value={form.email}
-                      onChange={(value) => setForm((prev) => ({ ...prev, email: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, email: value }))
+                      }
                       placeholder="Введите почту"
                       leadingIcon={<Mail size={14} />}
                     />
@@ -389,7 +426,9 @@ export default function RegisterPage() {
                       required
                       type="date"
                       value={form.birthDate}
-                      onChange={(value) => setForm((prev) => ({ ...prev, birthDate: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, birthDate: value }))
+                      }
                       leadingIcon={<Calendar size={14} />}
                     />
                   </label>
@@ -399,7 +438,9 @@ export default function RegisterPage() {
                       required
                       value={form.gender}
                       options={genderOptions}
-                      onChange={(value) => setForm((prev) => ({ ...prev, gender: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, gender: value }))
+                      }
                       ariaLabel="Пол"
                       leadingIcon={<User size={14} />}
                     />
@@ -422,11 +463,12 @@ export default function RegisterPage() {
                   </label>
 
                   <div className="register-field">
-                    <SelectDropdown
-                      label="Страна"
-                      required
-                      value={form.countryCode}
-                      options={countries}
+                    <ComboboxComponent
+                      items={countries}
+                      label="Выберите страну"
+                      placeholder="Страна"
+                      getKey={(item) => item.value}
+                      getValue={(item) => item.label}
                       onChange={(value) =>
                         setForm((prev) => ({
                           ...prev,
@@ -434,20 +476,19 @@ export default function RegisterPage() {
                           city: "",
                         }))
                       }
-                      ariaLabel="Выберите страну"
                       leadingIcon={<MapPin size={14} />}
                     />
                   </div>
                   <div className="register-field">
-                    <SelectDropdown
-                      label="Город"
-                      required
-                      value={form.city}
-                      options={cities}
+                    <ComboboxComponent
+                      items={cities}
+                      label="Выберите город"
+                      placeholder="Город"
+                      getKey={(item) => item.value}
+                      getValue={(item) => item.label}
                       onChange={(value) =>
                         setForm((prev) => ({ ...prev, city: value }))
                       }
-                      ariaLabel="Выберите город"
                       leadingIcon={<MapPin size={14} />}
                     />
                   </div>
@@ -457,7 +498,9 @@ export default function RegisterPage() {
                       required
                       type={showPassword ? "text" : "password"}
                       value={form.password}
-                      onChange={(value) => setForm((prev) => ({ ...prev, password: value }))}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, password: value }))
+                      }
                       placeholder="Пароль"
                       leadingIcon={<Lock size={14} />}
                       trailingContent={
@@ -465,9 +508,15 @@ export default function RegisterPage() {
                           type="button"
                           className="register-toggle"
                           onClick={() => setShowPassword((prev) => !prev)}
-                          aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                          aria-label={
+                            showPassword ? "Скрыть пароль" : "Показать пароль"
+                          }
                         >
-                          {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                          {showPassword ? (
+                            <EyeOff size={14} />
+                          ) : (
+                            <Eye size={14} />
+                          )}
                         </button>
                       }
                     />
@@ -485,10 +534,20 @@ export default function RegisterPage() {
                         <button
                           type="button"
                           className="register-toggle"
-                          onClick={() => setShowConfirmPassword((prev) => !prev)}
-                          aria-label={showConfirmPassword ? "Скрыть пароль" : "Показать пароль"}
+                          onClick={() =>
+                            setShowConfirmPassword((prev) => !prev)
+                          }
+                          aria-label={
+                            showConfirmPassword
+                              ? "Скрыть пароль"
+                              : "Показать пароль"
+                          }
                         >
-                          {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                          {showConfirmPassword ? (
+                            <EyeOff size={14} />
+                          ) : (
+                            <Eye size={14} />
+                          )}
                         </button>
                       }
                     />
@@ -498,7 +557,9 @@ export default function RegisterPage() {
                 <label className="register-check">
                   <Checkbox
                     checked={agreeTerms}
-                    onCheckedChange={(checked) => setAgreeTerms(checked === true)}
+                    onCheckedChange={(checked) =>
+                      setAgreeTerms(checked === true)
+                    }
                     aria-label="Принять условия использования"
                   />
                   <span>

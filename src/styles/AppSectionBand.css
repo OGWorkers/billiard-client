@@ -81,6 +81,12 @@
   gap: 16px;
 }
 
+@media (max-width: 384px) {
+  .app-section-band__filters {
+    width: 100%;
+  }
+}
+
 .app-section-band__filters-header {
   display: flex;
   flex-direction: row;
