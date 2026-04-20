@@ -143,7 +143,7 @@ export default function RatingPage() {
               />
             </div>
 
-            <footer className="rating-table-card__footer rating-page__table-footer">
+            <section className="rating-table-card__controls rating-page__table-controls">
               <p
                 className="rating-page__meta-text rating-page__meta-text--muted rating-page__showing-range"
                 aria-live="polite"
@@ -154,7 +154,7 @@ export default function RatingPage() {
                   listRange.total,
                 )}
               </p>
-              <div className="rating-page__table-footer-pagination">
+              <div className="rating-page__table-controls-pagination">
                 <Pagination
                   page={page}
                   totalPages={totalPages}
@@ -162,7 +162,7 @@ export default function RatingPage() {
                   ariaLabel="Страницы рейтинга снизу"
                 />
               </div>
-            </footer>
+            </section>
           </section>
         </div>
       </div>

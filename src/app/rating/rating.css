@@ -196,38 +196,45 @@
   padding: var(--layout-card-status-pad-t) var(--layout-card-inline-pad) 0;
 }
 
-.rating-table-card__footer {
-  padding: var(--space-md) var(--layout-card-inline-pad) var(--layout-card-footer-pad-b);
+.rating-table-card__controls {
+  padding: var(--space-sm) var(--layout-card-inline-pad) var(--space-sm);
+  margin-top: 0;
+  border-top: 1px solid color-mix(in srgb, var(--color-neutral-700) 45%, transparent);
 }
 
-.rating-page__table-footer {
+.rating-page__table-controls {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--layout-table-footer-gap);
+  gap: var(--space-sm);
 }
 
 .rating-page__showing-range {
   margin: 0;
 }
 
-.rating-page__table-footer-pagination {
+.rating-page__table-controls-pagination {
   display: flex;
   justify-content: flex-end;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
 }
 
-.rating-page__table-footer-pagination .app-pagination {
+.rating-page__table-controls-pagination .app-pagination {
   justify-content: flex-end;
 }
 
 @media (min-width: 1024px) {
   .rating-table-card__status,
-  .rating-table-card__footer {
-    padding-left: var(--layout-card-inline-pad-wide);
-    padding-right: var(--layout-card-inline-pad-wide);
+  .rating-table-card__controls {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .rating-table-card__controls {
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-md);
   }
 }
 
@@ -236,17 +243,28 @@
     grid-template-columns: 1fr;
   }
 
-  .rating-page__table-footer {
+  .rating-table-card__controls {
+    padding-top: var(--space-md);
+    padding-bottom: var(--space-md);
+    margin-top: 0;
+  }
+
+  .rating-page__table-controls {
     flex-direction: column;
-    align-items: stretch;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
-  .rating-page__table-footer-pagination {
-    flex: none;
+  .rating-page__table-controls-pagination {
+    width: 100%;
     justify-content: center;
   }
 
-  .rating-page__table-footer-pagination .app-pagination {
+  .rating-page__table-controls-pagination .app-pagination {
     justify-content: center;
+  }
+
+  .rating-page__showing-range {
+    text-align: center;
   }
 }

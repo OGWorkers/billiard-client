@@ -117,9 +117,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   font-size: 14px;
   line-height: 1.2;
   color: var(--color-neutral-400);
+}
+
+.tournament-list-table__meta-item svg {
+  flex-shrink: 0;
 }
 
 .tournament-list-table__status {
@@ -220,10 +225,39 @@
 
   .tournament-list-table__meta-item {
     font-size: 13px;
+    overflow-wrap: anywhere;
   }
 
   .tournament-list-table__status {
     justify-self: end;
+  }
+}
+
+@media (max-width: 520px) {
+  .tournament-list-table {
+    padding: 9px;
+  }
+
+  .tournament-list-table__head {
+    padding: 0 1px 8px;
+  }
+
+  .tournament-list-table__heading {
+    font-size: 16px;
+    letter-spacing: 0.05em;
+  }
+
+  .tournament-list-table__row {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "icon content"
+      "status status";
+    gap: 10px;
+  }
+
+  .tournament-list-table__status {
+    justify-self: start;
+    align-self: start;
   }
 }
 

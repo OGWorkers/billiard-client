@@ -15,11 +15,11 @@ import "@/styles/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
-import { Building2, MapPin, Pen, Phone, Trophy } from "lucide-react";
+import { Building2, Info, MapPin, Pen, Phone, Trophy } from "lucide-react";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -91,16 +91,6 @@ function ClubDetailView({ club }: { club: Club }) {
 
           <div className="club-profile__header-row">
             <div className="club-profile__identity">
-              <div className="club-profile__identity-icon" aria-hidden>
-                <Image
-                  className="club-profile__identity-avatar"
-                  src={coverSrc}
-                  alt=""
-                  width={88}
-                  height={88}
-                  unoptimized={rawPhoto !== "" || !coverSrc.startsWith("https://picsum.photos")}
-                />
-              </div>
               <div className="club-profile__identity-content">
                 <h1 id="club-page-title" className="club-profile__title">
                   {club.name}
@@ -124,7 +114,7 @@ function ClubDetailView({ club }: { club: Club }) {
 
             <div className="club-profile__actions">
               {user && canEditClub ? (
-                  <PrimaryIconButton
+                  <SecondaryIconButton
                     text="Редактировать"
                     icon={Pen}
                     className="club-page__edit-link"
@@ -144,9 +134,10 @@ function ClubDetailView({ club }: { club: Club }) {
         <div className="club-profile__main-col">
           <section className="club-profile__card" aria-labelledby="club-about-heading">
             <div className="club-profile__section-head">
-              <h2 id="club-about-heading" className="club-profile__section-title">
+              <h3 id="club-about-heading" className="card__title">
+                <Info size={14} className="card__icon" aria-hidden />
                 О клубе
-              </h2>
+              </h3>
             </div>
             {club.description?.trim() ? (
               <p className="club-profile__about-text club-profile__about-description">
@@ -265,7 +256,7 @@ function ClubDetailView({ club }: { club: Club }) {
                   }
                 >
                   <PrimaryButton
-                    text={manager ? "Добавить еще руководителя" : "Добавить руководителя"}
+                    text={manager ? "Добавить" : "Добавить руководителя"}
                     className="club-page__manager-add-btn"
                     onClick={handleAddManager}
                   />
