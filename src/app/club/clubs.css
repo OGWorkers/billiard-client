@@ -1108,17 +1108,208 @@
   display: grid;
   width: 100%;
   min-width: 0;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(var(--clubs-col-min), 100%), 1fr)
-  );
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   grid-auto-flow: row;
-  gap: var(--space-md);
+  gap: var(--space-lg);
   margin-top: 0;
 }
 
-.clubs-page__card {
+.clubs-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
   width: 100%;
-  max-width: 420px;
-  justify-self: center;
+}
+
+.club-list-card {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border-radius: 1.5rem;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: var(--color-club-card-bg);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--alpha-white-06),
+    0 8px 22px color-mix(in srgb, var(--alpha-black-34) 78%, transparent);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.club-list-card:hover,
+.club-list-card:focus-within {
+  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  background: var(--color-club-card-bg);
+}
+
+.club-list-card__link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.club-list-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--color-surface-deep);
+  overflow: hidden;
+}
+
+.club-list-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1);
+  transform-origin: center;
+  transition:
+    transform 500ms ease,
+    filter 0.35s ease;
+}
+
+.club-list-card:hover .club-list-card__image,
+.club-list-card:focus-within .club-list-card__image {
+  transform: scale(1.05);
+}
+
+.club-list-card:hover .club-list-card__title,
+.club-list-card:focus-within .club-list-card__title {
+  color: var(--color-text-trend-up);
+}
+
+.club-list-card__body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: var(--space-md);
+  background: var(--color-club-card-bg);
+}
+
+.club-list-card__title {
+  margin: 0;
+  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  transition: color 200ms ease;
+}
+
+.club-list-card__meta-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--color-neutral-400);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.club-list-card__meta-line svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--color-neutral-500);
+}
+
+.club-list-card__meta-text {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.club-list-card__footer {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--alpha-neutral-700-60);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-height: 36px;
+  color: var(--color-neutral-500);
+  font-size: 0.82rem;
+}
+
+.club-list-card__footer > span:first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.club-list-card__footer-link {
+  margin-left: auto;
+  color: color-mix(in srgb, var(--color-fill-meter-high) 72%, transparent);
+  font-weight: 400;
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.club-list-card:hover .club-list-card__footer-link,
+.club-list-card:focus-within .club-list-card__footer-link {
+  color: var(--color-text-trend-up);
+  font-weight: 600;
+}
+
+@media (max-width: 1440px) {
+  .clubs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1200px) {
+  .clubs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .clubs-grid {
+    gap: var(--space-md);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .clubs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .club-list-card__media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .club-list-card__body {
+    gap: calc(var(--space-sm) - 2px);
+  }
+}
+
+@media (max-width: 480px) {
+  .clubs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .club-list-card__body {
+    padding: var(--space-sm);
+  }
+
+  .club-list-card__title {
+    font-size: 1rem;
+  }
+
+  .club-list-card__footer {
+    font-size: 0.78rem;
+  }
 }
