@@ -520,10 +520,11 @@
       "avatar main"
       "actions actions";
     gap: var(--space-sm);
+    align-items: start;
   }
 
   .profile-header-block__avatar-wrap {
-    width: clamp(112px, 28vw, 180px);
+    width: clamp(96px, 24vw, 132px);
   }
 
   .profile-header-block__actions {
@@ -547,6 +548,35 @@
   }
 }
 
+@media (max-width: 760px) {
+  .profile-header-block__content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "avatar"
+      "main"
+      "actions";
+    gap: var(--space-sm);
+  }
+
+  .profile-header-block__avatar-wrap {
+    width: clamp(100px, 28vw, 128px);
+  }
+
+  .profile-header-block__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .profile-header-block__edit-button.primary-button,
+  .profile-header-block__ghost-button,
+  .profile-header-block__visibility-controls {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+}
+
 @media (max-width: 640px) {
   .profile-header-block__name {
     font-size: clamp(18px, 5.2vw, 24px);
@@ -554,7 +584,9 @@
   }
 
   .profile-header-block__contacts {
-    gap: 8px var(--space-sm);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
     font-size: 12px;
   }
 
@@ -602,7 +634,7 @@
   }
 
   .player-profile__rating-card .app-data-table {
-    min-width: 520px;
+    min-width: 460px;
     table-layout: auto;
   }
 
@@ -616,14 +648,6 @@
 @media (max-width: 420px) {
   .player-profile__section-title {
     font-size: 20px;
-  }
-
-  .profile-header-block__content {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "avatar"
-      "main"
-      "actions";
   }
 
   .profile-header-block__avatar-wrap {
@@ -653,6 +677,6 @@
   }
 
   .player-profile__rating-card .app-data-table {
-    min-width: 480px;
+    min-width: 420px;
   }
 }
