@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import { useToast } from "@/components/toast/ToastProvider";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
@@ -38,6 +39,7 @@ export default function UpdateTournamentPage() {
   const paramsId = useParams<{ id: string }>();
   const router = useRouter();
   const { user, initialized, isAuthorized } = useRequireAuth();
+  const { showToast } = useToast();
   const parsedId = useMemo(() => {
     const n = Number(paramsId?.id);
     return Number.isInteger(n) && n > 0 ? n : null;
@@ -130,11 +132,20 @@ export default function UpdateTournamentPage() {
         matchesRule,
         bracketType,
       });
+      showToast({
+        variant: "success",
+        title: "Турнир обновлен",
+        message: "Изменения успешно сохранены.",
+      });
       router.push(`/tournaments/${parsedId}`);
     } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Не удалось обновить турнир",
-      );
+      const message = error instanceof Error ? error.message : "Не удалось обновить турнир";
+      setSaveError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка сохранения",
+        message,
+      });
     } finally {
       setIsSaving(false);
     }
@@ -148,11 +159,20 @@ export default function UpdateTournamentPage() {
     try {
       await tournamentService.delete(parsedId);
       setIsDeleteDialogOpen(false);
+      showToast({
+        variant: "success",
+        title: "Турнир удален",
+        message: "Турнир успешно удален.",
+      });
       router.push("/tournaments");
     } catch (error) {
-      setDeleteError(
-        error instanceof Error ? error.message : "Не удалось удалить турнир",
-      );
+      const message = error instanceof Error ? error.message : "Не удалось удалить турнир";
+      setDeleteError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка удаления",
+        message,
+      });
     } finally {
       setIsDeleting(false);
     }

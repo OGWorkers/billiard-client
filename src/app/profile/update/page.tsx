@@ -11,6 +11,7 @@ import { userService } from "@/services/userService";
 import { useAuth } from "@/store/authStore";
 import { PencilLine } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
+import { useToast } from "@/components/toast/ToastProvider";
 import "../profile.css";
 import "./profile-update.css";
 
@@ -26,6 +27,7 @@ function toInputDate(value?: string): string {
 export default function ProfileUpdatePage() {
   const router = useRouter();
   const { user, initialized, isAuthorized } = useRequireAuth();
+  const { showToast } = useToast();
   
   const [status, setStatus] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -67,6 +69,11 @@ export default function ProfileUpdatePage() {
       
       useAuth.setState({ user: updatedUser });
       setStatus("Профиль успешно сохранён.");
+      showToast({
+        variant: "success",
+        title: "Профиль обновлен",
+        message: "Изменения успешно сохранены.",
+      });
 
       setTimeout(() => {
         router.push("/profile");
@@ -77,6 +84,11 @@ export default function ProfileUpdatePage() {
 
       const message = err.response?.data?.error || err.response?.data?.message || err.message || "Ошибка сервера";
       setSaveError(message);
+      showToast({
+        variant: "error",
+        title: "Не удалось сохранить профиль",
+        message,
+      });
     } finally {
       setIsSubmitting(false); 
     }

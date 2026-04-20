@@ -13,6 +13,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import { useToast } from "@/components/toast/ToastProvider";
 import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../../clubs.css";
@@ -38,6 +39,7 @@ export default function EditClubPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const { user, initialized, isAuthorized } = useRequireAuth();
+  const { showToast } = useToast();
   const clubId = params.id != null ? Number(params.id) : NaN;
 
   const [club, setClub] = useState<Club | null>(null);
@@ -103,12 +105,23 @@ export default function EditClubPage() {
       setDeleteError(null);
       try {
         await clubService.update(clubId, payload);
+        showToast({
+          variant: "success",
+          title: "Клуб обновлен",
+          message: "Изменения сохранены.",
+        });
         router.push(`${CLUB_LIST_PATH}/${clubId}`);
       } catch (err) {
-        setSaveError(err instanceof Error ? err.message : "Не удалось сохранить");
+        const message = err instanceof Error ? err.message : "Не удалось сохранить";
+        setSaveError(message);
+        showToast({
+          variant: "error",
+          title: "Ошибка сохранения",
+          message,
+        });
       }
     },
-    [clubId, router],
+    [clubId, router, showToast],
   );
 
   const handleDeleteClub = useCallback(async () => {
@@ -119,13 +132,24 @@ export default function EditClubPage() {
     try {
       await clubService.delete(clubId);
       setIsDeleteDialogOpen(false);
+      showToast({
+        variant: "success",
+        title: "Клуб удален",
+        message: "Клуб успешно удален.",
+      });
       router.push(CLUB_LIST_PATH);
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : "Не удалось удалить клуб");
+      const message = err instanceof Error ? err.message : "Не удалось удалить клуб";
+      setDeleteError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка удаления",
+        message,
+      });
     } finally {
       setIsDeleting(false);
     }
-  }, [clubId, isDeleting, router]);
+  }, [clubId, isDeleting, router, showToast]);
 
   if (!Number.isFinite(clubId)) {
     return (

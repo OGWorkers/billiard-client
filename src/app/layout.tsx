@@ -5,6 +5,7 @@ import "../styles/classes.css";
 import LayoutChrome from "@/components/LayoutChrome";
 import { AuthBootstrap } from "@/providers/AuthBootstrap";
 import { cn } from "@/lib/utils";
+import { ToastProvider } from "@/components/toast/ToastProvider";
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -49,7 +50,9 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <AuthBootstrap>
-          <LayoutChrome>{children}</LayoutChrome>
+          <ToastProvider>
+            <LayoutChrome>{children}</LayoutChrome>
+          </ToastProvider>
         </AuthBootstrap>
       </body>
     </html>
