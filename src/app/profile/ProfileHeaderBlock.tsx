@@ -1,13 +1,9 @@
 import Image from "next/image";
-import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, Globe, Mail, MapPin, Pen, Phone, UserRound } from "lucide-react";
-import Checkbox from "@/components/Сheckbox";
+import { Building2, Globe, Mail, MapPin, Pen, Phone } from "lucide-react";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import AppSectionBand from "@/components/AppSectionBand";
 import type { User } from "@/types/user";
-import { clubService } from "@/services/clubService";
-import { ratingService } from "@/services/ratingService";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 
 type ProfileHeaderBlockProps = {
@@ -15,15 +11,6 @@ type ProfileHeaderBlockProps = {
   fullName: string;
   showEditProfileButton: boolean;
 };
-
-type ContactVisibilityFlags = Partial<{
-  showPhone: boolean;
-  showEmail: boolean;
-  isPhonePublic: boolean;
-  isEmailPublic: boolean;
-  phoneVisible: boolean;
-  emailVisible: boolean;
-}>;
 
 function formatDateLabel(dateValue?: string): string {
   if (!dateValue) return "—";
@@ -47,76 +34,23 @@ export default function ProfileHeaderBlock({
   showEditProfileButton,
 }: ProfileHeaderBlockProps) {
   const router = useRouter();
-  const [clubNames, setClubNames] = useState<string>("—");
-  const [worldRank, setWorldRank] = useState<string>("—");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadClubs = async () => {
-      try {
-        const clubs = await clubService.getAll(player.id);
-        if (cancelled) return;
-
-        const names = clubs
-          .map((club) => club.name?.trim())
-          .filter((name): name is string => Boolean(name))
-          .join(", ");
-
-        setClubNames(names || "—");
-      } catch {
-        if (!cancelled) setClubNames("—");
-      }
-    };
-
-    void loadClubs();
-    return () => {
-      cancelled = true;
-    };
-  }, [player.id]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const loadWorldRank = async () => {
-      try {
-        const players = await ratingService.getTop();
-        if (cancelled) return;
-
-        const rankIndex = players.findIndex((ratedPlayer) => ratedPlayer.id === player.id);
-        setWorldRank(rankIndex >= 0 ? `#${rankIndex + 1}` : "—");
-      } catch {
-        if (!cancelled) setWorldRank("—");
-      }
-    };
-
-    void loadWorldRank();
-    return () => {
-      cancelled = true;
-    };
-  }, [player.id]);
 
   const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const userPhotoSrc = player.photoUrl?.trim() || "";
+  const clubNames = (player.clubs ?? [])
+    .map((club) => club.name?.trim())
+    .filter((name): name is string => Boolean(name))
+    .join(", ") || "—";
   const genderLabel = player.gender === "male" ? "Мужской" : player.gender === "female" ? "Женский" : "—";
-  const cueFedSourceRating =
-    player.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed"))?.rating ??
-    player.ratings?.[0]?.rating ??
-    player.rating;
-  const worldRankNumber = worldRank.startsWith("#") ? worldRank.slice(1) : "—";
-  const rankBadgeText = worldRankNumber !== "—" ? worldRankNumber : cueFedSourceRating > 0 ? String(cueFedSourceRating) : "—";
+  const cueFedRatingEntry =
+    player.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed")) ??
+    player.ratings?.[0];
+  const cueFedSourceRating = cueFedRatingEntry?.rating ?? player.rating;
+  const worldRank = cueFedRatingEntry?.rank != null && cueFedRatingEntry.rank > 0
+    ? `#${cueFedRatingEntry.rank}`
+    : "—";
   const cueFedRating = cueFedSourceRating > 0 ? cueFedSourceRating.toLocaleString("ru-RU") : "—";
   const birthDate = formatDateLabel(player.birthDate);
-  const visibility = player as User & ContactVisibilityFlags;
-  const initialPhoneVisible = Boolean(visibility.showPhone ?? visibility.isPhonePublic ?? visibility.phoneVisible);
-  const initialEmailVisible = Boolean(visibility.showEmail ?? visibility.isEmailPublic ?? visibility.emailVisible);
-  const [isPhoneVisible, setIsPhoneVisible] = useState(initialPhoneVisible);
-  const [isEmailVisible, setIsEmailVisible] = useState(initialEmailVisible);
-
-  useEffect(() => {
-    setIsPhoneVisible(initialPhoneVisible);
-    setIsEmailVisible(initialEmailVisible);
-  }, [initialPhoneVisible, initialEmailVisible, player.id]);
 
   return (
     <AppSectionBand className="app-section-band--profile" innerClassName="app-section-band__inner--profile">
@@ -173,18 +107,14 @@ export default function ProfileHeaderBlock({
                 <Building2 size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {clubNames}
               </span>
-              {isPhoneVisible ? (
-                <span className="profile-header-block__contacts-item">
-                  <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                  {player.phone || "—"}
-                </span>
-              ) : null}
-              {isEmailVisible ? (
-                <span className="profile-header-block__contacts-item">
-                  <Mail size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                  {player.email || "—"}
-                </span>
-              ) : null}
+              <span className="profile-header-block__contacts-item">
+                <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                {player.phone || "—"}
+              </span>
+              <span className="profile-header-block__contacts-item">
+                <Mail size={13} className="profile-header-block__contacts-icon" aria-hidden />
+                {player.email || "—"}
+              </span>
             </div>
             <div className="profile-header-block__rating-highlights">
               <div>
@@ -211,10 +141,6 @@ export default function ProfileHeaderBlock({
                 onClick={() => router.push("/profile/update")}
               />
             ) : null}
-            {/* <div className="profile-header-block__visibility-controls" aria-label="Настройки видимости контактов">
-              <Checkbox label="Показывать телефон" checked={isPhoneVisible} onChange={setIsPhoneVisible} />
-              <Checkbox label="Показывать email" checked={isEmailVisible} onChange={setIsEmailVisible} />
-            </div> */}
           </div>
         </div>
     </AppSectionBand>

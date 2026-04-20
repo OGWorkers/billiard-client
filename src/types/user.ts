@@ -38,6 +38,7 @@ type UserRating = {
     thirdPlaces: number;
 
     rating: number;
+    rank: number;
 
     matchesPlayed: number;
     losses: number;
