@@ -40,6 +40,13 @@ export default function TournamentsPage() {
           manager={true}
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          statusValue={filters.status}
+          onStatusChange={(status) =>
+            setFilters({
+              ...filters,
+              status,
+            })
+          }
         />
 
         <section className="tournaments">

@@ -39,6 +39,13 @@ class TournamentService {
     return data;
   }
 
+  async getFiltredByStatus(status: string): Promise<Tournament[]> {
+    const res = await fetch(`${API_URL}?status=${status}`, {
+      method: "GET",
+    });
+    return res.json();
+  };
+
   async getByParticipantId(userId: number): Promise<Tournament[]> {
     const res = await api.get("/tournaments", {
       params: { participantId: userId },

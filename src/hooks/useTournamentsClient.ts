@@ -5,7 +5,6 @@ import { tournamentService } from "@/services/tournamentsService";
 import type { TournamentListItem } from "@/types/tournament";
 import type { TournamentFilterState } from "@/types/tournamentFilters";
 import { defaultTournamentFilterState } from "@/types/tournamentFilters";
-import { filterTournaments } from "@/utils/tournamentFilter";
 
 type UseTournamentsClientResultProps = {
   data: TournamentListItem[];
@@ -43,7 +42,10 @@ export function useTournamentsClient(
     setError(null);
 
     try {
-      const data = await tournamentService.getAll();
+      const data =
+        filters.status === "all"
+          ? await tournamentService.getAll()
+          : await tournamentService.getFiltredByStatus(filters.status);
       setTournaments(data);
       setPage(1);
     } catch (e) {
@@ -51,24 +53,22 @@ export function useTournamentsClient(
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [filters.status]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const filtered = useMemo(() => {
-    const base = filterTournaments(tournaments, filters);
-
     const q = searchQuery.toLowerCase().trim();
-    if (!q) return base;
+    if (!q) return tournaments;
 
-    return base.filter((tournament) =>
+    return tournaments.filter((tournament) =>
       tournament.title.toLowerCase().includes(q) ||
       tournament.description.toLowerCase().includes(q) ||
       tournament.club?.name?.toLowerCase().includes(q)
     );
-  }, [tournaments, filters, searchQuery]);
+  }, [tournaments, searchQuery]);
 
   const paged = useMemo(() => {
     return filtered.slice((page - 1) * pageSize, page * pageSize);
@@ -81,7 +81,7 @@ export function useTournamentsClient(
 
   useEffect(() => {
     setPage(1);
-  }, [filters, searchQuery]);
+  }, [searchQuery]);
 
   return {
     data: paged,

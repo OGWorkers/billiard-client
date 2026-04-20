@@ -9,11 +9,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
-import { useState } from "react";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
 import PrimaryArrowButton from "./button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
+import type { TournamentStatusFilter } from "@/types/tournamentFilters";
 
 type ActionConfigItem = {
   text: string;
@@ -35,6 +35,8 @@ type AppSectionBandProps = {
   manager?: boolean;
   searchValue?: string;
   onSearchChange?: (value: string) => void;
+  statusValue?: TournamentStatusFilter;
+  onStatusChange?: (value: TournamentStatusFilter) => void;
 };
 
 export default function AppSectionBandFresh({
@@ -50,8 +52,9 @@ export default function AppSectionBandFresh({
   searchValue,
   onSearchChange,
   playersCount,
+  statusValue = "all",
+  onStatusChange,
 }: AppSectionBandProps) {
-  const [status, setStatus] = useState("all");
   const user = useAuth((s) => s.user);
   const router = useRouter();
 
@@ -149,9 +152,9 @@ export default function AppSectionBandFresh({
               </div>
               <div className="app-section-band__filters-actions">
                 <SelectDropdown
-                  value={status}
+                  value={statusValue}
                   options={statusOptions}
-                  onChange={setStatus}
+                  onChange={(value) => onStatusChange?.(value as TournamentStatusFilter)}
                   ariaLabel="Все"
                   leadingIcon={<Filter size={14} />}
                 />

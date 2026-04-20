@@ -23,6 +23,7 @@ export type Tournament = {
 export type Bracket = {
   type: string;
   matchesRule: "race_to" | "best_of";
+  targetValue: number;
 
   rounds: Round[]
   thirdPlace: Round
