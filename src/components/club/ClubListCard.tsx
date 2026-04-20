@@ -30,16 +30,18 @@ export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) 
         <div className="club-list-card__body">
           <h2 className="club-list-card__title">{club.name}</h2>
 
-          <div className="club-list-card__meta-line">
-            <MapPin size={15} />
-            <span className="club-list-card__meta-text">
-              {club.city}, {club.country}
-            </span>
-          </div>
+          <div className="club-list-card__meta">
+            <div className="club-list-card__meta-line">
+              <MapPin size={15} />
+              <span className="club-list-card__meta-text">
+                {club.city}, {club.country}
+              </span>
+            </div>
 
-          <div className="club-list-card__meta-line">
-            <Building2 size={15} />
-            <span className="club-list-card__meta-text">{club.address}</span>
+            <div className="club-list-card__meta-line">
+              <Building2 size={15} />
+              <span className="club-list-card__meta-text">{club.address}</span>
+            </div>
           </div>
 
           <div className="club-list-card__footer">
