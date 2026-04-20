@@ -4,12 +4,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import {
-  authFadeUpTransition,
-  authMotionEase,
-  authMotionY,
-  authStepDuration,
-} from "@/app/(auth)/authMotion";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
@@ -33,9 +27,9 @@ import {
   User,
 } from "lucide-react";
 import { geoService } from "@/services/geoService";
-import ComboboxComponent from "@/components/ComboxComponent";
+import ComboboxComponent from "@/components/ComboboxComponent";
 
-type RoleType = "individual" | "organization";
+type UserType = "physical" | "juridical";
 
 const formatPhoneNumber = (value: string): string => {
   const digits = value.replace(/\D/g, "");
@@ -78,12 +72,13 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [registerStep, setRegisterStep] = useState<1 | 2>(1);
-  const [role, setRole] = useState<RoleType>("individual");
+  const [userType, setUserType] = useState<UserType>("physical");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [form, setForm] = useState<RegisterRequest>({
     firstName: "",
     lastName: "",
     middleName: "",
+    userType: "physical",
     birthDate: "",
     email: "",
     phone: "",
@@ -129,7 +124,6 @@ export default function RegisterPage() {
     const loadCities = async () => {
       try {
         const data = await geoService.getCities(form.countryCode);
-        console.log("ДЕРЬМО: " + data);
 
         setCities(
           data.map((c) => ({
@@ -170,8 +164,8 @@ export default function RegisterPage() {
     }
   };
 
-  const roleCapabilities =
-    role === "individual"
+  const userTypeCapabilities =
+    userType === "physical"
       ? [
           "Просмотр национального рейтинга",
           "Регистрация на турниры",
@@ -184,6 +178,15 @@ export default function RegisterPage() {
           "Управление составами и заявками",
           "Доступ к инструментам платформы",
         ];
+
+  const handleUserTypeChange = (type: "physical" | "juridical") => {
+    setUserType(type);
+
+    setForm((prev) => ({
+      ...prev,
+      userType: type,
+    }));
+  };
 
   return (
     <main className="register-layout">
@@ -282,37 +285,42 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
               >
-                <div className="register-role-grid">
+                <div className="register-user-type-grid">
                   <button
                     type="button"
-                    className={`register-role-card ${role === "individual" ? "is-active" : ""}`}
-                    onClick={() => setRole("individual")}
+                    className={`register-user-type-card ${
+                      userType === "physical" ? "is-active" : ""
+                    }`}
+                    onClick={() => handleUserTypeChange("physical")}
                   >
-                    <div className="register-role-card__icon">
+                    <div className="register-user-type-card__icon">
                       <User size={17} />
                     </div>
                     <div>
-                      <p className="register-role-card__title">
+                      <p className="register-user-type-card__title">
                         Физическое лицо
                       </p>
-                      <p className="register-role-card__desc">
+                      <p className="register-user-type-card__desc">
                         Игрок, любитель или болельщик
                       </p>
                     </div>
                   </button>
+
                   <button
                     type="button"
-                    className={`register-role-card ${role === "organization" ? "is-active" : ""}`}
-                    onClick={() => setRole("organization")}
+                    className={`register-user-type-card ${
+                      userType === "juridical" ? "is-active" : ""
+                    }`}
+                    onClick={() => handleUserTypeChange("juridical")}
                   >
-                    <div className="register-role-card__icon">
+                    <div className="register-user-type-card__icon">
                       <Building2 size={17} />
                     </div>
                     <div>
-                      <p className="register-role-card__title">
+                      <p className="register-user-type-card__title">
                         Юридическое лицо
                       </p>
-                      <p className="register-role-card__desc">
+                      <p className="register-user-type-card__desc">
                         Клуб, объединение или площадка
                       </p>
                     </div>
@@ -321,12 +329,12 @@ export default function RegisterPage() {
 
                 <div className="register-capabilities">
                   <p className="register-capabilities__title">
-                    {role === "individual"
+                    {userType === "physical"
                       ? "Возможности для игрока"
                       : "Возможности для организации"}
                   </p>
                   <div className="register-capabilities__list">
-                    {roleCapabilities.map((item) => (
+                    {userTypeCapabilities.map((item) => (
                       <div key={item} className="register-capability">
                         <span />
                         <p>{item}</p>
@@ -336,7 +344,7 @@ export default function RegisterPage() {
                 </div>
 
                 <PrimaryArrowButton
-                  text={`Продолжить как ${role === "individual" ? "физическое лицо" : "юридическое лицо"}`}
+                  text={`Продолжить как ${userType === "physical" ? "физическое лицо" : "юридическое лицо"}`}
                   onClick={() => setRegisterStep(2)}
                   className="register-submit"
                   arrow={ArrowRight}
@@ -361,10 +369,10 @@ export default function RegisterPage() {
                     Назад к выбору типа
                   </button>
 
-                  <div className="register-role-badge">
+                  <div className="register-user-type-badge">
                     <User size={13} />
                     <span>
-                      {role === "individual"
+                      {userType === "physical"
                         ? "Физическое лицо"
                         : "Юридическое лицо"}
                     </span>
@@ -420,7 +428,7 @@ export default function RegisterPage() {
                       leadingIcon={<Mail size={14} />}
                     />
                   </label>
-                  <label className="register-field">
+                  {/* <label className="register-field">
                     <Input
                       label="Дата рождения"
                       required
@@ -431,7 +439,7 @@ export default function RegisterPage() {
                       }
                       leadingIcon={<Calendar size={14} />}
                     />
-                  </label>
+                  </label> */}
                   <div className="register-field">
                     <SelectDropdown
                       label="Пол"
@@ -469,10 +477,10 @@ export default function RegisterPage() {
                       placeholder="Страна"
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}
-                      onChange={(value) =>
+                      onChange={(key, value) =>
                         setForm((prev) => ({
                           ...prev,
-                          countryCode: value,
+                          countryCode: key,
                           city: "",
                         }))
                       }

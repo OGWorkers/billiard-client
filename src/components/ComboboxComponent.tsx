@@ -18,7 +18,7 @@ type ComboboxProps<T> = {
   getKey: (item: T) => string;
   getValue: (item: T) => string;
   renderItem?: (item: T) => React.ReactNode;
-  onChange: (value: string) => void;
+  onChange: (key: string, value: string) => void;
   leadingIcon?: ReactNode;
 };
 
@@ -34,9 +34,10 @@ export default function ComboboxComponent<T>({
   leadingIcon,
 }: ComboboxProps<T>) {
   const [open, setOpen] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
 
   return (
-    <div className="app-combobox">
+    <div className="app-combobox" ref={containerRef}>
       <span className="app-combobox__label">
         {label}
         <span className="app-input__label-star" aria-hidden="true">
@@ -51,7 +52,7 @@ export default function ComboboxComponent<T>({
           leadingIcon={leadingIcon}
           open={open}
         />
-        <ComboboxContent className="app-combobox__menu">
+        <ComboboxContent className="app-combobox__menu" anchor={containerRef}>
           <ComboboxEmpty className="app-combobox__empty">
             {emptyText}
           </ComboboxEmpty>
@@ -63,7 +64,7 @@ export default function ComboboxComponent<T>({
                 value={getValue(item)}
                 className="app-combobox__option"
                 onClick={() => {
-                  onChange(getKey(item));
+                  onChange(getKey(item), getValue(item));
                   setOpen(false);
                 }}
               >

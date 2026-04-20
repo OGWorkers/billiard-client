@@ -53,6 +53,7 @@ export type RegisterRequest = {
     middleName?: string;
 
     birthDate?: string;
+    userType: string;
 
     email: string;
     phone: string;
