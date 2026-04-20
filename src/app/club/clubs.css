@@ -235,6 +235,24 @@
   margin-bottom: var(--space-sm);
 }
 
+.club-profile__section-head .card__title {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--color-white);
+}
+
+.club-profile__section-head .card__icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--color-fill-meter-high);
+}
+
 .club-profile__about-text {
   margin: 0;
   color: var(--color-neutral-400);
