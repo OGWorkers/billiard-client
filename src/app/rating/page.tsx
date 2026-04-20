@@ -7,6 +7,7 @@ import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import "@/styles/AppSectionBand.css";
 import "./rating.css";
 import { User } from "@/types/user";
@@ -127,9 +128,7 @@ export default function RatingPage() {
           >
             {(isLoading || error) && (
               <div className="rating-table-card__status">
-                {isLoading && (
-                  <p className="status-text">Загрузка рейтинга...</p>
-                )}
+                {isLoading && <LoadingSkeleton lines={3} />}
                 {error && (
                   <p className="status-text status-text--error">{error}</p>
                 )}

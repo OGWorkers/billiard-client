@@ -8,6 +8,7 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
@@ -211,7 +212,7 @@ export default function UpdateTournamentPage() {
               Некорректный id турнира
             </p>
           ) : isLoading ? (
-            <p className="status-text">Загрузка данных турнира…</p>
+            <LoadingSkeleton lines={4} />
           ) : loadingError ? (
             <p className="status-text status-text--error">{loadingError}</p>
           ) : (

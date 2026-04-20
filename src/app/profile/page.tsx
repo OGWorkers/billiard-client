@@ -10,6 +10,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ProfileBody from "./ProfileBody";
 import { useAuth } from "@/store/authStore";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -20,7 +21,15 @@ export default function ProfilePage() {
     if (initialized && !user) router.push("/login");
   }, [initialized, user, router]);
 
-  if (!initialized) return <div className="page-shell">Загрузка...</div>;
+  if (!initialized) {
+    return (
+      <main className="page-shell">
+        <div className="page-shell__wrap max-w w-full">
+          <LoadingSkeleton lines={4} />
+        </div>
+      </main>
+    );
+  }
   if (!user) return null;
 
   return (

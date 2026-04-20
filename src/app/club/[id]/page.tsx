@@ -16,6 +16,7 @@ import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { useAuth } from "@/store/authStore";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
@@ -333,7 +334,7 @@ export default function ClubDetailPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        {isLoading && <p className="status-text">Загрузка…</p>}
+        {isLoading && <LoadingSkeleton lines={4} />}
         {error && <p className="status-text status-text--error">{error}</p>}
         {!isLoading && !error && !club && (
           <p className="status-text status-text--error">Клуб не найден.</p>

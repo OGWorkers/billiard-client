@@ -12,6 +12,7 @@ import type { Club, UpdateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
 import AuthRequiredState from "@/components/AuthRequiredState";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../../clubs.css";
@@ -176,7 +177,7 @@ export default function EditClubPage() {
         <section className="club-form-fresh-page__content">
           {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
             <div className="club-form-page__alerts">
-              {isLoading && <p className="status-text">Загрузка…</p>}
+              {isLoading && <LoadingSkeleton lines={3} />}
               {error && <p className="status-text status-text--error">{error}</p>}
               {saveError && <p className="status-text status-text--error">{saveError}</p>}
               {deleteError && <p className="status-text status-text--error">{deleteError}</p>}

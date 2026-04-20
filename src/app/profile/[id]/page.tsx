@@ -13,6 +13,7 @@ import { userService } from "@/services/userService";
 import { useAuth } from "@/store/authStore";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
+import LoadingSkeleton from "@/components/LoadingSkeleton";
 
 export default function ProfileByIdPage() {
   const params = useParams();
@@ -60,7 +61,7 @@ export default function ProfileByIdPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        {isLoading && <p className="profile-page__status">Загрузка профиля...</p>}
+        {isLoading && <LoadingSkeleton lines={4} />}
         {error && <p className="profile-page__status profile-page__status--error">{error}</p>}
         {!isLoading && !error && !player && (
           <p className="profile-page__status profile-page__status--error">Игрок не найден.</p>
