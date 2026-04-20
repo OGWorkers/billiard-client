@@ -81,7 +81,7 @@
   gap: 16px;
 }
 
-@media (max-width: 384px) {
+@media (max-width: 440px) {
   .app-section-band__filters {
     width: 100%;
   }

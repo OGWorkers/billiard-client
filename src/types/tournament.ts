@@ -73,8 +73,14 @@ export type UpdateTournamentRequest = {
 
   startDate?: string;
 
-  bracketType: string;
+  bracket: UpdateBracketRequest;
+}
+
+export type UpdateBracketRequest = {
+  type: string;
   matchesRule: string;
+  targetValue: number;
+  hasThirdPlace: boolean;
 }
 
 export type TournamentRegisterRequest = {

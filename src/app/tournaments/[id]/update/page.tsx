@@ -9,6 +9,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/components/toast/ToastProvider";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
@@ -16,8 +17,8 @@ import type { Club } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { Building2, Calendar, Save, Split, Text, Trophy, X } from "lucide-react";
-import { Bracket } from "@/types/tournament";
+import { Building2, Calendar, Save, Text, Trophy, X } from "lucide-react";
+import { UpdateBracketRequest } from "@/types/tournament";
 
 export default function UpdateTournamentPage() {
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -33,6 +34,8 @@ export default function UpdateTournamentPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [matchesRule, setMatchesRule] = useState("");
+  const [targetValue, setTargetValue] = useState("");
+  const [hasThirdPlace, setHasThirdPlace] = useState(false);
   const [bracketType, setBracketType] = useState("");
   const [initialData, setInitialData] = useState<any>(null);
 
@@ -60,10 +63,36 @@ export default function UpdateTournamentPage() {
     { value: "race_to", label: "До побед (Race to)" },
     { value: "best_of", label: "Серия (Best of)" },
   ];
+  const targetValueBestOfOptions = [
+    { value: "", label: "Target value" },
+    { value: "3", label: "3" },
+    { value: "5", label: "5" },
+    { value: "7", label: "7" },
+  ];
   const bracketTypeOptions = [
     { value: "", label: "Тип сетки" },
     { value: "single_elimination", label: "Одиночная" },
   ];
+
+  const handleMatchesRuleChange = (value: string) => {
+    setMatchesRule(value);
+
+    if (value === "best_of") {
+      setTargetValue((prev) => (prev === "3" || prev === "5" || prev === "7" ? prev : "3"));
+      return;
+    }
+
+    if (value === "race_to") {
+      setTargetValue((prev) => {
+        const parsed = Number(prev);
+        if (!Number.isFinite(parsed) || parsed < 1) return "1";
+        return String(Math.min(10, Math.trunc(parsed)));
+      });
+      return;
+    }
+
+    setTargetValue("");
+  };
 
   useEffect(() => {
     if (!user || !parsedId) return;
@@ -86,12 +115,28 @@ export default function UpdateTournamentPage() {
           return;
         }
 
+        const bracketData = bracket as {
+          matchesRule?: string;
+          type?: string;
+          targetValue?: number;
+          targetScore?: number;
+          hasThirdPlace?: boolean;
+          thirdPlace?: unknown;
+        } | null;
+        const loadedTargetValue = bracketData?.targetValue ?? bracketData?.targetScore;
+        const loadedHasThirdPlace =
+          typeof bracketData?.hasThirdPlace === "boolean"
+            ? bracketData.hasThirdPlace
+            : Boolean(bracketData?.thirdPlace);
+
         setInitialData({
           title: tournamentData.title ?? "",
           description: tournamentData.description ?? "",
           clubId: String(tournamentData.clubId ?? ""),
           startDate: tournamentData.startDate?.slice(0, 10) ?? "",
           matchesRule: bracket?.matchesRule ?? "",
+          targetValue: loadedTargetValue ? String(loadedTargetValue) : "",
+          hasThirdPlace: loadedHasThirdPlace,
           bracketType: bracket?.type ?? "",
         });
 
@@ -101,6 +146,8 @@ export default function UpdateTournamentPage() {
         setClubId(String(tournamentData.clubId ?? ""));
         setStartDate(tournamentData.startDate ?? "");
         setMatchesRule(bracket?.matchesRule ?? "");
+        setTargetValue(loadedTargetValue ? String(loadedTargetValue) : "");
+        setHasThirdPlace(loadedHasThirdPlace);
         setBracketType(bracket?.type ?? "");
       } catch (error) {
         setLoadingError(
@@ -129,8 +176,15 @@ export default function UpdateTournamentPage() {
         description,
         clubId: Number(clubId),
         startDate: startDate ? new Date(startDate).toISOString() : undefined,
-        matchesRule,
-        bracketType,
+        bracket: {
+          type: bracketType,
+          matchesRule: matchesRule,
+          targetValue:
+            matchesRule === "best_of"
+              ? Number(targetValue || "3")
+              : Math.min(10, Math.max(1, Number(targetValue || "1"))),
+          hasThirdPlace,
+        } as UpdateBracketRequest,
       });
       showToast({
         variant: "success",
@@ -197,6 +251,8 @@ export default function UpdateTournamentPage() {
       clubId !== initialData.clubId ||
       startDate !== initialData.startDate ||
       matchesRule !== initialData.matchesRule ||
+      targetValue !== initialData.targetValue ||
+      hasThirdPlace !== initialData.hasThirdPlace ||
       bracketType !== initialData.bracketType);
 
   return (
@@ -310,10 +366,42 @@ export default function UpdateTournamentPage() {
                     label="Формат матча"
                     value={matchesRule}
                     options={matchRuleOptions}
-                    onChange={setMatchesRule}
+                    onChange={handleMatchesRuleChange}
                     ariaLabel="Формат матча"
                   />
                 </div>
+
+                {matchesRule === "best_of" ? (
+                  <div className="tournament-create-form__field tournament-create-form__field--full">
+                    <SelectDropdown
+                      label="Target value"
+                      value={targetValue}
+                      options={targetValueBestOfOptions}
+                      onChange={setTargetValue}
+                      ariaLabel="Target value"
+                    />
+                  </div>
+                ) : null}
+
+                {matchesRule === "race_to" ? (
+                  <div className="tournament-create-form__field tournament-create-form__field--full">
+                    <Input
+                      type="number"
+                      label="Target value"
+                      placeholder="Введите число от 1 до 10"
+                      value={targetValue}
+                      onChange={(value) => {
+                        const digitsOnly = value.replace(/\D/g, "");
+                        if (!digitsOnly) {
+                          setTargetValue("");
+                          return;
+                        }
+
+                        setTargetValue(String(Math.min(10, Number(digitsOnly))));
+                      }}
+                    />
+                  </div>
+                ) : null}
 
                 <div className="tournament-create-form__field tournament-create-form__field--full">
                   <SelectDropdown
@@ -323,6 +411,17 @@ export default function UpdateTournamentPage() {
                     onChange={setBracketType}
                     ariaLabel="Тип сетки"
                   />
+                </div>
+
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <label className="flex items-center gap-3 text-sm">
+                    <Checkbox
+                      checked={hasThirdPlace}
+                      onCheckedChange={(checked) => setHasThirdPlace(checked === true)}
+                      aria-label="Матч за третье место"
+                    />
+                    <span>Матч за третье место</span>
+                  </label>
                 </div>
               </div>
 
