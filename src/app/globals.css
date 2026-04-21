@@ -2,7 +2,6 @@
 
 :root {
   --color-bg: 240 10% 3.9%;
-  --color-bg-highlight: #143024;
   --color-surface: #0d2119;
   --color-surface-soft: #132c22;
   --color-surface-deep: #0b1c16;
@@ -15,18 +14,7 @@
   --color-black: #000000;
   --color-success: #4dc57f;
   --color-danger: #df6f74;
-  /* глубокий зелёный для градиентов кнопок и «глубины» */
-  /* декоративные поверхности / бейджи */
-  --color-decorative-emerald: #1a3d2e;
-  --color-surface-mist: #e8ebe9;
-  --color-surface-moss: #2a3d35;
-  --color-trophy-light: #f4e9c8;
-  --color-trophy-mid: #8a7348;
-  --color-trophy-dark: #1a1510;
-  --color-brand-patch-start: #2a4a3c;
-  --color-brand-patch-mid: #0f241c;
-  --color-brand-shine-mid: #c8d4cf;
-  --color-brand-shine-dark: #1a2e26;
+  
   /* фреш статусы */
   --color-status-live: 52, 161, 92;
   --color-status-live-text: 74, 222, 128;
@@ -118,8 +106,6 @@
   --alpha-black-35: rgba(0, 0, 0, 0.35);
   --alpha-black-38: rgba(0, 0, 0, 0.38);
   --alpha-black-40: rgba(0, 0, 0, 0.4);
-  --alpha-black-44: rgba(0, 0, 0, 0.44);
-  --alpha-black-45: rgba(0, 0, 0, 0.45);
   --alpha-black-48: rgba(0, 0, 0, 0.48);
   --alpha-black-55: rgba(0, 0, 0, 0.55);
   --alpha-neutral-700-60: rgba(63, 63, 70, 0.6);
@@ -127,7 +113,6 @@
   --alpha-neutral-700-25: rgba(63, 63, 70, 0.25);
   --alpha-neutral-800-50: rgba(39, 39, 42, 0.5);
   --alpha-neutral-800-60: rgba(39, 39, 42, 0.6);
-  --alpha-hero-core-30: rgba(7, 9, 7, 0.3);
 
   --color-status-ongoing-dot: #3dad6a;
   --color-status-ongoing-text-b: #c8f5dd;
@@ -191,10 +176,6 @@
   --transition-pagination-color: color 0.15s ease, opacity 0.15s ease;
   --transition-pagination-bg: background 0.15s ease, color 0.15s ease;
 
-  --clubs-col-min: 260px;
-
-  --move-card-hover: -6px;
-
   --scrollbar-track: var(--color-surface-deep);
   --scrollbar-thumb: var(--color-accent);
   --scrollbar-thumb-hover: var(--color-accent-soft);
@@ -233,7 +214,6 @@
   --radius-control-md: 12px;
   --color-showcase-gradient-start: #0d1a10;
   --color-showcase-title-highlight: #c9a038;
-  --color-tournament-list-bg: #0f1011;
   --color-tournament-row-bg: #161719;
 
   --transition-base: 0.3s ease;
