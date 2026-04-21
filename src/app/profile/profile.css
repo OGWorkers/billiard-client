@@ -495,7 +495,7 @@
   border-radius: 10px;
   text-decoration: none;
   border: 1px solid var(--alpha-neutral-700-60);
-  background: color-mix(in srgb, var(--color-surface-deep) 65%, transparent);
+  background: var(--color-tournament-row-bg);
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 

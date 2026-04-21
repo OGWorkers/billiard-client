@@ -45,8 +45,8 @@ function ClubDetailView({ club }: { club: Club }) {
   const user = useAuth((s) => s.user);
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const manager = club.managers?.[0];
+  const clubMembers = club.managers?.slice(1) ?? [];
   const canEditClub = user != null && isUserClubManager(club, user.id);
-  const managerName = manager ? formatClubManagerName(manager) : null;
   const rawPhoto = club.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
@@ -163,107 +163,94 @@ function ClubDetailView({ club }: { club: Club }) {
         </div>
 
         <div className="club-profile__side-col">
-          <section
-            className="club-profile__card club-page__manager-panel"
-            aria-labelledby="club-manager-heading"
-            role={manager ? "link" : undefined}
-            tabIndex={manager ? 0 : undefined}
-            onClick={
-              manager
-                ? () => {
-                    router.push(
-                      `/profile/${manager.id}`,
-                    );
-                  }
-                : undefined
-            }
-            onKeyDown={
-              manager
-                ? (event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      router.push(
-                        `/profile/${manager.id}`,
-                      );
-                    }
-                  }
-                : undefined
-            }
-          >
+          <section className="club-profile__card club-page__manager-panel" aria-labelledby="club-manager-heading">
             <div className="club-page__manager-toolbar">
               <h2 id="club-manager-heading" className="club-profile__section-title">
-                Руководитель клуба
+                Состав клуба
               </h2>
             </div>
 
-            {manager ? (
-              <Link
-                href={`/profile/${manager.id}`}
-                className="club-page__manager-row club-page__manager-row--profile"
-              >
-                <div className="club-page__manager-photo club-page__manager-photo--sm">
-                  {manager.photoUrl?.trim() ? (
-                    <img
-                      className="club-page__manager-img"
-                      src={manager.photoUrl}
-                      alt={formatClubManagerName(manager)}
-                      width={88}
-                      height={88}
-                    />
-                  ) : (
-                    <Image
-                      className="club-page__manager-img"
-                      src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
-                      alt={formatClubManagerName(manager)}
-                      width={88}
-                      height={88}
-                    />
-                  )}
-                </div>
-                <div className="club-page__manager-info">
-                  <p className="club-page__manager-name">{formatClubManagerName(manager)}</p>
-                  <p className="club-page__manager-hint">Открыть профиль</p>
-                </div>
-                <span className="club-page__manager-chevron" aria-hidden>
-                  →
-                </span>
-              </Link>
-            ) : (
-              <div className="club-page__manager-row club-page__manager-row--empty">
-                <div className="club-page__manager-photo club-page__manager-photo--sm club-page__manager-photo--placeholder">
-                  <span className="club-page__manager-placeholder-icon" aria-hidden>
-                    +
+            <div className="club-page__manager-group" aria-labelledby="club-lead-manager-heading">
+              <h3 id="club-lead-manager-heading" className="club-page__manager-subtitle">
+                Руководитель
+              </h3>
+              {manager ? (
+                <Link href={`/profile/${manager.id}`} className="club-page__manager-row club-page__manager-row--profile">
+                  <div className="club-page__manager-photo club-page__manager-photo--sm">
+                    {manager.photoUrl?.trim() ? (
+                      <img
+                        className="club-page__manager-img"
+                        src={manager.photoUrl}
+                        alt={formatClubManagerName(manager)}
+                        width={88}
+                        height={88}
+                      />
+                    ) : (
+                      <Image
+                        className="club-page__manager-img"
+                        src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
+                        alt={formatClubManagerName(manager)}
+                        width={88}
+                        height={88}
+                      />
+                    )}
+                  </div>
+                  <div className="club-page__manager-info">
+                    <p className="club-page__manager-name">{formatClubManagerName(manager)}</p>
+                    <p className="club-page__manager-hint">Открыть профиль</p>
+                  </div>
+                  <span className="club-page__manager-chevron" aria-hidden>
+                    →
                   </span>
+                </Link>
+              ) : (
+                <div className="club-page__manager-row club-page__manager-row--empty">
+                  <div className="club-page__manager-photo club-page__manager-photo--sm club-page__manager-photo--placeholder">
+                    <span className="club-page__manager-placeholder-icon" aria-hidden>
+                      +
+                    </span>
+                  </div>
+                  <p className="club-page__manager-empty-text">
+                    Пока не назначен. Добавьте контактное лицо клуба — так игрокам проще связаться с
+                    площадкой.
+                  </p>
                 </div>
-                <p className="club-page__manager-empty-text">
-                  Пока не назначен. Добавьте контактное лицо клуба — так игрокам проще связаться с
-                  площадкой.
-                </p>
-              </div>
-            )}
+              )}
+            </div>
 
-            {canEditClub ? (
-              <div
-                className="club-page__manager-footer"
-                onClick={(event) => event.stopPropagation()}
-                onKeyDown={(event) => event.stopPropagation()}
-              >
-                <span
-                  className="club-page__manager-add-wrap"
-                  title={
-                    manager
-                      ? "Добавить ещё одного руководителя — интерфейс появится позже"
-                      : "Назначение руководителя через интерфейс появится позже"
-                  }
-                >
-                  <PrimaryButton
-                    text={manager ? "Добавить" : "Добавить руководителя"}
-                    className="club-page__manager-add-btn"
-                    onClick={handleAddManager}
-                  />
-                </span>
+            <div className="club-page__manager-footer">
+              <div className="club-page__manager-members" aria-labelledby="club-members-heading">
+                <h3 id="club-members-heading" className="club-page__manager-subtitle">
+                  Члены клуба
+                </h3>
+                {clubMembers.length > 0 ? (
+                  <ul className="club-page__members-list">
+                    {clubMembers.map((member) => (
+                      <li key={member.id} className="club-page__members-item">
+                        {formatClubManagerName(member)}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="club-page__members-empty">Пока нет членов клуба.</p>
+                )}
               </div>
-            ) : null}
+
+              <span
+                className="club-page__manager-add-wrap"
+                title={
+                  manager
+                    ? "Добавить ещё одного руководителя — интерфейс появится позже"
+                    : "Назначение руководителя через интерфейс появится позже"
+                }
+              >
+                <PrimaryButton
+                  text={canEditClub ? "Добавить" : "Добавить руководителя"}
+                  className="club-page__manager-add-btn"
+                  onClick={handleAddManager}
+                />
+              </span>
+            </div>
           </section>
 
           <section className="club-profile__card" aria-labelledby="club-contact-heading">
