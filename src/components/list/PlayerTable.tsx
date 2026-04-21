@@ -51,6 +51,13 @@ type PlayerTableProps = {
   variant?: "rating" | "tournament";
 };
 
+function getPrimaryRating(user: User) {
+  return (
+    user.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed")) ??
+    user.ratings?.[0]
+  );
+}
+
 export default function PlayerTable({
   players,
   offset = 0,
@@ -137,8 +144,6 @@ export default function PlayerTable({
         );
       },
     },
-    { key: "country", header: "Страна", render: (item) => item.country },
-    { key: "city", header: "Город", render: (item) => item.city },
     { key: "score", header: "Рейтинг", render: (item) => item.rating },
     { key: "matches", header: "Матчей", render: (item) => item.matches },
     { key: "wins", header: "Победы", render: (item) => item.wins },
@@ -146,7 +151,7 @@ export default function PlayerTable({
       key: "winRate",
       header: "% побед",
       render: (item) => {
-        const pct = item.winsProcent;
+        const pct = getPrimaryRating(item)?.winsProcent ?? item.winsProcent ?? 0;
         const tier = winPctTier(pct);
         const clamped = Math.min(100, Math.max(0, pct));
 
