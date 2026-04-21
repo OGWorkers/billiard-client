@@ -25,7 +25,7 @@
 }
 
 .tournaments-title {
-  font-size: 1.75rem;
+  font-size: var(--fs-fluid-title);
   font-weight: 700;
 }
 
@@ -91,7 +91,7 @@
 .tournament-create-page__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 36px;
+  font-size: var(--fs-5xl);
   line-height: 1.1;
   font-weight: 700;
   color: var(--color-text);
@@ -101,7 +101,7 @@
   margin: 0;
   max-width: 46rem;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.45;
 }
 
@@ -196,7 +196,7 @@
 
 .tournament-bracket__round-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   font-weight: 700;
   color: var(--color-gold);
   text-align: center;
@@ -318,7 +318,7 @@
   flex: 0 0 auto;
   min-width: 1.75rem;
   padding: 0 4px;
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   line-height: 1.2;
   color: var(--color-gold);
@@ -331,7 +331,7 @@
   flex: 1 1 auto;
   min-width: 0;
   padding: 3px 8px;
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.25;
   color: var(--color-text);
@@ -388,7 +388,7 @@
   }
 
   .tournament-create-page__title {
-    font-size: 30px;
+    font-size: var(--fs-fluid-title);
   }
 
   .tournament-details__layout {

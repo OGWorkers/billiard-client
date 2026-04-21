@@ -47,7 +47,7 @@ body main.register-layout {
 .register-showcase__kicker {
   margin: 0 0 10px;
   color: var(--color-fill-meter-high);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   text-transform: uppercase;
   letter-spacing: 0.18em;
   font-weight: 700;
@@ -56,7 +56,7 @@ body main.register-layout {
 .register-showcase h2 {
   margin: 0;
   color: var(--color-white);
-  font-size: clamp(2rem, 2.5vw, 2.7rem);
+  font-size: var(--fs-fluid-display);
   line-height: 1.15;
 }
 
@@ -90,7 +90,7 @@ body main.register-layout {
 
 .register-showcase__feature span {
   color: var(--color-neutral-300);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .register-showcase__stats {
@@ -111,13 +111,13 @@ body main.register-layout {
 
 .register-showcase__stats strong {
   color: var(--color-fill-meter-high);
-  font-size: 1.35rem;
+  font-size: var(--fs-fluid-title);
   line-height: 1.1;
 }
 
 .register-showcase__stats span {
   color: var(--color-neutral-500);
-  font-size: 0.76rem;
+  font-size: var(--fs-sm);
 }
 
 .register-panel {
@@ -154,7 +154,7 @@ body main.register-layout {
   border-radius: 8px;
   color: var(--color-neutral-400);
   text-decoration: none;
-  font-size: 0.84rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
@@ -174,13 +174,13 @@ body main.register-layout {
 .register-card__title {
   margin: 0;
   color: var(--color-white);
-  font-size: 2rem;
+  font-size: var(--fs-fluid-display);
 }
 
 .register-card__subtitle {
   margin: 8px 0 0;
   color: var(--color-neutral-400);
-  font-size: 1rem;
+  font-size: var(--fs-lg);
 }
 
 .register-steps {
@@ -250,7 +250,7 @@ body main.register-layout {
 
 .register-user-type-card__title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-body);
   color: var(--color-white);
   font-weight: 700;
 }
@@ -258,7 +258,7 @@ body main.register-layout {
 .register-user-type-card__desc {
   margin: 4px 0 0;
   color: var(--color-neutral-500);
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   line-height: 1.35;
 }
 
@@ -272,7 +272,7 @@ body main.register-layout {
 .register-capabilities__title {
   margin: 0 0 10px;
   color: var(--color-neutral-400);
-  font-size: 0.72rem;
+  font-size: var(--fs-sm);
   text-transform: uppercase;
   letter-spacing: 0.08em;
   font-weight: 700;
@@ -300,7 +300,7 @@ body main.register-layout {
 .register-capability p {
   margin: 0;
   color: var(--color-neutral-400);
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 }
 
 .register-back {
@@ -311,7 +311,7 @@ body main.register-layout {
   width: fit-content;
   align-items: center;
   gap: 6px;
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
   cursor: pointer;
   margin-bottom: 0;
   white-space: nowrap;
@@ -342,7 +342,7 @@ body main.register-layout {
 }
 
 .register-user-type-badge span {
-  font-size: 0.82rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
@@ -364,7 +364,7 @@ body main.register-layout {
 
 .register-field > span {
   color: var(--color-neutral-350);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -393,7 +393,7 @@ body main.register-layout {
   border-radius: var(--radius-sm);
   background: var(--color-surface-neutral-900);
   color: var(--color-white);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .register-input-wrap input[type="date"] {
@@ -445,7 +445,7 @@ body main.register-layout {
   align-items: flex-start;
   gap: 10px;
   color: var(--color-neutral-350);
-  font-size: 0.8rem;
+  font-size: var(--fs-md);
 }
 
 .register-check [data-slot="checkbox"] {
@@ -472,7 +472,7 @@ body main.register-layout {
   border: 1px solid var(--alpha-danger-40);
   background: var(--alpha-danger-10);
   color: var(--color-danger-300);
-  font-size: 0.88rem;
+  font-size: var(--fs-base);
 }
 
 .register-submit {
@@ -488,7 +488,7 @@ body main.register-layout {
   width: 100%;
   margin-top: 22px;
   color: var(--color-neutral-500);
-  font-size: 0.82rem;
+  font-size: var(--fs-md);
   text-decoration: none;
 }
 
@@ -556,11 +556,11 @@ body main.register-layout {
   }
 
   .register-showcase h2 {
-    font-size: clamp(1.6rem, 7vw, 2rem);
+    font-size: var(--fs-fluid-display);
   }
 
   .register-showcase__desc {
-    font-size: 0.9rem;
+    font-size: var(--fs-base);
   }
 
   .register-showcase__content {

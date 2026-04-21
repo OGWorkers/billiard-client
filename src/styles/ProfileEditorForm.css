@@ -16,7 +16,7 @@
 
 .profile-editor-form__field > span {
   color: var(--color-neutral-350);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -45,7 +45,7 @@
   border-radius: var(--radius-sm);
   background: var(--color-surface-neutral-900);
   color: var(--color-white);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
 }
 
 .profile-editor-form__grid input[type="date"] {

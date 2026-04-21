@@ -10,7 +10,7 @@
   display: block;
   margin-bottom: 6px;
   color: var(--color-neutral-350);
-  font-size: 0.75rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -25,7 +25,7 @@
   border: 1px solid var(--color-border-strong);
   background: var(--color-surface-neutral-900);
   color: var(--color-white);
-  font-size: 0.9rem;
+  font-size: var(--fs-base);
   text-align: left;
   cursor: pointer;
   display: flex;

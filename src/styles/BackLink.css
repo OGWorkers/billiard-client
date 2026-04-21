@@ -1,5 +1,5 @@
 .back-link {
-  font-size: 0.82rem;
+  font-size: var(--fs-md);
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;

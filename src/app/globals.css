@@ -125,8 +125,6 @@
 
   --header-height: 76px;
   --page-title-size: 40px;
-  --table-font-size: 14px;
-  --badge-font-size: 12px;
   --line-height-ui: 1rem;
   --size-prose-max-width: 36rem;
   --ease-pulse-soft: cubic-bezier(0.4, 0, 0.6, 1);
@@ -153,7 +151,6 @@
   --size-table-min-width: 900px;
   --space-table-cell-y: 0.75rem;
   --space-table-cell-x: 0.5625rem;
-  --font-size-table-score: 1rem;
   --size-rank-badge: 2rem;
   --radius-rank-badge: 0.5rem;
   --size-win-bar-width: 3.5rem;
@@ -164,7 +161,6 @@
 
   /* --- Размеры: пагинация --- */
   --radius-pagination: 10px;
-  --font-size-pagination: 0.9375rem;
   --size-pagination-page: 2.5rem;
   --size-pagination-arrow: 2.25rem;
   --size-pagination-touch-min: 2.75rem;
@@ -217,6 +213,20 @@
   --color-tournament-row-bg: #161719;
 
   --transition-base: 0.3s ease;
+
+  /* Typography scale */
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-base: clamp(14px, 0.9vw, 15px);
+  --fs-body: clamp(15px, 1vw, 16px);
+  --fs-lg: clamp(16px, 1.1vw, 18px);
+  --fs-xl: clamp(18px, 1.4vw, 20px);
+  --fs-2xl: clamp(22px, 2vw, 26px);
+  --fs-5xl: clamp(32px, 3vw, 40px);
+  --fs-fluid-sm: clamp(15.2px, 2.5vw, 16.8px);
+  --fs-fluid-title: clamp(21.6px, 2.5vw, 30px);
+  --fs-fluid-display: clamp(32px, 4vw, 60px);
 }
 
 @layer base {
@@ -309,7 +319,7 @@
   }
 
   .badge-discipline {
-    font-size: 11px;
+    font-size: var(--fs-xs);
     font-weight: 600;
     letter-spacing: 0.05em;
     padding: 2px 8px;

@@ -25,14 +25,14 @@
 }
 
 .app-sonner-toast__title {
-  font-size: 13px !important;
+  font-size: var(--fs-md);
   font-weight: 800 !important;
   line-height: 1.2 !important;
   color: var(--color-neutral-100) !important;
 }
 
 .app-sonner-toast__description {
-  font-size: 12.5px !important;
+  font-size: var(--fs-body);
   line-height: 1.35 !important;
   color: var(--color-neutral-400) !important;
   overflow-wrap: anywhere;
@@ -46,7 +46,7 @@
   min-height: 26px !important;
   border-radius: 8px !important;
   padding: 0 10px !important;
-  font-size: 12px !important;
+  font-size: var(--fs-sm) !important;
   font-weight: 600 !important;
   color: var(--color-neutral-200) !important;
   background: color-mix(in srgb, var(--color-neutral-800) 72%, transparent) !important;

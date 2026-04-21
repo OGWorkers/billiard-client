@@ -22,14 +22,14 @@ table.app-data-table.player-table {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  font-size: var(--table-font-size);
+  font-size: var(--fs-base);
   border-left: 1px solid var(--color-neutral-800);
   border-right: 1px solid var(--color-neutral-800);
 }
 
 table.app-data-table.player-table th {
   padding: var(--space-table-cell-y) var(--space-table-cell-x);
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   line-height: 1rem;
   font-weight: 600;
   color: var(--color-neutral-500);
@@ -132,7 +132,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   width: var(--size-rank-badge);
   height: var(--size-rank-badge);
   border-radius: var(--radius-rank-badge);
-  font-size: var(--table-font-size);
+  font-size: var(--fs-base);
   line-height: 1.25rem;
   font-weight: 700;
   font-family: var(--font-sans);
@@ -170,7 +170,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   align-items: center;
   justify-content: center;
   font-family: var(--font-sans);
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1rem;
 }
@@ -216,7 +216,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 .player-table__link {
   color: var(--color-neutral-200);
   font-weight: 600;
-  font-size: var(--table-font-size);
+  font-size: var(--fs-base);
   line-height: 1.25rem;
   min-width: 0;
   overflow: hidden;
@@ -225,7 +225,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table td:nth-child(4) {
-  font-size: var(--font-size-table-score);
+  font-size: var(--fs-lg);
   font-weight: 700;
   font-family: var(--font-sans);
   color: var(--color-white);
@@ -235,7 +235,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 .player-table td:nth-child(5),
 .player-table td:nth-child(6) {
   font-family: var(--font-sans);
-  font-size: var(--table-font-size);
+  font-size: var(--fs-base);
   color: var(--color-neutral-300);
   font-variant-numeric: tabular-nums;
 }
@@ -258,7 +258,7 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
 }
 
 .player-table__winpct-value {
-  font-size: var(--table-font-size);
+  font-size: var(--fs-base);
   line-height: 1.25rem;
   font-weight: 700;
   font-family: var(--font-sans);

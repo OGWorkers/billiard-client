@@ -41,7 +41,7 @@
 .profile-update-page__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 36px;
+  font-size: var(--fs-5xl);
   line-height: 1.1;
   font-weight: 700;
   color: var(--color-text);
@@ -51,14 +51,14 @@
   margin: 0;
   max-width: 46rem;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.45;
 }
 
 .profile-update-page__status {
   margin-top: var(--space-md);
   color: var(--color-success);
-  font-size: 14px;
+  font-size: var(--fs-base);
 }
 
 .profile-update-page__btn {
@@ -72,6 +72,6 @@
   }
 
   .profile-update-page__title {
-    font-size: 30px;
+    font-size: var(--fs-fluid-title);
   }
 }

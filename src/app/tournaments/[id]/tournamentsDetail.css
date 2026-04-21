@@ -78,7 +78,7 @@
 
 /* Общий бейдж */
 .badge {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   font-weight: 700;
   letter-spacing: 0.08em;
 
@@ -158,7 +158,7 @@
 
 /* Заголовок */
 .tournament-hero__title {
-  font-size: 1.5rem;
+  font-size: var(--fs-2xl);
   font-weight: 700;
   color: var(--color-white);
   line-height: 1.2;
@@ -166,7 +166,7 @@
 
 @media (min-width: 768px) {
   .tournament-hero__title {
-    font-size: 1.875rem;
+    font-size: var(--fs-fluid-title);
   }
 }
 
@@ -199,7 +199,7 @@
 }
 
 .registration-cta__title {
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 600;
   color: var(--color-white);
 }
@@ -211,7 +211,7 @@
   padding: 0.5rem 1.25rem;
   border-radius: 0.75rem;
 
-  font-size: 14px;
+  font-size: var(--fs-base);
   font-weight: 600;
 
   transition: all 0.2s ease;
@@ -270,7 +270,7 @@
 
 @media (max-width: 357px) {
 .tournament-hero__title {
-  font-size: 1.3rem;
+  font-size: var(--fs-fluid-title);
 }
 }
 
@@ -314,14 +314,14 @@
 }
 
 .winner-card__label {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--color-rank-gold-fg);
 }
 
 .winner-card__name {
-  font-size: 18px;
+  font-size: var(--fs-xl);
   line-height: 1.3;
   color: var(--color-neutral-200);
 }
@@ -335,7 +335,7 @@
 }
 
 .card__title {
-  font-size: 13px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--color-white);
 
@@ -351,7 +351,7 @@
 }
 
 .card__text {
-  font-size: 14px;
+  font-size: var(--fs-base);
   color: var(--color-neutral-400);
   line-height: 1.6;
 }
@@ -360,7 +360,7 @@
 .card__badge {
   display: inline-block;
 
-  font-size: 12px;
+  font-size: var(--fs-sm);
   padding: 4px 10px;
 
   border-radius: 8px;
@@ -386,12 +386,12 @@
 }
 
 .details__label {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--color-neutral-600);
 }
 
 .details__value {
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--color-neutral-300);
   text-align: right;
 }
@@ -404,12 +404,12 @@
 }
 
 .progress__label {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   color: var(--color-neutral-500);
 }
 
 .progress__count {
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--color-neutral-300);
 }
@@ -436,7 +436,7 @@
 }
 
 .progress__text {
-  font-size: 10px;
+  font-size: var(--fs-xs);
   color: var(--color-neutral-600);
   margin-top: 6px;
 }

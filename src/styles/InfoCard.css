@@ -7,7 +7,7 @@
 
 .app-info-card__title {
   margin: 0 0 var(--space-sm);
-  font-size: 1.1rem;
+  font-size: var(--fs-fluid-sm);
   color: var(--color-text);
 }
 

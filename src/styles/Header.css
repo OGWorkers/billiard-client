@@ -101,7 +101,7 @@
 
 .header__brand-name {
   font-family: var(--font-sans);
-  font-size: clamp(0.95rem, 2.5vw, 1.05rem);
+  font-size: var(--fs-fluid-sm);
   font-weight: 700;
   letter-spacing: -0.02em;
   background: linear-gradient(100deg, var(--color-text) 0%, var(--color-gold) 100%);
@@ -111,7 +111,7 @@
 }
 
 .header__brand-tag {
-  font-size: 0.65rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -246,7 +246,7 @@
   padding: var(--header-link-pad-y) calc(var(--header-link-pad-x) + 4px);
   border-radius: var(--radius-pill);
   font-family: var(--font-sans);
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--color-neutral-400);
@@ -299,7 +299,7 @@
   gap: 6px;
   padding: var(--header-link-pad-y) 12px;
   border-radius: var(--radius-pill);
-  font-size: 0.875rem;
+  font-size: var(--fs-base);
   font-weight: 500;
   color: var(--color-neutral-400);
   text-decoration: none;
@@ -459,7 +459,7 @@
     white-space: normal;
     padding: 12px 14px;
     border-radius: var(--radius-sm);
-    font-size: 0.9375rem;
+    font-size: var(--fs-body);
   }
 
   .header__actions {
@@ -497,7 +497,7 @@
     width: 100%;
     min-height: 2.75rem;
     padding: 12px 14px;
-    font-size: 0.9375rem;
+    font-size: var(--fs-body);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -519,7 +519,7 @@
   }
 
   .header__actions .primary-button {
-    font-size: 0.875rem;
+    font-size: var(--fs-base);
   }
 
   .header__user-row {

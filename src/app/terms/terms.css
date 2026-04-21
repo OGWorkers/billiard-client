@@ -64,7 +64,7 @@
 
 .terms-legal__header h1 {
   font-family: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
-  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  font-size: var(--fs-fluid-title);
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
@@ -73,19 +73,19 @@
 
 .terms-legal__meta {
   margin-top: 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-md);
   color: hsl(var(--muted-foreground));
 }
 
 .terms-legal__body {
-  font-size: 0.9375rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
   color: hsl(var(--foreground) / 0.92);
 }
 
 .terms-legal__body h2 {
   font-family: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
-  font-size: 1.05rem;
+  font-size: var(--fs-fluid-sm);
   font-weight: 600;
   margin-top: 1.5rem;
   margin-bottom: 0.65rem;

@@ -70,7 +70,7 @@
 .rating-page__title {
   margin: 0;
   font-family: var(--font-heading);
-  font-size: 36px;
+  font-size: var(--fs-5xl);
   line-height: 1.1;
   font-weight: 700;
   color: var(--color-text);
@@ -78,7 +78,7 @@
 
 .rating-page__lead {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--fs-base);
   line-height: 1.45;
   color: var(--color-text-muted);
   max-width: var(--size-prose-max-width);
@@ -93,7 +93,7 @@
 }
 
 .rating-page__meta-text {
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   line-height: var(--line-height-ui);
 }
 
@@ -105,7 +105,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: var(--layout-meta-stat-gap);
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   line-height: var(--line-height-ui);
 }
 
@@ -117,7 +117,7 @@
 
 .rating-page__meta-sep {
   color: var(--color-neutral-700);
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   line-height: var(--line-height-ui);
   user-select: none;
 }
@@ -126,7 +126,7 @@
   display: flex;
   align-items: center;
   gap: var(--layout-status-gap);
-  font-size: var(--badge-font-size);
+  font-size: var(--fs-sm);
   line-height: var(--line-height-ui);
   color: rgb(var(--color-status-live-text));
 }
