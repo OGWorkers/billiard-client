@@ -18,14 +18,11 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
 import { buildTournamentInfo } from "@/utils/tournamentDetails";
 import { formatDateTime } from "@/utils/formatDate";
-import { isUserClubManager } from "@/utils/clubManager";
 
 import { Bracket, type TournamentPlayer } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
-import { Club } from "@/types/club";
-import { clubService } from "@/services/clubService";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
@@ -53,7 +50,6 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
-  const [club, setClub] = useState<Club | null>(null);
   const [open, setOpen] = useState(false);
   const user = useAuth((s) => s.user);
   const router = useRouter();
@@ -107,15 +103,6 @@ export default function TournamentDetailsPage() {
     }
     setActiveTab("info");
   }, [searchParams]);
-
-  //TODO: РАЗОБРАТЬСЯ ЗДЕСЬ ДЕРЬМО РЕАЛИЗАЦИЯ ПРОВЕРКИ СОЗДАТЕЛЯ ТУРНИРА CANEDIT
-  useEffect(() => {
-    async function loadClub() {
-      if (!tournament?.club.id) return;
-      setClub(await clubService.getById(tournament.club.id));
-    }
-    void loadClub();
-  }, [tournament?.club.id]);
 
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
@@ -191,7 +178,9 @@ export default function TournamentDetailsPage() {
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
 
-  const canEditTournament = user != null && isUserClubManager(club, user.id);
+  const canEditTournament =
+    user != null &&
+    user.clubs.some((managedClub) => managedClub.id === tournament.clubId);
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
@@ -239,8 +228,6 @@ export default function TournamentDetailsPage() {
     await tournamentService.finish(tournament.id);
     setTournament(await tournamentService.getById(tournament.id));
   };
-  const bracket = tournamentService.getBracket(parsedId);
-  console.log(bracket);
 
   return (
     <main className="page-shell">
@@ -437,7 +424,7 @@ export default function TournamentDetailsPage() {
                       label: "Страна",
                       value: `${tournament.club.city}, ${tournament.club.country}`,
                     },
-                    { label: "Адрес", value: club?.address },
+                    { label: "Адрес", value: "—" },
                     {
                       label: "Дата начала",
                       value: formatDateTime(tournament.startDate),
