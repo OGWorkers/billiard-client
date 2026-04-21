@@ -66,6 +66,11 @@
   box-shadow: var(--shadow-soft);
 }
 
+.tournament-list-table__row:hover .tournament-list-table__title,
+.tournament-list-table__row:focus-visible .tournament-list-table__title {
+  color: var(--color-text-trend-up);
+}
+
 .tournament-list-table__row:focus-visible {
   outline: none;
   border-color: var(--alpha-primary-60);
