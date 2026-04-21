@@ -109,6 +109,18 @@
   flex-direction: row;
   align-items: center;
   gap: 16px;
+
+  margin-left: auto;
+}
+
+@media (max-width: 992px) {
+  .app-section-band__actions-container {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .app-section-band__actions {
+    margin-left: 0;
+  }
 }
 
 .app-section-band__actions-text {
@@ -126,11 +138,6 @@
 .app-section-band__search {
   width: 320px;
   height: 42px;
-}
-
-.app-section-band__actions {
-  margin-left: auto;
-  align-self: flex-start;
 }
 
 .app-section-band__tabs {
@@ -223,7 +230,6 @@
   .app-section-band__actions {
     margin-left: 0;
     width: 100%;
-    justify-content: space-between;
     gap: 10px;
     flex-wrap: wrap;
   }
@@ -231,13 +237,28 @@
   .app-section-band__actions .custom-button {
     min-height: 40px;
   }
+  .app-section-band__search {
+    width: 100%;
+  }
 }
 
 @media (max-width: 590px) {
   .app-section-band__content {
     width: 100%;
   }
-  .app-section-band__search {
+}
+
+@media (max-width: 493px) {
+  .app-section-band__actions {
+    width: 100%;
+  }
+
+  .band-button,
+  .app-section-band__actions .custom-button {
+    width: 100%;
+  }
+
+  .app-section-band__filters-actions {
     width: 100%;
   }
 }

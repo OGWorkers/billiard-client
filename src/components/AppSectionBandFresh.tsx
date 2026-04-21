@@ -7,6 +7,7 @@ import {
   LucideIcon,
   ArrowRight,
   RotateCcw,
+  CalendarDays,
 } from "lucide-react";
 import SelectDropdown from "./SelectDropdown";
 import { useAuth } from "@/store/authStore";
@@ -14,6 +15,7 @@ import { useRouter } from "next/navigation";
 import PrimaryArrowButton from "./button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
 import type { TournamentStatusFilter } from "@/types/tournamentFilters";
+import PrimaryIconButton from "./button/PrimaryIconButton";
 
 type ActionConfigItem = {
   text: string;
@@ -133,11 +135,11 @@ export default function AppSectionBandFresh({
                   ? "Название турнира"
                   : type === "announcement"
                     ? "Название объявления"
-                  : type === "clubs"
-                    ? "Название клуба, города"
-                    : type === "rating"
-                      ? "Введите ФИО"
-                      : ""
+                    : type === "clubs"
+                      ? "Название клуба, города"
+                      : type === "rating"
+                        ? "Введите ФИО"
+                        : ""
               }
             />
           </div>
@@ -188,7 +190,9 @@ export default function AppSectionBandFresh({
                 <SelectDropdown
                   value={statusValue}
                   options={statusOptions}
-                  onChange={(value) => onStatusChange?.(value as TournamentStatusFilter)}
+                  onChange={(value) =>
+                    onStatusChange?.(value as TournamentStatusFilter)
+                  }
                   ariaLabel="Все"
                   leadingIcon={<Filter size={14} />}
                 />
@@ -221,20 +225,31 @@ export default function AppSectionBandFresh({
                 <ChefHat size={13} />
                 <span>Действия:</span>
               </div>
+              <div className="flex flex-row gap-1 flex-wrap">
+                {type === "tournaments" ? (
+                  <PrimaryIconButton
+                    text="Календарный план"
+                    onClick={() => {}}
+                    className="band-button"
+                    icon={CalendarDays}
+                    glowEffect
+                  />
+                ) : null}
 
-              {action && (
-                <PrimaryArrowButton
-                  text={action.text}
-                  onClick={
-                    action.onClick
-                      ? action.onClick
-                      : () => action.path && router.push(action.path)
-                  }
-                  className="band-button"
-                  arrow={action.btnArrow ?? ArrowRight}
-                  glowEffect
-                />
-              )}
+                {action && (
+                  <PrimaryArrowButton
+                    text={action.text}
+                    onClick={
+                      action.onClick
+                        ? action.onClick
+                        : () => action.path && router.push(action.path)
+                    }
+                    className="band-button"
+                    arrow={action.btnArrow ?? ArrowRight}
+                    glowEffect
+                  />
+                )}
+              </div>
             </div>
           ) : null}
         </div>
