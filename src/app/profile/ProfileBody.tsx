@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
@@ -133,6 +134,43 @@ export default function ProfileBody({
               getRowKey={(row) => row.system}
               tableClassName="player-profile__table"
             />
+          </InfoCard>
+
+          <InfoCard
+            title={
+              <span className="player-profile__summary-head">
+                <span className="player-profile__summary-title">Клубы</span>
+                <span className="player-profile__clubs-total">
+                  Клубов {(player.clubs ?? []).length}
+                </span>
+              </span>
+            }
+            className="player-profile__clubs-card"
+          >
+            {player.clubs?.length ? (
+              <div className="player-profile__clubs-grid">
+                {player.clubs.map((club) => (
+                  <Link
+                    key={club.id}
+                    href={`/club/${club.id}`}
+                    className="player-profile__club-card"
+                  >
+                    <div className="player-profile__club-card-avatar-wrap">
+                      <img
+                        className="player-profile__club-card-avatar"
+                        src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
+                        alt={club.name}
+                      />
+                    </div>
+                    <div className="player-profile__club-card-body">
+                      <span className="player-profile__club-card-title">{club.name}</span>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="profile-page__status">Игрок не состоит в клубах.</p>
+            )}
           </InfoCard>
         </div>
       </div>

@@ -108,5 +108,6 @@ export type ClubManagerResponse = {
 export type ManagedClub = {
     id: number;
     name: string;
+    photoUrl?: string;
 }
 

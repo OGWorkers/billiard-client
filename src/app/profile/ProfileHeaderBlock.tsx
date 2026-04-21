@@ -1,10 +1,10 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Building2, Globe, Mail, MapPin, Pen, Phone } from "lucide-react";
+import { Globe, Mail, MapPin, Pen, Phone } from "lucide-react";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import AppSectionBand from "@/components/AppSectionBand";
 import type { User } from "@/types/user";
-import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 
 type ProfileHeaderBlockProps = {
   player: User;
@@ -37,11 +37,6 @@ export default function ProfileHeaderBlock({
 
   const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const userPhotoSrc = player.photoUrl?.trim() || "";
-  const clubNames = (player.clubs ?? [])
-    .map((club) => club.name?.trim())
-    .filter((name): name is string => Boolean(name))
-    .join(", ") || "—";
-  const genderLabel = player.gender === "male" ? "Мужской" : player.gender === "female" ? "Женский" : "—";
   const cueFedRatingEntry =
     player.ratings?.find((rating) => rating.category?.toLowerCase().includes("cuefed")) ??
     player.ratings?.[0];
@@ -94,7 +89,7 @@ export default function ProfileHeaderBlock({
               </div> */}
             </div>
 
-            <div className="profile-header-block__contacts" aria-label="Контакты и клуб">
+            <div className="profile-header-block__contacts" aria-label="Контакты">
               <span className="profile-header-block__contacts-item">
                 <Globe size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {player.country || "—"}
@@ -102,10 +97,6 @@ export default function ProfileHeaderBlock({
               <span className="profile-header-block__contacts-item">
                 <MapPin size={13} className="profile-header-block__contacts-icon" aria-hidden />
                 {player.city || "—"}
-              </span>
-              <span className="profile-header-block__contacts-item">
-                <Building2 size={13} className="profile-header-block__contacts-icon" aria-hidden />
-                {clubNames}
               </span>
               <span className="profile-header-block__contacts-item">
                 <Phone size={13} className="profile-header-block__contacts-icon" aria-hidden />
@@ -134,8 +125,8 @@ export default function ProfileHeaderBlock({
 
           <div className="profile-header-block__actions">
             {showEditProfileButton ? (
-              <PrimaryIconButton
-                text="Редактировать"
+              <SecondaryIconButton
+                text="Настройки"
                 icon={Pen}
                 className="profile-header-block__edit-button"
                 onClick={() => router.push("/profile/update")}
