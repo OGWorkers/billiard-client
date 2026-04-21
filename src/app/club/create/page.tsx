@@ -10,6 +10,7 @@ import type { CreateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import AuthRequiredState from "@/components/AuthRequiredState";
 import { Building2 } from "lucide-react";
+import { useToast } from "@/components/toast/ToastProvider";
 import "@/app/tournaments/tournaments.css";
 import "../clubs.css";
 
@@ -19,18 +20,30 @@ export default function CreateClubPage() {
   const router = useRouter();
   const { isAuthorized, initialized } = useRequireAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
+  const { showToast } = useToast();
 
   const handleSubmit = useCallback(
     async (payload: CreateClubRequest) => {
       setSaveError(null);
       try {
         await clubService.create(payload);
+        showToast({
+          variant: "success",
+          title: "Клуб создан",
+          message: "Новый клуб успешно добавлен.",
+        });
         router.push(CLUB_LIST_PATH);
       } catch (err) {
-        setSaveError(err instanceof Error ? err.message : "Не удалось создать клуб");
+        const message = err instanceof Error ? err.message : "Не удалось создать клуб";
+        setSaveError(message);
+        showToast({
+          variant: "error",
+          title: "Ошибка создания",
+          message,
+        });
       }
     },
-    [router],
+    [router, showToast],
   );
 
   if (!isAuthorized) {

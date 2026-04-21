@@ -17,12 +17,14 @@ import PrimaryButton from "@/components/button/PrimaryButton";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import { SelectOption } from "@/components/SelectDropdown";
 import AuthRequiredState from "@/components/AuthRequiredState";
+import { useToast } from "@/components/toast/ToastProvider";
 
 export default function CreateTournamentPage() {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [clubId, setClubId] = useState("");
     const router = useRouter();
+    const { showToast } = useToast();
 
     const { user, initialized, isAuthorized } = useRequireAuth();
     const { clubs, loading, error, createTournament } = useCreateTournament(user?.id);
@@ -121,13 +123,30 @@ export default function CreateTournamentPage() {
                             <PrimaryButton text="Отмена" onClick={handleCancel} />
                             <PrimaryButton
                                 text={loading ? "Создаем..." : "Создать турнир"}
-                                onClick={() =>
-                                    createTournament({
-                                        title,
-                                        description,
-                                        clubId: Number(clubId),
-                                    })
-                                }
+                                onClick={async () => {
+                                    try {
+                                        await createTournament({
+                                            title,
+                                            description,
+                                            clubId: Number(clubId),
+                                        });
+                                        showToast({
+                                            variant: "success",
+                                            title: "Турнир создан",
+                                            message: "Турнир успешно добавлен.",
+                                        });
+                                    } catch (err) {
+                                        const message =
+                                            err instanceof Error
+                                                ? err.message
+                                                : "Не удалось создать турнир";
+                                        showToast({
+                                            variant: "error",
+                                            title: "Ошибка создания",
+                                            message,
+                                        });
+                                    }
+                                }}
                                 disabled={loading}
                             />
                         </div>

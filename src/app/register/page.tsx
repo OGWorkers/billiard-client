@@ -12,6 +12,7 @@ import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
 import { useAuth } from "@/store/authStore";
+import { useToast } from "@/components/toast/ToastProvider";
 import {
   ArrowLeft,
   ArrowRight,
@@ -88,6 +89,7 @@ export default function RegisterPage() {
     password: "",
   });
   const router = useRouter();
+  const { showToast } = useToast();
   const genderOptions = [
     { value: "", label: "Выберите" },
     { value: "male", label: "Мужской" },
@@ -143,15 +145,32 @@ export default function RegisterPage() {
     try {
       setError(null);
       if (!agreeTerms) {
-        setError("Нужно принять условия использования.");
+        const message = "Нужно принять условия использования.";
+        setError(message);
+        showToast({
+          variant: "error",
+          title: "Регистрация не завершена",
+          message,
+        });
         return;
       }
       if (form.password !== confirmPassword) {
-        setError("Пароли не совпадают.");
+        const message = "Пароли не совпадают.";
+        setError(message);
+        showToast({
+          variant: "error",
+          title: "Регистрация не завершена",
+          message,
+        });
         return;
       }
       await authService.register(form);
       await useAuth.getState().login(form.email, form.password);
+      showToast({
+        variant: "success",
+        title: "Аккаунт создан",
+        message: "Регистрация выполнена успешно.",
+      });
 
       router.replace("/profile");
     } catch (e: unknown) {
@@ -161,6 +180,11 @@ export default function RegisterPage() {
         (e as any)?.message ||
         "Ошибка регистрации";
       setError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка регистрации",
+        message,
+      });
     }
   };
 

@@ -10,6 +10,7 @@ import Input from "@/components/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { useAuth } from "@/store/authStore";
 import { isValidEmail } from "@/utils/email";
+import { useToast } from "@/components/toast/ToastProvider";
 import {
   ArrowRight,
   Eye,
@@ -28,6 +29,7 @@ export default function LoginPage() {
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
   const router = useRouter();
+  const { showToast } = useToast();
 
   const login = useAuth((s) => s.login);
 
@@ -52,13 +54,30 @@ export default function LoginPage() {
     try {
       setError("");
       if (!formValid) {
-        setError("Введите email и пароль.");
+        const message = "Введите email и пароль.";
+        setError(message);
+        showToast({
+          variant: "error",
+          title: "Вход не выполнен",
+          message,
+        });
         return;
       }
       await login(email, password);
+      showToast({
+        variant: "success",
+        title: "Вход выполнен",
+        message: "Добро пожаловать!",
+      });
       router.push("/profile");
     } catch (e: any) {
-      setError(e.message);
+      const message = e?.message || "Ошибка входа";
+      setError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка входа",
+        message,
+      });
     }
   };
 
