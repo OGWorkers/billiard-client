@@ -4,6 +4,22 @@ import type { Bracket, CreateTournamentRequest, Tournament, UpdateTournamentRequ
 const API_URL = "/api/tournaments";
 
 class TournamentService {
+  private readonly pendingGetRequests = new Map<string, Promise<unknown>>();
+
+  private dedupeGet<T>(key: string, request: () => Promise<T>): Promise<T> {
+    const pending = this.pendingGetRequests.get(key);
+    if (pending) {
+      return pending as Promise<T>;
+    }
+
+    const next = request().finally(() => {
+      this.pendingGetRequests.delete(key);
+    });
+
+    this.pendingGetRequests.set(key, next as Promise<unknown>);
+    return next;
+  }
+
   async create(requestData: CreateTournamentRequest): Promise<Tournament> {
     const { data } = await api.post(`/tournaments`, requestData);
     return data;
@@ -40,71 +56,82 @@ class TournamentService {
   }
 
   async getFiltredByStatus(status: string): Promise<Tournament[]> {
-    const res = await fetch(`${API_URL}?status=${status}`, {
-      method: "GET",
+    return this.dedupeGet(`getFiltredByStatus:${status}`, async () => {
+      const res = await fetch(`${API_URL}?status=${status}`, {
+        method: "GET",
+      });
+      return res.json();
     });
-    return res.json();
-  };
+  }
 
   async getByParticipantId(userId: number): Promise<Tournament[]> {
-    const res = await api.get("/tournaments", {
-      params: { participantId: userId },
-    });
+    return this.dedupeGet(`getByParticipantId:${userId}`, async () => {
+      const res = await api.get("/tournaments", {
+        params: { participantId: userId },
+      });
 
-    return res.data;
+      return res.data;
+    });
   }
 
   async getAll(clubId?: number): Promise<Tournament[]> {
-    let url = API_URL;
+    const requestKey = `getAll:${clubId ?? "all"}`;
+    return this.dedupeGet(requestKey, async () => {
+      let url = API_URL;
 
-    if (clubId !== undefined) {
-      url += `?clubId=${clubId}`;
-    }
+      if (clubId !== undefined) {
+        url += `?clubId=${clubId}`;
+      }
 
-    const res = await fetch(url, {
-      method: "GET",
+      const res = await fetch(url, {
+        method: "GET",
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Не удалось загрузить турниры");
+      }
+
+      return res.json();
     });
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "Не удалось загрузить турниры");
-    }
-
-    return res.json();
   }
 
   async getById(id: number): Promise<Tournament | null> {
-    const res = await fetch(`${API_URL}/${id}`, {
-      method: "GET",
+    return this.dedupeGet(`getById:${id}`, async () => {
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: "GET",
+      });
+
+      if (res.status === 404) {
+        return null;
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить турнир");
+      }
+
+      return res.json();
     });
-
-    if (res.status === 404) {
-      return null;
-    }
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить турнир");
-    }
-
-    return res.json();
   }
 
   async getBracket(id: number): Promise<Bracket | null> {
-    const res = await fetch(`${API_URL}/${id}/bracket`, {
-      method: "GET",
+    return this.dedupeGet(`getBracket:${id}`, async () => {
+      const res = await fetch(`${API_URL}/${id}/bracket`, {
+        method: "GET",
+      });
+
+      if (res.status === 404) {
+        return null;
+      }
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить сетку");
+      }
+
+      return res.json();
     });
-
-    if (res.status === 404) {
-      return null;
-    }
-
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить сетку");
-    }
-
-    return res.json();
   }
 }
 
