@@ -99,7 +99,7 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-neutral-900);
-  box-shadow: 0 16px 36px rgb(0 0 0 / 0.36);
+  box-shadow: 0 16px 36px var(--alpha-black-38);
   z-index: 9999999;
   max-height: 220px;
   overflow-y: auto;
@@ -134,6 +134,6 @@
 .app-select__option:focus-visible,
 .app-select__option--active {
   outline: none;
-  background: rgb(255 255 255 / 0.08);
+  background: var(--alpha-white-08);
   color: var(--color-white);
 }

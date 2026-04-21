@@ -101,7 +101,7 @@
 .tournament-image-overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4); /* затемнение */
+  background: var(--alpha-black-40); /* затемнение */
 }
 
 .tournaments-page__card-type,
