@@ -13,6 +13,7 @@ import React, { ReactNode } from "react";
 type ComboboxProps<T> = {
   items: T[];
   label: string;
+  value?: string;
   placeholder?: string;
   emptyText?: string;
   getKey: (item: T) => string;
@@ -25,6 +26,7 @@ type ComboboxProps<T> = {
 export default function ComboboxComponent<T>({
   items,
   label,
+  value,
   placeholder,
   emptyText = "Не найдено",
   getKey,
@@ -45,7 +47,7 @@ export default function ComboboxComponent<T>({
         </span>
       </span>
 
-      <Combobox items={items} open={open} onOpenChange={setOpen}>
+      <Combobox items={items} open={open} onOpenChange={setOpen} value={value}>
         <ComboboxInput
           placeholder={placeholder}
           className="app-combobox__trigger"

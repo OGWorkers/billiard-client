@@ -73,7 +73,9 @@ function ComboboxInput({
 }) {
   return (
     <InputGroup className={cn("w-auto", className)}>
-      {leadingIcon}
+      {leadingIcon ? (
+        <InputGroupAddon align="inline-start">{leadingIcon}</InputGroupAddon>
+      ) : null}
       <ComboboxPrimitive.Input
         render={<InputGroupInput disabled={disabled} />}
         {...props}

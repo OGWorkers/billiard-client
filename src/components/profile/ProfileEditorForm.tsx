@@ -5,9 +5,11 @@ import { Calendar, ImageIcon, Mail, MapPin, Phone, User } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
+import ComboboxComponent from "@/components/ComboboxComponent";
 import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
+import { geoService } from "@/services/geoService";
 import "@/styles/ProfileEditorForm.css";
 
 function formatPhoneNumber(value: string): string {
@@ -107,12 +109,67 @@ export default function ProfileEditorForm({
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isLoading] = useState(false);
+  const [countryCode, setCountryCode] = useState("");
+  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
+  const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
   useEffect(() => {
     setForm(normalizeForm(initialData));
     setAttemptedSubmit(false);
     setValidationError(null);
+    setCountryCode("");
+    setCities([]);
   }, [formKey, initialData]);
+
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const data = await geoService.getCountries();
+        const normalized = data.map((country) => ({
+          value: country.code,
+          label: country.name,
+        }));
+        setCountries(normalized);
+
+        const currentCountry = normalizeForm(initialData).country.trim().toLowerCase();
+        if (!currentCountry) return;
+
+        const matched = normalized.find(
+          (country) => country.label.trim().toLowerCase() === currentCountry,
+        );
+        if (matched) {
+          setCountryCode(matched.value);
+        }
+      } catch (e) {
+        console.error("Failed to load countries", e);
+      }
+    };
+
+    void loadCountries();
+  }, [initialData]);
+
+  useEffect(() => {
+    if (!countryCode) {
+      setCities([]);
+      return;
+    }
+
+    const loadCities = async () => {
+      try {
+        const data = await geoService.getCities(countryCode);
+        setCities(
+          data.map((city) => ({
+            value: city,
+            label: city,
+          })),
+        );
+      } catch (e) {
+        console.error("Failed to load cities", e);
+      }
+    };
+
+    void loadCities();
+  }, [countryCode]);
 
   const setField = (field: keyof UserUpdateRequest, value: string) => {
     setForm((prev) => ({
@@ -226,17 +283,25 @@ export default function ProfileEditorForm({
           />
         </label>
 
-        <label className="profile-editor-form__field register-field">
-          <Input
-            label="Страна"
-            required
+        <div className="profile-editor-form__field register-field">
+          <ComboboxComponent
+            items={countries}
+            label="Выберите страну"
             value={form.country}
-            onChange={(value) => setField("country", value)}
-            placeholder="Введите страну"
-            invalid={attemptedSubmit && !fieldOk.country}
+            placeholder="Страна"
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(key, value) => {
+              setCountryCode(key);
+              setForm((prev) => ({
+                ...prev,
+                country: value,
+                city: "",
+              }));
+            }}
             leadingIcon={<MapPin size={14} />}
           />
-        </label>
+        </div>
 
         <div className="profile-editor-form__field register-field">
           <SelectDropdown
@@ -251,17 +316,18 @@ export default function ProfileEditorForm({
           />
         </div>
 
-        <label className="profile-editor-form__field register-field">
-          <Input
-            label="Город"
-            required
+        <div className="profile-editor-form__field register-field">
+          <ComboboxComponent
+            items={cities}
+            label="Выберите город"
             value={form.city}
-            onChange={(value) => setField("city", value)}
-            placeholder="Введите город"
-            invalid={attemptedSubmit && !fieldOk.city}
+            placeholder="Город"
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(_, value) => setField("city", value)}
             leadingIcon={<MapPin size={14} />}
           />
-        </label>
+        </div>
 
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
           <Input
