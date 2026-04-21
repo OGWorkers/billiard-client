@@ -20,6 +20,7 @@ export default function ClubsListPage() {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [activeTab, setActiveTab] = useState<"list" | "map">("list");
 
   useEffect(() => {
     async function loadData() {
@@ -68,39 +69,49 @@ export default function ClubsListPage() {
           manager={true} // результат проверки на менеджера сюда засунь Костя
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          clubsTab={activeTab}
+          onClubsTabChange={setActiveTab}
         />
         <section className="clubs-page">
-          <section className="clubs-grid">
-            {paginatedClubs.map((clubItem) => (
-              <ClubListCard
-                key={clubItem.id}
-                club={clubItem}
-                hrefBasePath={CLUB_LIST_PATH}
-              />
-            ))}
-          </section>
+          {activeTab === "list" ? (
+            <>
+              <section className="clubs-grid">
+                {paginatedClubs.map((clubItem) => (
+                  <ClubListCard
+                    key={clubItem.id}
+                    club={clubItem}
+                    hrefBasePath={CLUB_LIST_PATH}
+                  />
+                ))}
+              </section>
 
-          <div className="clubs-toolbar clubs-toolbar--bottom">
-            <p className="clubs-page__range-text" aria-live="polite">
-              {formatClubsRange(
-                listRange.start,
-                listRange.end,
-                listRange.total,
-              )}
-            </p>
-            <div className="clubs-toolbar__pages-col">
-              <span
-                className="clubs-toolbar__pages-spacer"
-                aria-hidden="true"
-              />
-              <Pagination
-                page={effectivePage}
-                totalPages={totalPages}
-                onPageChange={setPage}
-                ariaLabel="Страницы списка клубов снизу"
-              />
+              <div className="clubs-toolbar clubs-toolbar--bottom">
+                <p className="clubs-page__range-text" aria-live="polite">
+                  {formatClubsRange(
+                    listRange.start,
+                    listRange.end,
+                    listRange.total,
+                  )}
+                </p>
+                <div className="clubs-toolbar__pages-col">
+                  <span
+                    className="clubs-toolbar__pages-spacer"
+                    aria-hidden="true"
+                  />
+                  <Pagination
+                    page={effectivePage}
+                    totalPages={totalPages}
+                    onPageChange={setPage}
+                    ariaLabel="Страницы списка клубов снизу"
+                  />
+                </div>
+              </div>
+            </>
+          ) : (
+            <div className="clubs-map-placeholder card-surface">
+              Это карта перезагрузите страницу!
             </div>
-          </div>
+          )}
         </section>
       </div>
     </main>

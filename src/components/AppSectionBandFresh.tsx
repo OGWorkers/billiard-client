@@ -37,6 +37,8 @@ type AppSectionBandProps = {
   onSearchChange?: (value: string) => void;
   statusValue?: TournamentStatusFilter;
   onStatusChange?: (value: TournamentStatusFilter) => void;
+  clubsTab?: "list" | "map";
+  onClubsTabChange?: (tab: "list" | "map") => void;
 };
 
 export default function AppSectionBandFresh({
@@ -54,6 +56,8 @@ export default function AppSectionBandFresh({
   playersCount,
   statusValue = "all",
   onStatusChange,
+  clubsTab = "list",
+  onClubsTabChange,
 }: AppSectionBandProps) {
   const user = useAuth((s) => s.user);
   const router = useRouter();
@@ -131,6 +135,28 @@ export default function AppSectionBandFresh({
           </div>
         </div>
         <div className="app-section-band__actions-container">
+          {type === "clubs" ? (
+            <div className="app-section-band__tabs">
+              <button
+                type="button"
+                onClick={() => onClubsTabChange?.("list")}
+                className={`tournament-tabs__item ${
+                  clubsTab === "list" ? "is-active" : "is-inactive"
+                }`}
+              >
+                Клубы
+              </button>
+              <button
+                type="button"
+                onClick={() => onClubsTabChange?.("map")}
+                className={`tournament-tabs__item ${
+                  clubsTab === "map" ? "is-active" : "is-inactive"
+                }`}
+              >
+                Карта клубов
+              </button>
+            </div>
+          ) : null}
           {type === "rating" ? (
             <div className="rating-page__meta">
               <span className="rating-page__meta-text rating-page__meta-text--muted">

@@ -133,6 +133,33 @@
   align-self: flex-start;
 }
 
+.app-section-band__tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid rgba(39, 39, 42, 0.6);
+}
+
+.app-section-band__tabs .tournament-tabs__item {
+  padding: 10px 14px;
+  font-size: var(--fs-base);
+  font-weight: 500;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s ease;
+  color: #71717a;
+  cursor: pointer;
+}
+
+.app-section-band__tabs .tournament-tabs__item:hover {
+  color: #d4d4d8;
+}
+
+.app-section-band__tabs .tournament-tabs__item.is-active {
+  border-bottom-color: #22c55e;
+  color: #4ade80;
+}
+
 .app-section-band__bg {
   position: absolute;
   inset: 0 0 0 50%;
@@ -188,6 +215,10 @@
     flex-direction: column-reverse;
     align-items: flex-start;
     width: 100%;
+  }
+  .app-section-band__tabs {
+    width: 100%;
+    overflow-x: auto;
   }
   .app-section-band__actions {
     margin-left: 0;
