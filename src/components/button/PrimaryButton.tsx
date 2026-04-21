@@ -1,4 +1,5 @@
 import "@/styles/PrimaryButton.css";
+import Link from "next/link";
 import ButtonBase from "./ButtonBase";
 
 interface PrimaryButtonProps {
@@ -8,6 +9,7 @@ interface PrimaryButtonProps {
   className?: string;
   disabled?: boolean;
   glowEffect?: boolean;
+  href?: string;
 }
 
 export default function PrimaryButton({
@@ -17,7 +19,18 @@ export default function PrimaryButton({
   className,
   disabled = false,
   glowEffect = false,
+  href,
 }: PrimaryButtonProps) {
+  const mergedClassName = `custom-button primary-button ${glowEffect ? "glow" : ""} ${className ?? ""}`.trim();
+
+  if (href) {
+    return (
+      <Link href={href} className={mergedClassName} style={width ? { width } : undefined}>
+        {text}
+      </Link>
+    );
+  }
+
   return (
     <ButtonBase
       width={width}

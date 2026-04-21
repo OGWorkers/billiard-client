@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import BackLink from "@/components/BackLink";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import "@/styles/AppSectionBand.css";
 import "./terms.css";
 
@@ -158,6 +159,9 @@ export default function TermsOfUsePage() {
                 указанные на Сервисе (раздел с контактами или служба поддержки),
                 если такой раздел доступен.
               </p>
+            </div>
+            <div className="terms-legal__confirm">
+              <PrimaryButton text="Ознакомлен" href="/register" />
             </div>
           </article>
         </section>

@@ -117,3 +117,9 @@
 .terms-legal__body li::marker {
   color: hsl(var(--muted-foreground));
 }
+
+.terms-legal__confirm {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: center;
+}
