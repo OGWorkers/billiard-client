@@ -9,6 +9,7 @@
   transition: color var(--transition-base);
 }
 
-.back-link:hover {
-  color: var(--color-gold);
+.back-link:hover,
+.back-link:focus-visible {
+  color: var(--color-text-trend-up);
 }

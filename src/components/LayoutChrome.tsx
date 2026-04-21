@@ -11,7 +11,7 @@ type LayoutChromeProps = {
   children: ReactNode;
 };
 
-const HIDE_CHROME_PATHS = new Set(["/login", "/register"]);
+const HIDE_CHROME_PATHS = new Set(["/login", "/register", "/terms"]);
 
 function resolvePageTitle(pathname: string | null): string {
   if (!pathname || pathname === "/") return "Главная";
@@ -29,6 +29,7 @@ function resolvePageTitle(pathname: string | null): string {
   if (/^\/profile\/[^/]+$/.test(pathname)) return "Профиль игрока";
   if (pathname === "/login") return "Вход";
   if (pathname === "/register") return "Регистрация";
+  if (pathname === "/terms") return "Условия использования";
   return "Billiard";
 }
 
