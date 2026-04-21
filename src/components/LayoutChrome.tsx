@@ -24,6 +24,10 @@ function resolvePageTitle(pathname: string | null): string {
   if (pathname === "/tournaments/create") return "Создание турнира";
   if (/^\/tournaments\/[^/]+\/update$/.test(pathname)) return "Редактирование турнира";
   if (/^\/tournaments\/[^/]+$/.test(pathname)) return "Турнир";
+  if (pathname === "/announcement") return "Объявления";
+  if (pathname === "/announcement/create") return "Создание объявления";
+  if (/^\/announcement\/[^/]+\/update$/.test(pathname)) return "Редактирование объявления";
+  if (/^\/announcement\/[^/]+$/.test(pathname)) return "Объявление";
   if (pathname === "/profile") return "Профиль";
   if (pathname === "/profile/update") return "Редактирование профиля";
   if (/^\/profile\/[^/]+$/.test(pathname)) return "Профиль игрока";

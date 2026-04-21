@@ -27,7 +27,7 @@ type AppSectionBandProps = {
   greenTitle: string;
   title: string;
   icon: LucideIcon;
-  type: "clubs" | "tournaments" | "rating";
+  type: "clubs" | "tournaments" | "rating" | "announcement";
   filters?: boolean;
   tournamentsCount?: number;
   clubsCount?: number;
@@ -85,6 +85,10 @@ export default function AppSectionBandFresh({
       onClick: async () => await ratingService.getTop(),
       btnArrow: RotateCcw,
     },
+    announcement: {
+      text: "Создать объявление",
+      path: "/announcement/create",
+    },
   };
 
   const action = actionConfig[type];
@@ -110,6 +114,8 @@ export default function AppSectionBandFresh({
             ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
               <p>{tournamentsCount} официально зарегистрированных турнира</p>
+            ) : type === "announcement" && tournamentsCount !== undefined ? (
+              <p>{tournamentsCount} опубликованных объявлений</p>
             ) : clubsCount !== undefined ? (
               <p>{clubsCount} официально зарегистрированных клуба</p>
             ) : null}
@@ -125,6 +131,8 @@ export default function AppSectionBandFresh({
               placeholder={
                 type === "tournaments"
                   ? "Название турнира"
+                  : type === "announcement"
+                    ? "Название объявления"
                   : type === "clubs"
                     ? "Название клуба, города"
                     : type === "rating"
