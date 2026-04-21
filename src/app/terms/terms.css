@@ -4,6 +4,17 @@
 
 .terms-page__band {
   margin-bottom: var(--space-lg);
+  padding-top: 52px;
+  padding-bottom: 52px;
+}
+
+.terms-page__band .app-section-band__bg {
+  background: linear-gradient(
+    180deg,
+    var(--color-gradient-felt-outer) 0%,
+    var(--color-gradient-felt-mid) 60%,
+    var(--color-surface-hero-core) 100%
+  );
 }
 
 .terms-page__band-container {
@@ -13,6 +24,13 @@
   align-items: flex-start;
 }
 
+@media (max-width: 640px) {
+  .terms-page__band {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+}
+
 .terms-page__band-container .back-link {
   margin-bottom: 0;
 }
@@ -20,16 +38,16 @@
 .terms-page__content {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
 }
 
 .terms-legal {
   width: 100%;
-  max-width: 42rem;
+  max-width: 64rem;
   margin: 0 auto;
   padding: 1.75rem 1.5rem 2rem;
-  text-align: center;
+  text-align: left;
 }
 
 @media (min-width: 640px) {
@@ -84,12 +102,12 @@
 }
 
 .terms-legal__body ul {
-  margin: 0.5rem auto 1rem;
-  padding-left: 0;
-  list-style-position: inside;
+  margin: 0.5rem 0 1rem;
+  padding-left: 1.25rem;
+  list-style-position: outside;
   list-style-type: disc;
-  max-width: 36rem;
-  text-align: center;
+  max-width: none;
+  text-align: left;
 }
 
 .terms-legal__body li {

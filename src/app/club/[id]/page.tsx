@@ -47,6 +47,7 @@ function ClubDetailView({ club }: { club: Club }) {
   const manager = club.managers?.[0];
   const clubMembers = club.managers?.slice(1) ?? [];
   const canEditClub = user != null && isUserClubManager(club, user.id);
+  const isClubCreator = user != null && manager?.id === user.id;
   const rawPhoto = club.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
@@ -221,7 +222,7 @@ function ClubDetailView({ club }: { club: Club }) {
             <div className="club-page__manager-footer">
               <div className="club-page__manager-members" aria-labelledby="club-members-heading">
                 <h3 id="club-members-heading" className="club-page__manager-subtitle">
-                  Члены клуба
+                  Руководитель
                 </h3>
                 {clubMembers.length > 0 ? (
                   <ul className="club-page__members-list">
@@ -232,24 +233,26 @@ function ClubDetailView({ club }: { club: Club }) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="club-page__members-empty">Пока нет членов клуба.</p>
+                  <p className="club-page__members-empty">Пока нет больше руководителей.</p>
                 )}
               </div>
 
-              <span
-                className="club-page__manager-add-wrap"
-                title={
-                  manager
-                    ? "Добавить ещё одного руководителя — интерфейс появится позже"
-                    : "Назначение руководителя через интерфейс появится позже"
-                }
-              >
-                <PrimaryButton
-                  text={canEditClub ? "Добавить" : "Добавить руководителя"}
-                  className="club-page__manager-add-btn"
-                  onClick={handleAddManager}
-                />
-              </span>
+              {isClubCreator ? (
+                <span
+                  className="club-page__manager-add-wrap"
+                  title={
+                    manager
+                      ? "Добавить ещё одного руководителя — интерфейс появится позже"
+                      : "Назначение руководителя через интерфейс появится позже"
+                  }
+                >
+                  <PrimaryButton
+                    text={canEditClub ? "Добавить" : "Добавить руководителя"}
+                    className="club-page__manager-add-btn"
+                    onClick={handleAddManager}
+                  />
+                </span>
+              ) : null}
             </div>
           </section>
 
