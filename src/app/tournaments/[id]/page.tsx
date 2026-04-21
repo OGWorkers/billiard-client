@@ -108,6 +108,31 @@ export default function TournamentDetailsPage() {
     return tournament ? buildTournamentInfo(tournament) : [];
   }, [tournament]);
 
+  const finalWinnerId = useMemo(() => {
+    const finalRound = tourBracket?.rounds.at(-1);
+    const finalMatch = finalRound?.matches.at(0);
+    return finalMatch?.winnerId ?? null;
+  }, [tourBracket]);
+
+  const winnerPlayer = useMemo(
+    () => players.find((player) => player.userId === finalWinnerId) ?? null,
+    [players, finalWinnerId],
+  );
+
+  const bracketTypeLabel = useMemo(() => {
+    if (!tourBracket?.type) return "Формат не указан";
+    if (tourBracket.type === "single_elimination") return "Single Elimination";
+    if (tourBracket.type === "double_elimination") return "Double Elimination";
+    return tourBracket.type;
+  }, [tourBracket?.type]);
+
+  const matchesRuleLabel = useMemo(() => {
+    if (!tourBracket?.matchesRule || !tourBracket.targetValue) return "Правило не указано";
+    if (tourBracket.matchesRule === "best_of") return `BO${tourBracket.targetValue}`;
+    if (tourBracket.matchesRule === "race_to") return `Race to ${tourBracket.targetValue}`;
+    return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
+  }, [tourBracket?.matchesRule, tourBracket?.targetValue]);
+
   const handleRegisterTournament = async () => {
     if (!tournament) return;
     await tournamentService.registerUser(tournament.id);
@@ -184,17 +209,6 @@ export default function TournamentDetailsPage() {
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
-
-  const finalWinnerId = useMemo(() => {
-    const finalRound = tourBracket?.rounds.at(-1);
-    const finalMatch = finalRound?.matches.at(0);
-    return finalMatch?.winnerId ?? null;
-  }, [tourBracket]);
-
-  const winnerPlayer = useMemo(
-    () => players.find((player) => player.userId === finalWinnerId) ?? null,
-    [players, finalWinnerId],
-  );
   const shouldShowWinnerCard =
     winnerPlayer !== null && tournament.status === "finished";
 
@@ -369,8 +383,7 @@ export default function TournamentDetailsPage() {
 
               <div className="card">
                 <h3 className="card__title">Формат проведения</h3>
-
-                <div className="card__badge">Single Elimination · BO5 </div>
+                <div className="card__badge">{bracketTypeLabel} · {matchesRuleLabel}</div>
 
                 <p className="card__text">
                   Single Elimination - это турнирная система, при которой
