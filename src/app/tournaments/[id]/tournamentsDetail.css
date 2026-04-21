@@ -270,7 +270,7 @@
 
 @media (max-width: 357px) {
 .tournament-hero__title {
-  font-size: var(--fs-fluid-title);
+  font-size: var(--fs-lg);
 }
 }
 

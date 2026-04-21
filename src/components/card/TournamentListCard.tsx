@@ -68,7 +68,7 @@ export default function TournamentListCard({
 
                   {/* вместо discipline — город */}
                   <span className="tournaments-page__badge tournaments-page__badge--discipline">
-                    Снукер
+                    Рус. бильярд
                   </span>
                 </div>
               </div>

@@ -9,7 +9,7 @@ import Input from "../InputComponent";
 import { matchService } from "@/services/matchService";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
-import { Dispatch, SetStateAction, useState } from "react";
+import { Dispatch, SetStateAction, useRef, useState } from "react";
 import {
   Dialog,
   DialogDescription,
@@ -219,11 +219,73 @@ export default function TournamentBracketTab({
   const BASE_MATCH_HEIGHT = 74;
   const BASE_MATCH_GAP = 18;
   const canManageMatches = canEdit && tournament.status === "ongoing";
+  const bracketContainerRef = useRef<HTMLDivElement | null>(null);
+  const pointerIdRef = useRef<number | null>(null);
+  const isPanningRef = useRef(false);
+  const startXRef = useRef(0);
+  const startYRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+  const scrollTopRef = useRef(0);
+  const [isPanning, setIsPanning] = useState(false);
 
   const rounds = bracket?.rounds ?? [];
   const thirdPlaceMatches = bracket?.thirdPlace?.matches ?? [];
 
   const players = tournament.players ?? [];
+
+  const isInteractiveTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(
+      target.closest(
+        "button, input, textarea, select, a, label, [role='button'], [data-no-pan='true']",
+      ),
+    );
+  };
+
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (event.button !== 0) return;
+    if (isInteractiveTarget(event.target)) return;
+
+    const container = bracketContainerRef.current;
+    if (!container) return;
+
+    isPanningRef.current = true;
+    pointerIdRef.current = event.pointerId;
+    startXRef.current = event.clientX;
+    startYRef.current = event.clientY;
+    scrollLeftRef.current = container.scrollLeft;
+    scrollTopRef.current = container.scrollTop;
+    setIsPanning(true);
+
+    container.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (!isPanningRef.current) return;
+    const container = bracketContainerRef.current;
+    if (!container) return;
+
+    const deltaX = event.clientX - startXRef.current;
+    const deltaY = event.clientY - startYRef.current;
+
+    container.scrollLeft = scrollLeftRef.current - deltaX;
+    container.scrollTop = scrollTopRef.current - deltaY;
+  };
+
+  const stopPanning = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPanningRef.current) return;
+
+    const container = bracketContainerRef.current;
+    if (container && pointerIdRef.current !== null && container.hasPointerCapture(pointerIdRef.current)) {
+      container.releasePointerCapture(pointerIdRef.current);
+    }
+
+    isPanningRef.current = false;
+    pointerIdRef.current = null;
+    setIsPanning(false);
+    event.preventDefault();
+  };
 
   const getPlayer = (id: number | null) => {
     if (!id) return null;
@@ -243,7 +305,14 @@ export default function TournamentBracketTab({
 
   return (
     <div className="bracket">
-      <div className="bracket-container">
+      <div
+        ref={bracketContainerRef}
+        className={`bracket-container ${isPanning ? "bracket-container--panning" : ""}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopPanning}
+        onPointerCancel={stopPanning}
+      >
         <div className="bracket-main">
           {rounds.map((round, roundIndex) => (
             <div
