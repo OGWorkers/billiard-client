@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+// TODO: FIXME
+// Из-за тщательной проверки безопасности, пришлось добавить все домены в remotePatterns, если картинка URL из домена которого у нас нет все ломается
+// Либо убрать проверку безопасности, либо добавить все домены в remotePatterns, либо использовать proxy
 
   reactCompiler: true,
   images: {
@@ -31,6 +34,10 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "i.pinimg.com",
+      },
+      {
+        protocol: "https",
+        hostname: "media1.tenor.com",
       },
     ],
   },
