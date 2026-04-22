@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, ImageIcon, Mail, MapPin, Phone, User } from "lucide-react";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import { Calendar, ImageIcon, Mail, MapPin, Phone, Save, User, X } from "lucide-react";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import ComboboxComponent from "@/components/ComboboxComponent";
@@ -357,13 +357,19 @@ export default function ProfileEditorForm({
           .join(" ")}
       >
         {showCancelButton ? (
-          <PrimaryButton text={cancelText} onClick={onCancel} className="profile-editor-form__button" />
+          <PrimaryIconButton
+            text={cancelText}
+            onClick={onCancel}
+            className="profile-editor-form__button"
+            icon={X}
+          />
         ) : null}
-        <PrimaryButton
+        <PrimaryIconButton
           text={submitText}
           onClick={() => void handleSubmit()}
           disabled={isLoading}
           className={["profile-editor-form__button", submitButtonClassName].filter(Boolean).join(" ")}
+          icon={Save}
         />
       </div>
     </>

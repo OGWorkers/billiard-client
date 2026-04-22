@@ -2,11 +2,11 @@
 
 import "@/app/tournaments/tournaments.css";
 import { ReactNode, useEffect, useMemo, useState } from "react";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/InputComponent";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
-import { Building2, Image as ImageIcon, MapPin, Phone, Text, Hash, Globe } from "lucide-react";
+import { Building2, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, Text, X } from "lucide-react";
 
 import "@/styles/ClubFormFresh.css";
 
@@ -111,6 +111,7 @@ export default function ClubForm({
   cancelButtonText = "Отмена",
   showPhotoUrlField = true,
 }: ClubFormProps) {
+  const isCreateMode = !initialData;
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [country, setCountry] = useState("");
@@ -368,9 +369,15 @@ export default function ClubForm({
       </div>
 
       <div className="club-form-fresh__actions">
-        {onCancel ? <PrimaryButton text={cancelButtonText} onClick={onCancel} /> : null}
+        {onCancel ? (
+          <PrimaryIconButton text={cancelButtonText} onClick={onCancel} icon={X} />
+        ) : null}
         {extraAction}
-        <PrimaryButton text={submitButtonText} onClick={handleSubmit} />
+        <PrimaryIconButton
+          text={submitButtonText}
+          onClick={handleSubmit}
+          icon={isCreateMode ? Plus : Save}
+        />
       </div>
     </div>
   );
