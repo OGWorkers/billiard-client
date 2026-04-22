@@ -48,10 +48,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       id: toastId,
       description: item.message,
       duration: item.durationMs,
-      action: {
-        label: "Закрыть",
-        onClick: () => toast.dismiss(toastId),
-      },
     };
 
     if (item.variant === "success") {
@@ -77,7 +73,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <Toaster
         position="bottom-right"
-        closeButton={false}
+        closeButton={true}
         richColors={false}
         toastOptions={{
           classNames: {
@@ -85,7 +81,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             title: "app-sonner-toast__title",
             description: "app-sonner-toast__description",
             icon: "app-sonner-toast__icon",
-            actionButton: "app-sonner-toast__action",
+            closeButton: "app-sonner-toast__close",
             success: "app-sonner-toast--success",
             error: "app-sonner-toast--error",
             info: "app-sonner-toast--info",
