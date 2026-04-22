@@ -58,8 +58,6 @@
   max-width: 100vw;
   margin-bottom: var(--space-lg);
   border-bottom: 1px solid var(--alpha-neutral-800-60);
-  border-bottom-left-radius: 20px;
-  border-bottom-right-radius: 20px;
   background: linear-gradient(
     to top,
     var(--color-neutral-950),
@@ -672,11 +670,16 @@
   margin-top: 0;
   margin-bottom: var(--space-sm);
   overflow: hidden;
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
   border: 1px solid var(--alpha-gold-22);
   background: var(--color-surface-deep);
   box-sizing: border-box;
 }
+
+
 
 .club-page__avatar {
   object-fit: cover;
