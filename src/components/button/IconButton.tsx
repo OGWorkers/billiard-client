@@ -8,6 +8,7 @@ interface IconButtonProps {
     className?: string;
     disabled?: boolean;
     icon: LucideIcon;
+    iconSize?: number;
 }
 
 export default function IconButton({
@@ -16,6 +17,7 @@ export default function IconButton({
     className,
     disabled = false,
     icon,
+    iconSize = 15,
 }: IconButtonProps) {
     const Icon = icon;
     return (
@@ -26,7 +28,7 @@ export default function IconButton({
             disabled={disabled}
             variantClassName="custom-button icon-button"
         >
-            <Icon size={15} />
+            <Icon size={iconSize} />
         </ButtonBase>
     );
 }

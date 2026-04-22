@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, spring } from "motion/react";
-import { authFadeUpTransition, authMotionY } from "@/app/(auth)/authMotion";
 import "./login.css";
 import Input from "@/components/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";

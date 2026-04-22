@@ -134,6 +134,12 @@
   gap: 0.75rem;
 }
 
+@media (max-width: 576px) {
+  .hero-section__actions button {
+    width: 100%;
+  }
+}
+
 .hero-section__button {
   display: inline-flex;
   align-items: center;
@@ -178,6 +184,12 @@
   margin-top: 2.5rem;
   padding-top: 2rem;
   border-top: 1px solid color-mix(in srgb, var(--color-neutral-800) 60%, transparent);
+}
+
+@media (max-width: 602px) {
+  .hero-section__stats {
+    justify-content: center;
+  }
 }
 
 .hero-section__stat {

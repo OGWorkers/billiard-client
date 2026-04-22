@@ -41,6 +41,14 @@
   gap: 8px;
 }
 
+.app-section-band__actions-buttons{
+  display: flex;
+  flex-direction: row;
+  gap: 4px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
 .app-section-band__content-text p {
   color: var(--color-text-muted);
   font-size: var(--fs-base);
@@ -204,6 +212,12 @@
     var(--color-gradient-felt-mid) 60%,
     var(--color-surface-hero-core) 100%
   );
+}
+
+@media (max-width: 490px) {
+  .app-section-band--profile {
+    padding-bottom: 0;
+  }
 }
 
 .app-section-band__inner--profile {

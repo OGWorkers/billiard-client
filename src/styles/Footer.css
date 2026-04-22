@@ -134,7 +134,6 @@
   }
 
   .footer__grid {
-    grid-template-columns: 1fr;
     gap: var(--space-md);
   }
 

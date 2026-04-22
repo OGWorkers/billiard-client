@@ -195,7 +195,6 @@
 @media (max-width: 760px) {
   .club-form-fresh-page__content {
     width: 100%;
-    padding: var(--space-md);
   }
 
   .club-form-fresh-page__title {

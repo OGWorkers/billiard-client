@@ -225,7 +225,7 @@ export default function AppSectionBandFresh({
                 <ChefHat size={13} />
                 <span>Действия:</span>
               </div>
-              <div className="flex flex-row gap-1 flex-wrap">
+              <div className="app-section-band__actions-buttons">
                 {type === "tournaments" ? (
                   <PrimaryIconButton
                     text="Календарный план"
