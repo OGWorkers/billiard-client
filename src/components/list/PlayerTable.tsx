@@ -49,6 +49,7 @@ type PlayerTableProps = {
   players: User[] | TournamentPlayer[];
   offset?: number;
   variant?: "rating" | "tournament";
+  hideChangeColumn?: boolean;
 };
 
 function getPrimaryRating(user: User) {
@@ -62,6 +63,7 @@ export default function PlayerTable({
   players,
   offset = 0,
   variant = "rating",
+  hideChangeColumn = false,
 }: PlayerTableProps) {
   const router = useRouter();
   const [prevById, setPrevById] = useState<Record<number, number>>({});
@@ -100,7 +102,7 @@ export default function PlayerTable({
     {
       key: "index",
       header: "#",
-      render: (_, index) => {
+      render: (_: User, index: number) => {
         const rank = offset + index + 1;
         const mod =
           rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
@@ -113,7 +115,7 @@ export default function PlayerTable({
     {
       key: "change",
       header: "Изм.",
-      render: (item) => {
+      render: (item: User) => {
         const t = trend(prevById[item.id], item.rating);
 
         return <span className={trendClass[t]}>{trendSymbol[t]}</span>;
@@ -122,7 +124,7 @@ export default function PlayerTable({
     {
       key: "player",
       header: "Игрок",
-      render: (item) => {
+      render: (item: User) => {
         const name = `${item.lastName} ${item.firstName}`.trim();
         const photo = item.photoUrl?.trim();
 
@@ -144,13 +146,13 @@ export default function PlayerTable({
         );
       },
     },
-    { key: "score", header: "Рейтинг", render: (item) => item.rating },
-    { key: "matches", header: "Матчей", render: (item) => item.matches },
-    { key: "wins", header: "Победы", render: (item) => item.wins },
+    { key: "score", header: "Рейтинг", render: (item: User) => item.rating },
+    { key: "matches", header: "Матчей", render: (item: User) => item.matches },
+    { key: "wins", header: "Победы", render: (item: User) => item.wins },
     {
       key: "winRate",
       header: "% побед",
-      render: (item) => {
+      render: (item: User) => {
         const pct = getPrimaryRating(item)?.winsProcent ?? item.winsProcent ?? 0;
         const tier = winPctTier(pct);
         const clamped = Math.min(100, Math.max(0, pct));
@@ -173,14 +175,14 @@ export default function PlayerTable({
         );
       },
     },
-  ];
+  ].filter((column) => !(hideChangeColumn && column.key === "change"));
 
   const tournamentColumns: Array<TableColumn<TournamentPlayer>> = [
     {
       key: "index",
       header: "№",
       className: "player-table__col-index",
-      render: (_, index) => (
+      render: (_: TournamentPlayer, index: number) => (
         <span className="player-table__rank-badge player-table__rank-badge--muted">
           {index + 1}
         </span>
@@ -189,7 +191,7 @@ export default function PlayerTable({
     {
       key: "player",
       header: "Игрок",
-      render: (item) => {
+      render: (item: TournamentPlayer) => {
         const name = `${item.firstName} ${item.lastName}`;
 
         return (

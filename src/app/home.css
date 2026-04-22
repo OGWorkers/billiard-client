@@ -284,3 +284,183 @@
     display: flex;
   }
 }
+
+/* —— Home Sections —— */
+.home-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-xl);
+}
+
+.home-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: clamp(16px, 2.4vw, 24px);
+  border: 1px solid color-mix(in srgb, var(--color-neutral-700) 45%, transparent);
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface-card) 94%, transparent) 0%,
+      color-mix(in srgb, var(--color-surface-deep) 96%, transparent) 100%
+    );
+}
+
+.home-section--tournaments,
+.home-section--players {
+  border: none;
+}
+
+.home-section--clubs {
+  overflow: visible;
+  background: transparent;
+}
+
+.home-section--clubs__background {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 0;
+  background: radial-gradient(
+    at 30%,
+    var(--color-gradient-felt-outer) 0%,
+    var(--color-gradient-felt-mid) 40%,
+    var(--color-surface-hero-core) 100%
+  );
+}
+
+.home-section__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.home-section__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.home-section__eyebrow {
+  margin: 0 0 6px;
+  font-size: var(--fs-xs);
+  color: var(--color-text-trend-up);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.home-section__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--fs-2xl);
+  color: var(--color-white);
+}
+
+.home-section__lead {
+  margin: 8px 0 0;
+  color: var(--color-neutral-400);
+  font-size: var(--fs-base);
+  max-width: 62ch;
+}
+
+.home-section__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: var(--color-white);
+  background: rgb(var(--rgb-ui-primary));
+  border: 1px solid color-mix(in srgb, var(--alpha-gold-24) 70%, transparent);
+  transition: filter 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+}
+
+.home-section__cta:hover {
+  filter: brightness(1.08);
+  transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.home-section__empty {
+  margin: 0;
+  color: var(--color-neutral-400);
+}
+
+.home-section .tournaments-page__grid {
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-sm);
+}
+
+.home-clubs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-sm);
+}
+
+.home-top-players {
+  border-radius: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-700) 45%, transparent);
+}
+
+.home-top-players .app-data-table-wrapper {
+  overflow: visible;
+}
+
+.home-top-players__table th {
+  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-500);
+}
+
+.home-top-players__table td {
+  font-size: var(--fs-base);
+}
+
+.home-top-players .app-data-table__row--clickable {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.home-top-players .app-data-table__row--clickable:hover,
+.home-top-players .app-data-table__row--clickable:focus-visible {
+  background: color-mix(in srgb, var(--color-surface-soft) 85%, transparent);
+}
+
+.home-top-players .app-data-table__row--clickable:active {
+  transform: translateY(1px);
+}
+
+.home-top-players__rank {
+  display: inline-flex;
+  width: 24px;
+  justify-content: center;
+  color: var(--color-neutral-300);
+  font-weight: 700;
+}
+
+.home-top-players__metric {
+  color: var(--color-fill-meter-high);
+  font-weight: 700;
+}
+
+@media (max-width: 760px) {
+  .home-section__head {
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .home-section__cta {
+    width: 100%;
+  }
+}
