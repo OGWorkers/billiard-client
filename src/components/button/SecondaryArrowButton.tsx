@@ -1,12 +1,12 @@
 import "@/styles/SecondaryButton.css";
 import { LucideIcon } from "lucide-react";
-import ButtonBase from "./ButtonBase";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface SecondaryArrowButtonProps {
   text: string;
   arrow: LucideIcon;
   width?: string;
-  onClick?: () => void;
+  onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
 }

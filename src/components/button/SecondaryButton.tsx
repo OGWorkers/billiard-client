@@ -1,10 +1,10 @@
 import "@/styles/SecondaryButton.css";
-import ButtonBase from "./ButtonBase";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface SecondaryButtonProps {
   text: string;
   width?: string;
-  onClick?: () => void;
+  onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
 }

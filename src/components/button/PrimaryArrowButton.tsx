@@ -1,15 +1,17 @@
 import "@/styles/PrimaryButton.css";
 import { LucideIcon } from "lucide-react";
-import ButtonBase from "./ButtonBase";
+import Link from "next/link";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface PrimaryArrowButtonProps {
   text: string;
   arrow: LucideIcon;
   width?: string;
-  onClick?: () => void;
+  onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
   glowEffect?: boolean;
+  href?: string;
 }
 
 export default function PrimaryArrowButton({
@@ -20,8 +22,19 @@ export default function PrimaryArrowButton({
   className,
   disabled = false,
   glowEffect = false,
+  href,
 }: PrimaryArrowButtonProps) {
   const Arrow = arrow;
+  const mergedClassName = `custom-button primary-button ${glowEffect ? "glow" : ""} ${className ?? ""}`.trim();
+
+  if (href) {
+    return (
+      <Link href={href} className={mergedClassName} style={width ? { width } : undefined}>
+        {text}
+        <Arrow size={14} />
+      </Link>
+    );
+  }
 
   return (
     <ButtonBase

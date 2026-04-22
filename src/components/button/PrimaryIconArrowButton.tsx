@@ -1,13 +1,13 @@
 import "@/styles/PrimaryButton.css";
 import { LucideIcon } from "lucide-react";
-import ButtonBase from "./ButtonBase";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface PrimaryIconArrowButtonProps {
   text: string;
   icon: LucideIcon;
   arrow: LucideIcon;
   width?: string;
-  onClick?: () => void;
+  onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
   glowEffect?: boolean;

@@ -1,11 +1,11 @@
 import "@/styles/PrimaryButton.css";
 import Link from "next/link";
-import ButtonBase from "./ButtonBase";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface PrimaryButtonProps {
   text: string;
   width?: string;
-  onClick?: () => void;
+  onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
   glowEffect?: boolean;

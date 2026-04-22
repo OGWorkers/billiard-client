@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import BackLink from "@/components/BackLink";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
+import { ArrowRight } from "lucide-react";
 import "@/styles/AppSectionBand.css";
 import "./terms.css";
 
@@ -161,7 +162,11 @@ export default function TermsOfUsePage() {
               </p>
             </div>
             <div className="terms-legal__confirm">
-              <PrimaryButton text="Ознакомлен" href="/register" />
+              <PrimaryArrowButton
+                text="Ознакомлен"
+                href="/register"
+                arrow={ArrowRight}
+              />
             </div>
           </article>
         </section>

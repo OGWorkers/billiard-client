@@ -1,10 +1,10 @@
 import "@/styles/PrimaryButton.css";
 import { LucideIcon } from "lucide-react";
-import ButtonBase from "./ButtonBase";
+import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 
 interface IconButtonProps {
     width?: string;
-    onClick?: () => void;
+    onClick?: ButtonClickHandler;
     className?: string;
     disabled?: boolean;
     icon: LucideIcon;
