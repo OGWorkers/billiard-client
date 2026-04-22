@@ -98,6 +98,14 @@
 
 .club-profile__breadcrumbs {
   margin-bottom: var(--space-md);
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--alpha-white-10) 70%, transparent);
+  background: color-mix(in srgb, var(--color-neutral-950) 30%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 .club-profile__header-row {
@@ -330,15 +338,15 @@
 }
 
 .club-profile__breadcrumbs.app-breadcrumbs {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-500);
 }
 
 .club-profile__breadcrumbs .app-breadcrumbs__link {
-  color: var(--color-neutral-600);
+  color: var(--color-neutral-500);
 }
 
 .club-profile__breadcrumbs .app-breadcrumbs__link:hover {
-  color: var(--color-neutral-400);
+  color: var(--color-neutral-300);
 }
 
 .club-profile__breadcrumbs .app-breadcrumbs__current {

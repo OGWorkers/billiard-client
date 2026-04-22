@@ -49,6 +49,34 @@
   padding: 0 1rem 1.5rem;
 }
 
+.tournament-hero__breadcrumbs {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--alpha-white-10) 70%, transparent);
+  background: color-mix(in srgb, var(--color-neutral-950) 30%, transparent);
+  backdrop-filter: blur(4px);
+  margin-bottom: 10px;
+}
+
+.tournament-hero__breadcrumbs.app-breadcrumbs {
+  color: var(--color-neutral-500);
+}
+
+.tournament-hero__breadcrumbs .app-breadcrumbs__link {
+  color: var(--color-neutral-500);
+}
+
+.tournament-hero__breadcrumbs .app-breadcrumbs__link:hover {
+  color: var(--color-neutral-300);
+}
+
+.tournament-hero__breadcrumbs .app-breadcrumbs__current {
+  color: var(--color-neutral-400);
+}
+
 @media (min-width: 1024px) {
   .tournament-hero__content {
     padding: 0 2rem 1.5rem;
