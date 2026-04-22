@@ -1,5 +1,5 @@
 .custom-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -43,8 +43,4 @@
 .custom-button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.custom-button:disabled:hover {
-  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
 }

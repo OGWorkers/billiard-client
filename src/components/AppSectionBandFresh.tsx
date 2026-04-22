@@ -232,6 +232,7 @@ export default function AppSectionBandFresh({
                     onClick={() => {}}
                     className="band-button"
                     icon={CalendarDays}
+                    disabled
                     glowEffect
                   />
                 ) : null}
