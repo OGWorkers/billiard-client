@@ -42,7 +42,6 @@ export default function HomeTournamentsSection({
           arrow={ArrowRight}
           href="/tournaments"
           className="home-section__cta"
-          glowEffect
         />
       </div>
 

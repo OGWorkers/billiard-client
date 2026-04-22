@@ -316,6 +316,7 @@
 .home-section--clubs {
   overflow: visible;
   background: transparent;
+  border: none;
 }
 
 .home-section--clubs__background {
@@ -413,6 +414,19 @@
   overflow-y: hidden;
   border: 1px solid color-mix(in srgb, var(--color-neutral-700) 45%, transparent);
 }
+
+.home-top-players .app-data-table-wrapper table thead tr th{
+  text-align: center !important;
+}
+
+.home-top-players .app-data-table-wrapper table tbody tr td{
+  text-align: center !important;
+}
+
+.home-top-players .app-data-table-wrapper table tbody tr td div.player-table__winpct {
+  align-items: center !important;
+}
+
 
 .home-top-players .app-data-table-wrapper {
   overflow: visible;

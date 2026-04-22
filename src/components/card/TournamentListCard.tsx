@@ -125,7 +125,7 @@ export default function TournamentListCard({
                 {/* футер */}
                 <div className="tournaments-page__card-footer">
                   <span>{t.club.name}</span>
-                  <span>Детали →</span>
+                  <span>Подробнее →</span>
                 </div>
               </div>
             </div>
