@@ -4,6 +4,7 @@
 export type User = {
     id: number;
 
+    type: "juridical" | "physical";
     firstName: string;
     lastName: string;
     middleName?: string;

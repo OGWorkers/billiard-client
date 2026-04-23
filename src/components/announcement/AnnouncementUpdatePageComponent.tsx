@@ -33,6 +33,8 @@ import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import AuthRequiredState from "@/components/feedback/AuthRequiredState";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/form.css";
 
@@ -92,6 +94,7 @@ async function loadAnnouncementDictionaries(): Promise<AnnouncementDictionaries>
 
 export default function AnnouncementUpdatePageComponent() {
   const router = useRouter();
+  const { user, initialized, isAuthorized } = useRequireAuth();
   const params = useParams<{ id: string }>();
   const announcementId = params.id ?? "";
   const [title, setTitle] = useState("");
@@ -150,6 +153,13 @@ export default function AnnouncementUpdatePageComponent() {
   const isMaster = category === "master";
   const canShowPriceValue = priceType !== "negotiable";
   const photoCountLabel = useMemo(() => `${photoUrls.filter((url) => url.trim().length > 0).length}/${PHOTO_LIMIT}`, [photoUrls]);
+
+  useEffect(() => {
+    if (!initialized) return;
+    if (user?.type === "physical") {
+      router.replace("/announcement");
+    }
+  }, [initialized, router, user?.type]);
 
   function updatePhoto(index: number, value: string) {
     setPhotoUrls((prev) => prev.map((item, idx) => (idx === index ? value : item)));
@@ -255,6 +265,14 @@ export default function AnnouncementUpdatePageComponent() {
 
   if (!announcementId) {
     router.push("/announcement");
+    return null;
+  }
+
+  if (!isAuthorized) {
+    return <AuthRequiredState initialized={initialized} />;
+  }
+
+  if (user?.type === "physical") {
     return null;
   }
 

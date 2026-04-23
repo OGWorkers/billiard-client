@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
@@ -18,9 +18,16 @@ const CLUB_LIST_PATH = "/club";
 
 export default function CreateClubPage() {
   const router = useRouter();
-  const { isAuthorized, initialized } = useRequireAuth();
+  const { user, isAuthorized, initialized } = useRequireAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
   const { showToast } = useToast();
+
+  useEffect(() => {
+    if (!initialized) return;
+    if (user?.type === "physical") {
+      router.replace(CLUB_LIST_PATH);
+    }
+  }, [initialized, router, user?.type]);
 
   const handleSubmit = useCallback(
     async (payload: CreateClubRequest) => {
@@ -48,6 +55,10 @@ export default function CreateClubPage() {
 
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;
+  }
+
+  if (user?.type === "physical") {
+    return null;
   }
 
   const breadcrumbsItems = [

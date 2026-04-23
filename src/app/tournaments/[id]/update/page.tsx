@@ -17,8 +17,13 @@ import {
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
 import { Building2, Calendar, Save, Text, Trophy, X } from "lucide-react";
+import { useAuth } from "@/store/authStore";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function UpdateTournamentPage() {
+  const user = useAuth((s) => s.user);
+  const router = useRouter();
   const {
     initialized,
     isAuthorized,
@@ -36,8 +41,19 @@ export default function UpdateTournamentPage() {
     handleMatchesRuleChange,
   } = useUpdateTournamentForm();
 
+  useEffect(() => {
+    if (!initialized) return;
+    if (user?.type === "physical") {
+      router.replace("/tournaments");
+    }
+  }, [initialized, router, user?.type]);
+
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;
+  }
+
+  if (user?.type === "physical") {
+    return null;
   }
 
   return (

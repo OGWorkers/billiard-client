@@ -3,7 +3,7 @@
 import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Building2, Plus, Text, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
@@ -32,6 +32,13 @@ export default function CreateTournamentPage() {
     user?.id,
   );
 
+  useEffect(() => {
+    if (!initialized) return;
+    if (user?.type === "physical") {
+      router.replace("/tournaments");
+    }
+  }, [initialized, router, user?.type]);
+
   const clubOptions: SelectOption[] = [
     { value: "", label: "Выберите клуб" },
     ...clubs.map((club) => ({
@@ -49,6 +56,10 @@ export default function CreateTournamentPage() {
 
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;
+  }
+
+  if (user?.type === "physical") {
+    return null;
   }
 
   return (

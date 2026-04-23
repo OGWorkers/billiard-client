@@ -205,7 +205,8 @@ export default function TournamentDetailsPage() {
 
   const canEditTournament =
     user != null &&
-    user.clubs.some((managedClub) => managedClub.id === tournament.clubId);
+    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ??
+      false);
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;

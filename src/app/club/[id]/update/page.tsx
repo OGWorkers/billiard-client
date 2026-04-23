@@ -94,6 +94,10 @@ export default function EditClubPage() {
       router.replace("/login");
       return;
     }
+    if (user.type === "physical") {
+      router.replace(`${CLUB_LIST_PATH}/${clubId}`);
+      return;
+    }
     if (!isUserClubManager(club, user.id)) {
       router.replace(`${CLUB_LIST_PATH}/${clubId}`);
     }
@@ -210,7 +214,7 @@ export default function EditClubPage() {
               )}
             </div>
           )}
-          {club && user && isUserClubManager(club, user.id) ? (
+          {club && user && user.type !== "physical" && isUserClubManager(club, user.id) ? (
             <div className="club-form-page__panel club-form-fresh-page__panel">
               <ClubForm
                 key={club.id}

@@ -26,6 +26,7 @@ import {
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
+import { useAuth } from "@/store/authStore";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 
@@ -165,6 +166,7 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
 }
 
 export default function AnnouncementDetailPageComponent() {
+  const user = useAuth((s) => s.user);
   const params = useParams<{ id: string }>();
   const id = params.id ?? "";
   const listingFallback = useMemo(
@@ -355,6 +357,7 @@ export default function AnnouncementDetailPageComponent() {
   const canToggleFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0;
   const isFavorite = canToggleFavorite && favoriteIds.includes(listingNumericId);
   const listingSpecs = useMemo(() => buildListingSpecs(listing), [listing]);
+  const canManageAnnouncement = user?.type === "juridical";
 
   function toggleFavorite() {
     if (!canToggleFavorite) return;
@@ -436,27 +439,31 @@ export default function AnnouncementDetailPageComponent() {
                     >
                       <Heart size={17} />
                     </button>
-                    <button
-                      type="button"
-                      className="announcement-detail__actions-trigger"
-                      aria-label="Действия с объявлением"
-                      aria-haspopup="menu"
-                      aria-expanded={isActionsOpen}
-                      onClick={() => setIsActionsOpen((prev) => !prev)}
-                    >
-                      <MoreHorizontal size={18} />
-                    </button>
-                    {isActionsOpen ? (
-                      <div className="announcement-detail__actions-menu" role="menu">
-                        <Link href={`/announcement/${listing.id}/update`} className="announcement-detail__actions-item" role="menuitem" onClick={() => setIsActionsOpen(false)}>
-                          <Pencil size={14} />
-                          <span>Редактировать</span>
-                        </Link>
-                        <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDelete}>
-                          <Trash2 size={14} />
-                          <span>Удалить</span>
+                    {canManageAnnouncement ? (
+                      <>
+                        <button
+                          type="button"
+                          className="announcement-detail__actions-trigger"
+                          aria-label="Действия с объявлением"
+                          aria-haspopup="menu"
+                          aria-expanded={isActionsOpen}
+                          onClick={() => setIsActionsOpen((prev) => !prev)}
+                        >
+                          <MoreHorizontal size={18} />
                         </button>
-                      </div>
+                        {isActionsOpen ? (
+                          <div className="announcement-detail__actions-menu" role="menu">
+                            <Link href={`/announcement/${listing.id}/update`} className="announcement-detail__actions-item" role="menuitem" onClick={() => setIsActionsOpen(false)}>
+                              <Pencil size={14} />
+                              <span>Редактировать</span>
+                            </Link>
+                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDelete}>
+                              <Trash2 size={14} />
+                              <span>Удалить</span>
+                            </button>
+                          </div>
+                        ) : null}
+                      </>
                     ) : null}
                   </div>
                   <div className="announcement-detail__chips">

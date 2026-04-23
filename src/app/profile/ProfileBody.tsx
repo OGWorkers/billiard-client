@@ -144,9 +144,10 @@ export default function ProfileBody({
   const totalMatches = (player.ratings ?? []).reduce((sum, rating) => sum + rating.matchesPlayed, 0);
   const totalWins = (player.ratings ?? []).reduce((sum, rating) => sum + rating.wins, 0);
   const ratingsCount = ratingRows.length;
-  const showAnnouncementsTab = true;
+  const isJuridicalProfile = player.type === "juridical";
+  const showAnnouncementsTab = isJuridicalProfile;
   const showFavoritesTab = showEditProfileButton;
-  const showCreatedTournamentsTab = true;
+  const showCreatedTournamentsTab = isJuridicalProfile;
 
   useEffect(() => {
     if (activeTournamentTab !== "mine") return;
@@ -342,8 +343,6 @@ export default function ProfileBody({
                   }
                 />
               )
-            ) : managedTournamentsLoading ? (
-              <LoadingSkeleton lines={3} />
             ) : managedTournamentsError ? (
               <p className="profile-page__status profile-page__status--error">{managedTournamentsError}</p>
             ) : (

@@ -66,6 +66,7 @@ export default function AppSectionBandFresh({
   const user = useAuth((s) => s.user);
   const router = useRouter();
   const pathname = usePathname();
+  const canManagePlatform = user?.type === "juridical";
 
   const Icon = icon;
 
@@ -111,7 +112,8 @@ export default function AppSectionBandFresh({
     : action;
   const hasAnnouncementAction = type === "announcement" && !hideAnnouncementAction && Boolean(announcementAction);
   const hasDefaultAction = type !== "announcement" && Boolean(action);
-  const shouldRenderManagerActions = user && manager && (hasAnnouncementAction || hasDefaultAction || type === "tournaments");
+  const shouldRenderManagerActions =
+    user && canManagePlatform && manager && (hasAnnouncementAction || hasDefaultAction);
 
   return (
     <section className={`app-section-band ${className}`}>
@@ -241,6 +243,34 @@ export default function AppSectionBandFresh({
                 />
               )}
             </div>
+          ) : type === "tournaments" ? (
+            <div className="app-section-band__actions">
+              <div className="app-section-band__actions-text">
+                <ChefHat size={13} />
+                <span>Действия:</span>
+              </div>
+              <div className="app-section-band__actions-buttons">
+                <PrimaryIconButton
+                  text="Календарный план"
+                  onClick={() => {}}
+                  className="band-button"
+                  icon={CalendarDays}
+                  disabled
+                  glowEffect
+                />
+                {canManagePlatform && manager && action ? (
+                  <PrimaryArrowButton
+                    text={action.text}
+                    onClick={() => {
+                      if (action.path) router.push(action.path);
+                    }}
+                    className="band-button"
+                    arrow={action.btnArrow ?? ArrowRight}
+                    glowEffect
+                  />
+                ) : null}
+              </div>
+            </div>
           ) : shouldRenderManagerActions ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
@@ -248,17 +278,6 @@ export default function AppSectionBandFresh({
                 <span>Действия:</span>
               </div>
               <div className="app-section-band__actions-buttons">
-                {type === "tournaments" ? (
-                  <PrimaryIconButton
-                    text="Календарный план"
-                    onClick={() => {}}
-                    className="band-button"
-                    icon={CalendarDays}
-                    disabled
-                    glowEffect
-                  />
-                ) : null}
-
                 {((type !== "announcement" && action) ||
                   (type === "announcement" && !hideAnnouncementAction && announcementAction)) && (
                   <PrimaryArrowButton
