@@ -364,20 +364,61 @@
     gap: var(--space-sm);
   }
 
+  .announcement-list-card {
+    border-radius: 1rem;
+  }
+
+  .announcement-list-card__favorite {
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .announcement-list-card__media {
+    aspect-ratio: 2.2 / 1;
+  }
+
   .announcement-list-card__body {
-    padding: var(--space-sm);
-    gap: calc(var(--space-sm) - 2px);
+    padding: 10px 12px;
+    gap: 8px;
   }
 
   .announcement-list-card__title {
-    font-size: var(--fs-lg);
+    font-size: var(--fs-base);
+    line-height: 1.25;
   }
 
   .announcement-list-card__text {
+    font-size: var(--fs-sm);
+    line-height: 1.35;
     -webkit-line-clamp: 2;
   }
 
+  .announcement-list-card__meta {
+    gap: 4px;
+  }
+
+  .announcement-list-card__meta-line {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .announcement-list-card__meta-line svg {
+    width: 13px;
+    height: 13px;
+  }
+
   .announcement-list-card__footer {
-    font-size: var(--fs-sm);
+    padding-top: 8px;
+    min-height: 30px;
+  }
+
+  .announcement-list-card__price {
+    font-size: var(--fs-base);
+  }
+
+  .announcement-list-card__footer-link {
+    font-size: 12px;
   }
 }

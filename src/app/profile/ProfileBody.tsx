@@ -350,6 +350,7 @@ export default function ProfileBody({
                 tournaments={hasManagedTournaments ? managedTournaments : []}
                 title="Турниры"
                 totalLabel="Создано"
+                loading={managedTournamentsLoading}
                 controls={
                   <div className="app-section-band__tabs player-profile__tournament-tabs" role="tablist" aria-label="Фильтр турниров профиля">
                     <button
