@@ -6,7 +6,7 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import ClubListCard from "@/components/club/ClubListCard";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import type { Club } from "@/types/club";
-import "@/app/club/clubs.css";
+import "@/app/(public)/club/clubs.css";
 
 type HomeClubsSectionProps = {
   clubs: Club[];
