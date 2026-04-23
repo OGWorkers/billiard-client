@@ -14,7 +14,7 @@
 }
 
 .tournaments-page__card:hover {
-  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  border-color: hsl(var(--rgb-ui-primary) / 0.4);
   background: var(--card-background-hover);
 }
 
@@ -145,36 +145,36 @@
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: rgb(var(--color-status-live));
-  background: rgb(var(--color-status-live), 0.3);
-  color: rgb(var(--color-status-live-text), 0.8);
+  border-color: var(--color-status-live);
+  background: hsl(142 51% 42% / 0.3);
+  color: hsl(142 69% 58% / 0.8);
 }
 
 .tournaments-page__badge--finished {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: rgb(var(--color-status-finished));
-  background: rgb(var(--color-status-finished), 0.3);
-  color: rgb(var(--color-status-finished-text), 0.8);
+  border-color: var(--color-status-finished);
+  background: hsl(214 11% 48% / 0.3);
+  color: hsl(215 20% 65% / 0.8);
 }
 
 .tournaments-page__badge--upcoming {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: rgb(var(--color-status-upcoming));
-  background: rgb(var(--color-status-upcoming), 0.3);
-  color: rgb(var(--color-status-upcoming-text), 0.8);
+  border-color: var(--color-status-upcoming);
+  background: hsl(199 100% 36% / 0.3);
+  color: hsl(199 100% 50% / 0.8);
 }
 
 .tournaments-page__badge--discipline {
   padding: 0.25rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  border-color: rgb(var(--color-status-live));
-  background: rgb(var(--color-status-live), 0.3);
-  color: rgb(var(--color-status-live-text), 0.8);
+  border-color: var(--color-status-live);
+  background: hsl(142 51% 42% / 0.3);
+  color: hsl(142 69% 58% / 0.8);
 }
 
 .tournaments-page__card-footer {

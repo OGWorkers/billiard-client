@@ -67,7 +67,7 @@
 
 .announcement-list-card:hover,
 .announcement-list-card:focus-within {
-  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  border-color: hsl(var(--rgb-ui-primary) / 0.4);
   transform: translateY(-2px);
   background: color-mix(in srgb, var(--color-surface-neutral-900) 78%, transparent);
   box-shadow:

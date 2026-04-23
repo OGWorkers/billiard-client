@@ -1265,7 +1265,7 @@
 
 .club-list-card:hover,
 .club-list-card:focus-within {
-  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  border-color: hsl(var(--rgb-ui-primary) / 0.4);
   background: var(--color-club-card-bg);
 }
 

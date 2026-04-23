@@ -131,7 +131,7 @@ body main.auth-layout {
 
 .auth-tab--active {
   color: var(--color-white);
-  background: rgb(var(--rgb-ui-primary));
+  background: hsl(var(--rgb-ui-primary));
 }
 
 .auth-card__header {

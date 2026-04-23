@@ -151,9 +151,9 @@
 
 .tournament-list-table__status--upcoming,
 .tournament-list-table__status--scheduled {
-  border-color: rgb(var(--color-status-upcoming));
-  background: rgb(var(--color-status-upcoming), 0.3);
-  color: rgb(var(--color-status-upcoming-text), 0.8);
+  border-color: hsl(var(--color-status-upcoming));
+  background: hsl(var(--color-status-upcoming) / 0.3);
+  color: hsl(var(--color-status-upcoming-text) / 0.8);
 }
 
 .tournament-list-table__status--active,

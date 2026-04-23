@@ -122,21 +122,21 @@
 
 /* Статус */
 .badge--status.ongoing {
-  border-color: rgb(var(--color-status-live));
-  background: rgb(var(--color-status-live));
-  color: rgb(var(--color-status-live-text));
+  border-color: var(--color-status-live);
+  background: var(--color-status-live);
+  color: var(--color-status-live-text);
 }
 
 .badge--status.upcoming {
-  border-color: rgb(var(--color-status-upcoming));
-  background: rgb(var(--color-status-upcoming));
-  color: rgb(var(--color-status-upcoming-text));
+  border-color: var(--color-status-upcoming);
+  background: var(--color-status-upcoming);
+  color: var(--color-status-upcoming-text);
 }
 
 .badge--status.finished {
-  border-color: rgb(var(--color-status-finished));
-  background: rgb(var(--color-status-finished));
-  color: rgb(var(--color-status-finished-text));
+  border-color: var(--color-status-finished);
+  background: var(--color-status-finished);
+  color: var(--color-status-finished-text);
 }
 
 /* Пульс */
@@ -144,7 +144,7 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: rgb(var(--color-status-live));
+  background: hsl(var(--color-status-live));
 }
 
 .badge__dot--pulse {
@@ -204,8 +204,8 @@
   padding: 1rem;
   border-radius: 0.75rem;
 
-  border: 1px solid rgba(var(--color-status-live-text), 0.3);
-  background: rgba(var(--color-status-live), 0.05);
+  border: 1px solid hsl(var(--color-status-live-text) / 0.3);
+  background: hsl(var(--color-status-live) / 0.05);
 
   display: flex;
   flex-direction: column;
@@ -456,7 +456,7 @@
 }
 
 .progress__bar.is-available {
-  background: rgb(var(--rgb-ui-primary));
+  background: hsl(var(--rgb-ui-primary));
 }
 
 .progress__bar.is-full {

@@ -275,7 +275,7 @@
 
 .header__nav-link--active {
   color: var(--color-white);
-  background: rgb(var(--rgb-ui-primary));
+  background: hsl(var(--rgb-ui-primary));
   border-color: var(--alpha-primary-80);
   box-shadow: inset 0 0 0 1px var(--alpha-primary-25);
 }
@@ -327,7 +327,7 @@
 
 .header__profile-link--active {
   color: var(--color-white);
-  background: rgb(var(--rgb-ui-primary));
+  background: hsl(var(--rgb-ui-primary));
   border-color: var(--alpha-primary-80);
   box-shadow: inset 0 0 0 1px var(--alpha-primary-25);
 }

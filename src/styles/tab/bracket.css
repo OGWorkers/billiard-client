@@ -57,7 +57,7 @@
 }
 
 .bracket-match--ongoing {
-  border-color: rgb(var(--color-status-live));
+  border-color: hsl(var(--color-status-live));
 }
 
 .bracket-match--paused {

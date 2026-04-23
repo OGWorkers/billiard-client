@@ -1,127 +1,129 @@
 @import "tailwindcss";
 
-
 :root {
+  /* Core palette */
   --color-bg: 240 10% 3.9%;
-  --color-surface: #0d2119;
-  --color-surface-soft: #132c22;
-  --color-surface-deep: #0b1c16;
-  --color-accent: #1f8d64;
-  --color-accent-soft: #2ca678;
-  --color-text: #e7efe8;
-  --color-text-muted: #aec3b5;
-  --color-white: #ffffff;
-  --color-gold: #d6b46f;
-  --color-black: #000000;
-  --color-success: #4dc57f;
-  --color-danger: #df6f74;
-  
-  /* фреш статусы */
-  --color-status-live: 52, 161, 92;
-  --color-status-live-text: 74, 222, 128;
+  --color-surface: hsl(156 43% 9%);
+  --color-surface-soft: hsl(156 40% 12%);
+  --color-surface-deep: hsl(159 44% 8%);
+  --color-accent: hsl(158 64% 34%);
+  --color-accent-soft: hsl(157 58% 41%);
+  --color-text: hsl(127 20% 92%);
+  --color-text-muted: hsl(140 15% 72%);
+  --color-white: hsl(0 0% 100%);
+  --color-gold: hsl(40 56% 64%);
+  --color-black: hsl(0 0% 0%);
+  --color-success: hsl(145 51% 54%);
+  --color-danger: hsl(357 64% 65%);
 
-  --color-status-upcoming: 0, 124, 182;
-  --color-status-upcoming-text: 0, 174, 255;
+  /* Status colors */
+  --color-status-live: hsl(142 51% 42%);
+  --color-status-live-text: hsl(142 69% 58%);
 
-  --color-status-finished: 108, 120, 136;
-  --color-status-finished-text: 148, 163, 184;
+  --color-status-upcoming: hsl(199 100% 36%);
+  --color-status-upcoming-text: hsl(199 100% 50%);
 
-  --card-bg: rgba(24, 24, 27, 0.5);
-  --card-border: rgba(39, 39, 42, 0.6);
+  --color-status-finished: hsl(214 11% 48%);
+  --color-status-finished-text: hsl(215 20% 65%);
 
-  --dialog-bg: rgba(24, 24, 27);
-  --dialog-border: rgba(39, 39, 42);
+  /* Surface and module backgrounds */
+  --card-bg: hsl(240 6% 10% / 0.5);
+  --card-border: hsl(240 4% 16% / 0.6);
 
-  --bracket-bg: #181818;
-  --bracket-match-bg: #111;
-  --bracket-match-border: #222;
-  --bracket-score: #252525;
-  --bracket-action-start: #1f8d64;
-  --bracket-action-pause: #c580008e;
-  --bracket-action-edit: #000655;
+  --dialog-bg: hsl(240 6% 10%);
+  --dialog-border: hsl(240 4% 16%);
 
-  /* Нейтральная шкала (таблица, границы, вторичный текст) */
-  --color-neutral-200: #e4e4e7;
-  --color-neutral-300: #d4d4d8;
-  --color-neutral-400: #a1a1aa;
-  --color-neutral-500: #71717a;
-  --color-neutral-600: #52525b;
-  --color-neutral-700: #3f3f46;
-  --color-neutral-800: #27272a;
-  --color-surface-neutral-900: #18181b;
-  --color-surface-interactive-soft: #102117;
+  --bracket-bg: hsl(0 0% 9%);
+  --bracket-match-bg: hsl(0 0% 7%);
+  --bracket-match-border: hsl(0 0% 13%);
+  --bracket-score: hsl(0 0% 15%);
+  --bracket-action-start: hsl(158 64% 34%);
+  --bracket-action-pause: hsl(39 100% 39% / 0.557);
+  --bracket-action-edit: hsl(236 100% 17%);
 
-  /* Таблица данных, ранги, тренды, шкала */
-  --color-border-table-row: rgba(255, 255, 255, 0.055);
+  /* Neutral scale */
+  --color-neutral-200: hsl(240 6% 90%);
+  --color-neutral-300: hsl(240 5% 84%);
+  --color-neutral-400: hsl(240 5% 65%);
+  --color-neutral-500: hsl(240 4% 46%);
+  --color-neutral-600: hsl(240 5% 34%);
+  --color-neutral-700: hsl(240 5% 26%);
+  --color-neutral-800: hsl(240 4% 16%);
+  --color-surface-neutral-900: hsl(240 6% 10%);
+  --color-surface-interactive-soft: hsl(145 35% 10%);
+
+  /* Tables, ranks and trends */
+  --color-border-table-row: hsl(0 0% 100% / 0.055);
   --color-surface-table-zebra-a: transparent;
-  --color-surface-table-zebra-b: #0f0f11;
-  --color-surface-summary-card: #0d0d0f;
-  --color-surface-summary-table-head: #0f0f11;
-  --color-surface-table-row-hover: rgba(34, 197, 94, 0.107);
-  --color-surface-rank-muted: rgba(39, 39, 42, 0.4);
-  --color-text-trend-up: #4ade80;
-  --color-text-trend-down: #f87171;
-  --color-fill-meter-high: #22c55e;
-  --color-fill-meter-mid: #eab308;
-  --color-rank-gold-from: #f59e0b22;
-  --color-rank-gold-to: #ca8a0411;
-  --color-rank-gold-border: #ca8a0444;
-  --color-rank-gold-fg: #f59e0b;
-  /* средний стоп градиента «золотого» текста (между fg и бронзой) */
-  --color-rank-gold-mid: #ca8a04;
-  --color-rank-silver-from: #94a3b822;
-  --color-rank-silver-to: #64748b11;
-  --color-rank-silver-border: #94a3b844;
-  --color-rank-silver-fg: #94a3b8;
-  --color-rank-bronze-from: #92400e22;
-  --color-rank-bronze-to: #78350f11;
-  --color-rank-bronze-border: #92400e44;
-  --color-rank-bronze-fg: #d97706;
-  /* Пагинация */
-  --color-pagination-active: #28a745;
+  --color-surface-table-zebra-b: hsl(240 6% 6%);
+  --color-surface-summary-card: hsl(240 7% 5%);
+  --color-surface-summary-table-head: hsl(240 6% 6%);
+  --color-surface-table-row-hover: hsl(142 71% 45% / 0.107);
+  --color-surface-rank-muted: hsl(240 4% 16% / 0.4);
+  --color-text-trend-up: hsl(142 69% 58%);
+  --color-text-trend-down: hsl(0 91% 71%);
+  --color-fill-meter-high: hsl(142 71% 45%);
+  --color-fill-meter-mid: hsl(45 93% 47%);
+  --color-rank-gold-from: hsl(38 92% 50% / 0.133);
+  --color-rank-gold-to: hsl(41 96% 40% / 0.067);
+  --color-rank-gold-border: hsl(41 96% 40% / 0.267);
+  --color-rank-gold-fg: hsl(38 92% 50%);
+  --color-rank-gold-mid: hsl(41 96% 40%);
+  --color-rank-silver-from: hsl(215 20% 65% / 0.133);
+  --color-rank-silver-to: hsl(215 16% 47% / 0.067);
+  --color-rank-silver-border: hsl(215 20% 65% / 0.267);
+  --color-rank-silver-fg: hsl(215 20% 65%);
+  --color-rank-bronze-from: hsl(24 83% 31% / 0.133);
+  --color-rank-bronze-to: hsl(28 78% 26% / 0.067);
+  --color-rank-bronze-border: hsl(24 83% 31% / 0.267);
+  --color-rank-bronze-fg: hsl(32 95% 44%);
 
-  /* Радиальный фон «сукно» (.felt-gradient): три стопа без дублирования hex в классе */
-  --color-gradient-felt-outer: #0d2818;
-  --color-gradient-felt-mid: #071410;
-  --color-surface-hero-core: #070907;
+  /* Pagination colors */
+  --color-pagination-active: hsl(134 61% 41%);
 
-  /* shadcn primary ≈ emerald-600: один канал для rgba-подсветок в компонентах */
-  --rgb-ui-primary: 22 163 74;
+  /* Background gradients */
+  --color-gradient-felt-outer: hsl(144 51% 10%);
+  --color-gradient-felt-mid: hsl(162 48% 5%);
+  --color-surface-hero-core: hsl(120 13% 3%);
 
-  --alpha-gold-16: rgba(214, 180, 111, 0.16);
-  --alpha-gold-20: rgba(214, 180, 111, 0.2);
-  --alpha-gold-22: rgba(214, 180, 111, 0.22);
-  --alpha-gold-24: rgba(214, 180, 111, 0.24);
-  --alpha-gold-35: rgba(214, 180, 111, 0.35);
-  --alpha-accent-15: rgba(44, 166, 120, 0.15);
-  --alpha-accent-38: rgba(31, 141, 100, 0.38);
-  --alpha-gold-28: rgba(214, 180, 111, 0.28);
-  --alpha-white-06: rgba(255, 255, 255, 0.06);
-  --alpha-white-08: rgba(255, 255, 255, 0.08);
-  --alpha-white-10: rgba(255, 255, 255, 0.1);
+  /* RGB channels for alpha composition */
+  --rgb-ui-primary: 142 76% 36%;
 
-  --alpha-black-22: rgba(0, 0, 0, 0.22);
-  --alpha-black-28: rgba(0, 0, 0, 0.28);
-  --alpha-black-34: rgba(0, 0, 0, 0.34);
-  --alpha-black-35: rgba(0, 0, 0, 0.35);
-  --alpha-black-38: rgba(0, 0, 0, 0.38);
-  --alpha-black-40: rgba(0, 0, 0, 0.4);
-  --alpha-black-48: rgba(0, 0, 0, 0.48);
-  --alpha-black-55: rgba(0, 0, 0, 0.55);
-  --alpha-neutral-700-60: rgba(63, 63, 70, 0.6);
-  --alpha-neutral-700-25: rgba(63, 63, 70, 0.25);
-  --alpha-neutral-800-50: rgba(39, 39, 42, 0.5);
-  --alpha-neutral-800-60: rgba(39, 39, 42, 0.6);
+  /* Alpha palette */
+  --alpha-gold-16: hsl(40 56% 64% / 0.16);
+  --alpha-gold-20: hsl(40 56% 64% / 0.2);
+  --alpha-gold-22: hsl(40 56% 64% / 0.22);
+  --alpha-gold-24: hsl(40 56% 64% / 0.24);
+  --alpha-gold-35: hsl(40 56% 64% / 0.35);
+  --alpha-accent-15: hsl(157 58% 41% / 0.15);
+  --alpha-accent-38: hsl(158 64% 34% / 0.38);
+  --alpha-gold-28: hsl(40 56% 64% / 0.28);
+  --alpha-white-06: hsl(0 0% 100% / 0.06);
+  --alpha-white-08: hsl(0 0% 100% / 0.08);
+  --alpha-white-10: hsl(0 0% 100% / 0.1);
 
-  --color-status-ongoing-dot: #3dad6a;
-  --color-status-ongoing-text-b: #c8f5dd;
-  --color-fill-meter-default: #16a34a;
+  --alpha-black-22: hsl(0 0% 0% / 0.22);
+  --alpha-black-28: hsl(0 0% 0% / 0.28);
+  --alpha-black-34: hsl(0 0% 0% / 0.34);
+  --alpha-black-35: hsl(0 0% 0% / 0.35);
+  --alpha-black-38: hsl(0 0% 0% / 0.38);
+  --alpha-black-40: hsl(0 0% 0% / 0.4);
+  --alpha-black-48: hsl(0 0% 0% / 0.48);
+  --alpha-black-55: hsl(0 0% 0% / 0.55);
+  --alpha-neutral-700-60: hsl(240 5% 26% / 0.6);
+  --alpha-neutral-700-25: hsl(240 5% 26% / 0.25);
+  --alpha-neutral-800-50: hsl(240 4% 16% / 0.5);
+  --alpha-neutral-800-60: hsl(240 4% 16% / 0.6);
 
-  /* Единый стек: Unbounded (--font-unbounded из layout). Используем только --font-sans и --font-heading. */
+  --color-status-ongoing-dot: hsl(144 48% 46%);
+  --color-status-ongoing-text-b: hsl(148 69% 87%);
+  --color-fill-meter-default: hsl(142 76% 36%);
 
+  /* Typography families */
   --font-sans: var(--font-unbounded);
   --font-heading: var(--font-unbounded);
 
+  /* Core sizing and spacing */
   --header-height: 76px;
   --line-height-ui: 1rem;
   --size-prose-max-width: 36rem;
@@ -144,7 +146,7 @@
   --table-cell-pad-x: 12px;
   --layout-max-width: 1500px;
 
-  /* --- Размеры и отступы: компактная таблица --- */
+  /* Table sizing */
   --size-table-min-width: 900px;
   --space-table-cell-y: 0.75rem;
   --space-table-cell-x: 0.5625rem;
@@ -156,7 +158,7 @@
   --size-win-bar-min: 3.25rem;
   --space-winpct-gap: 0.25rem;
 
-  /* --- Размеры: пагинация --- */
+  /* Pagination sizing */
   --radius-pagination: 10px;
   --size-pagination-page: 2.5rem;
   --size-pagination-arrow: 2.25rem;
@@ -169,46 +171,49 @@
   --transition-pagination-color: color 0.15s ease, opacity 0.15s ease;
   --transition-pagination-bg: background 0.15s ease, color 0.15s ease;
 
+  /* Scrollbar tokens */
   --scrollbar-track: var(--color-surface-deep);
   --scrollbar-thumb: var(--color-accent);
   --scrollbar-thumb-hover: var(--color-accent-soft);
 
-  /* Новый стиль интеграция */
-  --card-background: rgba(24, 24, 27, 0);
-  --card-background-hover: rgba(24, 24, 27, 0.8);
+  /* Card interaction */
+  --card-background: hsl(240 6% 10% / 0);
+  --card-background-hover: hsl(240 6% 10% / 0.8);
 
+  /* Tailwind semantic tokens */
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   --card: 240 10% 5.5%;
   --border: 240 6% 12%;
   --muted: 240 5% 15%;
-  --primary: #21c458;
+  --primary: hsl(140 71% 45%);
   --accent: 43 74% 49%;
   --radius: 0.5rem;
 
-  /* Shared UI tokens for auth forms */
-  --color-surface-panel: #0f1012;
-  --color-border-strong: #2a2f36;
-  --color-neutral-350: #c3c4cc;
-  --color-neutral-950: #09090b;
-  --color-danger-500: #ef4444;
-  --color-danger-300: #fda4af;
-  --alpha-primary-12: rgb(var(--rgb-ui-primary) / 0.12);
-  --alpha-primary-15: rgb(var(--rgb-ui-primary) / 0.15);
-  --alpha-primary-16: rgb(var(--rgb-ui-primary) / 0.16);
-  --alpha-primary-18: rgb(var(--rgb-ui-primary) / 0.18);
-  --alpha-primary-25: rgb(var(--rgb-ui-primary) / 0.25);
-  --alpha-primary-50: rgb(var(--rgb-ui-primary) / 0.5);
-  --alpha-primary-60: rgb(var(--rgb-ui-primary) / 0.6);
-  --alpha-primary-80: rgb(var(--rgb-ui-primary) / 0.8);
-  --alpha-danger-10: rgba(239, 68, 68, 0.1);
-  --alpha-danger-40: rgba(239, 68, 68, 0.4);
-  --alpha-danger-80: rgba(239, 68, 68, 0.8);
+  /* Auth form tokens */
+  --color-surface-panel: hsl(220 9% 6%);
+  --color-border-strong: hsl(215 13% 19%);
+  --color-neutral-350: hsl(233 8% 78%);
+  --color-neutral-950: hsl(240 10% 4%);
+  --color-danger-500: hsl(0 84% 60%);
+  --color-danger-300: hsl(353 96% 82%);
+  --alpha-primary-12: hsl(var(--rgb-ui-primary) / 0.12);
+  --alpha-primary-15: hsl(var(--rgb-ui-primary) / 0.15);
+  --alpha-primary-16: hsl(var(--rgb-ui-primary) / 0.16);
+  --alpha-primary-18: hsl(var(--rgb-ui-primary) / 0.18);
+  --alpha-primary-25: hsl(var(--rgb-ui-primary) / 0.25);
+  --alpha-primary-50: hsl(var(--rgb-ui-primary) / 0.5);
+  --alpha-primary-60: hsl(var(--rgb-ui-primary) / 0.6);
+  --alpha-primary-80: hsl(var(--rgb-ui-primary) / 0.8);
+  --alpha-danger-10: hsl(0 84% 60% / 0.1);
+  --alpha-danger-40: hsl(0 84% 60% / 0.4);
+  --alpha-danger-80: hsl(0 84% 60% / 0.8);
   --radius-control-md: 12px;
-  --color-showcase-gradient-start: #0d1a10;
-  --color-showcase-title-highlight: #c9a038;
-  --color-tournament-row-bg: #161719;
+  --color-showcase-gradient-start: hsl(134 33% 8%);
+  --color-showcase-title-highlight: hsl(43 57% 50%);
+  --color-tournament-row-bg: hsl(220 6% 9%);
 
+  /* Transitions */
   --transition-base: 0.3s ease;
 
   /* Typography scale */
@@ -226,14 +231,15 @@
   --fs-fluid-display: clamp(32px, 4vw, 60px);
 }
 
+/* Base layer */
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 }
 
+/* Component helpers */
 @layer components {
-
   .card-surface {
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
@@ -271,7 +277,7 @@
   }
 
   .table-row-hover:hover {
-    background: rgb(var(--rgb-ui-primary) / 0.04);
+    background: hsl(var(--rgb-ui-primary) / 0.04);
     cursor: pointer;
   }
 
@@ -285,8 +291,8 @@
   }
 }
 
+/* Utility helpers */
 @layer utilities {
-
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
@@ -301,6 +307,7 @@
   }
 }
 
+/* Global document styles */
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
@@ -319,6 +326,7 @@ html {
   border-color: hsl(var(--border));
 }
 
+/* Scrollbars */
 html,
 body,
 * {
@@ -345,6 +353,7 @@ body,
   background: var(--scrollbar-thumb-hover);
 }
 
+/* Element scrollbar fallback */
 *::-webkit-scrollbar,
 textarea::-webkit-scrollbar {
   width: 8px;
@@ -368,6 +377,7 @@ textarea::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
+/* Layout helpers */
 body main {
   display: flex;
   flex-direction: column;
@@ -382,7 +392,7 @@ body main {
 }
 
 .page-shell {
-  /* Воздух перед подвалом — как вертикальные отступы .footer__container */
+  /* Match vertical rhythm near footer spacing */
   padding-bottom: var(--space-xl);
   display: flex;
   flex-direction: column;
@@ -394,7 +404,7 @@ body main {
   width: 100%;
 }
 
-/* Пульс индикатора статуса (точка «в эфире» и т.п.) */
+/* Status pulse animation */
 @keyframes keyframes-pulse-opacity {
   0%,
   100% {
@@ -405,6 +415,7 @@ body main {
   }
 }
 
+/* Responsive layout */
 @media (max-width: 900px) {
   body main {
     padding-left: 20px;

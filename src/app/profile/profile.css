@@ -361,7 +361,7 @@
 
 .player-profile__club-card:hover,
 .player-profile__club-card:focus-visible {
-  border-color: rgb(var(--rgb-ui-primary) / 0.4);
+  border-color: hsl(var(--rgb-ui-primary) / 0.4);
   box-shadow: 0 8px 20px
     color-mix(in srgb, var(--alpha-black-34) 78%, transparent);
   transform: translateY(-1px);

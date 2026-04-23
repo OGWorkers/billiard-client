@@ -160,7 +160,7 @@ body main.register-layout {
 
 .register-tab--active {
   color: var(--color-white);
-  background: rgb(var(--rgb-ui-primary));
+  background: hsl(var(--rgb-ui-primary));
 }
 
 .register-card__header {
@@ -462,7 +462,7 @@ body main.register-layout {
 }
 
 .register-check a:hover {
-  color: rgb(var(--color-status-live-text));
+  color: hsl(var(--color-status-live-text));
 }
 
 .register-alert {

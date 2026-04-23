@@ -19,19 +19,19 @@
 
 .glow {
   box-shadow:
-    0 0 20px rgb(var(--rgb-ui-primary) / 0.15),
-    0 0 40px rgb(var(--rgb-ui-primary) / 0.05);
+    0 0 20px hsl(var(--rgb-ui-primary) / 0.15),
+    0 0 40px hsl(var(--rgb-ui-primary) / 0.05);
 }
 
 .primary-button {
   color: var(--color-white);
-  background-color: rgb(var(--rgb-ui-primary));
+  background-color: hsl(var(--rgb-ui-primary));
 }
 
 .primary-button:hover {
     background-color: color-mix(
         in srgb,
-        rgb(var(--rgb-ui-primary)) 80%,
+        hsl(var(--rgb-ui-primary)) 80%,
         var(--color-black)
       );
 }
