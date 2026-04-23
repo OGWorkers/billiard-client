@@ -1,41 +1,25 @@
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Globe, Mail, MapPin, Pen, Phone, Settings } from "lucide-react";
+import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import AppSectionBand from "@/components/layout/AppSectionBand";
 import type { User } from "@/types/user";
-import SecondaryIconButton from "@/components/button/SecondaryIconButton";
-import IconButton from "@/components/button/IconButton";
 
 type ProfileHeaderBlockProps = {
   player: User;
   fullName: string;
-  showEditProfileButton: boolean;
 };
 
-function formatDateLabel(dateValue?: string): string {
-  if (!dateValue) return "—";
-  const date = new Date(dateValue);
-  if (Number.isNaN(date.getTime())) {
-    const isoDatePart = dateValue.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
-    if (!isoDatePart) return "—";
-    const [year, month, day] = isoDatePart.split("-");
-    return `${day}.${month}.${year}`;
-  }
-  return new Intl.DateTimeFormat("ru-RU", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  }).format(date);
+function formatGenderLabel(gender?: string): string {
+  if (!gender) return "—";
+  if (gender === "male") return "Мужской";
+  if (gender === "female") return "Женский";
+  return "—";
 }
 
 export default function ProfileHeaderBlock({
   player,
   fullName,
-  showEditProfileButton,
 }: ProfileHeaderBlockProps) {
-  const router = useRouter();
-
   const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
   const userPhotoSrc = player.photoUrl?.trim() || "";
   const cueFedRatingEntry =
@@ -49,7 +33,7 @@ export default function ProfileHeaderBlock({
       : "—";
   const cueFedRating =
     cueFedSourceRating > 0 ? cueFedSourceRating.toLocaleString("ru-RU") : "—";
-  const birthDate = formatDateLabel(player.birthDate);
+  const genderLabel = formatGenderLabel(player.gender);
 
   return (
     <AppSectionBand
@@ -85,25 +69,6 @@ export default function ProfileHeaderBlock({
         <div className="profile-header-block__main">
           <div className="profile-header-block__title-row">
             <h1 className="profile-header-block__name">{fullName}</h1>
-            {/* <div className="profile-header-block__badges">
-                <span className="badge-discipline profile-header-block__badge profile-header-block__badge--pool">POOL</span>
-                <span className="badge-discipline profile-header-block__badge profile-header-block__badge--master">
-                  GRAND MASTER
-                </span>
-                <span className="badge-discipline profile-header-block__badge profile-header-block__badge--country">
-                  {countryCode}
-                </span>
-              </div> */}
-            <div className="profile-header-block__actions">
-              {showEditProfileButton ? (
-                <IconButton
-                  icon={Settings}
-                  iconSize={20}
-                  className="profile-header-block__edit-button"
-                  onClick={() => router.push("/profile/update")}
-                />
-              ) : null}
-            </div>
           </div>
 
           <div className="profile-header-block__contacts" aria-label="Контакты">
@@ -152,8 +117,8 @@ export default function ProfileHeaderBlock({
               </div>
             </div>
             <div>
-              <div className="profile-header-block__caption">Дата рождения</div>
-              <div className="profile-header-block__since">{birthDate}</div>
+              <div className="profile-header-block__caption">Пол</div>
+              <div className="profile-header-block__since">{genderLabel}</div>
             </div>
           </div>
         </div>
@@ -170,8 +135,8 @@ export default function ProfileHeaderBlock({
             </div>
           </div>
           <div>
-            <div className="profile-header-block__caption">Дата рождения</div>
-            <div className="profile-header-block__since">{birthDate}</div>
+            <div className="profile-header-block__caption">Пол</div>
+            <div className="profile-header-block__since">{genderLabel}</div>
           </div>
         </div>
       </div>

@@ -7,6 +7,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
@@ -36,6 +37,7 @@ type ProfileAnnouncementItem = AnnouncementItem & {
 };
 
 type AnnouncementTab = "active" | "inactive";
+type ApplicationsTab = "mine" | "incoming";
 
 const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
 
@@ -88,7 +90,9 @@ export default function ProfileBody({
   player: User;
   showEditProfileButton?: boolean;
 }) {
-  const [activePageTab, setActivePageTab] = useState<"profile" | "announcements" | "favorites">("profile");
+  const searchParams = useSearchParams();
+  const [activePageTab, setActivePageTab] = useState<"profile" | "applications" | "announcements" | "favorites">("profile");
+  const [activeApplicationsTab, setActiveApplicationsTab] = useState<ApplicationsTab>("mine");
   const [activeTournamentTab, setActiveTournamentTab] = useState<"participating" | "mine">("participating");
   const [activeAnnouncementTab, setActiveAnnouncementTab] = useState<AnnouncementTab>("active");
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
@@ -148,6 +152,29 @@ export default function ProfileBody({
   const showAnnouncementsTab = isJuridicalProfile;
   const showFavoritesTab = showEditProfileButton;
   const showCreatedTournamentsTab = isJuridicalProfile;
+  const tabParam = searchParams.get("tab");
+
+  useEffect(() => {
+    if (tabParam === "favorites" && showFavoritesTab) {
+      setActivePageTab("favorites");
+      return;
+    }
+    if (tabParam === "applications") {
+      setActivePageTab("applications");
+      return;
+    }
+    if (tabParam === "announcements" && showAnnouncementsTab) {
+      setActivePageTab("announcements");
+      return;
+    }
+    if (tabParam === "profile") {
+      setActivePageTab("profile");
+      return;
+    }
+    if (!tabParam) {
+      setActivePageTab("profile");
+    }
+  }, [tabParam, showAnnouncementsTab, showFavoritesTab]);
 
   useEffect(() => {
     if (activeTournamentTab !== "mine") return;
@@ -267,7 +294,6 @@ export default function ProfileBody({
       <ProfileHeaderBlock
         player={player}
         fullName={fullName}
-        showEditProfileButton={showEditProfileButton}
       />
 
       <div className="player-profile__tabs app-section-band__tabs" role="tablist" aria-label="Разделы профиля">
@@ -279,6 +305,15 @@ export default function ProfileBody({
           onClick={() => setActivePageTab("profile")}
         >
           Профиль
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activePageTab === "applications"}
+          className={`tournament-tabs__item ${activePageTab === "applications" ? "is-active" : "is-inactive"}`}
+          onClick={() => setActivePageTab("applications")}
+        >
+          Заявки
         </button>
         {showAnnouncementsTab ? (
           <button
@@ -441,6 +476,42 @@ export default function ProfileBody({
             </InfoCard>
         </div>
       </div>
+      ) : activePageTab === "applications" ? (
+        <div className="player-profile__favorites">
+          <div
+            className="app-section-band__tabs player-profile__tournament-tabs"
+            role="tablist"
+            aria-label="Фильтр заявок профиля"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeApplicationsTab === "mine"}
+              className={`tournament-tabs__item ${activeApplicationsTab === "mine" ? "is-active" : "is-inactive"}`}
+              onClick={() => setActiveApplicationsTab("mine")}
+            >
+              Мои заявки
+            </button>
+            {isJuridicalProfile ? (
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeApplicationsTab === "incoming"}
+                className={`tournament-tabs__item ${activeApplicationsTab === "incoming" ? "is-active" : "is-inactive"}`}
+                onClick={() => setActiveApplicationsTab("incoming")}
+              >
+                Входящие заявки
+              </button>
+            ) : null}
+          </div>
+          <div className="player-profile__tab-empty">
+            <p className="profile-page__status">
+              {activeApplicationsTab === "mine"
+                ? "У вас пока нет отправленных заявок."
+                : "Пока нет входящих заявок."}
+            </p>
+          </div>
+        </div>
       ) : activePageTab === "announcements" ? (
         <div className="player-profile__favorites">
           <div

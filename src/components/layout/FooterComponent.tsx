@@ -4,15 +4,27 @@ import "@/styles/layout/Footer.css";
 const footerColumns = [
   {
     title: "Платформа",
-    items: ["Турниры", "Рейтинг", "Клубы"],
+    items: [
+      { label: "Турниры", href: "/tournaments" },
+      { label: "Рейтинг", href: "/rating" },
+      { label: "Клубы", href: "/club" },
+    ],
   },
   {
-    title: "Маркет",
-    items: ["Объявления", "Продажа киев", "Аксессуары"],
+    title: "Объявления",
+    items: [
+      { label: "Объявления", href: "/announcement" },
+      { label: "Продажа киев", href: "/announcement" },
+      { label: "Аксессуары", href: "/announcement" },
+    ],
   },
   {
     title: "Аккаунт",
-    items: ["Профиль", "Мои турниры", "Настройки"],
+    items: [
+      { label: "Профиль", href: "/profile" },
+      { label: "Избранное", href: "/profile?tab=favorites" },
+      { label: "Настройки", href: "/profile/update" },
+    ],
   },
 ];
 
@@ -37,9 +49,9 @@ export default function FooterComponent() {
               <h4 className="footer__title">{column.title}</h4>
               <ul className="footer__list">
                 {column.items.map((item) => (
-                  <li key={`${column.title}-${item}`}>
-                    <Link href="#" className="footer__link">
-                      {item}
+                  <li key={`${column.title}-${item.label}`}>
+                    <Link href={item.href} className="footer__link">
+                      {item.label}
                     </Link>
                   </li>
                 ))}
