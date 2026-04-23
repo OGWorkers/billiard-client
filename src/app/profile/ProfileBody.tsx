@@ -98,10 +98,10 @@ export default function ProfileBody({
   const ratingsCount = ratingRows.length;
   const showAnnouncementsTab = true;
   const showFavoritesTab = showEditProfileButton;
+  const showCreatedTournamentsTab = true;
 
   useEffect(() => {
     if (activeTournamentTab !== "mine") return;
-    if (!showEditProfileButton) return;
 
     let cancelled = false;
 
@@ -138,7 +138,7 @@ export default function ProfileBody({
     return () => {
       cancelled = true;
     };
-  }, [activeTournamentTab, player.id, showEditProfileButton]);
+  }, [activeTournamentTab, player.id]);
 
   useEffect(() => {
     if (activePageTab === "favorites" && !showFavoritesTab) {
@@ -212,15 +212,17 @@ export default function ProfileBody({
                       >
                         Участие
                       </button>
-                      <button
-                        type="button"
-                        role="tab"
-                        aria-selected={false}
-                        className="tournament-tabs__item is-inactive"
-                        onClick={() => setActiveTournamentTab("mine")}
-                      >
-                       Созданные
-                      </button>
+                      {showCreatedTournamentsTab ? (
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={false}
+                          className="tournament-tabs__item is-inactive"
+                          onClick={() => setActiveTournamentTab("mine")}
+                        >
+                          Созданные
+                        </button>
+                      ) : null}
                     </div>
                   }
                 />
@@ -245,15 +247,17 @@ export default function ProfileBody({
                     >
                       Участие
                     </button>
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected
-                      className="tournament-tabs__item is-active"
-                      onClick={() => setActiveTournamentTab("mine")}
-                    >
-                      Созданные
-                    </button>
+                    {showCreatedTournamentsTab ? (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected
+                        className="tournament-tabs__item is-active"
+                        onClick={() => setActiveTournamentTab("mine")}
+                      >
+                        Созданные
+                      </button>
+                    ) : null}
                   </div>
                 }
               />
