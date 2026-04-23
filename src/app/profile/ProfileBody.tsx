@@ -29,9 +29,30 @@ type RatingRow = {
   wins: string;
   winRate: string;
 };
+
+type ProfileAnnouncementItem = AnnouncementItem & {
+  isActive: boolean;
+  ownerId: number | null;
+};
+
+type AnnouncementTab = "active" | "inactive";
+
 const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
 
-function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
+function normalizeAnnouncementListItem(raw: any): ProfileAnnouncementItem {
+  const ownerIdRaw = Number(
+    raw?.userId ?? raw?.user_id ?? raw?.authorId ?? raw?.author_id ?? raw?.ownerId ?? raw?.owner_id,
+  );
+  const statusRaw = String(
+    raw?.status ?? raw?.listing_status ?? raw?.state ?? raw?.publication_status ?? "",
+  ).toLowerCase();
+  const isActive =
+    typeof raw?.is_active === "boolean"
+      ? raw.is_active
+      : statusRaw.length === 0
+        ? true
+        : ["active", "published", "open", "enabled", "true", "1"].includes(statusRaw);
+
   return {
     id: Number(raw?.id ?? 0),
     title: String(raw?.title ?? "Без названия"),
@@ -43,6 +64,8 @@ function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
     priceLabel: String(raw?.priceLabel ?? raw?.price_label ?? "Договорная"),
     publishedAt: String(raw?.publishedAt ?? raw?.published_at ?? "Только что"),
     imageUrl: raw?.imageUrl ?? raw?.image_url ?? undefined,
+    isActive,
+    ownerId: Number.isFinite(ownerIdRaw) ? ownerIdRaw : null,
   };
 }
 
@@ -67,6 +90,7 @@ export default function ProfileBody({
 }) {
   const [activePageTab, setActivePageTab] = useState<"profile" | "announcements" | "favorites">("profile");
   const [activeTournamentTab, setActiveTournamentTab] = useState<"participating" | "mine">("participating");
+  const [activeAnnouncementTab, setActiveAnnouncementTab] = useState<AnnouncementTab>("active");
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [managedTournaments, setManagedTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
@@ -76,7 +100,7 @@ export default function ProfileBody({
   const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>(
     [],
   );
-  const [announcementCatalog, setAnnouncementCatalog] = useState<AnnouncementItem[]>([]);
+  const [announcementCatalog, setAnnouncementCatalog] = useState<ProfileAnnouncementItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -222,6 +246,16 @@ export default function ProfileBody({
       cancelled = true;
     };
   }, []);
+
+  const profileAnnouncements = announcementCatalog.filter(
+    (item) => item.ownerId === null || item.ownerId === player.id,
+  );
+
+  const activeAnnouncements = profileAnnouncements.filter((item) => item.isActive);
+  const inactiveAnnouncements = profileAnnouncements.filter((item) => !item.isActive);
+
+  const visibleAnnouncements =
+    activeAnnouncementTab === "active" ? activeAnnouncements : inactiveAnnouncements;
 
   const favoriteAnnouncements = announcementCatalog.filter((item) =>
     favoriteAnnouncementIds.includes(item.id),
@@ -407,6 +441,49 @@ export default function ProfileBody({
             </InfoCard>
         </div>
       </div>
+      ) : activePageTab === "announcements" ? (
+        <div className="player-profile__favorites">
+          <div
+            className="app-section-band__tabs player-profile__tournament-tabs"
+            role="tablist"
+            aria-label="Фильтр объявлений профиля"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeAnnouncementTab === "active"}
+              className={`tournament-tabs__item ${activeAnnouncementTab === "active" ? "is-active" : "is-inactive"}`}
+              onClick={() => setActiveAnnouncementTab("active")}
+            >
+              Активные объявления
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeAnnouncementTab === "inactive"}
+              className={`tournament-tabs__item ${activeAnnouncementTab === "inactive" ? "is-active" : "is-inactive"}`}
+              onClick={() => setActiveAnnouncementTab("inactive")}
+            >
+              Неактивные объявления
+            </button>
+          </div>
+
+          {visibleAnnouncements.length > 0 ? (
+            <div className="announcement-page__list">
+              {visibleAnnouncements.map((item) => (
+                <AnnouncementListCard key={item.id} item={item} />
+              ))}
+            </div>
+          ) : (
+            <div className="player-profile__tab-empty">
+              <p className="profile-page__status">
+                {activeAnnouncementTab === "active"
+                  ? "Активных объявлений пока нет."
+                  : "Неактивных объявлений пока нет."}
+              </p>
+            </div>
+          )}
+        </div>
       ) : activePageTab === "favorites" ? (
         <div className="player-profile__favorites">
           {favoriteAnnouncements.length > 0 ? (
@@ -426,13 +503,7 @@ export default function ProfileBody({
             </div>
           )}
         </div>
-      ) : (
-        <div className="player-profile__tab-empty">
-          <p className="profile-page__status">
-            Раздел объявлений скоро появится.
-          </p>
-        </div>
-      )}
+      ) : null}
     </section>
   );
 }

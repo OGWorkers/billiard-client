@@ -11,7 +11,6 @@ import type { Club } from "@/types/club";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
 import "../../tournaments/tournaments.css";
-import "@/styles/tournaments/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -157,7 +156,11 @@ function ClubDetailView({ club }: { club: Club }) {
                   Когда клуб появится в турнирах, они отобразятся здесь списком.
                 </p>
               ) : (
-                <TournamentListTable tournaments={clubTournaments} title="Турниры клуба" />
+                <TournamentListTable
+                  tournaments={clubTournaments}
+                  title="Турниры клуба"
+                  totalLabel="Организовано"
+                />
               )}
             </div>
           </aside>
