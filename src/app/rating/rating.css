@@ -1,89 +1,3 @@
-/* Контент внутри page-shell__wrap (как на турнирах / профиле): отступы для full-bleed блоков */
-.rating-page__layout {
-  margin-left: auto;
-  margin-right: auto;
-  padding: var(--layout-shell-pad-y) var(--layout-shell-pad-x);
-  padding-top: 0;
-}
-
-@media (min-width: 1024px) {
-  .rating-page__layout {
-    padding-right: var(--layout-shell-pad-x-md);
-    padding-top: 0;
-  }
-}
-
-@media (min-width: 1280px) {
-  .rating-page__layout {
-    padding-left: var(--layout-shell-pad-x-lg);
-    padding-right: var(--layout-shell-pad-x-lg);
-  }
-}
-
-@media (min-width: 1536px) {
-  .rating-page__layout {
-    padding-left: var(--layout-shell-pad-x-xl);
-    padding-right: var(--layout-shell-pad-x-xl);
-  }
-}
-
-/* Шапка: заголовок, подзаголовок, мета, кнопка «Обновить» */
-.rating-page__header {
-  margin-bottom: var(--layout-page-header-mb);
-}
-
-.rating-page__header-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--layout-page-header-row-gap);
-}
-
-.rating-page__header-main {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.rating-page__title-block {
-  display: flex;
-  align-items: center;
-  gap: var(--layout-title-block-gap);
-  margin-bottom: var(--layout-title-block-mb);
-}
-
-.rating-page__title-icon {
-  width: var(--layout-title-icon-box);
-  height: var(--layout-title-icon-box);
-  border-radius: var(--radius-sm);
-  background: var(--alpha-accent-15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rating-page__title-icon svg {
-  color: var(--color-success);
-}
-
-.rating-page__title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: var(--fs-5xl);
-  line-height: 1.1;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.rating-page__lead {
-  margin: 0;
-  font-size: var(--fs-base);
-  line-height: 1.45;
-  color: var(--color-text-muted);
-  max-width: var(--size-prose-max-width);
-}
-
 .rating-page__meta {
   display: flex;
   align-items: center;
@@ -101,20 +15,6 @@
   color: var(--color-neutral-500);
 }
 
-.rating-page__meta-rating-stat {
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--layout-meta-stat-gap);
-  font-size: var(--fs-sm);
-  line-height: var(--line-height-ui);
-}
-
-.rating-page__meta-last-rank {
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  color: var(--color-neutral-500);
-}
-
 .rating-page__meta-sep {
   color: var(--color-neutral-700);
   font-size: var(--fs-sm);
@@ -124,41 +24,6 @@
   margin-right: 10px;
 }
 
-.rating-page__meta-live {
-  display: flex;
-  align-items: center;
-  gap: var(--layout-status-gap);
-  font-size: var(--fs-sm);
-  line-height: var(--line-height-ui);
-  color: rgb(var(--color-status-live-text));
-}
-
-.rating-page__live-indicator {
-  width: var(--size-status-dot);
-  height: var(--size-status-dot);
-  border-radius: var(--radius-pill);
-  background: rgb(var(--color-status-live));
-  flex-shrink: 0;
-  animation: keyframes-pulse-opacity 2s var(--ease-pulse-soft) infinite;
-}
-
-/* Слот под PrimaryButton «Обновить»: скрыт на узких экранах, как прежняя кнопка */
-.rating-page__refresh-slot {
-  display: none;
-  flex-shrink: 0;
-}
-
-@media (min-width: 768px) {
-  .rating-page__refresh-slot {
-    display: block;
-  }
-}
-
-/* Заголовок и блок поиска+таблицы: выравнивание по краям контейнера */
-.rating-page__heading {
-  margin-top: 0;
-}
-
 .status-text {
   margin: 0 0 var(--space-sm);
   color: var(--color-text-muted);
@@ -166,28 +31,6 @@
 
 .status-text--error {
   color: var(--color-danger);
-}
-
-.rating-toolbar {
-  display: block;
-  width: 100%;
-  min-width: 0;
-}
-
-.rating-toolbar__left {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-sm);
-  justify-content: start;
-}
-
-.rating-page__intro {
-
-  margin-bottom: var(--layout-toolbar-section-mb);
-}
-
-.rating-toolbar--above-table {
-  margin-bottom: var(--layout-toolbar-mb);
 }
 
 .rating-table-card {
@@ -241,10 +84,6 @@
 }
 
 @media (max-width: 960px) {
-  .rating-toolbar__left {
-    grid-template-columns: 1fr;
-  }
-
   .rating-table-card__controls {
     padding-top: var(--space-md);
     padding-bottom: var(--space-md);

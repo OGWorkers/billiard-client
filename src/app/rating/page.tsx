@@ -3,10 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart2 } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
-import PrimaryButton from "@/components/button/PrimaryButton";
-import Input from "@/components/form/InputComponent";
 import Pagination from "@/components/page/Pagination";
-import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import "@/styles/layout/AppSectionBand.css";
 import "./rating.css";

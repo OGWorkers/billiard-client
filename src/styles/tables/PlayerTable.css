@@ -240,21 +240,11 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   font-variant-numeric: tabular-nums;
 }
 
-.player-table td.player-table__cell--winpct {
-  overflow: visible;
-  white-space: normal;
-  vertical-align: middle;
-}
-
 .player-table__winpct {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: var(--space-winpct-gap);
-}
-
-.player-table td.player-table__cell--winpct .player-table__winpct {
-  min-width: 0;
 }
 
 .player-table__winpct-value {
@@ -283,12 +273,6 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   background: var(--color-neutral-800);
   border-radius: var(--radius-pill);
   overflow: hidden;
-}
-
-.player-table td.player-table__cell--winpct .player-table__win-bar {
-  width: 100%;
-  max-width: var(--size-win-bar-max);
-  min-width: var(--size-win-bar-min);
 }
 
 .player-table__win-bar-fill {
