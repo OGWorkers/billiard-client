@@ -7,7 +7,7 @@ import { motion, spring } from "motion/react";
 import "./login.css";
 import Input from "@/components/form/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { isValidEmail } from "@/utils/email";
 import { useToast } from "@/components/toast/ToastProvider";
 import {
@@ -30,7 +30,7 @@ export default function LoginPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const login = useAuth((s) => s.login);
+  const { login } = useUserAuth();
 
   const transition = {
     duration: 0.8,

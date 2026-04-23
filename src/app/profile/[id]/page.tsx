@@ -10,14 +10,14 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { userService } from "@/services/userService";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 
 export default function ProfileByIdPage() {
   const params = useParams();
-  const authUser = useAuth((s) => s.user);
+  const { user: authUser } = useUserAuth();
   const profileId = params.id != null ? Number(params.id) : NaN;
 
   const [player, setPlayer] = useState<User | null>(null);

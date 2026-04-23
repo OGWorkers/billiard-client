@@ -26,7 +26,7 @@ import {
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 
@@ -166,7 +166,7 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
 }
 
 export default function AnnouncementDetailPageComponent() {
-  const user = useAuth((s) => s.user);
+  const { user } = useUserAuth();
   const params = useParams<{ id: string }>();
   const id = params.id ?? "";
   const listingFallback = useMemo(

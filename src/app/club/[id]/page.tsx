@@ -16,7 +16,7 @@ import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
 import { Building2, Info, MapPin, Pen, Phone, Trophy } from "lucide-react";
@@ -41,7 +41,7 @@ function getTournamentWord(count: number): string {
 
 function ClubDetailView({ club }: { club: Club }) {
   const router = useRouter();
-  const user = useAuth((s) => s.user);
+  const { user } = useUserAuth();
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const manager = club.managers?.[0];
   const clubMembers = club.managers?.slice(1) ?? [];

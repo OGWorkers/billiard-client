@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/store/authStore";
-import { tokenService } from "@/lib/tokenService";
+import { useUserAuth } from "@/hooks/useUserAuth";
 
 type UseRequireAuthOptions = {
   redirectTo?: string;
@@ -12,10 +11,7 @@ type UseRequireAuthOptions = {
 export function useRequireAuth(options?: UseRequireAuthOptions) {
   const { redirectTo = "/login" } = options ?? {};
   const router = useRouter();
-  const user = useAuth((s) => s.user);
-  const initialized = useAuth((s) => s.initialized);
-  const hasToken = Boolean(tokenService.get());
-  const isAuthorized = Boolean(user) && hasToken;
+  const { user, initialized, isAuthorized } = useUserAuth();
 
   useEffect(() => {
     if (initialized && !isAuthorized) {

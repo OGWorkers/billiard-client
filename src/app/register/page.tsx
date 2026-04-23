@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { useToast } from "@/components/toast/ToastProvider";
 import {
   ArrowLeft,
@@ -68,6 +68,7 @@ const formatPhoneNumber = (value: string): string => {
 };
 
 export default function RegisterPage() {
+  const { login } = useUserAuth();
   const [error, setError] = useState<string | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -165,7 +166,7 @@ export default function RegisterPage() {
         return;
       }
       await authService.register(form);
-      await useAuth.getState().login(form.email, form.password);
+      await login(form.email, form.password);
       showToast({
         variant: "success",
         title: "Аккаунт создан",

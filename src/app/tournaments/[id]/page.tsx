@@ -21,7 +21,7 @@ import { formatDateTime } from "@/utils/formatDate";
 
 import { Bracket, type TournamentPlayer } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { useRouter } from "next/navigation";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
@@ -51,7 +51,7 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
   const [open, setOpen] = useState(false);
-  const user = useAuth((s) => s.user);
+  const { user } = useUserAuth();
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();

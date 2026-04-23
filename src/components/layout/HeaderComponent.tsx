@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import PrimaryButton from "../button/PrimaryButton";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 
 const navItems = [
   { href: "/", label: "Главная" },
@@ -47,9 +47,7 @@ function IconLogout() {
 export default function Header2() {
   const pathname = usePathname();
 
-  const user = useAuth((s) => s.user);
-  const initialized = useAuth((s) => s.initialized);
-  const logout = useAuth((s) => s.logout);
+  const { user, initialized, logout } = useUserAuth();
   
   const [menuOpen, setMenuOpen] = useState(false);
   const [isHiddenOnScroll, setIsHiddenOnScroll] = useState(false);

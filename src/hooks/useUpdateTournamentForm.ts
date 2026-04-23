@@ -249,6 +249,7 @@ export function useUpdateTournamentForm() {
   };
 
   return {
+    user,
     initialized,
     isAuthorized,
     parsedId,

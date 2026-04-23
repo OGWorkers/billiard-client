@@ -10,7 +10,7 @@ import {
   CalendarDays,
 } from "lucide-react";
 import SelectDropdown from "../form/SelectDropdown";
-import { useAuth } from "@/store/authStore";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { usePathname, useRouter } from "next/navigation";
 import PrimaryArrowButton from "../button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
@@ -63,7 +63,7 @@ export default function AppSectionBandFresh({
   onClubsTabChange,
   onRatingRefresh,
 }: AppSectionBandProps) {
-  const user = useAuth((s) => s.user);
+  const { user } = useUserAuth();
   const router = useRouter();
   const pathname = usePathname();
   const canManagePlatform = user?.type === "juridical";

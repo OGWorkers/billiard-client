@@ -6,9 +6,9 @@ import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
-import { useAuth } from "@/store/authStore";
 import { PencilLine } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -27,6 +27,7 @@ function toInputDate(value?: string): string {
 export default function ProfileUpdatePage() {
   const router = useRouter();
   const { user, initialized, isAuthorized } = useRequireAuth();
+  const { setUser } = useUserAuth();
   const { showToast } = useToast();
   
   const [status, setStatus] = useState<string | null>(null);
@@ -66,8 +67,8 @@ export default function ProfileUpdatePage() {
 
     try {
       const updatedUser = await userService.updateMe(payload);
-      
-      useAuth.setState({ user: updatedUser });
+
+      setUser(updatedUser);
       setStatus("Профиль успешно сохранён.");
       showToast({
         variant: "success",
