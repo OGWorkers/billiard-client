@@ -1,6 +1,6 @@
 "use client";
 
-import "@/app/tournaments/tournaments.css";
+import "@/app/(public)/tournaments/tournaments.css";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";

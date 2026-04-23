@@ -12,7 +12,7 @@ import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
-import "@/app/tournaments/tournaments.css";
+import "@/app/(public)/tournaments/tournaments.css";
 import "../clubs.css";
 
 const CLUB_LIST_PATH = "/club";
