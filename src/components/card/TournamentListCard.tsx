@@ -56,17 +56,14 @@ export default function TournamentListCard({
 
             <div className="tournaments-page__card-body">
               <div className="tournaments-page__card-body-title">
-                {/* title */}
                 <h3 className="tournaments-page__card-title">{t.title}</h3>
                 <div className="tournaments-page__card-title-info">
-                  {/* статус */}
                   <span
                     className={`tournaments-page__badge tournaments-page__badge--${t.status}`}
                   >
                     {tournamentStatusLabel(t.status)}
                   </span>
 
-                  {/* вместо discipline — город */}
                   <span className="tournaments-page__badge tournaments-page__badge--discipline">
                     Рус. бильярд
                   </span>
@@ -75,7 +72,6 @@ export default function TournamentListCard({
               <div className="tournaments-page__card-body-subtitle">
                 <div className="tournaments-page__card-body-info">
 
-                  {/* локация */}
                   <div className="tournaments-page__meta-line">
                     <MapPin size={15} />
                     <span>
@@ -83,7 +79,6 @@ export default function TournamentListCard({
                     </span>
                   </div>
 
-                  {/* даты */}
                   <div className="tournaments-page__meta-line">
                     <Calendar size={15} />
                     <span>
