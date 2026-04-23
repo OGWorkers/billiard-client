@@ -12,6 +12,7 @@ import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { tournamentService } from "@/services/tournamentsService";
+import { clubService } from "@/services/clubService";
 import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
@@ -44,9 +45,14 @@ export default function ProfileBody({
   player: User;
   showEditProfileButton?: boolean;
 }) {
+  const [activePageTab, setActivePageTab] = useState<"profile" | "announcements" | "favorites">("profile");
+  const [activeTournamentTab, setActiveTournamentTab] = useState<"participating" | "mine">("participating");
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
+  const [managedTournaments, setManagedTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
+  const [managedTournamentsLoading, setManagedTournamentsLoading] = useState(false);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
+  const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,10 +91,60 @@ export default function ProfileBody({
   });
 
   const hasPlayerTournaments = playerTournaments.length > 0;
+  const hasManagedTournaments = managedTournaments.length > 0;
   const fullName = formatFullName(player);
   const totalMatches = (player.ratings ?? []).reduce((sum, rating) => sum + rating.matchesPlayed, 0);
   const totalWins = (player.ratings ?? []).reduce((sum, rating) => sum + rating.wins, 0);
   const ratingsCount = ratingRows.length;
+  const showAnnouncementsTab = true;
+  const showFavoritesTab = showEditProfileButton;
+
+  useEffect(() => {
+    if (activeTournamentTab !== "mine") return;
+    if (!showEditProfileButton) return;
+
+    let cancelled = false;
+
+    async function loadManagedTournaments() {
+      setManagedTournamentsLoading(true);
+      setManagedTournamentsError(null);
+      try {
+        const managerClubs = await clubService.getAll(player.id);
+        const managerClubIds = managerClubs.map((club) => club.id).filter((id) => Number.isFinite(id));
+
+        if (managerClubIds.length === 0) {
+          if (!cancelled) setManagedTournaments([]);
+          return;
+        }
+
+        const groupedTournaments = await Promise.all(
+          managerClubIds.map((clubId) => tournamentService.getAll(clubId)),
+        );
+        const merged = groupedTournaments.flat();
+        const uniqueById = Array.from(new Map(merged.map((tournament) => [tournament.id, tournament])).values());
+        if (!cancelled) setManagedTournaments(uniqueById);
+      } catch {
+        if (!cancelled) {
+          // На временных ошибках показываем пустой список без падения вкладки.
+          setManagedTournaments([]);
+          setManagedTournamentsError(null);
+        }
+      } finally {
+        if (!cancelled) setManagedTournamentsLoading(false);
+      }
+    }
+
+    void loadManagedTournaments();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTournamentTab, player.id, showEditProfileButton]);
+
+  useEffect(() => {
+    if (activePageTab === "favorites" && !showFavoritesTab) {
+      setActivePageTab("profile");
+    }
+  }, [activePageTab, showFavoritesTab]);
 
   return (
     <section className="player-profile">
@@ -98,82 +154,183 @@ export default function ProfileBody({
         showEditProfileButton={showEditProfileButton}
       />
 
+      <div className="player-profile__tabs app-section-band__tabs" role="tablist" aria-label="Разделы профиля">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activePageTab === "profile"}
+          className={`tournament-tabs__item ${activePageTab === "profile" ? "is-active" : "is-inactive"}`}
+          onClick={() => setActivePageTab("profile")}
+        >
+          Профиль
+        </button>
+        {showAnnouncementsTab ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePageTab === "announcements"}
+            className={`tournament-tabs__item ${activePageTab === "announcements" ? "is-active" : "is-inactive"}`}
+            onClick={() => setActivePageTab("announcements")}
+          >
+            Объявления
+          </button>
+        ) : null}
+        {showFavoritesTab ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePageTab === "favorites"}
+            className={`tournament-tabs__item ${activePageTab === "favorites" ? "is-active" : "is-inactive"}`}
+            onClick={() => setActivePageTab("favorites")}
+          >
+            Избранное
+          </button>
+        ) : null}
+      </div>
+
+      {activePageTab === "profile" ? (
       <div className="player-profile__layout">
         <div className="player-profile__tournaments-col">
           <div className="player-profile__tournaments">
-            {tournamentsLoading ? (
+            {activeTournamentTab === "participating" ? (
+              tournamentsLoading ? (
+                <LoadingSkeleton lines={3} />
+              ) : tournamentsError ? (
+                <p className="profile-page__status profile-page__status--error">{tournamentsError}</p>
+              ) : (
+                <TournamentListTable
+                  tournaments={hasPlayerTournaments ? playerTournaments : []}
+                  title="Турниры"
+                  controls={
+                    <div className="app-section-band__tabs player-profile__tournament-tabs" role="tablist" aria-label="Фильтр турниров профиля">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected
+                        className="tournament-tabs__item is-active"
+                        onClick={() => setActiveTournamentTab("participating")}
+                      >
+                        Участие
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={false}
+                        className="tournament-tabs__item is-inactive"
+                        onClick={() => setActiveTournamentTab("mine")}
+                      >
+                       Созданные
+                      </button>
+                    </div>
+                  }
+                />
+              )
+            ) : managedTournamentsLoading ? (
               <LoadingSkeleton lines={3} />
-            ) : tournamentsError ? (
-              <p className="profile-page__status profile-page__status--error">{tournamentsError}</p>
-            ) : hasPlayerTournaments ? (
-              <TournamentListTable tournaments={playerTournaments} title="Турниры" />
+            ) : managedTournamentsError ? (
+              <p className="profile-page__status profile-page__status--error">{managedTournamentsError}</p>
             ) : (
-              <p className="profile-page__status">Игрок пока не участвовал в турнирах.</p>
+              <TournamentListTable
+                tournaments={hasManagedTournaments ? managedTournaments : []}
+                title="Турниры"
+                totalLabel="Создано"
+                controls={
+                  <div className="app-section-band__tabs player-profile__tournament-tabs" role="tablist" aria-label="Фильтр турниров профиля">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={false}
+                      className="tournament-tabs__item is-inactive"
+                      onClick={() => setActiveTournamentTab("participating")}
+                    >
+                      Участие
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected
+                      className="tournament-tabs__item is-active"
+                      onClick={() => setActiveTournamentTab("mine")}
+                    >
+                      Созданные
+                    </button>
+                  </div>
+                }
+              />
             )}
           </div>
         </div>
 
         <div className="player-profile__summary-col">
-          <InfoCard
-            className="player-profile__rating-card"
-            title={
-              <>
-                <span className="player-profile__summary-head">
-                  <span className="player-profile__summary-title">Сводка рейтинга</span>
-                  <span className="player-profile__summary-wins">{totalWins} побед</span>
-                </span>
-                <span className="player-profile__summary-meta">
-                  {ratingsCount} систем(ы) рейтинга · {totalMatches} матчей
-                </span>
-              </>
-            }
-          >
-            <DataTable
-              rows={ratingRows}
-              columns={ratingColumns}
-              getRowKey={(row) => row.system}
-              tableClassName="player-profile__table"
-            />
-          </InfoCard>
+            <InfoCard
+              className="player-profile__rating-card"
+              title={
+                <>
+                  <span className="player-profile__summary-head">
+                    <span className="player-profile__summary-title">Сводка рейтинга</span>
+                    <span className="player-profile__summary-wins">{totalWins} побед</span>
+                  </span>
+                  <span className="player-profile__summary-meta">
+                    {ratingsCount} систем(ы) рейтинга · {totalMatches} матчей
+                  </span>
+                </>
+              }
+            >
+              <DataTable
+                rows={ratingRows}
+                columns={ratingColumns}
+                getRowKey={(row) => row.system}
+                tableClassName="player-profile__table"
+              />
+            </InfoCard>
 
-          <InfoCard
-            title={
-              <span className="player-profile__summary-head">
-                <span className="player-profile__summary-title">Клубы</span>
-                <span className="player-profile__clubs-total">
-                  Клубов {(player.clubs ?? []).length}
+            <InfoCard
+              title={
+                <span className="player-profile__summary-head">
+                  <span className="player-profile__summary-title">Клубы</span>
+                  <span className="player-profile__clubs-total">
+                    Клубов {(player.clubs ?? []).length}
+                  </span>
                 </span>
-              </span>
-            }
-            className="player-profile__clubs-card"
-          >
-            {player.clubs?.length ? (
-              <div className="player-profile__clubs-grid">
-                {player.clubs.map((club) => (
-                  <Link
-                    key={club.id}
-                    href={`/club/${club.id}`}
-                    className="player-profile__club-card"
-                  >
-                    <div className="player-profile__club-card-avatar-wrap">
-                      <img
-                        className="player-profile__club-card-avatar"
-                        src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
-                        alt={club.name}
-                      />
-                    </div>
-                    <div className="player-profile__club-card-body">
-                      <span className="player-profile__club-card-title">{club.name}</span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="profile-page__status">Игрок не состоит в клубах.</p>
-            )}
-          </InfoCard>
+              }
+              className="player-profile__clubs-card"
+            >
+              {player.clubs?.length ? (
+                <div className="player-profile__clubs-grid">
+                  {player.clubs.map((club) => (
+                    <Link
+                      key={club.id}
+                      href={`/club/${club.id}`}
+                      className="player-profile__club-card"
+                    >
+                      <div className="player-profile__club-card-avatar-wrap">
+                        <img
+                          className="player-profile__club-card-avatar"
+                          src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
+                          alt={club.name}
+                        />
+                      </div>
+                      <div className="player-profile__club-card-body">
+                        <span className="player-profile__club-card-title">{club.name}</span>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <p className="profile-page__status">Игрок не состоит в клубах.</p>
+              )}
+            </InfoCard>
         </div>
       </div>
+      ) : (
+        <div className="player-profile__tab-empty">
+          <p className="profile-page__status">
+            {activePageTab === "announcements"
+              ? "Раздел объявлений скоро появится."
+              : "Раздел избранного скоро появится."}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

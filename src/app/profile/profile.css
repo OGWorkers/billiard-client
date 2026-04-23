@@ -20,6 +20,26 @@
   min-width: 0;
 }
 
+.player-profile__tabs {
+  margin-top: 0;
+  margin-bottom: var(--space-md);
+}
+
+.player-profile__tournament-tabs {
+  margin: 2px 0 6px;
+}
+
+.player-profile__tab-empty {
+  min-height: 220px;
+  border-radius: 14px;
+  border: 1px dashed color-mix(in srgb, var(--color-neutral-700) 65%, transparent);
+  background: color-mix(in srgb, var(--color-surface-elevated) 75%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-lg);
+}
+
 .profile-header-block__breadcrumbs {
   padding: 0;
 }
@@ -74,10 +94,6 @@
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-}
-
-.profile-header-block__edit-button {
-
 }
 
 .player-profile__layout {

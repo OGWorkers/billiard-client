@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, Trophy, Users } from "lucide-react";
+import type { ReactNode } from "react";
 
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
@@ -9,11 +10,15 @@ import "@/styles/tables/TournamentListTable.css";
 type TournamentListTableProps = {
   tournaments: TournamentListItem[];
   title?: string;
+  controls?: ReactNode;
+  totalLabel?: string;
 };
 
 export default function TournamentListTable({
   tournaments,
   title,
+  controls,
+  totalLabel = "Принято участий",
 }: TournamentListTableProps) {
   const sortedTournaments = [...tournaments].sort((left, right) => {
     const leftDate = Date.parse(left.startDate);
@@ -27,8 +32,9 @@ export default function TournamentListTable({
     <div className="tournament-list-table">
       <div className="tournament-list-table__head">
         <h3 className="tournament-list-table__heading">{title}</h3>
-        <span className="tournament-list-table__total">Принято участий {sortedTournaments.length} </span>
+        <span className="tournament-list-table__total">{totalLabel}: {sortedTournaments.length}</span>
       </div>
+      {controls ? <div className="tournament-list-table__controls">{controls}</div> : null}
 
       {sortedTournaments.map((tournament) => {
         const statusClass = `tournament-list-table__status tournament-list-table__status--${tournament.status.toLowerCase()}`;
