@@ -302,3 +302,57 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.player-table__skeleton {
+  display: inline-block;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-neutral-800) 90%, transparent) 25%,
+    color-mix(in srgb, var(--color-neutral-700) 92%, transparent) 50%,
+    color-mix(in srgb, var(--color-neutral-800) 90%, transparent) 75%
+  );
+  background-size: 200% 100%;
+  animation: player-table-skeleton-shimmer 1.3s ease-in-out infinite;
+}
+
+.player-table__skeleton--xs {
+  width: 22px;
+  height: 12px;
+}
+
+.player-table__skeleton--sm {
+  width: 44px;
+  height: 12px;
+}
+
+.player-table__skeleton--md {
+  width: 70px;
+  height: 12px;
+}
+
+.player-table__skeleton--name {
+  width: 150px;
+  height: 12px;
+}
+
+.player-table__skeleton--avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+}
+
+.player-table__skeleton-user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+@keyframes player-table-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}

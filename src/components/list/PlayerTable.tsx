@@ -50,6 +50,7 @@ type PlayerTableProps = {
   offset?: number;
   variant?: "rating" | "tournament";
   hideChangeColumn?: boolean;
+  loading?: boolean;
 };
 
 function getPrimaryRating(user: User) {
@@ -64,6 +65,7 @@ export default function PlayerTable({
   offset = 0,
   variant = "rating",
   hideChangeColumn = false,
+  loading = false,
 }: PlayerTableProps) {
   const router = useRouter();
   const [prevById, setPrevById] = useState<Record<number, number>>({});
@@ -220,6 +222,35 @@ export default function PlayerTable({
       ? (tournamentColumns as Array<TableColumn<any>>)
       : (ratingColumns as Array<TableColumn<any>>);
 
+  const skeletonRows = Array.from({ length: 8 }, (_, index) => ({
+    id: `skeleton-${index}`,
+  }));
+
+  const skeletonColumns: Array<TableColumn<{ id: string }>> = [
+    { key: "index", header: "#", render: () => <span className="player-table__skeleton player-table__skeleton--xs" /> },
+    { key: "change", header: "Изм.", render: () => <span className="player-table__skeleton player-table__skeleton--xs" /> },
+    {
+      key: "player",
+      header: "Игрок",
+      render: () => (
+        <div className="player-table__skeleton-user">
+          <span className="player-table__skeleton player-table__skeleton--avatar" />
+          <span className="player-table__skeleton player-table__skeleton--name" />
+        </div>
+      ),
+    },
+    { key: "score", header: "Рейтинг", render: () => <span className="player-table__skeleton player-table__skeleton--sm" /> },
+    { key: "matches", header: "Матчей", render: () => <span className="player-table__skeleton player-table__skeleton--sm" /> },
+    { key: "wins", header: "Победы", render: () => <span className="player-table__skeleton player-table__skeleton--sm" /> },
+    { key: "winRate", header: "% побед", render: () => <span className="player-table__skeleton player-table__skeleton--md" /> },
+  ].filter((column) => !(hideChangeColumn && column.key === "change"));
+
+  const isLoadingRows = loading && variant === "rating";
+  const renderedColumns = isLoadingRows
+    ? (skeletonColumns as Array<TableColumn<any>>)
+    : columns;
+  const renderedRows = isLoadingRows ? (skeletonRows as any[]) : (players as any[]);
+
   return (
     <div
       className={`player-table__root ${
@@ -227,13 +258,13 @@ export default function PlayerTable({
       }`}
     >
       <DataTable
-        rows={players as any}
-        columns={columns}
+        rows={renderedRows}
+        columns={renderedColumns}
         getRowKey={(row) => row.id}
         tableClassName="player-table"
         rowClassName="player-table__row"
         onRowClick={
-          variant === "rating"
+          variant === "rating" && !isLoadingRows
             ? (row) =>
                 void router.push(
                   withNavigationFrom(`/profile/${row.id}`, {

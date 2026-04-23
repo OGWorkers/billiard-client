@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart2 } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import Pagination from "@/components/page/Pagination";
-import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import "@/styles/layout/AppSectionBand.css";
 import "./rating.css";
 import { User } from "@/types/user";
@@ -126,12 +125,9 @@ export default function RatingPage() {
             className="card-surface rating-table-card"
             aria-label="Таблица рейтинга"
           >
-            {((isLoading && !hasLoadedOnce) || error) && (
+            {error && (
               <div className="rating-table-card__status">
-                {isLoading && !hasLoadedOnce ? <LoadingSkeleton lines={3} /> : null}
-                {error && (
-                  <p className="status-text status-text--error">{error}</p>
-                )}
+                <p className="status-text status-text--error">{error}</p>
               </div>
             )}
 
@@ -139,6 +135,7 @@ export default function RatingPage() {
               <PlayerTable
                 players={pagedPlayers}
                 offset={(page - 1) * pageSize}
+                loading={isLoading && !error}
               />
             </div>
 
