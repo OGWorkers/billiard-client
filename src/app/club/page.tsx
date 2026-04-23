@@ -8,6 +8,7 @@ import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import { Building2 } from "lucide-react";
 import ClubListCard from "@/components/club/ClubListCard";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -18,14 +19,22 @@ function formatClubsRange(start: number, end: number, total: number): string {
 
 export default function ClubsListPage() {
   const [clubs, setClubs] = useState<Club[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<"list" | "map">("list");
 
   useEffect(() => {
     async function loadData() {
-      const clubsData = await clubService.getAll();
-      setClubs(clubsData);
+      setIsLoading(true);
+      try {
+        const clubsData = await clubService.getAll();
+        setClubs(clubsData);
+      } catch {
+        setClubs([]);
+      } finally {
+        setIsLoading(false);
+      }
     }
 
     void loadData();
@@ -76,13 +85,24 @@ export default function ClubsListPage() {
           {activeTab === "list" ? (
             <>
               <section className="clubs-grid">
-                {paginatedClubs.map((clubItem) => (
-                  <ClubListCard
-                    key={clubItem.id}
-                    club={clubItem}
-                    hrefBasePath={CLUB_LIST_PATH}
-                  />
-                ))}
+                {isLoading
+                  ? Array.from({ length: 8 }).map((_, index) => (
+                      <article key={`club-skeleton-${index}`} className="club-list-card club-list-card--skeleton" aria-hidden>
+                        <div className="club-list-card__media club-list-card__media--skeleton" />
+                        <div className="club-list-card__body">
+                          <LoadingSkeleton lines={2} />
+                          <LoadingSkeleton lines={3} />
+                          <LoadingSkeleton lines={1} />
+                        </div>
+                      </article>
+                    ))
+                  : paginatedClubs.map((clubItem) => (
+                      <ClubListCard
+                        key={clubItem.id}
+                        club={clubItem}
+                        hrefBasePath={CLUB_LIST_PATH}
+                      />
+                    ))}
               </section>
 
               <div className="clubs-toolbar clubs-toolbar--bottom">

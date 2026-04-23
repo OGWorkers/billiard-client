@@ -20,6 +20,59 @@
   min-width: 0;
 }
 
+.player-profile--skeleton {
+  pointer-events: none;
+}
+
+.player-profile__skeleton-header {
+  margin-bottom: var(--space-md);
+}
+
+.player-profile__skeleton-avatar,
+.player-profile__skeleton-tab {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  background-size: 220% 100%;
+  animation: keyframes-skeleton-shimmer 1.2s linear infinite;
+}
+
+.player-profile__skeleton-avatar {
+  width: clamp(96px, 13vw, 124px);
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--alpha-gold-24) 75%, transparent);
+}
+
+.player-profile__skeleton-main {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.player-profile__skeleton-tabs {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.player-profile__skeleton-tab {
+  display: inline-block;
+  width: 148px;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.player-profile__skeleton-card {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--color-neutral-700) 50%, transparent);
+  background: var(--color-surface-summary-card);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--alpha-black-48) 75%, transparent);
+  padding: 16px;
+}
+
 .player-profile__tabs {
   margin-top: 0;
   margin-bottom: var(--space-md);

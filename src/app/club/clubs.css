@@ -478,6 +478,48 @@
   gap: 0;
 }
 
+.club-page--skeleton {
+  pointer-events: none;
+}
+
+.club-profile__cover--skeleton,
+.club-page__skeleton-breadcrumbs,
+.club-page__skeleton-button {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  background-size: 220% 100%;
+  animation: keyframes-skeleton-shimmer 1.2s linear infinite;
+}
+
+.club-profile__cover--skeleton {
+  min-height: 14rem;
+}
+
+.club-page__skeleton-breadcrumbs {
+  width: 180px;
+  height: 32px;
+  border-radius: 999px;
+  margin-bottom: var(--space-md);
+}
+
+.club-page__skeleton-identity-content {
+  width: 100%;
+}
+
+.club-page__skeleton-actions {
+  min-height: 40px;
+}
+
+.club-page__skeleton-button {
+  width: 160px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+}
+
 .club-page > .back-link {
   margin-bottom: 0;
 }
@@ -1284,6 +1326,21 @@
   aspect-ratio: 16 / 9;
   background: var(--color-surface-deep);
   overflow: hidden;
+}
+
+.club-list-card--skeleton {
+  pointer-events: none;
+}
+
+.club-list-card__media--skeleton {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  background-size: 220% 100%;
+  animation: keyframes-skeleton-shimmer 1.2s linear infinite;
 }
 
 .club-list-card__image {

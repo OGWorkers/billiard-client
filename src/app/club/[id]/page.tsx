@@ -39,10 +39,56 @@ function getTournamentWord(count: number): string {
   return "турнирах";
 }
 
+function ClubDetailSkeleton({ showEditButtonSkeleton }: { showEditButtonSkeleton: boolean }) {
+  return (
+    <div className="club-page max-w w-full club-page--skeleton" aria-hidden>
+      <section className="club-profile__cover club-profile__cover--skeleton" />
+
+      <section className="club-profile__header-band">
+        <div className="club-profile__header-inner">
+          <div className="club-page__skeleton-breadcrumbs" />
+          <div className="club-profile__header-row">
+            <div className="club-profile__identity">
+              <div className="club-profile__identity-content club-page__skeleton-identity-content">
+                <LoadingSkeleton lines={2} />
+                <LoadingSkeleton lines={1} />
+              </div>
+            </div>
+            <div className="club-profile__actions club-page__skeleton-actions">
+              {showEditButtonSkeleton ? <div className="club-page__skeleton-button" /> : null}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="club-profile__layout">
+        <div className="club-profile__main-col">
+          <section className="club-profile__card">
+            <LoadingSkeleton lines={4} />
+          </section>
+          <aside className="club-profile__card club-page__tournaments-aside">
+            <LoadingSkeleton lines={5} />
+          </aside>
+        </div>
+
+        <div className="club-profile__side-col">
+          <section className="club-profile__card club-page__manager-panel">
+            <LoadingSkeleton lines={6} />
+          </section>
+          <section className="club-profile__card">
+            <LoadingSkeleton lines={4} />
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ClubDetailView({ club }: { club: Club }) {
   const router = useRouter();
   const { user } = useUserAuth();
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
+  const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
   const manager = club.managers?.[0];
   const clubMembers = club.managers?.slice(1) ?? [];
   const canEditClub = user != null && isUserClubManager(club, user.id);
@@ -61,8 +107,15 @@ function ClubDetailView({ club }: { club: Club }) {
 
   useEffect(() => {
     async function loadData() {
-      const tournamentsData = await tournamentService.getAll(club.id);
-      setClubTournaments(tournamentsData);
+      setIsTournamentsLoading(true);
+      try {
+        const tournamentsData = await tournamentService.getAll(club.id);
+        setClubTournaments(tournamentsData);
+      } catch {
+        setClubTournaments([]);
+      } finally {
+        setIsTournamentsLoading(false);
+      }
     }
 
     void loadData();
@@ -149,7 +202,9 @@ function ClubDetailView({ club }: { club: Club }) {
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
               <div className="club-page__tournaments-board-main">
-              {clubTournaments.length === 0 ? (
+              {isTournamentsLoading ? (
+                <LoadingSkeleton lines={4} />
+              ) : clubTournaments.length === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
@@ -286,11 +341,17 @@ function ClubDetailView({ club }: { club: Club }) {
 
 export default function ClubDetailPage() {
   const params = useParams<{ id: string }>();
+  const { user, initialized } = useUserAuth();
   const [club, setClub] = useState<Club | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const clubId = params.id != null ? Number(params.id) : NaN;
+  const showEditButtonSkeleton =
+    initialized &&
+    user != null &&
+    Number.isFinite(clubId) &&
+    user.clubs.some((managedClub) => managedClub.id === clubId);
 
   useEffect(() => {
     let cancelled = false;
@@ -327,7 +388,7 @@ export default function ClubDetailPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        {isLoading && <LoadingSkeleton lines={4} />}
+        {isLoading && <ClubDetailSkeleton showEditButtonSkeleton={showEditButtonSkeleton} />}
         {error && <p className="status-text status-text--error">{error}</p>}
         {!isLoading && !error && !club && (
           <p className="status-text status-text--error">Клуб не найден.</p>

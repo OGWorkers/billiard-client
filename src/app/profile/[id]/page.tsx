@@ -14,6 +14,43 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import "../profile.css";
+
+function ProfilePageSkeleton() {
+  return (
+    <section className="player-profile player-profile--skeleton" aria-hidden>
+      <div className="profile-header-block__content player-profile__skeleton-header">
+        <div className="player-profile__skeleton-avatar" />
+        <div className="player-profile__skeleton-main">
+          <LoadingSkeleton lines={2} />
+          <LoadingSkeleton lines={2} />
+        </div>
+      </div>
+
+      <div className="player-profile__tabs">
+        <div className="player-profile__skeleton-tabs">
+          <span className="player-profile__skeleton-tab" />
+        </div>
+      </div>
+
+      <div className="player-profile__layout">
+        <div className="player-profile__tournaments-col">
+          <div className="player-profile__skeleton-card">
+            <LoadingSkeleton lines={7} />
+          </div>
+        </div>
+        <div className="player-profile__summary-col">
+          <div className="player-profile__skeleton-card">
+            <LoadingSkeleton lines={6} />
+          </div>
+          <div className="player-profile__skeleton-card">
+            <LoadingSkeleton lines={5} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function ProfileByIdPage() {
   const params = useParams();
@@ -61,7 +98,7 @@ export default function ProfileByIdPage() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        {isLoading && <LoadingSkeleton lines={4} />}
+        {isLoading && <ProfilePageSkeleton />}
         {error && <p className="profile-page__status profile-page__status--error">{error}</p>}
         {!isLoading && !error && !player && (
           <p className="profile-page__status profile-page__status--error">Игрок не найден.</p>
