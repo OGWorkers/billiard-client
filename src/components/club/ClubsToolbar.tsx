@@ -1,4 +1,4 @@
-import Input from "../InputComponent";
+import Input from "../form/InputComponent";
 
 export function ClubsToolbar({
   nameQuery,

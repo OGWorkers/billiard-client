@@ -1,6 +1,6 @@
 import "@/styles/layout/AppSectionBand.css";
 import AppBreadcrumbs from "./AppBreadcrumbs";
-import Input from "./InputComponent";
+import Input from "../form/InputComponent";
 import {
   ChefHat,
   Filter,
@@ -9,13 +9,13 @@ import {
   RotateCcw,
   CalendarDays,
 } from "lucide-react";
-import SelectDropdown from "./SelectDropdown";
+import SelectDropdown from "../form/SelectDropdown";
 import { useAuth } from "@/store/authStore";
-import { useRouter } from "next/navigation";
-import PrimaryArrowButton from "./button/PrimaryArrowButton";
+import { usePathname, useRouter } from "next/navigation";
+import PrimaryArrowButton from "../button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
 import type { TournamentStatusFilter } from "@/types/tournamentFilters";
-import PrimaryIconButton from "./button/PrimaryIconButton";
+import PrimaryIconButton from "../button/PrimaryIconButton";
 
 type ActionConfigItem = {
   text: string;
@@ -63,6 +63,7 @@ export default function AppSectionBandFresh({
 }: AppSectionBandProps) {
   const user = useAuth((s) => s.user);
   const router = useRouter();
+  const pathname = usePathname();
 
   const Icon = icon;
 
@@ -94,6 +95,21 @@ export default function AppSectionBandFresh({
   };
 
   const action = actionConfig[type];
+  const announcementDetailMatch = pathname.match(/^\/announcement\/([^/]+)$/);
+  const isAnnouncementCreatePage = type === "announcement" && /^\/announcement\/create\/?$/.test(pathname);
+  const isAnnouncementUpdatePage = type === "announcement" && /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
+  const isAnnouncementDetailPage = type === "announcement" && Boolean(announcementDetailMatch);
+  const hideAnnouncementSearch = isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
+  const hideAnnouncementAction = isAnnouncementCreatePage || isAnnouncementUpdatePage;
+  const announcementAction = isAnnouncementDetailPage
+    ? {
+        text: "Редактировать объявление",
+        path: `/announcement/${announcementDetailMatch?.[1]}/update`,
+      }
+    : action;
+  const hasAnnouncementAction = type === "announcement" && !hideAnnouncementAction && Boolean(announcementAction);
+  const hasDefaultAction = type !== "announcement" && Boolean(action);
+  const shouldRenderManagerActions = user && manager && (hasAnnouncementAction || hasDefaultAction || type === "tournaments");
 
   return (
     <section className={`app-section-band ${className}`}>
@@ -123,26 +139,28 @@ export default function AppSectionBandFresh({
             ) : null}
           </div>
 
-          <div className="app-section-band__search">
-            <Input
-              type="text"
-              variant="theme-search"
-              value={searchValue}
-              onChange={(value) => onSearchChange?.(value)}
-              leadingIcon="search"
-              placeholder={
-                type === "tournaments"
-                  ? "Название турнира"
-                  : type === "announcement"
-                    ? "Название объявления"
-                    : type === "clubs"
-                      ? "Название клуба, города"
-                      : type === "rating"
-                        ? "Введите ФИО"
-                        : ""
-              }
-            />
-          </div>
+          {!(type === "announcement" && hideAnnouncementSearch) ? (
+            <div className="app-section-band__search">
+              <Input
+                type="text"
+                variant="theme-search"
+                value={searchValue}
+                onChange={(value) => onSearchChange?.(value)}
+                leadingIcon="search"
+                placeholder={
+                  type === "tournaments"
+                    ? "Название турнира"
+                    : type === "announcement"
+                      ? "Название объявления"
+                      : type === "clubs"
+                        ? "Название клуба, города"
+                        : type === "rating"
+                          ? "Введите ФИО"
+                          : ""
+                }
+              />
+            </div>
+          ) : null}
         </div>
         <div className="app-section-band__actions-container">
           {type === "clubs" ? (
@@ -219,7 +237,7 @@ export default function AppSectionBandFresh({
                 />
               )}
             </div>
-          ) : user && manager ? (
+          ) : shouldRenderManagerActions ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
                 <ChefHat size={13} />
@@ -237,16 +255,31 @@ export default function AppSectionBandFresh({
                   />
                 ) : null}
 
-                {action && (
+                {((type !== "announcement" && action) ||
+                  (type === "announcement" && !hideAnnouncementAction && announcementAction)) && (
                   <PrimaryArrowButton
-                    text={action.text}
+                    text={(type === "announcement" ? announcementAction?.text : action?.text) ?? ""}
                     onClick={
-                      action.onClick
-                        ? action.onClick
-                        : () => action.path && router.push(action.path)
+                      (type === "announcement"
+                        ? announcementAction?.onClick
+                        : action?.onClick)
+                        ? (type === "announcement"
+                            ? announcementAction?.onClick
+                            : action?.onClick)
+                        : () => {
+                            const pathToGo =
+                              type === "announcement"
+                                ? announcementAction?.path
+                                : action?.path;
+                            if (pathToGo) router.push(pathToGo);
+                          }
                     }
                     className="band-button"
-                    arrow={action.btnArrow ?? ArrowRight}
+                    arrow={
+                      (type === "announcement"
+                        ? announcementAction?.btnArrow
+                        : action?.btnArrow) ?? ArrowRight
+                    }
                     glowEffect
                   />
                 )}

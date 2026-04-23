@@ -5,7 +5,7 @@ import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
-import Input from "../InputComponent";
+import Input from "../form/InputComponent";
 import { matchService } from "@/services/matchService";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
