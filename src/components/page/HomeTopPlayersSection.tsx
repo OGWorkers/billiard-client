@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import PlayerTable from "@/components/list/PlayerTable";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import type { User } from "@/types/user";

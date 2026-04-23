@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Building2 } from "lucide-react";
-import Input from "@/components/InputComponent";
-import SelectDropdown, { type SelectOption } from "@/components/SelectDropdown";
+import Input from "@/components/form/InputComponent";
+import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Modal from "@/components/modal/Modal";
 import type { Club } from "@/types/club";

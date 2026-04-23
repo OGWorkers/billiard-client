@@ -4,15 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { BarChart2 } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import Input from "@/components/InputComponent";
+import Input from "@/components/form/InputComponent";
 import Pagination from "@/components/page/Pagination";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import "@/styles/layout/AppSectionBand.css";
 import "./rating.css";
 import { User } from "@/types/user";
 import { ratingService } from "@/services/ratingService";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
+import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 
 function matchesNameQuery(player: User, raw: string): boolean {
   const q = raw.trim().toLowerCase();

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 
-import { withNavigationFrom } from "@/components/BackLink";
+import { withNavigationFrom } from "@/components/layout/BackLink";
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import { formatDateTime } from "@/utils/formatDate";
 import { MapPin, Calendar, Users } from "lucide-react";
-import AppImage from "@/components/AppImage";
+import AppImage from "@/components/media/AppImage";
 
 import "@/styles/tournaments/TournamentListCard.css";
 

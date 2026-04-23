@@ -10,7 +10,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import ProfileBody from "./ProfileBody";
 import { useAuth } from "@/store/authStore";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 
 export default function ProfilePage() {
   const router = useRouter();

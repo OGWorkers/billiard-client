@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, spring } from "motion/react";
 import "./login.css";
-import Input from "@/components/InputComponent";
+import Input from "@/components/form/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { useAuth } from "@/store/authStore";
 import { isValidEmail } from "@/utils/email";

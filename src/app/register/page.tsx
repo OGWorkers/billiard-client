@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import Input from "@/components/InputComponent";
-import SelectDropdown from "@/components/SelectDropdown";
+import Input from "@/components/form/InputComponent";
+import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RegisterRequest } from "@/types/user";
@@ -28,7 +28,7 @@ import {
   User,
 } from "lucide-react";
 import { geoService } from "@/services/geoService";
-import ComboboxComponent from "@/components/ComboboxComponent";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
 
 type UserType = "physical" | "juridical";
 

@@ -5,9 +5,9 @@ import "./tournamentsDetail.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import AppImage from "@/components/AppImage";
+import AppImage from "@/components/media/AppImage";
 
-import BackLink from "@/components/BackLink";
+import BackLink from "@/components/layout/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import Tooltip from "@/components/tooltip/Tooltip";
@@ -24,7 +24,7 @@ import { tournamentService } from "@/services/tournamentsService";
 import { useAuth } from "@/store/authStore";
 import { useRouter } from "next/navigation";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";

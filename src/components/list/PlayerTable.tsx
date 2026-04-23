@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
+import { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 import { TournamentPlayer } from "@/types/tournament";

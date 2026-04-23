@@ -3,7 +3,7 @@
 import "@/app/tournaments/tournaments.css";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import Input from "@/components/InputComponent";
+import Input from "@/components/form/InputComponent";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { Building2, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, Text, X } from "lucide-react";

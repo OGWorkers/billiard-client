@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import BackLink from "@/components/BackLink";
+import BackLink from "@/components/layout/BackLink";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { ArrowRight } from "lucide-react";
 import "@/styles/layout/AppSectionBand.css";

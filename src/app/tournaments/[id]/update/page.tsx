@@ -2,12 +2,12 @@
 
 import "@/app/tournaments/tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
-import Input from "@/components/InputComponent";
-import SelectDropdown from "@/components/SelectDropdown";
+import Input from "@/components/form/InputComponent";
+import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import AuthRequiredState from "@/components/AuthRequiredState";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import AuthRequiredState from "@/components/feedback/AuthRequiredState";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   BRACKET_TYPE_OPTIONS,

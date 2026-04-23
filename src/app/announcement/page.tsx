@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Megaphone } from "lucide-react";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
+import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "./announcement.css";
 
 type AnnouncementItem = {

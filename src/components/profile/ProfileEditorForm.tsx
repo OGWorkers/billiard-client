@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { Calendar, ImageIcon, Mail, MapPin, Phone, Save, User, X } from "lucide-react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import Input from "@/components/InputComponent";
-import SelectDropdown from "@/components/SelectDropdown";
-import ComboboxComponent from "@/components/ComboboxComponent";
+import Input from "@/components/form/InputComponent";
+import SelectDropdown from "@/components/form/SelectDropdown";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
 import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";

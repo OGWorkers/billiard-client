@@ -13,7 +13,7 @@ import { userService } from "@/services/userService";
 import { useAuth } from "@/store/authStore";
 import type { User } from "@/types/user";
 import ProfileBody from "../ProfileBody";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 
 export default function ProfileByIdPage() {
   const params = useParams();

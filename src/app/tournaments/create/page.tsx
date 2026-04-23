@@ -11,12 +11,12 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 import { useRouter } from "next/navigation";
 
-import Input from "@/components/InputComponent";
-import SelectDropdown from "@/components/SelectDropdown";
+import Input from "@/components/form/InputComponent";
+import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import { SelectOption } from "@/components/SelectDropdown";
-import AuthRequiredState from "@/components/AuthRequiredState";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import { SelectOption } from "@/components/form/SelectDropdown";
+import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { useToast } from "@/components/toast/ToastProvider";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 

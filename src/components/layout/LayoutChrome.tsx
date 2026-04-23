@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 
-import HeaderComponent from "@/components/HeaderComponent";
-import FooterComponent from "@/components/FooterComponent";
+import HeaderComponent from "@/components/layout/HeaderComponent";
+import FooterComponent from "@/components/layout/FooterComponent";
 
 type LayoutChromeProps = {
   children: ReactNode;

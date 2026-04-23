@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { Megaphone } from "lucide-react";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
+import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "../../announcement.css";
 
 export default function AnnouncementUpdatePage() {

@@ -2,17 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { clubService } from "@/services/clubService";
 import type { Club, UpdateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
-import AuthRequiredState from "@/components/AuthRequiredState";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import AuthRequiredState from "@/components/feedback/AuthRequiredState";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";

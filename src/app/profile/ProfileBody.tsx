@@ -10,7 +10,7 @@ import Link from "next/link";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { tournamentService } from "@/services/tournamentsService";
 import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";

@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { ArrowRight } from "lucide-react";
-import LoadingSkeleton from "@/components/LoadingSkeleton";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import type { TournamentListItem } from "@/types/tournament";

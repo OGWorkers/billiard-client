@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Pagination from "@/components/page/Pagination";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
+import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "./clubs.css";
 import { Club } from "@/types/club";
 import { clubService } from "@/services/clubService";

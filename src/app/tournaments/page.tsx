@@ -7,7 +7,7 @@ import { useState } from "react";
 
 import TournamentListCard from "@/components/card/TournamentListCard";
 import Pagination from "@/components/page/Pagination";
-import AppSectionBandFresh from "@/components/AppSectionBandFresh";
+import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 
 import { useTournamentsClient } from "@/hooks/useTournamentsClient";
 

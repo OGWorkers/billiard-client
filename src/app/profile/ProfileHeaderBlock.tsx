@@ -1,8 +1,8 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Globe, Mail, MapPin, Pen, Phone, Settings } from "lucide-react";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import AppSectionBand from "@/components/AppSectionBand";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import AppSectionBand from "@/components/layout/AppSectionBand";
 import type { User } from "@/types/user";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import IconButton from "@/components/button/IconButton";

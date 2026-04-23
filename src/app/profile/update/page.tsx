@@ -2,11 +2,11 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import AppBreadcrumbs from "@/components/AppBreadcrumbs";
+import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
-import AuthRequiredState from "@/components/AuthRequiredState";
+import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
 import { useAuth } from "@/store/authStore";
 import { PencilLine } from "lucide-react";
