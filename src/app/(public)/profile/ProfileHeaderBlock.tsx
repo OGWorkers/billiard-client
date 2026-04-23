@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Globe, Mail, MapPin, Phone } from "lucide-react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import AppSectionBand from "@/components/layout/AppSectionBand";
 import type { User } from "@/types/user";
@@ -26,14 +25,14 @@ export default function ProfileHeaderBlock({
     player.ratings?.find((rating) =>
       rating.category?.toLowerCase().includes("cuefed"),
     ) ?? player.ratings?.[0];
-  const cueFedSourceRating = cueFedRatingEntry?.rating ?? player.rating;
   const worldRank =
     cueFedRatingEntry?.rank != null && cueFedRatingEntry.rank > 0
       ? `#${cueFedRatingEntry.rank}`
       : "—";
-  const cueFedRating =
-    cueFedSourceRating > 0 ? cueFedSourceRating.toLocaleString("ru-RU") : "—";
   const genderLabel = formatGenderLabel(player.gender);
+  const countryLabel = player.country || "—";
+  const cityLabel = player.city || "—";
+  const phoneLabel = player.phone || "—";
 
   return (
     <AppSectionBand
@@ -70,46 +69,7 @@ export default function ProfileHeaderBlock({
           <div className="profile-header-block__title-row">
             <h1 className="profile-header-block__name">{fullName}</h1>
           </div>
-
-          <div className="profile-header-block__contacts" aria-label="Контакты">
-            <span className="profile-header-block__contacts-item">
-              <Globe
-                size={13}
-                className="profile-header-block__contacts-icon"
-                aria-hidden
-              />
-              {player.country || "—"}
-            </span>
-            <span className="profile-header-block__contacts-item">
-              <MapPin
-                size={13}
-                className="profile-header-block__contacts-icon"
-                aria-hidden
-              />
-              {player.city || "—"}
-            </span>
-            <span className="profile-header-block__contacts-item">
-              <Phone
-                size={13}
-                className="profile-header-block__contacts-icon"
-                aria-hidden
-              />
-              {player.phone || "—"}
-            </span>
-            <span className="profile-header-block__contacts-item">
-              <Mail
-                size={13}
-                className="profile-header-block__contacts-icon"
-                aria-hidden
-              />
-              {player.email || "—"}
-            </span>
-          </div>
           <div className="profile-header-block__rating-highlights">
-            <div>
-              <div className="profile-header-block__caption">Рейтинг</div>
-              <div className="profile-header-block__value">{cueFedRating}</div>
-            </div>
             <div>
               <div className="profile-header-block__caption">Ранг</div>
               <div className="profile-header-block__value profile-header-block__value--gold">
@@ -120,14 +80,22 @@ export default function ProfileHeaderBlock({
               <div className="profile-header-block__caption">Пол</div>
               <div className="profile-header-block__since">{genderLabel}</div>
             </div>
+            <div>
+              <div className="profile-header-block__caption">Страна</div>
+              <div className="profile-header-block__since">{countryLabel}</div>
+            </div>
+            <div>
+              <div className="profile-header-block__caption">Город</div>
+              <div className="profile-header-block__since">{cityLabel}</div>
+            </div>
+            <div>
+              <div className="profile-header-block__caption">Телефон</div>
+              <div className="profile-header-block__since">{phoneLabel}</div>
+            </div>
           </div>
         </div>
 
         <div className="profile-header-block__rating-highlights-mobile">
-          <div>
-            <div className="profile-header-block__caption">Рейтинг</div>
-            <div className="profile-header-block__value">{cueFedRating}</div>
-          </div>
           <div>
             <div className="profile-header-block__caption">Ранг</div>
             <div className="profile-header-block__value profile-header-block__value--gold">
@@ -137,6 +105,18 @@ export default function ProfileHeaderBlock({
           <div>
             <div className="profile-header-block__caption">Пол</div>
             <div className="profile-header-block__since">{genderLabel}</div>
+          </div>
+          <div>
+            <div className="profile-header-block__caption">Страна</div>
+            <div className="profile-header-block__since">{countryLabel}</div>
+          </div>
+          <div>
+            <div className="profile-header-block__caption">Город</div>
+            <div className="profile-header-block__since">{cityLabel}</div>
+          </div>
+          <div>
+            <div className="profile-header-block__caption">Телефон</div>
+            <div className="profile-header-block__since">{phoneLabel}</div>
           </div>
         </div>
       </div>
