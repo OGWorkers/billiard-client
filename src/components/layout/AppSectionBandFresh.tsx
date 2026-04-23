@@ -41,6 +41,7 @@ type AppSectionBandProps = {
   onStatusChange?: (value: TournamentStatusFilter) => void;
   clubsTab?: "list" | "map";
   onClubsTabChange?: (tab: "list" | "map") => void;
+  onRatingRefresh?: () => void | Promise<void>;
 };
 
 export default function AppSectionBandFresh({
@@ -60,6 +61,7 @@ export default function AppSectionBandFresh({
   onStatusChange,
   clubsTab = "list",
   onClubsTabChange,
+  onRatingRefresh,
 }: AppSectionBandProps) {
   const user = useAuth((s) => s.user);
   const router = useRouter();
@@ -85,7 +87,7 @@ export default function AppSectionBandFresh({
     },
     rating: {
       text: "Обновить",
-      onClick: async () => await ratingService.getTop(),
+      onClick: onRatingRefresh ?? (async () => await ratingService.getTop()),
       btnArrow: RotateCcw,
     },
     announcement: {
@@ -233,6 +235,8 @@ export default function AppSectionBandFresh({
                       : () => action.path && router.push(action.path)
                   }
                   arrow={action.btnArrow ?? ArrowRight}
+                  className="app-section-band__refresh-button"
+                  busySettleMs={1100}
                   glowEffect
                 />
               )}

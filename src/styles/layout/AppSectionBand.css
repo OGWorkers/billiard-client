@@ -143,6 +143,19 @@
   color: var(--color-text-muted);
 }
 
+.app-section-band__refresh-button[aria-busy="true"] svg {
+  animation: app-section-band-spin 1.1s linear infinite;
+}
+
+@keyframes app-section-band-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
 .app-section-band__search {
   width: 320px;
   height: 42px;

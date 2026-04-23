@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type ButtonClickHandler = () => void | Promise<void>;
 
@@ -12,6 +12,7 @@ type ButtonBaseProps = {
   className?: string;
   disabled?: boolean;
   variantClassName: string;
+  busySettleMs?: number;
 };
 
 function isPromiseLike(value: unknown): value is Promise<unknown> {
@@ -30,9 +31,19 @@ export default function ButtonBase({
   className,
   disabled = false,
   variantClassName,
+  busySettleMs = 0,
 }: ButtonBaseProps) {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (settleTimerRef.current) {
+        clearTimeout(settleTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleClick = useCallback(() => {
     if (!onClick || disabled || busyRef.current) return;
@@ -43,11 +54,17 @@ export default function ButtonBase({
       busyRef.current = true;
       setBusy(true);
       Promise.resolve(result).finally(() => {
-        busyRef.current = false;
-        setBusy(false);
+        if (settleTimerRef.current) {
+          clearTimeout(settleTimerRef.current);
+        }
+        settleTimerRef.current = setTimeout(() => {
+          busyRef.current = false;
+          setBusy(false);
+          settleTimerRef.current = null;
+        }, Math.max(0, busySettleMs));
       });
     }
-  }, [disabled, onClick]);
+  }, [busySettleMs, disabled, onClick]);
 
   const isDisabled = disabled || busy;
 

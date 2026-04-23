@@ -46,6 +46,7 @@ export default function RatingPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
 
   const pageSize = 30;
 
@@ -58,6 +59,7 @@ export default function RatingPage() {
       console.log("[rating] getTop response:", data);
       setPlayers(data);
       setPage(1);
+      setHasLoadedOnce(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка загрузки");
     } finally {
@@ -116,6 +118,7 @@ export default function RatingPage() {
           playersCount={playerCount}
           searchValue={query}
           onSearchChange={setQuery}
+          onRatingRefresh={loadRating}
         />
 
         <div className="rating-page__stack">
@@ -123,9 +126,9 @@ export default function RatingPage() {
             className="card-surface rating-table-card"
             aria-label="Таблица рейтинга"
           >
-            {(isLoading || error) && (
+            {((isLoading && !hasLoadedOnce) || error) && (
               <div className="rating-table-card__status">
-                {isLoading && <LoadingSkeleton lines={3} />}
+                {isLoading && !hasLoadedOnce ? <LoadingSkeleton lines={3} /> : null}
                 {error && (
                   <p className="status-text status-text--error">{error}</p>
                 )}
