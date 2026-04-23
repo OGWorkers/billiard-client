@@ -24,6 +24,67 @@ function toInputDate(value?: string): string {
   return parsed.toISOString().slice(0, 10);
 }
 
+function ProfileUpdateSkeleton() {
+  return (
+    <div className="profile-update-page__skeleton" aria-hidden>
+      <div className="profile-update-page__skeleton-breadcrumbs" />
+      <div className="profile-update-page__skeleton-hero">
+        <div className="profile-update-page__skeleton-title" />
+        <div className="profile-update-page__skeleton-lead" />
+      </div>
+      <div className="profile-update-page__skeleton-card">
+        <div className="profile-editor-form__grid register-card__grid">
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field profile-editor-form__field--full">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+          <div className="profile-editor-form__field profile-editor-form__field--full">
+            <span className="profile-update-page__skeleton-label" />
+            <div className="profile-update-page__skeleton-control" />
+          </div>
+        </div>
+
+        <div className="profile-editor-form__actions">
+          <span className="profile-update-page__skeleton-button" />
+          <span className="profile-update-page__skeleton-button" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function ProfileUpdatePage() {
   const router = useRouter();
   const { user, initialized, isAuthorized } = useRequireAuth();
@@ -94,6 +155,16 @@ export default function ProfileUpdatePage() {
       setIsSubmitting(false); 
     }
   };
+
+  if (!initialized) {
+    return (
+      <main className="page-shell profile-update-page">
+        <div className="page-shell__wrap max-w w-full">
+          <ProfileUpdateSkeleton />
+        </div>
+      </main>
+    );
+  }
 
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;

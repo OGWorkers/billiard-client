@@ -12,13 +12,73 @@ import type { Club, UpdateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
-import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../../clubs.css";
 
 const CLUB_LIST_PATH = "/club";
+
+function EditClubPageSkeleton() {
+  return (
+    <div className="club-form-fresh-page__skeleton" aria-hidden>
+      <div className="club-form-fresh-page__skeleton-breadcrumbs" />
+      <div className="club-form-fresh-page__skeleton-hero">
+        <div className="club-form-fresh-page__skeleton-title" />
+        <div className="club-form-fresh-page__skeleton-lead" />
+      </div>
+
+      <div className="club-form-fresh-page__skeleton-panel club-form-fresh">
+        <div className="club-form-fresh__grid">
+          <div className="club-form-fresh__field club-form-fresh__field--full">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field club-form-fresh__field--full">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control club-form-fresh-page__skeleton-control--textarea" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field club-form-fresh__field--full">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+          <div className="club-form-fresh__field club-form-fresh__field--full">
+            <span className="club-form-fresh-page__skeleton-label" />
+            <div className="club-form-fresh-page__skeleton-control" />
+          </div>
+        </div>
+        <div className="club-form-fresh__actions">
+          <span className="club-form-fresh-page__skeleton-button" />
+          <span className="club-form-fresh-page__skeleton-button" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function clubToPayload(club: Club): UpdateClubRequest {
   return {
@@ -205,7 +265,7 @@ export default function EditClubPage() {
         <section className="club-form-fresh-page__content">
           {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
             <div className="club-form-page__alerts">
-              {isLoading && <LoadingSkeleton lines={3} />}
+              {isLoading && <EditClubPageSkeleton />}
               {error && <p className="status-text status-text--error">{error}</p>}
               {saveError && <p className="status-text status-text--error">{saveError}</p>}
               {deleteError && <p className="status-text status-text--error">{deleteError}</p>}
