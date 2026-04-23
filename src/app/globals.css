@@ -2,7 +2,7 @@
 
 :root {
   /* Core palette */
-  --color-bg: 240 10% 3.9%;
+  --color-bg: hsl(240 10% 3.9%);
   --color-surface: hsl(156 43% 9%);
   --color-surface-soft: hsl(156 40% 12%);
   --color-surface-deep: hsl(159 44% 8%);
