@@ -11,12 +11,16 @@ import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import AnnouncementListCard, {
+  type AnnouncementItem,
+} from "@/components/announcement/AnnouncementListCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Tournament } from "@/types/tournament";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
+import "@/styles/announcement/cards.css";
 
 type RatingRow = {
   system: string;
@@ -25,6 +29,22 @@ type RatingRow = {
   wins: string;
   winRate: string;
 };
+const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
+
+function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
+  return {
+    id: Number(raw?.id ?? 0),
+    title: String(raw?.title ?? "Без названия"),
+    description: String(raw?.description ?? ""),
+    categoryLabel: String(
+      raw?.categoryLabel ?? raw?.category_label ?? "Категория не указана",
+    ),
+    city: String(raw?.city ?? "Город не указан"),
+    priceLabel: String(raw?.priceLabel ?? raw?.price_label ?? "Договорная"),
+    publishedAt: String(raw?.publishedAt ?? raw?.published_at ?? "Только что"),
+    imageUrl: raw?.imageUrl ?? raw?.image_url ?? undefined,
+  };
+}
 
 function formatFullName(u: User): string {
   return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
@@ -53,6 +73,10 @@ export default function ProfileBody({
   const [managedTournamentsLoading, setManagedTournamentsLoading] = useState(false);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
   const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
+  const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>(
+    [],
+  );
+  const [announcementCatalog, setAnnouncementCatalog] = useState<AnnouncementItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,6 +169,63 @@ export default function ProfileBody({
       setActivePageTab("profile");
     }
   }, [activePageTab, showFavoritesTab]);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setFavoriteAnnouncementIds(
+          parsed
+            .map((value) => Number(value))
+            .filter((value) => Number.isFinite(value) && value > 0),
+        );
+      }
+    } catch {
+      setFavoriteAnnouncementIds([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadAnnouncementCatalog() {
+      try {
+        const response = await fetch("/api/announcements", {
+          method: "GET",
+          cache: "no-store",
+        });
+        if (!response.ok) return;
+        const payload = await response.json();
+        const rows = Array.isArray(payload)
+          ? payload
+          : Array.isArray(payload?.items)
+            ? payload.items
+            : [];
+        const normalized = rows
+          .map(normalizeAnnouncementListItem)
+          .filter((item: AnnouncementItem) => item.id > 0);
+
+        if (!cancelled) {
+          setAnnouncementCatalog(normalized);
+        }
+      } catch {
+        if (!cancelled) {
+          setAnnouncementCatalog([]);
+        }
+      }
+    }
+
+    void loadAnnouncementCatalog();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const favoriteAnnouncements = announcementCatalog.filter((item) =>
+    favoriteAnnouncementIds.includes(item.id),
+  );
 
   return (
     <section className="player-profile">
@@ -326,12 +407,29 @@ export default function ProfileBody({
             </InfoCard>
         </div>
       </div>
+      ) : activePageTab === "favorites" ? (
+        <div className="player-profile__favorites">
+          {favoriteAnnouncements.length > 0 ? (
+            <div className="announcement-page__list">
+              {favoriteAnnouncements.map((item) => (
+                <AnnouncementListCard key={item.id} item={item} />
+              ))}
+            </div>
+          ) : (
+            <div className="player-profile__tab-empty">
+              <p className="profile-page__status">
+                В избранном пока пусто. Нажмите на сердечко в объявлениях.
+              </p>
+              <Link className="player-profile__favorites-link" href="/announcement">
+                Перейти к объявлениям
+              </Link>
+            </div>
+          )}
+        </div>
       ) : (
         <div className="player-profile__tab-empty">
           <p className="profile-page__status">
-            {activePageTab === "announcements"
-              ? "Раздел объявлений скоро появится."
-              : "Раздел избранного скоро появится."}
+            Раздел объявлений скоро появится.
           </p>
         </div>
       )}

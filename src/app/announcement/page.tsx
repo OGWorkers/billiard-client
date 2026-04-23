@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { LayoutGrid, List, Megaphone } from "lucide-react";
+import { Heart, LayoutGrid, List, Megaphone } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import "@/styles/announcement/common.css";
@@ -41,6 +41,7 @@ const announcementSeed: AnnouncementItem[] = [
     imageUrl: "https://picsum.photos/seed/announcement-3/800/500",
   },
 ];
+const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
 
 function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
   return {
@@ -70,6 +71,7 @@ export default function AnnouncementPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(announcementSeed);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const serverFilterOptions = {
     categories: [] as Array<{ value: string; label: string }>,
     cities: [] as Array<{ value: string; label: string }>,
@@ -97,6 +99,21 @@ export default function AnnouncementPage() {
   }, []);
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setFavoriteIds(
+          parsed.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0),
+        );
+      }
+    } catch {
+      setFavoriteIds([]);
+    }
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     async function bootstrapAnnouncements() {
       try {
@@ -113,6 +130,20 @@ export default function AnnouncementPage() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ANNOUNCEMENT_FAVORITES_KEY, JSON.stringify(favoriteIds));
+    } catch {
+      // ignore storage issues
+    }
+  }, [favoriteIds]);
+
+  function toggleFavorite(id: number) {
+    setFavoriteIds((current) =>
+      current.includes(id) ? current.filter((itemId) => itemId !== id) : [...current, id],
+    );
+  }
 
   return (
     <main className="page-shell">
@@ -185,32 +216,48 @@ export default function AnnouncementPage() {
           ) : viewMode === "cards" ? (
             <div className="announcement-page__list">
               {filtered.map((item) => (
-                <AnnouncementListCard key={item.id} item={item} />
+                <AnnouncementListCard
+                  key={item.id}
+                  item={item}
+                  isFavorite={favoriteIds.includes(item.id)}
+                  onToggleFavorite={toggleFavorite}
+                />
               ))}
             </div>
           ) : (
             <div className="announcement-table">
               {filtered.map((item) => (
-                <Link key={item.id} href={`/announcement/${item.id}`} className="announcement-table__row">
-                  <div className="announcement-table__thumb-wrap">
-                    <Image
-                      className="announcement-table__thumb"
-                      src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
-                      alt={item.title}
-                      width={96}
-                      height={64}
-                      unoptimized
-                    />
-                  </div>
-                  <div className="announcement-table__main">
-                    <p className="announcement-table__title">{item.title}</p>
-                    <p className="announcement-table__desc">{item.description}</p>
-                  </div>
-                  <p className="announcement-table__meta">{item.categoryLabel}</p>
-                  <p className="announcement-table__meta">{item.city}</p>
-                  <p className="announcement-table__price">{item.priceLabel}</p>
-                  <p className="announcement-table__meta">{item.publishedAt}</p>
-                </Link>
+                <div key={item.id} className="announcement-table__row">
+                  <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
+                    <div className="announcement-table__thumb-wrap">
+                      <Image
+                        className="announcement-table__thumb"
+                        src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
+                        alt={item.title}
+                        width={96}
+                        height={64}
+                        unoptimized
+                      />
+                    </div>
+                    <div className="announcement-table__main">
+                      <p className="announcement-table__title">{item.title}</p>
+                      <p className="announcement-table__desc">{item.description}</p>
+                    </div>
+                    <p className="announcement-table__meta">{item.categoryLabel}</p>
+                    <p className="announcement-table__meta">{item.city}</p>
+                    <p className="announcement-table__price">{item.priceLabel}</p>
+                    <p className="announcement-table__meta">{item.publishedAt}</p>
+                  </Link>
+                  <button
+                    type="button"
+                    className={`announcement-table__favorite ${favoriteIds.includes(item.id) ? "is-active" : ""}`}
+                    aria-label={favoriteIds.includes(item.id) ? "Убрать из избранного" : "Добавить в избранное"}
+                    aria-pressed={favoriteIds.includes(item.id)}
+                    onClick={() => toggleFavorite(item.id)}
+                  >
+                    <Heart size={17} />
+                  </button>
+                </div>
               ))}
             </div>
           )}

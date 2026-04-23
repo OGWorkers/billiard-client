@@ -5,6 +5,7 @@
 }
 
 .announcement-list-card {
+  position: relative;
   width: 100%;
   min-width: 0;
   border-radius: 1.5rem;
@@ -19,6 +20,49 @@
     border-color 0.24s ease,
     box-shadow 0.24s ease,
     background 0.24s ease;
+}
+
+.announcement-list-card__favorite {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
+  color: var(--color-neutral-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.announcement-list-card__favorite svg {
+  fill: transparent;
+  transition: fill 0.2s ease;
+}
+
+.announcement-list-card__favorite:hover {
+  transform: scale(1.05);
+  border-color: color-mix(in srgb, var(--color-danger) 55%, var(--alpha-neutral-700-60));
+  color: var(--color-danger);
+}
+
+.announcement-list-card__favorite.is-active {
+  border-color: var(--color-fill-meter-high);
+  background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
+  color: #ff2b2b;
+}
+
+.announcement-list-card__favorite.is-active svg {
+  fill: currentColor;
 }
 
 .announcement-list-card:hover,
@@ -159,6 +203,11 @@
 }
 
 .announcement-table__row {
+  position: relative;
+  display: block;
+}
+
+.announcement-table__row-link {
   display: grid;
   grid-template-columns: 96px minmax(300px, 2.1fr) minmax(140px, 1fr) minmax(120px, 0.8fr) minmax(140px, 0.9fr) minmax(150px, 1fr);
   gap: 12px;
@@ -176,19 +225,19 @@
     background-color 0.2s ease;
 }
 
-.announcement-table__row:hover,
-.announcement-table__row:focus-visible {
+.announcement-table__row-link:hover,
+.announcement-table__row-link:focus-visible {
   transform: translateY(-1px);
   border-color: var(--alpha-primary-60);
   box-shadow: var(--shadow-soft);
 }
 
-.announcement-table__row:focus-visible {
+.announcement-table__row-link:focus-visible {
   outline: none;
 }
 
-.announcement-table__row:hover .announcement-table__title,
-.announcement-table__row:focus-visible .announcement-table__title {
+.announcement-table__row-link:hover .announcement-table__title,
+.announcement-table__row-link:focus-visible .announcement-table__title {
   color: var(--color-text-trend-up);
 }
 
@@ -211,10 +260,52 @@
     filter 0.3s ease;
 }
 
-.announcement-table__row:hover .announcement-table__thumb,
-.announcement-table__row:focus-visible .announcement-table__thumb {
+.announcement-table__row-link:hover .announcement-table__thumb,
+.announcement-table__row-link:focus-visible .announcement-table__thumb {
   transform: scale(1.03);
   filter: brightness(1.05) saturate(1.04);
+}
+
+.announcement-table__favorite {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: color-mix(in srgb, var(--color-neutral-900) 78%, transparent);
+  color: var(--color-neutral-300);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.announcement-table__favorite svg {
+  fill: transparent;
+  transition: fill 0.2s ease;
+}
+
+.announcement-table__favorite:hover {
+  transform: scale(1.05);
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 55%, var(--alpha-neutral-700-60));
+}
+
+.announcement-table__favorite.is-active {
+  color: #ff2b2b;
+  border-color: var(--color-fill-meter-high);
+  background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
+}
+
+.announcement-table__favorite.is-active svg {
+  fill: currentColor;
 }
 
 .announcement-table__main {

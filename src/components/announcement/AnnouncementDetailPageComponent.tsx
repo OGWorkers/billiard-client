@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock3,
+  Heart,
   MapPin,
   Megaphone,
   MessageCircle,
@@ -28,28 +29,160 @@ import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 
+const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
+
+type ListingSpec = { label: string; value: string };
+
+type ListingDetailModel = {
+  id: string;
+  title: string;
+  category: string;
+  subcategory: string;
+  condition: string;
+  price: string;
+  city: string;
+  publishedAt: string;
+  description: string;
+  contactName: string;
+  phone: string;
+  photos: string[];
+  priceType?: string;
+  equipmentType?: string;
+  experience?: string;
+  qualification?: string;
+  actionType?: string;
+  ballDiameter?: string;
+  ballMaterial?: string;
+  ballNumbering?: string;
+  cueBallColor?: string;
+  cueBallDiameter?: string;
+  tableManufacturer?: string;
+  tableSize?: string;
+  tableMaterial?: string;
+  tableSlabThickness?: string;
+  furnitureType?: string;
+  cueView?: string;
+  cueTrimming?: string;
+  cueMaterial?: string;
+  cueComposition?: string;
+  cueManufacturer?: string;
+  accessoryType?: string;
+};
+
+function valueOrDash(value?: string): string {
+  const normalized = value?.trim();
+  return normalized ? normalized : "—";
+}
+
+function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
+  const specs: ListingSpec[] = [];
+  const category = listing.category.toLowerCase();
+  const equipmentType = (listing.equipmentType || listing.subcategory).toLowerCase();
+
+  specs.push({ label: "Категория", value: valueOrDash(listing.category) });
+  specs.push({
+    label: "Тип цены",
+    value: valueOrDash(listing.priceType),
+  });
+
+  if (category === "equipment") {
+    specs.push({
+      label: "Подкатегория оборудования",
+      value: valueOrDash(listing.equipmentType || listing.subcategory),
+    });
+    specs.push({ label: "Состояние товара", value: valueOrDash(listing.condition) });
+
+    if (equipmentType === "ball") {
+      specs.push({ label: "Диаметр шара", value: valueOrDash(listing.ballDiameter) });
+      specs.push({ label: "Материал шара", value: valueOrDash(listing.ballMaterial) });
+      specs.push({
+        label: "Нумерация шаров",
+        value: valueOrDash(listing.ballNumbering),
+      });
+      specs.push({
+        label: "Цвет битка",
+        value: valueOrDash(listing.cueBallColor),
+      });
+      specs.push({
+        label: "Диаметр битка",
+        value: valueOrDash(listing.cueBallDiameter),
+      });
+    } else if (equipmentType === "table") {
+      specs.push({
+        label: "Производитель стола",
+        value: valueOrDash(listing.tableManufacturer),
+      });
+      specs.push({ label: "Размер стола", value: valueOrDash(listing.tableSize) });
+      specs.push({
+        label: "Материал стола",
+        value: valueOrDash(listing.tableMaterial),
+      });
+      specs.push({
+        label: "Толщина плиты",
+        value: valueOrDash(listing.tableSlabThickness),
+      });
+    } else if (equipmentType === "furniture") {
+      specs.push({
+        label: "Тип мебели",
+        value: valueOrDash(listing.furnitureType),
+      });
+    } else if (equipmentType === "cue") {
+      specs.push({ label: "Вид кия", value: valueOrDash(listing.cueView) });
+      specs.push({ label: "Оплетка", value: valueOrDash(listing.cueTrimming) });
+      specs.push({ label: "Материал", value: valueOrDash(listing.cueMaterial) });
+      specs.push({
+        label: "Состав кия",
+        value: valueOrDash(listing.cueComposition),
+      });
+      specs.push({
+        label: "Производитель кия",
+        value: valueOrDash(listing.cueManufacturer),
+      });
+    } else if (equipmentType === "accessory") {
+      specs.push({
+        label: "Тип аксессуара",
+        value: valueOrDash(listing.accessoryType),
+      });
+    }
+  } else if (category === "coach") {
+    specs.push({
+      label: "Опыт специалиста",
+      value: valueOrDash(listing.experience),
+    });
+    specs.push({
+      label: "Квалификация / звание",
+      value: valueOrDash(listing.qualification),
+    });
+  } else if (category === "master") {
+    specs.push({
+      label: "Опыт специалиста",
+      value: valueOrDash(listing.experience),
+    });
+    specs.push({ label: "Тип услуги", value: valueOrDash(listing.actionType) });
+  }
+
+  return specs;
+}
+
 export default function AnnouncementDetailPageComponent() {
   const params = useParams<{ id: string }>();
   const id = params.id ?? "";
   const listingFallback = useMemo(
-    () => ({
+    (): ListingDetailModel => ({
       id,
       title: "Профессиональный кий Predator 314-3",
       category: "Оборудование",
-      subcategory: "Кий",
+      subcategory: "cue",
+      equipmentType: "cue",
       condition: "Б/у",
       price: "85 000 ₸",
+      priceType: "fixed",
       city: "Алматы, Казахстан",
       publishedAt: "Опубликовано 2 часа назад",
       description:
         "Продам профессиональный кий Predator 314-3 в отличном состоянии. Использовался аккуратно, подходит для русской пирамиды и пула.",
-      details: [
-        { label: "Бренд", value: "Predator" },
-        { label: "Модель", value: "314-3" },
-        { label: "Длина", value: "147 см" },
-        { label: "Вес", value: "19 oz (538 г)" },
-        { label: "Состояние", value: "Б/у — отличное" },
-      ],
+      cueMaterial: "Клен",
+      cueManufacturer: "Predator",
       contactName: "Алексей М.",
       phone: "+7 777 123 45 67",
       photos: [
@@ -65,6 +198,7 @@ export default function AnnouncementDetailPageComponent() {
   const [isSlideshowPaused, setIsSlideshowPaused] = useState(false);
   const [isPhoneVisible, setIsPhoneVisible] = useState(false);
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const actionsRef = useRef<HTMLDivElement>(null);
 
   const whatsappDigits = listing.phone.replace(/\D/g, "");
@@ -126,6 +260,31 @@ export default function AnnouncementDetailPageComponent() {
   }
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setFavoriteIds(
+          parsed
+            .map((value) => Number(value))
+            .filter((value) => Number.isFinite(value) && value > 0),
+        );
+      }
+    } catch {
+      setFavoriteIds([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ANNOUNCEMENT_FAVORITES_KEY, JSON.stringify(favoriteIds));
+    } catch {
+      // ignore storage issues
+    }
+  }, [favoriteIds]);
+
+  useEffect(() => {
     let cancelled = false;
     async function bootstrapDetail() {
       try {
@@ -141,16 +300,46 @@ export default function AnnouncementDetailPageComponent() {
           id: String(row.id ?? id),
           title: String(row.title ?? listingFallback.title),
           category: String(row.category ?? listingFallback.category),
-          subcategory: String(row.subcategory ?? listingFallback.subcategory),
+          subcategory: String(
+            row.subcategory ?? row.equipment_type ?? listingFallback.subcategory,
+          ),
           condition: String(row.condition ?? listingFallback.condition),
           price: String(row.priceLabel ?? row.price ?? listingFallback.price),
+          priceType: String(row.price_type ?? row.priceType ?? listingFallback.priceType),
           city: String(row.city ?? listingFallback.city),
           publishedAt: String(row.publishedAt ?? row.published_at ?? listingFallback.publishedAt),
           description: String(row.description ?? listingFallback.description),
-          details: Array.isArray(row.details) && row.details.length > 0 ? row.details : listingFallback.details,
           contactName: String(row.contactName ?? row.contact_name ?? listingFallback.contactName),
           phone: String(row.phone ?? listingFallback.phone),
           photos: Array.isArray(row.photos) && row.photos.length > 0 ? row.photos : listingFallback.photos,
+          equipmentType: String(
+            row.equipment_type ?? row.equipmentType ?? listingFallback.equipmentType,
+          ),
+          experience: String(row.experience ?? ""),
+          qualification: String(row.qualification ?? ""),
+          actionType: String(row.action_type ?? row.actionType ?? ""),
+          ballDiameter: String(row.ball_diameter ?? row.ballDiameter ?? ""),
+          ballMaterial: String(row.ball_material ?? row.ballMaterial ?? ""),
+          ballNumbering: String(row.ball_numbering ?? row.ballNumbering ?? ""),
+          cueBallColor: String(row.cue_ball_color ?? row.cueBallColor ?? ""),
+          cueBallDiameter: String(row.cue_ball_diameter ?? row.cueBallDiameter ?? ""),
+          tableManufacturer: String(
+            row.table_manufacturer ?? row.tableManufacturer ?? "",
+          ),
+          tableSize: String(row.table_size ?? row.tableSize ?? ""),
+          tableMaterial: String(row.table_material ?? row.tableMaterial ?? ""),
+          tableSlabThickness: String(
+            row.table_slab_thickness ?? row.tableSlabThickness ?? "",
+          ),
+          furnitureType: String(row.furniture_type ?? row.furnitureType ?? ""),
+          cueView: String(row.cue_view ?? row.cueView ?? ""),
+          cueTrimming: String(row.cue_trimming ?? row.cueTrimming ?? ""),
+          cueMaterial: String(row.cue_material ?? row.cueMaterial ?? ""),
+          cueComposition: String(row.cue_composition ?? row.cueComposition ?? ""),
+          cueManufacturer: String(
+            row.cue_manufacturer ?? row.cueManufacturer ?? "",
+          ),
+          accessoryType: String(row.accessory_type ?? row.accessoryType ?? ""),
         });
       } catch {
         // keep fallback mock until detail endpoint contract is ready
@@ -161,6 +350,20 @@ export default function AnnouncementDetailPageComponent() {
       cancelled = true;
     };
   }, [id, listingFallback]);
+
+  const listingNumericId = Number(listing.id);
+  const canToggleFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0;
+  const isFavorite = canToggleFavorite && favoriteIds.includes(listingNumericId);
+  const listingSpecs = useMemo(() => buildListingSpecs(listing), [listing]);
+
+  function toggleFavorite() {
+    if (!canToggleFavorite) return;
+    setFavoriteIds((current) =>
+      current.includes(listingNumericId)
+        ? current.filter((itemId) => itemId !== listingNumericId)
+        : [...current, listingNumericId],
+    );
+  }
 
   return (
     <main className="page-shell">
@@ -223,6 +426,16 @@ export default function AnnouncementDetailPageComponent() {
               <aside className="announcement-detail__side">
                 <div className="announcement-detail__panel">
                   <div className="announcement-detail__actions" ref={actionsRef}>
+                    <button
+                      type="button"
+                      className={`announcement-detail__favorite ${isFavorite ? "is-active" : ""}`}
+                      aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+                      aria-pressed={isFavorite}
+                      onClick={toggleFavorite}
+                      disabled={!canToggleFavorite}
+                    >
+                      <Heart size={17} />
+                    </button>
                     <button
                       type="button"
                       className="announcement-detail__actions-trigger"
@@ -294,7 +507,7 @@ export default function AnnouncementDetailPageComponent() {
               <section className="announcement-detail__panel">
                 <p className="announcement-detail__section-caption">Характеристики</p>
                 <div className="announcement-detail__specs">
-                  {listing.details.map((item) => {
+                  {listingSpecs.map((item) => {
                     const Icon = getSpecIcon(item.label);
                     return (
                       <div key={item.label} className="announcement-detail__spec-row">

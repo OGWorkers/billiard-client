@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Clock3, MapPin, Tag } from "lucide-react";
+import { Clock3, Heart, MapPin, Tag } from "lucide-react";
 
 export type AnnouncementItem = {
   id: number;
@@ -17,11 +17,30 @@ export type AnnouncementItem = {
 
 type AnnouncementListCardProps = {
   item: AnnouncementItem;
+  isFavorite?: boolean;
+  onToggleFavorite?: (id: number) => void;
 };
 
-export default function AnnouncementListCard({ item }: AnnouncementListCardProps) {
+export default function AnnouncementListCard({
+  item,
+  isFavorite = false,
+  onToggleFavorite,
+}: AnnouncementListCardProps) {
   return (
     <article className="announcement-list-card">
+      <button
+        type="button"
+        className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
+        aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+        aria-pressed={isFavorite}
+        onClick={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          onToggleFavorite?.(item.id);
+        }}
+      >
+        <Heart size={18} />
+      </button>
       <Link href={`/announcement/${item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">
           <Image
