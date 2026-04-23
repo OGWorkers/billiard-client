@@ -12,6 +12,7 @@ import { userService } from "@/services/userService";
 import { PencilLine } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import "../profile.css";
 import "./profile-update.css";
 
@@ -141,10 +142,11 @@ export default function ProfileUpdatePage() {
         router.push("/profile");
       }, 1000);
 
-    } catch (err: any) {
-      
-
-      const message = err.response?.data?.error || err.response?.data?.message || err.message || "Ошибка сервера";
+    } catch (err: unknown) {
+      const message = getUserErrorMessage(
+        err,
+        "Не удалось сохранить профиль. Проверьте поля формы и попробуйте снова.",
+      );
       setSaveError(message);
       showToast({
         variant: "error",
@@ -205,6 +207,13 @@ export default function ProfileUpdatePage() {
             showCancelButton
             onCancel={() => router.push("/profile")}
             submitButtonClassName="profile-update-page__btn"
+            onValidationError={(message) =>
+              showToast({
+                variant: "error",
+                title: "Проверьте форму профиля",
+                message,
+              })
+            }
           />
 
           {status ? (

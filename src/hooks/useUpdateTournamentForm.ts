@@ -5,6 +5,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { clubService } from "@/services/clubService";
 import { tournamentService } from "@/services/tournamentsService";
 import type { Club } from "@/types/club";
+import { getUserErrorMessage } from "@/utils/userError";
 import type { Tournament, UpdateBracketRequest } from "@/types/tournament";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -130,6 +131,8 @@ export function useUpdateTournamentForm() {
   const [loadingError, setLoadingError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const paramsId = useParams<{ id: string }>();
   const router = useRouter();
@@ -180,7 +183,7 @@ export function useUpdateTournamentForm() {
         setInitialForm(nextForm);
         setForm(nextForm);
       } catch (error) {
-        setLoadingError(error instanceof Error ? error.message : "Не удалось загрузить турнир");
+        setLoadingError(getUserErrorMessage(error, "Не удалось загрузить данные турнира."));
       } finally {
         setIsLoading(false);
       }
@@ -213,7 +216,41 @@ export function useUpdateTournamentForm() {
   const handleUpdateTournament = async () => {
     if (!parsedId || !isChanged) return;
 
+    setAttemptedSubmit(true);
     setSaveError(null);
+    setValidationError(null);
+    const isTitleValid = form.title.trim().length > 0;
+    const isDescriptionValid = form.description.trim().length > 0;
+    const isClubValid = Number.isFinite(Number(form.clubId)) && Number(form.clubId) > 0;
+    const isStartDateValid = form.startDate.trim().length > 0;
+    const isMatchesRuleValid = form.matchesRule === "best_of" || form.matchesRule === "race_to";
+    const isBracketTypeValid = form.bracketType.trim().length > 0;
+    const isTargetValid =
+      form.matchesRule === "best_of"
+        ? ["3", "5", "7"].includes(form.targetValue)
+        : form.matchesRule === "race_to"
+          ? Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10
+          : false;
+
+    let nextValidationError: string | null = null;
+    if (!isTitleValid) nextValidationError = "Укажите название турнира.";
+    else if (!isDescriptionValid) nextValidationError = "Добавьте описание турнира.";
+    else if (!isClubValid) nextValidationError = "Выберите клуб.";
+    else if (!isStartDateValid) nextValidationError = "Укажите дату начала турнира.";
+    else if (!isMatchesRuleValid) nextValidationError = "Выберите формат матча.";
+    else if (!isTargetValid) nextValidationError = "Укажите корректный target value для выбранного формата.";
+    else if (!isBracketTypeValid) nextValidationError = "Выберите тип сетки.";
+
+    if (nextValidationError) {
+      setValidationError(nextValidationError);
+      showToast({
+        variant: "error",
+        title: "Проверьте форму турнира",
+        message: nextValidationError,
+      });
+      return;
+    }
+
     setIsSaving(true);
     try {
       await tournamentService.update(parsedId, {
@@ -236,7 +273,10 @@ export function useUpdateTournamentForm() {
       });
       router.push(`/tournaments/${parsedId}`);
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Не удалось обновить турнир";
+      const message = getUserErrorMessage(
+        error,
+        "Не удалось обновить турнир. Проверьте данные формы.",
+      );
       setSaveError(message);
       showToast({
         variant: "error",
@@ -259,6 +299,8 @@ export function useUpdateTournamentForm() {
     loadingError,
     isLoading,
     isSaving,
+    attemptedSubmit,
+    validationError,
     isChanged,
     updateField,
     handleCancel,

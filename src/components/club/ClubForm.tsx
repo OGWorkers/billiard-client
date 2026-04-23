@@ -20,6 +20,7 @@ type ClubFormProps = {
   submitButtonText: string;
   cancelButtonText?: string;
   showPhotoUrlField?: boolean;
+  onValidationError?: (message: string) => void;
 };
 
 type FieldInvalid = {
@@ -110,6 +111,7 @@ export default function ClubForm({
   submitButtonText,
   cancelButtonText = "Отмена",
   showPhotoUrlField = true,
+  onValidationError,
 }: ClubFormProps) {
   const isCreateMode = !initialData;
   const [name, setName] = useState("");
@@ -123,6 +125,7 @@ export default function ClubForm({
   const [contactPhone, setContactPhone] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   useEffect(() => {
     if (initialData) {
@@ -151,6 +154,7 @@ export default function ClubForm({
       setPhotoUrl(s.photoUrl);
     }
     setSubmitAttempted(false);
+    setValidationError(null);
   }, [initialData]);
 
   const invalid = useMemo((): FieldInvalid => {
@@ -205,11 +209,29 @@ export default function ClubForm({
 
   const show = submitAttempted;
 
+  function getValidationMessage(): string {
+    if (invalid.name) return "Укажите название клуба.";
+    if (invalid.description) return "Добавьте описание клуба.";
+    if (invalid.country) return "Укажите страну.";
+    if (invalid.city) return "Укажите город.";
+    if (invalid.address) return "Укажите адрес клуба.";
+    if (invalid.latitude) return "Широта должна быть числом от -90 до 90.";
+    if (invalid.longitude) return "Долгота должна быть числом от -180 до 180.";
+    if (invalid.tablesCount) return "Количество столов должно быть больше 0.";
+    if (invalid.contactPhone) return "Введите корректный контактный телефон.";
+    if (invalid.photoUrl) return "URL фото должен начинаться с http:// или https://.";
+    return "Проверьте заполнение формы.";
+  }
+
   async function handleSubmit() {
     setSubmitAttempted(true);
     if (Object.values(invalid).some(Boolean)) {
+      const message = getValidationMessage();
+      setValidationError(message);
+      onValidationError?.(message);
       return;
     }
+    setValidationError(null);
 
     const latN = Number(latitude.replace(",", "."));
     const lonN = Number(longitude.replace(",", "."));
@@ -367,6 +389,12 @@ export default function ClubForm({
           </label>
         ) : null}
       </div>
+
+      {validationError ? (
+        <div className="auth-alert auth-alert--error" role="alert">
+          {validationError}
+        </div>
+      ) : null}
 
       <div className="club-form-fresh__actions">
         {onCancel ? (

@@ -13,6 +13,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { isUserClubManager } from "@/utils/clubManager";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import { Building2 } from "lucide-react";
 import "@/app/tournaments/tournaments.css";
 import "../../clubs.css";
@@ -176,7 +177,10 @@ export default function EditClubPage() {
         });
         router.push(`${CLUB_LIST_PATH}/${clubId}`);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Не удалось сохранить";
+        const message = getUserErrorMessage(
+          err,
+          "Не удалось сохранить изменения клуба. Проверьте поля и попробуйте снова.",
+        );
         setSaveError(message);
         showToast({
           variant: "error",
@@ -203,7 +207,10 @@ export default function EditClubPage() {
       });
       router.push(CLUB_LIST_PATH);
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Не удалось удалить клуб";
+      const message = getUserErrorMessage(
+        err,
+        "Не удалось удалить клуб. Попробуйте снова позже.",
+      );
       setDeleteError(message);
       showToast({
         variant: "error",
@@ -266,11 +273,11 @@ export default function EditClubPage() {
           {(isLoading || error || saveError || deleteError || (!isLoading && !error && !club)) && (
             <div className="club-form-page__alerts">
               {isLoading && <EditClubPageSkeleton />}
-              {error && <p className="status-text status-text--error">{error}</p>}
-              {saveError && <p className="status-text status-text--error">{saveError}</p>}
-              {deleteError && <p className="status-text status-text--error">{deleteError}</p>}
+              {error && <div className="auth-alert auth-alert--error" role="alert">{error}</div>}
+              {saveError && <div className="auth-alert auth-alert--error" role="alert">{saveError}</div>}
+              {deleteError && <div className="auth-alert auth-alert--error" role="alert">{deleteError}</div>}
               {!isLoading && !error && !club && (
-                <p className="status-text status-text--error">Клуб не найден.</p>
+                <div className="auth-alert auth-alert--error" role="alert">Клуб не найден.</div>
               )}
             </div>
           )}
@@ -283,6 +290,13 @@ export default function EditClubPage() {
                 onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
                 submitButtonText="Сохранить"
                 cancelButtonText="Отмена"
+                onValidationError={(message) =>
+                  showToast({
+                    variant: "error",
+                    title: "Проверьте форму клуба",
+                    message,
+                  })
+                }
               />
             </div>
           ) : null}

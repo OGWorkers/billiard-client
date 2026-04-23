@@ -26,7 +26,10 @@ import {
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
+import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { useUserAuth } from "@/hooks/useUserAuth";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 
@@ -167,6 +170,7 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
 
 export default function AnnouncementDetailPageComponent() {
   const { user } = useUserAuth();
+  const { showToast } = useToast();
   const params = useParams<{ id: string }>();
   const id = params.id ?? "";
   const listingFallback = useMemo(
@@ -200,6 +204,8 @@ export default function AnnouncementDetailPageComponent() {
   const [isSlideshowPaused, setIsSlideshowPaused] = useState(false);
   const [isPhoneVisible, setIsPhoneVisible] = useState(false);
   const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
   const actionsRef = useRef<HTMLDivElement>(null);
 
@@ -250,15 +256,39 @@ export default function AnnouncementDetailPageComponent() {
     };
   }, [isActionsOpen]);
 
-  function handleDelete() {
+  function handleDeleteClick() {
+    setIsDeleteDialogOpen(true);
+    setIsActionsOpen(false);
+  }
+
+  function handleDeleteConfirm() {
+    if (isDeleting) return;
+    setIsDeleting(true);
     void (async () => {
       try {
-        await fetch(`/api/announcements/${listing.id}`, { method: "DELETE" });
-      } catch {
-        console.log("Delete announcement payload", { id: listing.id });
+        const response = await fetch(`/api/announcements/${listing.id}`, { method: "DELETE" });
+        if (!response.ok) {
+          const data = await response.json().catch(() => undefined);
+          throw { response: { status: response.status, data } };
+        }
+        showToast({
+          variant: "success",
+          title: "Объявление удалено",
+          message: "Объявление успешно удалено.",
+        });
+        setIsDeleteDialogOpen(false);
+        window.location.href = "/announcement";
+      } catch (error) {
+        const message = getUserErrorMessage(error, "Не удалось удалить объявление.");
+        showToast({
+          variant: "error",
+          title: "Ошибка удаления объявления",
+          message,
+        });
+      } finally {
+        setIsDeleting(false);
       }
     })();
-    setIsActionsOpen(false);
   }
 
   useEffect(() => {
@@ -457,7 +487,7 @@ export default function AnnouncementDetailPageComponent() {
                               <Pencil size={14} />
                               <span>Редактировать</span>
                             </Link>
-                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDelete}>
+                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDeleteClick}>
                               <Trash2 size={14} />
                               <span>Удалить</span>
                             </button>
@@ -532,6 +562,15 @@ export default function AnnouncementDetailPageComponent() {
           </article>
         </section>
       </div>
+      <ConfirmDialog
+        isOpen={isDeleteDialogOpen}
+        title="Удалить объявление?"
+        description="Объявление будет удалено без возможности восстановления."
+        confirmText="Удалить"
+        isConfirming={isDeleting}
+        onCancel={() => setIsDeleteDialogOpen(false)}
+        onConfirm={handleDeleteConfirm}
+      />
     </main>
   );
 }

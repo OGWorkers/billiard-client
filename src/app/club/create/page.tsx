@@ -11,6 +11,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import "@/app/tournaments/tournaments.css";
 import "../clubs.css";
 
@@ -41,7 +42,10 @@ export default function CreateClubPage() {
         });
         router.push(CLUB_LIST_PATH);
       } catch (err) {
-        const message = err instanceof Error ? err.message : "Не удалось создать клуб";
+        const message = getUserErrorMessage(
+          err,
+          "Не удалось создать клуб. Проверьте поля формы и попробуйте снова.",
+        );
         setSaveError(message);
         showToast({
           variant: "error",
@@ -96,7 +100,9 @@ export default function CreateClubPage() {
         <section className="club-form-fresh-page__content">
           {saveError ? (
             <div className="club-form-page__alerts">
-              <p className="status-text status-text--error">{saveError}</p>
+              <div className="auth-alert auth-alert--error" role="alert">
+                {saveError}
+              </div>
             </div>
           ) : null}
           <div className="club-form-page__panel club-form-fresh-page__panel">
@@ -106,6 +112,13 @@ export default function CreateClubPage() {
               submitButtonText="Создать клуб"
               cancelButtonText="Отмена"
               showPhotoUrlField={false}
+              onValidationError={(message) =>
+                showToast({
+                  variant: "error",
+                  title: "Проверьте форму клуба",
+                  message,
+                })
+              }
             />
           </div>
         </section>

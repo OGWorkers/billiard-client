@@ -31,6 +31,8 @@ export default function UpdateTournamentPage() {
     clubOptions,
     saveError,
     loadingError,
+    validationError,
+    attemptedSubmit,
     isLoading,
     isSaving,
     isChanged,
@@ -90,19 +92,9 @@ export default function UpdateTournamentPage() {
           ) : isLoading ? (
             <LoadingSkeleton lines={4} />
           ) : loadingError ? (
-            <p className="status-text status-text--error">{loadingError}</p>
+            <div className="auth-alert auth-alert--error" role="alert">{loadingError}</div>
           ) : (
             <div className="tournament-create-form">
-              {saveError ? (
-                <div className="tournament-create-form__alerts">
-                  {saveError ? (
-                    <p className="status-text status-text--error">
-                      {saveError}
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-
               <div className="tournament-create-form__grid">
                 <div className="tournament-create-form__field tournament-create-form__field--full">
                   <Input
@@ -111,6 +103,7 @@ export default function UpdateTournamentPage() {
                     placeholder="Название турнира"
                     value={form.title}
                     onChange={(value) => updateField("title", value)}
+                    invalid={attemptedSubmit && form.title.trim().length === 0}
                     leadingIcon={<Trophy size={14} />}
                   />
                 </div>
@@ -125,7 +118,13 @@ export default function UpdateTournamentPage() {
                         <Text size={14} />
                       </span>
                       <textarea
-                        className="app-input__field tournament-create-form__textarea"
+                        className={[
+                          "app-input__field",
+                          "tournament-create-form__textarea",
+                          attemptedSubmit && form.description.trim().length === 0 ? "app-input__field--invalid" : "",
+                        ]
+                          .filter(Boolean)
+                          .join(" ")}
                         value={form.description}
                         placeholder="Краткое описание турнира"
                         onChange={(event) => updateField("description", event.target.value)}
@@ -143,6 +142,7 @@ export default function UpdateTournamentPage() {
                     options={clubOptions}
                     onChange={(value) => updateField("clubId", value)}
                     ariaLabel="Клуб"
+                    invalid={attemptedSubmit && (!Number.isFinite(Number(form.clubId)) || Number(form.clubId) <= 0)}
                     leadingIcon={<Building2 size={14} />}
                   />
                 </div>
@@ -153,6 +153,7 @@ export default function UpdateTournamentPage() {
                     required
                     value={form.startDate}
                     onChange={(value) => updateField("startDate", value)}
+                    invalid={attemptedSubmit && form.startDate.trim().length === 0}
                     leadingIcon={<Calendar size={14} />}
                   />
                 </div>
@@ -163,6 +164,7 @@ export default function UpdateTournamentPage() {
                     options={MATCH_RULE_OPTIONS}
                     onChange={handleMatchesRuleChange}
                     ariaLabel="Формат матча"
+                    invalid={attemptedSubmit && !["best_of", "race_to"].includes(form.matchesRule)}
                   />
                 </div>
 
@@ -174,6 +176,7 @@ export default function UpdateTournamentPage() {
                       options={TARGET_VALUE_BEST_OF_OPTIONS}
                       onChange={(value) => updateField("targetValue", value)}
                       ariaLabel="Target value"
+                      invalid={attemptedSubmit && !["3", "5", "7"].includes(form.targetValue)}
                     />
                   </div>
                 ) : null}
@@ -188,6 +191,7 @@ export default function UpdateTournamentPage() {
                       onChange={(value) => {
                         updateField("targetValue", sanitizeRaceToInput(value));
                       }}
+                      invalid={attemptedSubmit && !(Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10)}
                     />
                   </div>
                 ) : null}
@@ -199,6 +203,7 @@ export default function UpdateTournamentPage() {
                     options={BRACKET_TYPE_OPTIONS}
                     onChange={(value) => updateField("bracketType", value)}
                     ariaLabel="Тип сетки"
+                    invalid={attemptedSubmit && form.bracketType.trim().length === 0}
                   />
                 </div>
 
@@ -213,6 +218,20 @@ export default function UpdateTournamentPage() {
                   </label>
                 </div>
               </div>
+              {validationError ? (
+                <div className="tournament-create-form__alerts">
+                  <div className="auth-alert auth-alert--error" role="alert">
+                    {validationError}
+                  </div>
+                </div>
+              ) : null}
+              {saveError ? (
+                <div className="tournament-create-form__alerts">
+                  <div className="auth-alert auth-alert--error" role="alert">
+                    {saveError}
+                  </div>
+                </div>
+              ) : null}
 
               <div className="tournament-create-form__actions">
                 <PrimaryIconButton text="Отмена" onClick={handleCancel} icon={X} />

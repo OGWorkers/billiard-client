@@ -9,6 +9,7 @@ import Input from "@/components/form/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { isValidEmail } from "@/utils/email";
+import { getUserErrorMessage } from "@/utils/userError";
 import { useToast } from "@/components/toast/ToastProvider";
 import {
   ArrowRight,
@@ -53,7 +54,9 @@ export default function LoginPage() {
     try {
       setError("");
       if (!formValid) {
-        const message = "Введите email и пароль.";
+        const message = !fieldOk.email
+          ? "Введите корректный email."
+          : "Введите пароль.";
         setError(message);
         showToast({
           variant: "error",
@@ -70,7 +73,10 @@ export default function LoginPage() {
       });
       router.push("/profile");
     } catch (e: any) {
-      const message = e?.message || "Ошибка входа";
+      const message = getUserErrorMessage(
+        e,
+        "Не удалось войти. Проверьте email и пароль.",
+      );
       setError(message);
       showToast({
         variant: "error",

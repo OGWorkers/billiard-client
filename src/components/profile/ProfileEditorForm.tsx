@@ -91,6 +91,7 @@ type ProfileEditorFormProps = {
   cancelText?: string;
   onCancel?: () => void;
   submitButtonClassName?: string;
+  onValidationError?: (message: string) => void;
 };
 
 export default function ProfileEditorForm({
@@ -104,6 +105,7 @@ export default function ProfileEditorForm({
   cancelText = "Отмена",
   onCancel,
   submitButtonClassName,
+  onValidationError,
 }: ProfileEditorFormProps) {
   const [form, setForm] = useState<UserUpdateRequest>(() => normalizeForm(initialData));
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -196,10 +198,25 @@ export default function ProfileEditorForm({
 
   const formValid = useMemo(() => Object.values(fieldOk).every(Boolean), [fieldOk]);
 
+  function getValidationMessage(): string {
+    if (!fieldOk.firstName) return "Введите имя.";
+    if (!fieldOk.lastName) return "Введите фамилию.";
+    if (!fieldOk.birthDate) return "Укажите дату рождения.";
+    if (!fieldOk.email) return "Введите корректный email.";
+    if (!fieldOk.phone) return "Введите корректный номер телефона.";
+    if (!fieldOk.country) return "Выберите страну.";
+    if (!fieldOk.city) return "Выберите город.";
+    if (!fieldOk.gender) return "Выберите пол.";
+    if (!fieldOk.photoUrl) return "URL фотографии должен начинаться с http:// или https://.";
+    return invalidMessage;
+  }
+
   const handleSubmit = async () => {
     setAttemptedSubmit(true);
     if (!formValid) {
-      setValidationError(invalidMessage);
+      const message = getValidationMessage();
+      setValidationError(message);
+      onValidationError?.(message);
       return;
     }
     setValidationError(null);
@@ -289,6 +306,7 @@ export default function ProfileEditorForm({
             label="Выберите страну"
             value={form.country}
             placeholder="Страна"
+            invalid={attemptedSubmit && !fieldOk.country}
             getKey={(item) => item.value}
             getValue={(item) => item.label}
             onChange={(key, value) => {
@@ -322,6 +340,7 @@ export default function ProfileEditorForm({
             label="Выберите город"
             value={form.city}
             placeholder="Город"
+            invalid={attemptedSubmit && !fieldOk.city}
             getKey={(item) => item.value}
             getValue={(item) => item.label}
             onChange={(_, value) => setField("city", value)}

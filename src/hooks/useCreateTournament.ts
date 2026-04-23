@@ -5,6 +5,7 @@ import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
 import { useRouter } from "next/navigation";
+import { getUserErrorMessage } from "@/utils/userError";
 
 export function useCreateTournament(userId?: number) {
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -19,7 +20,7 @@ export function useCreateTournament(userId?: number) {
       const data = await clubService.getAll(userId);
       setClubs(data);
     } catch (e) {
-      setError("Ошибка загрузки клубов");
+      setError(getUserErrorMessage(e, "Не удалось загрузить список клубов."));
     }
   }
 
@@ -39,7 +40,7 @@ export function useCreateTournament(userId?: number) {
       await tournamentService.create(payload);
       router.push("/tournaments")
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка создания турнира");
+      setError(getUserErrorMessage(e, "Не удалось создать турнир."));
       throw e;
     } finally {
       setLoading(false);

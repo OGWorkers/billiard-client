@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,6 +13,9 @@ import "./register.css";
 import { authService } from "@/services/authService";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { useToast } from "@/components/toast/ToastProvider";
+import { isValidEmail } from "@/utils/email";
+import { isValidContactPhone } from "@/utils/contactPhone";
+import { getUserErrorMessage } from "@/utils/userError";
 import {
   ArrowLeft,
   ArrowRight,
@@ -70,6 +73,7 @@ const formatPhoneNumber = (value: string): string => {
 export default function RegisterPage() {
   const { login } = useUserAuth();
   const [error, setError] = useState<string | null>(null);
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -142,21 +146,42 @@ export default function RegisterPage() {
     loadCities();
   }, [form.countryCode]);
 
+  const fieldOk = useMemo(
+    () => ({
+      firstName: form.firstName.trim().length > 0,
+      lastName: form.lastName.trim().length > 0,
+      email: isValidEmail(form.email),
+      gender: form.gender === "male" || form.gender === "female",
+      phone: isValidContactPhone(form.phone),
+      countryCode: form.countryCode.trim().length > 0,
+      city: form.city.trim().length > 0,
+      password: form.password.length >= 6,
+      confirmPassword: confirmPassword.length > 0 && form.password === confirmPassword,
+      agreeTerms,
+    }),
+    [form, confirmPassword, agreeTerms],
+  );
+
+  function getRegisterValidationMessage(): string {
+    if (!fieldOk.firstName) return "Введите имя.";
+    if (!fieldOk.lastName) return "Введите фамилию.";
+    if (!fieldOk.email) return "Введите корректный email.";
+    if (!fieldOk.gender) return "Выберите пол.";
+    if (!fieldOk.phone) return "Введите корректный номер телефона.";
+    if (!fieldOk.countryCode) return "Выберите страну.";
+    if (!fieldOk.city) return "Выберите город.";
+    if (!fieldOk.password) return "Пароль должен содержать минимум 6 символов.";
+    if (!fieldOk.confirmPassword) return "Пароли не совпадают.";
+    if (!fieldOk.agreeTerms) return "Нужно принять условия использования.";
+    return "Проверьте заполнение формы.";
+  }
+
   const handleRegister = async () => {
     try {
+      setAttemptedSubmit(true);
       setError(null);
-      if (!agreeTerms) {
-        const message = "Нужно принять условия использования.";
-        setError(message);
-        showToast({
-          variant: "error",
-          title: "Регистрация не завершена",
-          message,
-        });
-        return;
-      }
-      if (form.password !== confirmPassword) {
-        const message = "Пароли не совпадают.";
+      if (Object.values(fieldOk).some((value) => !value)) {
+        const message = getRegisterValidationMessage();
         setError(message);
         showToast({
           variant: "error",
@@ -175,11 +200,10 @@ export default function RegisterPage() {
 
       router.replace("/profile");
     } catch (e: unknown) {
-      const message =
-        (e as any)?.response?.data?.message ||
-        (e as any)?.response?.data?.error ||
-        (e as any)?.message ||
-        "Ошибка регистрации";
+      const message = getUserErrorMessage(
+        e,
+        "Не удалось завершить регистрацию. Проверьте данные и попробуйте снова.",
+      );
       setError(message);
       showToast({
         variant: "error",
@@ -414,6 +438,7 @@ export default function RegisterPage() {
                         setForm((prev) => ({ ...prev, firstName: value }))
                       }
                       placeholder="Введите имя"
+                      invalid={attemptedSubmit && !fieldOk.firstName}
                       leadingIcon={<User size={14} />}
                     />
                   </label>
@@ -426,6 +451,7 @@ export default function RegisterPage() {
                         setForm((prev) => ({ ...prev, lastName: value }))
                       }
                       placeholder="Введите фамилию"
+                      invalid={attemptedSubmit && !fieldOk.lastName}
                       leadingIcon={<User size={14} />}
                     />
                   </label>
@@ -450,6 +476,7 @@ export default function RegisterPage() {
                         setForm((prev) => ({ ...prev, email: value }))
                       }
                       placeholder="Введите почту"
+                      invalid={attemptedSubmit && !fieldOk.email}
                       leadingIcon={<Mail size={14} />}
                     />
                   </label>
@@ -475,6 +502,7 @@ export default function RegisterPage() {
                         setForm((prev) => ({ ...prev, gender: value }))
                       }
                       ariaLabel="Пол"
+                      invalid={attemptedSubmit && !fieldOk.gender}
                       leadingIcon={<User size={14} />}
                     />
                   </div>
@@ -491,6 +519,7 @@ export default function RegisterPage() {
                         }))
                       }
                       placeholder="+7 000 000-00-00"
+                      invalid={attemptedSubmit && !fieldOk.phone}
                       leadingIcon={<Phone size={14} />}
                     />
                   </label>
@@ -500,6 +529,7 @@ export default function RegisterPage() {
                       items={countries}
                       label="Выберите страну"
                       placeholder="Страна"
+                      invalid={attemptedSubmit && !fieldOk.countryCode}
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}
                       onChange={(key, value) =>
@@ -517,6 +547,7 @@ export default function RegisterPage() {
                       items={cities}
                       label="Выберите город"
                       placeholder="Город"
+                      invalid={attemptedSubmit && !fieldOk.city}
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}
                       onChange={(value) =>
@@ -535,6 +566,7 @@ export default function RegisterPage() {
                         setForm((prev) => ({ ...prev, password: value }))
                       }
                       placeholder="Пароль"
+                      invalid={attemptedSubmit && !fieldOk.password}
                       leadingIcon={<Lock size={14} />}
                       trailingContent={
                         <button
@@ -562,6 +594,7 @@ export default function RegisterPage() {
                       value={confirmPassword}
                       onChange={setConfirmPassword}
                       placeholder="Повторите пароль"
+                      invalid={attemptedSubmit && !fieldOk.confirmPassword}
                       leadingIcon={<Lock size={14} />}
                       trailingContent={
                         <button

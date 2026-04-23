@@ -70,6 +70,7 @@ function ComboboxInput({
   showTrigger?: boolean;
   showClear?: boolean;
   open?: boolean;
+  leadingIcon?: React.ReactNode;
 }) {
   return (
     <InputGroup className={cn("w-auto", className)}>

@@ -6,8 +6,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-lg);
-  background: color-mix(in srgb, var(--alpha-black-55) 75%, transparent);
-  backdrop-filter: blur(4px);
+  background: color-mix(in srgb, var(--alpha-black-55) 78%, transparent);
+  backdrop-filter: blur(6px);
 }
 
 .confirm-dialog__panel {
@@ -17,14 +17,22 @@
   gap: var(--space-md);
   padding: var(--space-lg);
   border-radius: var(--radius-md);
-  border: 1px solid var(--alpha-gold-22);
-  background: var(--color-surface-soft);
-  box-shadow: var(--shadow-card);
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 78%, var(--alpha-primary-25));
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-surface-panel) 94%, var(--color-surface-soft)) 0%,
+      color-mix(in srgb, var(--color-surface-neutral-900) 96%, var(--color-surface-soft)) 100%
+    );
+  box-shadow:
+    var(--shadow-card),
+    inset 0 1px 0 var(--alpha-white-06),
+    inset 0 0 0 1px var(--alpha-primary-25);
 }
 
 .confirm-dialog__title {
   margin: 0;
-  color: var(--color-gold);
+  color: var(--color-neutral-200);
   font-family: var(--font-heading);
   font-size: var(--fs-fluid-title);
 }
@@ -39,4 +47,28 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--space-sm);
+}
+
+.confirm-dialog__actions .primary-button {
+  min-width: 124px;
+}
+
+.confirm-dialog__actions .primary-button:first-child {
+  color: var(--color-neutral-200);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 88%, transparent);
+  border: 1px solid var(--color-border-strong);
+}
+
+.confirm-dialog__actions .primary-button:first-child:hover {
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 78%, var(--alpha-primary-12));
+  border-color: var(--alpha-primary-50);
+}
+
+.confirm-dialog__actions .primary-button:last-child {
+  background: color-mix(in srgb, var(--color-danger-500) 85%, var(--color-black));
+  color: var(--color-white);
+}
+
+.confirm-dialog__actions .primary-button:last-child:hover {
+  background: color-mix(in srgb, var(--color-danger-500) 72%, var(--color-black));
 }

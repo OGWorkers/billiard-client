@@ -103,13 +103,9 @@ export default function AppSectionBandFresh({
   const isAnnouncementUpdatePage = type === "announcement" && /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
   const isAnnouncementDetailPage = type === "announcement" && Boolean(announcementDetailMatch);
   const hideAnnouncementSearch = isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
-  const hideAnnouncementAction = isAnnouncementCreatePage || isAnnouncementUpdatePage;
-  const announcementAction = isAnnouncementDetailPage
-    ? {
-        text: "Редактировать объявление",
-        path: `/announcement/${announcementDetailMatch?.[1]}/update`,
-      }
-    : action;
+  const hideAnnouncementAction =
+    isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
+  const announcementAction = action;
   const hasAnnouncementAction = type === "announcement" && !hideAnnouncementAction && Boolean(announcementAction);
   const hasDefaultAction = type !== "announcement" && Boolean(action);
   const shouldRenderManagerActions =

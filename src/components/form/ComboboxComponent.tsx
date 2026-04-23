@@ -14,6 +14,7 @@ type ComboboxProps<T> = {
   items: T[];
   label: string;
   value?: string;
+  invalid?: boolean;
   placeholder?: string;
   emptyText?: string;
   getKey: (item: T) => string;
@@ -27,6 +28,7 @@ export default function ComboboxComponent<T>({
   items,
   label,
   value,
+  invalid = false,
   placeholder,
   emptyText = "Не найдено",
   getKey,
@@ -50,8 +52,12 @@ export default function ComboboxComponent<T>({
       <Combobox items={items} open={open} onOpenChange={setOpen} value={value}>
         <ComboboxInput
           placeholder={placeholder}
-          className="app-combobox__trigger"
-          leadingIcon={leadingIcon}
+          className={[
+            "app-combobox__trigger",
+            invalid ? "app-combobox__trigger--invalid" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           open={open}
         />
         <ComboboxContent className="app-combobox__menu" anchor={containerRef}>

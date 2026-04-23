@@ -19,11 +19,14 @@ import { SelectOption } from "@/components/form/SelectDropdown";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { useToast } from "@/components/toast/ToastProvider";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import { getUserErrorMessage } from "@/utils/userError";
 
 export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [clubId, setClubId] = useState("");
+  const [attemptedSubmit, setAttemptedSubmit] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
   const router = useRouter();
   const { showToast } = useToast();
 
@@ -52,6 +55,19 @@ export default function CreateTournamentPage() {
     setTitle("");
     setDescription("");
     setClubId("");
+    setValidationError(null);
+    setAttemptedSubmit(false);
+  }
+
+  const isTitleValid = title.trim().length > 0;
+  const isDescriptionValid = description.trim().length > 0;
+  const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
+
+  function getValidationMessage(): string {
+    if (!isTitleValid) return "Укажите название турнира.";
+    if (!isDescriptionValid) return "Добавьте описание турнира.";
+    if (!isClubValid) return "Выберите клуб организатора.";
+    return "Проверьте заполнение формы.";
   }
 
   if (!isAuthorized) {
@@ -91,11 +107,6 @@ export default function CreateTournamentPage() {
 
         <section className="tournaments tournament-create-page__card">
           <div className="tournament-create-form">
-            {error ? (
-              <div className="tournament-create-form__alerts">
-                <p className="status-text status-text--error">{error}</p>
-              </div>
-            ) : null}
             <div className="tournament-create-form__grid">
               <div className="tournament-create-form__field tournament-create-form__field--full">
                 <Input
@@ -104,6 +115,7 @@ export default function CreateTournamentPage() {
                   placeholder="Название турнира"
                   value={title}
                   onChange={setTitle}
+                  invalid={attemptedSubmit && !isTitleValid}
                   leadingIcon={<Trophy size={14} />}
                 />
               </div>
@@ -116,7 +128,13 @@ export default function CreateTournamentPage() {
                       <Text size={14} />
                     </span>
                     <textarea
-                      className="app-input__field tournament-create-form__textarea"
+                      className={[
+                        "app-input__field",
+                        "tournament-create-form__textarea",
+                        attemptedSubmit && !isDescriptionValid ? "app-input__field--invalid" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       value={description}
                       placeholder="Краткое описание турнира"
                       onChange={(event) => setDescription(event.target.value)}
@@ -134,10 +152,25 @@ export default function CreateTournamentPage() {
                   options={clubOptions}
                   onChange={setClubId}
                   ariaLabel="Клуб"
+                  invalid={attemptedSubmit && !isClubValid}
                   leadingIcon={<Building2 size={14} />}
                 />
               </div>
             </div>
+            {error ? (
+              <div className="tournament-create-form__alerts">
+                <div className="auth-alert auth-alert--error" role="alert">
+                  {error}
+                </div>
+              </div>
+            ) : null}
+            {validationError ? (
+              <div className="tournament-create-form__alerts">
+                <div className="auth-alert auth-alert--error" role="alert">
+                  {validationError}
+                </div>
+              </div>
+            ) : null}
 
             <div className="tournament-create-form__actions">
               <PrimaryIconButton icon={X} text="Отмена" onClick={handleCancel} />
@@ -145,6 +178,19 @@ export default function CreateTournamentPage() {
                 icon={Plus}
                 text={loading ? "Создаем..." : "Создать турнир"}
                 onClick={async () => {
+                  setAttemptedSubmit(true);
+                  const hasInvalid = !isTitleValid || !isDescriptionValid || !isClubValid;
+                  if (hasInvalid) {
+                    const message = getValidationMessage();
+                    setValidationError(message);
+                    showToast({
+                      variant: "error",
+                      title: "Проверьте форму турнира",
+                      message,
+                    });
+                    return;
+                  }
+                  setValidationError(null);
                   try {
                     await createTournament({
                       title,
@@ -157,10 +203,10 @@ export default function CreateTournamentPage() {
                       message: "Турнир успешно добавлен.",
                     });
                   } catch (err) {
-                    const message =
-                      err instanceof Error
-                        ? err.message
-                        : "Не удалось создать турнир";
+                    const message = getUserErrorMessage(
+                      err,
+                      "Не удалось создать турнир. Проверьте данные формы.",
+                    );
                     showToast({
                       variant: "error",
                       title: "Ошибка создания",

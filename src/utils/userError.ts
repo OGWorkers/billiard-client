@@ -1,0 +1,79 @@
+type ApiErrorPayload = {
+  message?: unknown;
+  error?: unknown;
+  errors?: unknown;
+};
+
+type ErrorLike = {
+  message?: unknown;
+  response?: {
+    status?: unknown;
+    data?: ApiErrorPayload;
+  };
+};
+
+function toStringValue(value: unknown): string | null {
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : null;
+  }
+  return null;
+}
+
+function extractFromErrorsArray(errors: unknown): string | null {
+  if (!Array.isArray(errors)) return null;
+  for (const item of errors) {
+    const direct = toStringValue(item);
+    if (direct) return direct;
+
+    if (item && typeof item === "object") {
+      const record = item as Record<string, unknown>;
+      const nestedMessage = toStringValue(record.message) ?? toStringValue(record.error);
+      if (nestedMessage) return nestedMessage;
+    }
+  }
+  return null;
+}
+
+function mapByStatus(status: number | null, fallback: string): string {
+  if (status == null) return fallback;
+  if (status === 400 || status === 422) {
+    return "Проверьте заполнение полей формы и попробуйте снова.";
+  }
+  if (status === 401) {
+    return "Неверные учетные данные. Проверьте email и пароль.";
+  }
+  if (status === 403) {
+    return "Недостаточно прав для выполнения этого действия.";
+  }
+  if (status === 404) {
+    return "Запрошенные данные не найдены.";
+  }
+  if (status === 409) {
+    return "Такие данные уже существуют. Проверьте введенные значения.";
+  }
+  if (status >= 500) {
+    return "Ошибка сервера. Попробуйте повторить позже.";
+  }
+  return fallback;
+}
+
+export function getUserErrorMessage(error: unknown, fallback: string): string {
+  const source = (error ?? {}) as ErrorLike;
+  const statusRaw = source.response?.status;
+  const status =
+    typeof statusRaw === "number" && Number.isFinite(statusRaw) ? statusRaw : null;
+
+  const apiPayload = source.response?.data;
+  const fromPayload =
+    toStringValue(apiPayload?.message) ??
+    toStringValue(apiPayload?.error) ??
+    extractFromErrorsArray(apiPayload?.errors);
+
+  if (fromPayload) return fromPayload;
+
+  const fromMessage = toStringValue(source.message);
+  if (fromMessage) return fromMessage;
+
+  return mapByStatus(status, fallback);
+}
