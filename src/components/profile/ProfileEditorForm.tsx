@@ -10,7 +10,7 @@ import type { UserUpdateRequest } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 import { geoService } from "@/services/geoService";
-import "@/styles/ProfileEditorForm.css";
+import "@/styles/forms/ProfileEditorForm.css";
 
 function formatPhoneNumber(value: string): string {
   const digits = value.replace(/\D/g, "");

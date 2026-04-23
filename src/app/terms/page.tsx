@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import BackLink from "@/components/BackLink";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { ArrowRight } from "lucide-react";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import "./terms.css";
 
 export const metadata: Metadata = {

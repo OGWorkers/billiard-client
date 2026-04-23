@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/tournaments/tournaments.css";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import Input from "@/components/InputComponent";
 import SelectDropdown from "@/components/SelectDropdown";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";

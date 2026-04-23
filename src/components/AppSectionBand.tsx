@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 
 type AppSectionBandProps = {
   children: ReactNode;

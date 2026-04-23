@@ -1,4 +1,4 @@
-import "@/styles/PrimaryButton.css";
+import "@/styles/buttons/PrimaryButton.css";
 import { LucideIcon } from "lucide-react";
 import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 

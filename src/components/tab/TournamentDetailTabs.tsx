@@ -1,4 +1,4 @@
-import "@/styles/TournamentDetailTabs.css";
+import "@/styles/tournaments/TournamentDetailTabs.css";
 
 export type Tab = "info" | "players" | "bracket";
 

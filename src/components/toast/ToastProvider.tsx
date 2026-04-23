@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo } from "react";
 import type { ReactNode } from "react";
 import { Toaster, toast } from "sonner";
-import "@/styles/Toast.css";
+import "@/styles/feedback/Toast.css";
 
 type ToastVariant = "success" | "error" | "info";
 

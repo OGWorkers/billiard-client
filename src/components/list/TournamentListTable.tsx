@@ -4,7 +4,7 @@ import { CalendarDays, Trophy, Users } from "lucide-react";
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 
-import "@/styles/TournamentListTable.css";
+import "@/styles/tables/TournamentListTable.css";
 
 type TournamentListTableProps = {
   tournaments: TournamentListItem[];

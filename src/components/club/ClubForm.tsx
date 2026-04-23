@@ -8,7 +8,7 @@ import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { Building2, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, Text, X } from "lucide-react";
 
-import "@/styles/ClubFormFresh.css";
+import "@/styles/forms/ClubFormFresh.css";
 
 type ClubFormProps = {
   className?: string;

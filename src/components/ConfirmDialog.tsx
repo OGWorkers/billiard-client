@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import "@/styles/ConfirmDialog.css";
+import "@/styles/feedback/ConfirmDialog.css";
 
 type ConfirmDialogProps = {
   isOpen: boolean;

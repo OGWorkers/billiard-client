@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import AuthRequiredState from "@/components/AuthRequiredState";

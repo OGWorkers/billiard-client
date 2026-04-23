@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 
-import "@/styles/BackLink.css";
+import "@/styles/layout/BackLink.css";
 
 /** Значения query `from` — расширяйте здесь и в `FROM_RESOLVERS`. */
 export const NAV_FROM = {

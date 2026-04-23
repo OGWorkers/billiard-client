@@ -1,4 +1,4 @@
-import "@/styles/DataTable.css";
+import "@/styles/tables/DataTable.css";
 import type { ReactNode } from "react";
 
 export type TableColumn<TRow> = {

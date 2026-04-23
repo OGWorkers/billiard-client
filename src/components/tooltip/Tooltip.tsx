@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import "@/styles/Tooltip.css";
+import "@/styles/feedback/Tooltip.css";
 
 type TooltipProps = {
   text: string;

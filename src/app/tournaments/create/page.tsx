@@ -1,7 +1,7 @@
 "use client";
 
 import "../tournaments.css";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 
 import { useState } from "react";
 import { Building2, Plus, Text, Trophy, X } from "lucide-react";

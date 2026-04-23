@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import "@/styles/PrimaryButton.css";
+import "@/styles/buttons/PrimaryButton.css";
 import { useEffect, useState } from "react";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
@@ -11,7 +11,7 @@ import type { Club } from "@/types/club";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
 import "../../tournaments/tournaments.css";
-import "@/styles/TournamentFilters.css";
+import "@/styles/tournaments/TournamentFilters.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryButton from "@/components/button/PrimaryButton";

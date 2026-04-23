@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";

@@ -7,7 +7,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@/components/ui/combobox";
-import "@/styles/ComboboxComponent.css";
+import "@/styles/forms/ComboboxComponent.css";
 import React, { ReactNode } from "react";
 
 type ComboboxProps<T> = {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import "@/styles/Modal.css";
+import "@/styles/feedback/Modal.css";
 
 type ModalProps = {
   isOpen: boolean;

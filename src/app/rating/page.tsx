@@ -8,7 +8,7 @@ import Input from "@/components/InputComponent";
 import Pagination from "@/components/page/Pagination";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
 import LoadingSkeleton from "@/components/LoadingSkeleton";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import "./rating.css";
 import { User } from "@/types/user";
 import { ratingService } from "@/services/ratingService";

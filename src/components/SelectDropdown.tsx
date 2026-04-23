@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
-import "@/styles/SelectDropdown.css";
+import "@/styles/forms/SelectDropdown.css";
 
 export type SelectOption = {
   value: string;

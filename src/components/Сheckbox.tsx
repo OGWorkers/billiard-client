@@ -1,4 +1,4 @@
-import "@/styles/Checkbox.css";
+import "@/styles/forms/Checkbox.css";
 import type { ChangeEvent } from "react";
 
 interface CheckboxProps {

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
-import "@/styles/AppBreadcrumbs.css";
+import "@/styles/layout/AppBreadcrumbs.css";
 
 type BreadcrumbItem = {
   label: string;

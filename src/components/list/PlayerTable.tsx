@@ -7,7 +7,7 @@ import { NAV_FROM, withNavigationFrom } from "@/components/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 import { TournamentPlayer } from "@/types/tournament";
-import "@/styles/PlayerTable.css";
+import "@/styles/tables/PlayerTable.css";
 import { CircleUser } from "lucide-react";
 
 const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";

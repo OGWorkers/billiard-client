@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Unbounded, Inter } from "next/font/google";
 import "./globals.css";
-import "../styles/classes.css";
+import "../styles/base/classes.css";
 import LayoutChrome from "@/components/LayoutChrome";
 import { AuthBootstrap } from "@/providers/AuthBootstrap";
 import { cn } from "@/lib/utils";

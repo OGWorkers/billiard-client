@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/AppBreadcrumbs";
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ConfirmDialog from "@/components/ConfirmDialog";

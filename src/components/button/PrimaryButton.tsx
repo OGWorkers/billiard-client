@@ -1,4 +1,4 @@
-import "@/styles/PrimaryButton.css";
+import "@/styles/buttons/PrimaryButton.css";
 import Link from "next/link";
 import ButtonBase, { type ButtonClickHandler } from "./ButtonBase";
 

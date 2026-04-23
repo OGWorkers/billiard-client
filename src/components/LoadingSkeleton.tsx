@@ -1,4 +1,4 @@
-import "@/styles/LoadingSkeleton.css";
+import "@/styles/feedback/LoadingSkeleton.css";
 
 type LoadingSkeletonProps = {
   lines?: number;

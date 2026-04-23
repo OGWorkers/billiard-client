@@ -1,4 +1,4 @@
-import "@/styles/ProfileMetaList.css";
+import "@/styles/profile/ProfileMetaList.css";
 import type { ReactNode } from "react";
 
 type MetaItem = {

@@ -1,6 +1,6 @@
 "use client";
 
-import "@/styles/Input.css";
+import "@/styles/forms/Input.css";
 import { ReactNode } from "react";
 
 export type InputLeadingIcon = "search" | "location";

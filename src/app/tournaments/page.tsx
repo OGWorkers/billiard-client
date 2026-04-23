@@ -1,7 +1,7 @@
 "use client";
 
 import "./tournaments.css";
-import "@/styles/TournamentFilters.css";
+import "@/styles/tournaments/TournamentFilters.css";
 
 import { useState } from "react";
 

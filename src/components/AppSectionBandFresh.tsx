@@ -1,4 +1,4 @@
-import "@/styles/AppSectionBand.css";
+import "@/styles/layout/AppSectionBand.css";
 import AppBreadcrumbs from "./AppBreadcrumbs";
 import Input from "./InputComponent";
 import {

@@ -9,7 +9,7 @@ import { formatDateTime } from "@/utils/formatDate";
 import { MapPin, Calendar, Users } from "lucide-react";
 import AppImage from "@/components/AppImage";
 
-import "@/styles/TournamentListCard.css";
+import "@/styles/tournaments/TournamentListCard.css";
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];

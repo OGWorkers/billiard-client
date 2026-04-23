@@ -1,5 +1,5 @@
 import Link from "next/link";
-import "@/styles/Footer.css";
+import "@/styles/layout/Footer.css";
 
 const footerColumns = [
   {

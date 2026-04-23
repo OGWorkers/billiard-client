@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import "@/styles/Pagination.css";
+import "@/styles/tables/Pagination.css";
 
 type PaginationProps = {
   page: number;
