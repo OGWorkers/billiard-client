@@ -10,6 +10,8 @@ type UseTournamentsClientResultProps = {
   data: TournamentListItem[];
   filteredCount: number;
   totalCount: number;
+  loading: boolean;
+  error: string | null;
 
   page: number;
   setPage: (page: number) => void;
@@ -87,6 +89,8 @@ export function useTournamentsClient(
     data: paged,
     filteredCount: filtered.length,
     totalCount: tournaments.length,
+    loading,
+    error,
 
     page,
     setPage,

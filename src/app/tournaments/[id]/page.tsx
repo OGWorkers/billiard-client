@@ -29,6 +29,7 @@ import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import {
   Dialog,
   DialogClose,
@@ -47,6 +48,44 @@ const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
     render: (u) => [u.lastName, u.firstName].filter(Boolean).join(" "),
   },
 ];
+
+function TournamentDetailsSkeleton() {
+  return (
+    <div className="tournament-detail-skeleton" aria-hidden>
+      <div className="tournament-detail-skeleton__hero">
+        <div className="tournament-detail-skeleton__breadcrumbs" />
+        <div className="tournament-detail-skeleton__badges">
+          <span className="tournament-detail-skeleton__badge" />
+          <span className="tournament-detail-skeleton__badge" />
+          <span className="tournament-detail-skeleton__badge" />
+        </div>
+        <div className="tournament-detail-skeleton__title" />
+      </div>
+
+      <div className="tournament-detail-skeleton__actions">
+        <span className="tournament-detail-skeleton__tab" />
+        <span className="tournament-detail-skeleton__tab" />
+        <span className="tournament-detail-skeleton__tab" />
+      </div>
+
+      <div className="tournament-info">
+        <div className="tournament-info__main">
+          <div className="card">
+            <LoadingSkeleton lines={4} />
+          </div>
+          <div className="card">
+            <LoadingSkeleton lines={4} />
+          </div>
+        </div>
+        <div className="tournament-info__side">
+          <div className="card">
+            <LoadingSkeleton lines={5} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function TournamentDetailsPage() {
   const [activeTab, setActiveTab] = useState<Tab>("info");
@@ -161,11 +200,9 @@ export default function TournamentDetailsPage() {
 
   if (tournament === undefined) {
     return (
-      <main className="tournaments-page tournament-details-page">
-        <BackLink href="/tournaments">← К списку турниров</BackLink>
-        <div className="tournament-details__state">
-          <h1 className="tournaments-title">Загрузка…</h1>
-          <p className="tournament-details__muted">Получаем данные турнира.</p>
+      <main className="page-shell">
+        <div className="page-shell__wrap max-w w-full">
+          <TournamentDetailsSkeleton />
         </div>
       </main>
     );

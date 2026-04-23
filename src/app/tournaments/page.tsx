@@ -7,6 +7,7 @@ import { useState } from "react";
 import TournamentListCard from "@/components/card/TournamentListCard";
 import Pagination from "@/components/page/Pagination";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 
 import { useTournamentsClient } from "@/hooks/useTournamentsClient";
 
@@ -24,6 +25,8 @@ export default function TournamentsPage() {
     filters,
     setFilters,
     total,
+    loading,
+    error,
   } = useTournamentsClient(searchQuery);
 
   return (
@@ -51,7 +54,26 @@ export default function TournamentsPage() {
         <section className="tournaments">
           <div className="tournaments-board">
             <div className="tournaments-board__main">
-              {totalCount === 0 ? (
+              {loading ? (
+                <div className="tournaments-page__grid tournaments-page__grid--skeleton" aria-hidden>
+                  {Array.from({ length: 6 }).map((_, index) => (
+                    <article key={`tournament-skeleton-${index}`} className="tournaments-page__card tournaments-page__card--skeleton">
+                      <div className="tournaments-page__card-media tournaments-page__card-media--skeleton" />
+                      <div className="tournaments-page__card-body">
+                        <LoadingSkeleton lines={2} />
+                        <LoadingSkeleton lines={3} />
+                        <LoadingSkeleton lines={1} />
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : error ? (
+                <p className="tournaments-board__empty">
+                  <strong>Ошибка загрузки.</strong>
+                  <br />
+                  {error}
+                </p>
+              ) : totalCount === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
