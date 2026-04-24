@@ -1,0 +1,278 @@
+.application-card {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 18px;
+  border: 1px solid var(--alpha-white-10);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 84%, transparent);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--color-black) 34%, transparent);
+}
+
+.application-card__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  min-height: 52px;
+}
+
+.application-card__identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.application-card__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-white);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, hsl(var(--rgb-ui-primary)) 82%, var(--color-white)),
+    color-mix(in srgb, hsl(var(--rgb-ui-primary)) 58%, var(--color-black))
+  );
+}
+
+.application-card__identity-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.application-card__toggle-icon {
+  align-self: center;
+  flex-shrink: 0;
+  color: var(--color-neutral-500);
+  transition: transform 0.24s ease;
+}
+
+.application-card__toggle-icon.is-open {
+  transform: rotate(180deg);
+}
+
+.application-card__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.application-card__eyebrow {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-neutral-300);
+  line-height: 1.2;
+}
+
+.application-card__name {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.application-card__text {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.4;
+  color: var(--color-neutral-350);
+}
+
+.application-card__meta {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-500);
+}
+
+.application-card__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px var(--space-xl);
+}
+
+.application-card__row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: 52px;
+}
+
+.application-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  opacity: 0.6;
+  color: var(--color-text);
+}
+
+.application-card__value {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--color-text);
+  word-break: break-word;
+}
+
+.application-card__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--alpha-white-10) 70%, transparent);
+}
+
+.application-card__section-title {
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.application-card__description-box {
+  max-width: 70ch;
+  padding: 0px 12px 12px 0;
+}
+
+.application-card__description {
+  margin: 0;
+  font-size: var(--fs-base);
+  line-height: 1.65;
+  color: var(--color-text);
+}
+
+.application-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+  margin-top: var(--space-md);
+}
+
+.application-card__inline-layout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+}
+
+.application-card__content {
+  min-width: 0;
+}
+
+.application-card__actions--inline {
+  margin-top: 0;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.application-card__button {
+  min-width: 140px;
+  border: 1px solid transparent;
+}
+
+.application-card__button--approve {
+  background-color: hsl(var(--rgb-ui-primary)) !important;
+}
+
+.application-card__button--approve:hover {
+  background-color: color-mix(
+    in srgb,
+    hsl(var(--rgb-ui-primary)) 80%,
+    var(--color-black)
+  ) !important;
+}
+
+.application-card__button--decline {
+  color: #ff7f7f !important;
+  border-color: color-mix(in srgb, #ff4d4d 56%, transparent) !important;
+  background: transparent !important;
+}
+
+.application-card__button--decline:hover {
+  color: #ffd5d5 !important;
+  border-color: #ff4d4d !important;
+  background: color-mix(in srgb, #ff4d4d 14%, transparent) !important;
+}
+
+.profile-applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.application-card__expand {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.28s ease,
+    opacity 0.2s ease;
+}
+
+.application-card__expand.is-open {
+  max-height: 960px;
+  opacity: 1;
+}
+
+@media (max-width: 760px) {
+  .application-card {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .application-card__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .application-card__row {
+    min-height: 0;
+  }
+
+  .application-card__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: var(--space-sm);
+  }
+
+  .application-card__inline-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .application-card__actions--inline {
+    flex-wrap: wrap;
+  }
+
+  .application-card__button {
+    width: 100%;
+  }
+
+  .application-card__description-box {
+    max-width: 100%;
+  }
+}

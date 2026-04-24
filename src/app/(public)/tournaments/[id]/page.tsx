@@ -29,6 +29,7 @@ import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
+import TournamentParticipationRequestCard from "@/components/application/TournamentParticipationRequestCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import {
   Dialog,
@@ -40,6 +41,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import "@/styles/application/cards.css";
 
 const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
   {
@@ -521,11 +523,20 @@ export default function TournamentDetailsPage() {
           />
         )}
         {activeTab === "applications" && canEditTournament && (
-          <div className="tournament-details__state">
-            <h2 className="tournaments-title">Заявки</h2>
-            <p className="tournament-details__muted">
-              Раздел в разработке. Скоро здесь появится список заявок.
-            </p>
+          <div className="profile-applications-list">
+            <TournamentParticipationRequestCard
+              applicantName="Дурнин Кирилл"
+              tournamentName={tournament.title}
+              formData={{
+                birthDate: "1992-03-11",
+                email: "kirill@example.com",
+                phone: "+7 777 123-45-67",
+                country: "Казахстан",
+                city: "Алматы",
+                gender: "Мужской",
+                description: "Играю в русский бильярд 4 года, участвовал в городских турнирах.",
+              }}
+            />
           </div>
         )}
       </div>

@@ -15,6 +15,8 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import AnnouncementListCard, {
   type AnnouncementItem,
 } from "@/components/announcement/AnnouncementListCard";
+import ClubManagerInviteCard from "@/components/application/ClubManagerInviteCard";
+import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Tournament } from "@/types/tournament";
@@ -22,6 +24,7 @@ import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
 import "@/styles/announcement/cards.css";
+import "@/styles/application/cards.css";
 
 type RatingRow = {
   system: string;
@@ -485,10 +488,16 @@ export default function ProfileBody({
       </div>
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
-          <div className="player-profile__tab-empty">
-            <p className="profile-page__status">
-              У вас пока нет отправленных заявок.
-            </p>
+          <div className="profile-applications-list">
+            <ClubManagerInviteCard
+              managerName="Серых Константин"
+              clubName="Billiards Master Club"
+            />
+            <TournamentApplicationResultCard
+              tournamentName="Кубок Алматы 2026"
+              organizerName="Almaty Snooker League"
+              decision="approved"
+            />
           </div>
         </div>
       ) : activePageTab === "announcements" ? (

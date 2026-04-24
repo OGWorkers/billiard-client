@@ -8,11 +8,12 @@ import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
-import { Building2, Calendar, ImageIcon, PencilLine, User } from "lucide-react";
+import { Building2, Calendar, ImageIcon, PencilLine, SendHorizontal, User, X } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
@@ -497,13 +498,15 @@ export default function ProfileUpdatePage() {
                 ) : null}
               </div>
               <div className="profile-editor-form__actions">
-                <PrimaryButton
+                <PrimaryIconButton
                   text="Отмена"
+                  icon={X}
                   onClick={() => setIsLegalStatusRequestMode(false)}
                   className="profile-update-page__btn"
                 />
-                <PrimaryButton
+                <PrimaryIconButton
                   text={isSubmitting ? "Отправка..." : "Отправить на проверку"}
+                  icon={SendHorizontal}
                   onClick={handleSubmitLegalStatusRequest}
                   className="profile-update-page__btn"
                   disabled={isSubmitting}
