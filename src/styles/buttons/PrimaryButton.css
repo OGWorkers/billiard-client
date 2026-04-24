@@ -12,6 +12,11 @@
   cursor: pointer;
 }
 
+.custom-button > svg {
+  flex-shrink: 0;
+  display: block;
+}
+
 .icon-button {
   padding: 0.5rem;
   line-height: 0;

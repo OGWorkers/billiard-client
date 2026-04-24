@@ -114,6 +114,11 @@ export default function TournamentDetailsPage() {
     loading: playersLoading,
     error: playersError,
   } = useTournamentPlayers(tournament);
+  const canEditTournament =
+    user != null &&
+    tournament != null &&
+    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ??
+      false);
 
   useEffect(() => {
     if (!tournament?.id) return;
@@ -140,8 +145,12 @@ export default function TournamentDetailsPage() {
       setActiveTab(tab);
       return;
     }
+    if (tab === "applications" && canEditTournament) {
+      setActiveTab(tab);
+      return;
+    }
     setActiveTab("info");
-  }, [searchParams]);
+  }, [searchParams, canEditTournament]);
 
   const infoFields = useMemo(() => {
     return tournament ? buildTournamentInfo(tournament) : [];
@@ -172,10 +181,15 @@ export default function TournamentDetailsPage() {
     return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
   }, [tourBracket?.matchesRule, tourBracket?.targetValue]);
 
-  const handleRegisterTournament = async () => {
-    if (!tournament) return;
-    await tournamentService.registerUser(tournament.id);
-    setTournament(await tournamentService.getById(tournament.id));
+  // const handleRegisterTournament = async () => {
+  //   if (!tournament) return;
+  //   await tournamentService.registerUser(tournament.id);
+  //   setTournament(await tournamentService.getById(tournament.id));
+  // };
+
+  const handleRegisterTournament = () => {
+    if (!parsedId) return;
+    router.push(`/tournaments/${parsedId}/registration`);
   };
 
   const handleUnRegisterTournament = async () => {
@@ -240,10 +254,6 @@ export default function TournamentDetailsPage() {
   const descriptionText = tournament.description.trim();
   const hasDescription = descriptionText.length > 0;
 
-  const canEditTournament =
-    user != null &&
-    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ??
-      false);
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
@@ -252,6 +262,7 @@ export default function TournamentDetailsPage() {
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
+    if (nextTab === "applications" && !canEditTournament) return;
     setActiveTab(nextTab);
 
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -338,8 +349,9 @@ export default function TournamentDetailsPage() {
         <div className="tournament-detail__actions">
           <TournamentTabs
             activeTab={activeTab}
-            setActiveTab={setActiveTab}
+            setActiveTab={handleTabChange}
             playersCount={tournament.players?.length ?? 0}
+            showApplicationsTab={canEditTournament}
           />
           {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
@@ -507,6 +519,14 @@ export default function TournamentDetailsPage() {
             setBracket={setTourBracket}
             canEdit={canEditTournament}
           />
+        )}
+        {activeTab === "applications" && canEditTournament && (
+          <div className="tournament-details__state">
+            <h2 className="tournaments-title">Заявки</h2>
+            <p className="tournament-details__muted">
+              Раздел в разработке. Скоро здесь появится список заявок.
+            </p>
+          </div>
         )}
       </div>
     </main>

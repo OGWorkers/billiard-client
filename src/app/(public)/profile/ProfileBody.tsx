@@ -37,7 +37,6 @@ type ProfileAnnouncementItem = AnnouncementItem & {
 };
 
 type AnnouncementTab = "active" | "inactive";
-type ApplicationsTab = "mine" | "incoming";
 
 const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
 
@@ -92,7 +91,6 @@ export default function ProfileBody({
 }) {
   const searchParams = useSearchParams();
   const [activePageTab, setActivePageTab] = useState<"profile" | "applications" | "announcements" | "favorites">("profile");
-  const [activeApplicationsTab, setActiveApplicationsTab] = useState<ApplicationsTab>("mine");
   const [activeTournamentTab, setActiveTournamentTab] = useState<"participating" | "mine">("participating");
   const [activeAnnouncementTab, setActiveAnnouncementTab] = useState<AnnouncementTab>("active");
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
@@ -313,7 +311,7 @@ export default function ProfileBody({
           className={`tournament-tabs__item ${activePageTab === "applications" ? "is-active" : "is-inactive"}`}
           onClick={() => setActivePageTab("applications")}
         >
-          Заявки
+          Мои заявки
         </button>
         {showAnnouncementsTab ? (
           <button
@@ -478,37 +476,9 @@ export default function ProfileBody({
       </div>
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
-          <div
-            className="app-section-band__tabs player-profile__tournament-tabs"
-            role="tablist"
-            aria-label="Фильтр заявок профиля"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeApplicationsTab === "mine"}
-              className={`tournament-tabs__item ${activeApplicationsTab === "mine" ? "is-active" : "is-inactive"}`}
-              onClick={() => setActiveApplicationsTab("mine")}
-            >
-              Мои заявки
-            </button>
-            {isJuridicalProfile ? (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeApplicationsTab === "incoming"}
-                className={`tournament-tabs__item ${activeApplicationsTab === "incoming" ? "is-active" : "is-inactive"}`}
-                onClick={() => setActiveApplicationsTab("incoming")}
-              >
-                Входящие заявки
-              </button>
-            ) : null}
-          </div>
           <div className="player-profile__tab-empty">
             <p className="profile-page__status">
-              {activeApplicationsTab === "mine"
-                ? "У вас пока нет отправленных заявок."
-                : "Пока нет входящих заявок."}
+              У вас пока нет отправленных заявок.
             </p>
           </div>
         </div>
