@@ -906,8 +906,7 @@
   gap: var(--space-md);
   justify-content: flex-end;
   margin-top: var(--space-xs);
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--alpha-white-10);
+  padding-top: 0;
 }
 
 .club-page__manager-footer .club-page__manager-add-wrap {
@@ -926,7 +925,10 @@
 
 .club-page__manager-add-wrap {
   display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
   justify-content: flex-end;
+  align-items: flex-end;
   max-width: 100%;
 }
 
@@ -935,6 +937,18 @@
   white-space: nowrap;
   padding-left: var(--space-md);
   padding-right: var(--space-md);
+}
+
+.club-page__manager-add-form {
+  width: 100%;
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.club-page__manager-add-form .app-input__field {
+  max-width: 220px;
 }
 
 .club-page__manager-row {
@@ -1089,7 +1103,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-sm);
 }
 
 .club-page__members-item {

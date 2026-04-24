@@ -47,6 +47,10 @@ class ClubService {
     if (!res.ok) throw new Error("Не удалось загрузить клуб");
     return res.json();
   }
+
+  async addManager(clubId: number, userId: number): Promise<void> {
+    await api.post(`/clubs/${clubId}/managers/${userId}`);
+  }
 }
 
 export const clubService = new ClubService();

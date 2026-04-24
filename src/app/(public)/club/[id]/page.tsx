@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
+import { userService } from "@/services/userService";
 import type { Club } from "@/types/club";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
@@ -89,19 +90,73 @@ function ClubDetailView({ club }: { club: Club }) {
   const { user } = useUserAuth();
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
-  const manager = club.managers?.[0];
-  const clubMembers = club.managers?.slice(1) ?? [];
-  const canEditClub = user != null && isUserClubManager(club, user.id);
+  const [isAddingManager, setIsAddingManager] = useState(false);
+  const [isAddManagerFormVisible, setIsAddManagerFormVisible] = useState(false);
+  const [managerIdInput, setManagerIdInput] = useState("");
+  const [addManagerError, setAddManagerError] = useState<string | null>(null);
+  const [localClub, setLocalClub] = useState(club);
+  const managerIdValue = Number(managerIdInput);
+  const canSubmitManager =
+    Number.isInteger(managerIdValue) && managerIdValue > 0 && !isAddingManager;
+  const manager = localClub.managers?.[0];
+  const clubMembers = localClub.managers?.slice(1) ?? [];
+  const allManagers = localClub.managers ?? [];
+  const canEditClub = user != null && isUserClubManager(localClub, user.id);
   const isClubCreator = user != null && manager?.id === user.id;
-  const rawPhoto = club.photoUrl?.trim() ?? "";
+  const rawPhoto = localClub.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
       ? rawPhoto
-      : `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+      : `https://picsum.photos/seed/avatar-${localClub.id + 1}/640/640`;
+
+  useEffect(() => {
+    setLocalClub(club);
+  }, [club]);
 
   function handleAddManager() {
     if (!user) {
       router.push("/login");
+      return;
+    }
+    if (!canEditClub) return;
+    setIsAddManagerFormVisible((prev) => !prev);
+  }
+
+  async function handleSubmitAddManager() {
+    if (!canSubmitManager) {
+      setAddManagerError("Укажите корректный ID пользователя.");
+      return;
+    }
+
+    setAddManagerError(null);
+    setIsAddingManager(true);
+    try {
+      const targetUser = await userService.getById(managerIdValue);
+      if (!targetUser) {
+        setAddManagerError("Пользователь с таким ID не найден.");
+        return;
+      }
+
+      if (targetUser.type !== "juridical") {
+        setAddManagerError(
+          "Назначить руководителем можно только пользователя с типом 'Юридическое лицо'.",
+        );
+        return;
+      }
+
+      await clubService.addManager(localClub.id, managerIdValue);
+      const refreshedClub = await clubService.getById(localClub.id);
+      if (refreshedClub) {
+        setLocalClub(refreshedClub);
+      }
+      setManagerIdInput("");
+      setIsAddManagerFormVisible(false);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Не удалось добавить руководителя.";
+      setAddManagerError(message);
+    } finally {
+      setIsAddingManager(false);
     }
   }
 
@@ -109,7 +164,7 @@ function ClubDetailView({ club }: { club: Club }) {
     async function loadData() {
       setIsTournamentsLoading(true);
       try {
-        const tournamentsData = await tournamentService.getAll(club.id);
+        const tournamentsData = await tournamentService.getAll(localClub.id);
         setClubTournaments(tournamentsData);
       } catch {
         setClubTournaments([]);
@@ -119,7 +174,7 @@ function ClubDetailView({ club }: { club: Club }) {
     }
 
     void loadData();
-  }, [club.id]);
+  }, [localClub.id]);
 
   const countryLabel = club.country?.trim() || "страна не указана";
   const tournamentsCount = clubTournaments.length;
@@ -147,12 +202,12 @@ function ClubDetailView({ club }: { club: Club }) {
             <div className="club-profile__identity">
               <div className="club-profile__identity-content">
                 <h1 id="club-page-title" className="club-profile__title">
-                  {club.name}
+                  {localClub.name}
                 </h1>
                 <div className="club-profile__meta">
                   <span className="club-profile__meta-item">
                     <MapPin size={14} />
-                    {club.city}
+                    {localClub.city}
                   </span>
                   <span className="club-profile__meta-item">
                     <Building2 size={14} />
@@ -188,14 +243,14 @@ function ClubDetailView({ club }: { club: Club }) {
         <div className="club-profile__main-col">
           <section className="club-profile__card" aria-labelledby="club-about-heading">
             <div className="club-profile__section-head">
-              <h3 id="club-about-heading" className="card__title">
+                  <h3 id="club-about-heading" className="card__title">
                 <Info size={14} className="card__icon" aria-hidden />
                 О клубе
               </h3>
             </div>
-            {club.description?.trim() ? (
+            {localClub.description?.trim() ? (
               <p className="club-profile__about-text club-profile__about-description">
-                {club.description.trim()}
+                {localClub.description.trim()}
               </p>
             ) : null}
           </section>
@@ -229,87 +284,79 @@ function ClubDetailView({ club }: { club: Club }) {
               </h2>
             </div>
 
-            <div className="club-page__manager-group" aria-labelledby="club-lead-manager-heading">
-              <h3 id="club-lead-manager-heading" className="club-page__manager-subtitle">
-                Руководитель
-              </h3>
-              {manager ? (
-                <Link href={`/profile/${manager.id}`} className="club-page__manager-row club-page__manager-row--profile">
-                  <div className="club-page__manager-photo club-page__manager-photo--sm">
-                    {manager.photoUrl?.trim() ? (
-                      <img
-                        className="club-page__manager-img"
-                        src={manager.photoUrl}
-                        alt={formatClubManagerName(manager)}
-                        width={88}
-                        height={88}
-                      />
-                    ) : (
-                      <Image
-                        className="club-page__manager-img"
-                        src={`https://picsum.photos/seed/avatar-${manager.id + 1}/200/200`}
-                        alt={formatClubManagerName(manager)}
-                        width={88}
-                        height={88}
-                      />
-                    )}
-                  </div>
-                  <div className="club-page__manager-info">
-                    <p className="club-page__manager-name">{formatClubManagerName(manager)}</p>
-                    <p className="club-page__manager-hint">Открыть профиль</p>
-                  </div>
-                  <span className="club-page__manager-chevron" aria-hidden>
-                    →
-                  </span>
-                </Link>
-              ) : (
-                <div className="club-page__manager-row club-page__manager-row--empty">
-                  <div className="club-page__manager-photo club-page__manager-photo--sm club-page__manager-photo--placeholder">
-                    <span className="club-page__manager-placeholder-icon" aria-hidden>
-                      +
-                    </span>
-                  </div>
-                  <p className="club-page__manager-empty-text">
-                    Пока не назначен. Добавьте контактное лицо клуба — так игрокам проще связаться с
-                    площадкой.
-                  </p>
-                </div>
-              )}
-            </div>
-
             <div className="club-page__manager-footer">
-              <div className="club-page__manager-members" aria-labelledby="club-members-heading">
-                <h3 id="club-members-heading" className="club-page__manager-subtitle">
-                  Руководитель
-                </h3>
-                {clubMembers.length > 0 ? (
-                  <ul className="club-page__members-list">
-                    {clubMembers.map((member) => (
-                      <li key={member.id} className="club-page__members-item">
-                        {formatClubManagerName(member)}
-                      </li>
+              <div className="club-page__manager-members">
+                {allManagers.length > 0 ? (
+                  <div className="club-page__members-list">
+                    {allManagers.map((member) => (
+                      <Link
+                        key={member.id}
+                        href={`/profile/${member.id}`}
+                        className="club-page__manager-row club-page__manager-row--profile"
+                      >
+                        <div className="club-page__manager-photo club-page__manager-photo--sm">
+                          {member.photoUrl?.trim() ? (
+                            <img
+                              className="club-page__manager-img"
+                              src={member.photoUrl}
+                              alt={formatClubManagerName(member)}
+                              width={88}
+                              height={88}
+                            />
+                          ) : (
+                            <Image
+                              className="club-page__manager-img"
+                              src={`https://picsum.photos/seed/avatar-${member.id + 1}/200/200`}
+                              alt={formatClubManagerName(member)}
+                              width={88}
+                              height={88}
+                            />
+                          )}
+                        </div>
+                        <div className="club-page__manager-info">
+                          <p className="club-page__manager-name">{formatClubManagerName(member)}</p>
+                          <p className="club-page__manager-hint">Открыть профиль</p>
+                        </div>
+                        <span className="club-page__manager-chevron" aria-hidden>
+                          →
+                        </span>
+                      </Link>
                     ))}
-                  </ul>
+                  </div>
                 ) : (
-                  <p className="club-page__members-empty">Пока нет больше руководителей.</p>
+                  <p className="club-page__members-empty">Пока нет руководителей клуба.</p>
                 )}
               </div>
 
-              {isClubCreator ? (
-                <span
-                  className="club-page__manager-add-wrap"
-                  title={
-                    manager
-                      ? "Добавить ещё одного руководителя — интерфейс появится позже"
-                      : "Назначение руководителя через интерфейс появится позже"
-                  }
-                >
+              {canEditClub ? (
+                <div className="club-page__manager-add-wrap">
                   <PrimaryButton
                     text={canEditClub ? "Добавить" : "Добавить руководителя"}
                     className="club-page__manager-add-btn"
                     onClick={handleAddManager}
                   />
-                </span>
+                  {isAddManagerFormVisible ? (
+                    <div className="club-page__manager-add-form">
+                      <input
+                        className="app-input__field"
+                        type="number"
+                        min={1}
+                        value={managerIdInput}
+                        onChange={(event) => setManagerIdInput(event.target.value)}
+                        placeholder="ID пользователя"
+                      />
+                      <PrimaryButton
+                        text={isAddingManager ? "Добавление..." : "Подтвердить"}
+                        className="club-page__manager-add-btn"
+                        onClick={handleSubmitAddManager}
+                        disabled={!canSubmitManager}
+                      />
+                    </div>
+                  ) : null}
+                  {addManagerError ? (
+                    <p className="profile-page__status profile-page__status--error">{addManagerError}</p>
+                  ) : null}
+                </div>
               ) : null}
             </div>
           </section>
@@ -323,13 +370,13 @@ function ClubDetailView({ club }: { club: Club }) {
                 <span className="club-profile__contact-icon" aria-hidden>
                   <MapPin size={14} />
                 </span>
-                <span>{[club.country, club.city, club.address].filter(Boolean).join(", ") || "Адрес не указан"}</span>
+                <span>{[localClub.country, localClub.city, localClub.address].filter(Boolean).join(", ") || "Адрес не указан"}</span>
               </p>
               <p className="club-profile__contact-row">
                 <span className="club-profile__contact-icon" aria-hidden>
                   <Phone size={14} />
                 </span>
-                <span>{club.contactPhone || "Телефон не указан"}</span>
+                <span>{localClub.contactPhone || "Телефон не указан"}</span>
               </p>
             </div>
           </section>
