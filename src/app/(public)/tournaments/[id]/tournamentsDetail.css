@@ -203,9 +203,9 @@
 
   padding: 1rem;
   border-radius: 0.75rem;
-
-  border: 1px solid hsl(var(--color-status-live-text) / 0.3);
-  background: hsl(var(--color-status-live) / 0.05);
+  
+  border: 1px solid var(--color-registration-border-status-live);
+  background: var(--color-registration-background-live);
 
   display: flex;
   flex-direction: column;

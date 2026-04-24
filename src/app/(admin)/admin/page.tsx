@@ -1,3 +1,3 @@
-export default function AdminPage() {
+export default function AdminDashboardPage() {
     return (<h1>Dashboard</h1>);
 }
