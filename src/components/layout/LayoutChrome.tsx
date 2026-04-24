@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import HeaderComponent from "@/components/layout/HeaderComponent";
 import FooterComponent from "@/components/layout/FooterComponent";
@@ -39,12 +39,14 @@ function resolvePageTitle(pathname: string | null): string {
 
 export default function LayoutChrome({ children }: LayoutChromeProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const shouldHideChrome = pathname != null && HIDE_CHROME_PATHS.has(pathname);
+  const searchParamsKey = searchParams.toString();
 
   useEffect(() => {
     const pageTitle = resolvePageTitle(pathname);
     document.title = pageTitle === "Billiard" ? "Billiard" : `${pageTitle} | Billiard`;
-  }, [pathname]);
+  }, [pathname, searchParamsKey]);
 
   if (shouldHideChrome) {
     return <>{children}</>;
