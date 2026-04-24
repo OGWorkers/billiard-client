@@ -28,6 +28,14 @@
   min-width: 0;
 }
 
+.profile-update-page__hero-action {
+  align-self: flex-start;
+  min-width: auto;
+  padding: 8px 12px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
 .profile-update-page__card {
   width: min(100%, 860px);
   margin: 0 auto;
@@ -144,6 +152,15 @@
 }
 
 @media (max-width: 760px) {
+  .profile-update-page__hero {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-update-page__hero-action {
+    width: 100%;
+  }
+
   .profile-update-page__card {
     width: 100%;
     padding: var(--space-md);

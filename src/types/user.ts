@@ -55,6 +55,9 @@ export type RegisterRequest = {
 
     birthDate?: string;
     userType: string;
+    organizationName?: string;
+    businessIdNumber?: string;
+    individualIdNumber?: string;
 
     email: string;
     phone: string;

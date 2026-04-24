@@ -34,6 +34,7 @@ import { geoService } from "@/services/geoService";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 
 type UserType = "physical" | "juridical";
+type JuridicalKind = "" | "too" | "ip";
 
 const formatPhoneNumber = (value: string): string => {
   const digits = value.replace(/\D/g, "");
@@ -79,12 +80,16 @@ export default function RegisterPage() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [registerStep, setRegisterStep] = useState<1 | 2>(1);
   const [userType, setUserType] = useState<UserType>("physical");
+  const [juridicalKind, setJuridicalKind] = useState<JuridicalKind>("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [form, setForm] = useState<RegisterRequest>({
     firstName: "",
     lastName: "",
     middleName: "",
     userType: "physical",
+    organizationName: "",
+    businessIdNumber: "",
+    individualIdNumber: "",
     birthDate: "",
     email: "",
     phone: "",
@@ -150,6 +155,18 @@ export default function RegisterPage() {
     () => ({
       firstName: form.firstName.trim().length > 0,
       lastName: form.lastName.trim().length > 0,
+      organizationName:
+        userType === "juridical" ? (form.organizationName ?? "").trim().length > 0 : true,
+      businessIdNumber:
+        userType === "juridical" && juridicalKind === "too"
+          ? /^\d{12}$/.test((form.businessIdNumber ?? "").trim())
+          : true,
+      individualIdNumber:
+        userType === "juridical" && juridicalKind === "ip"
+          ? /^\d{12}$/.test((form.individualIdNumber ?? "").trim())
+          : true,
+      juridicalKind:
+        userType === "juridical" ? juridicalKind === "too" || juridicalKind === "ip" : true,
       email: isValidEmail(form.email),
       gender: form.gender === "male" || form.gender === "female",
       phone: isValidContactPhone(form.phone),
@@ -159,12 +176,17 @@ export default function RegisterPage() {
       confirmPassword: confirmPassword.length > 0 && form.password === confirmPassword,
       agreeTerms,
     }),
-    [form, confirmPassword, agreeTerms],
+    [form, confirmPassword, agreeTerms, userType, juridicalKind],
   );
 
   function getRegisterValidationMessage(): string {
     if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.lastName) return "Введите фамилию.";
+    if (!fieldOk.organizationName)
+      return "Укажите название организации или ИП.";
+    if (!fieldOk.juridicalKind) return "Выберите тип организации.";
+    if (!fieldOk.businessIdNumber) return "БИН должен содержать 12 цифр.";
+    if (!fieldOk.individualIdNumber) return "ИИН должен содержать 12 цифр.";
     if (!fieldOk.email) return "Введите корректный email.";
     if (!fieldOk.gender) return "Выберите пол.";
     if (!fieldOk.phone) return "Введите корректный номер телефона.";
@@ -230,10 +252,14 @@ export default function RegisterPage() {
 
   const handleUserTypeChange = (type: "physical" | "juridical") => {
     setUserType(type);
+    setJuridicalKind("");
 
     setForm((prev) => ({
       ...prev,
       userType: type,
+      organizationName: "",
+      businessIdNumber: "",
+      individualIdNumber: "",
     }));
   };
 
@@ -466,6 +492,78 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
+                  {userType === "juridical" ? (
+                    <>
+                      <label className="register-field register-field--full">
+                        <Input
+                          label="Название организации / Название ИП"
+                          required
+                          value={form.organizationName ?? ""}
+                          onChange={(value) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              organizationName: value,
+                            }))
+                          }
+                          placeholder="ООО «Пример» или ИП Пример П.П."
+                          invalid={attemptedSubmit && !fieldOk.organizationName}
+                          leadingIcon={<Building2 size={14} />}
+                        />
+                      </label>
+                      <div className="register-field register-field--full">
+                        <SelectDropdown
+                          label="Тип организации"
+                          required
+                          value={juridicalKind}
+                          options={[
+                            { value: "", label: "Выберите тип организации" },
+                            { value: "too", label: "ТОО" },
+                            { value: "ip", label: "ИП" },
+                          ]}
+                          onChange={(value) =>
+                            setJuridicalKind(value as JuridicalKind)
+                          }
+                          ariaLabel="Тип юридического лица"
+                          leadingIcon={<Building2 size={14} />}
+                        />
+                      </div>
+                      {juridicalKind === "too" ? (
+                        <label className="register-field register-field--full">
+                          <Input
+                            label="БИН"
+                            required
+                            value={form.businessIdNumber ?? ""}
+                            onChange={(value) =>
+                              setForm((prev) => ({
+                                ...prev,
+                                businessIdNumber: value.replace(/\D/g, "").slice(0, 12),
+                              }))
+                            }
+                            placeholder="123456789012"
+                            invalid={attemptedSubmit && !fieldOk.businessIdNumber}
+                            leadingIcon={<Building2 size={14} />}
+                          />
+                        </label>
+                      ) : juridicalKind === "ip" ? (
+                        <label className="register-field register-field--full">
+                          <Input
+                            label="ИИН"
+                            required
+                            value={form.individualIdNumber ?? ""}
+                            onChange={(value) =>
+                              setForm((prev) => ({
+                                ...prev,
+                                individualIdNumber: value.replace(/\D/g, "").slice(0, 12),
+                              }))
+                            }
+                            placeholder="987654321098"
+                            invalid={attemptedSubmit && !fieldOk.individualIdNumber}
+                            leadingIcon={<User size={14} />}
+                          />
+                        </label>
+                      ) : null}
+                    </>
+                  ) : null}
                   <label className="register-field register-field--full">
                     <Input
                       label="Электронная почта"
