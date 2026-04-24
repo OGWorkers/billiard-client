@@ -149,6 +149,7 @@ export default function ProfileBody({
   const isJuridicalProfile = player.type === "juridical";
   const showAnnouncementsTab = isJuridicalProfile;
   const showFavoritesTab = showEditProfileButton;
+  const showApplicationsTab = showEditProfileButton;
   const showCreatedTournamentsTab = isJuridicalProfile;
   const tabParam = searchParams.get("tab");
 
@@ -157,7 +158,7 @@ export default function ProfileBody({
       setActivePageTab("favorites");
       return;
     }
-    if (tabParam === "applications") {
+    if (tabParam === "applications" && showApplicationsTab) {
       setActivePageTab("applications");
       return;
     }
@@ -172,7 +173,7 @@ export default function ProfileBody({
     if (!tabParam) {
       setActivePageTab("profile");
     }
-  }, [tabParam, showAnnouncementsTab, showFavoritesTab]);
+  }, [tabParam, showAnnouncementsTab, showFavoritesTab, showApplicationsTab]);
 
   useEffect(() => {
     if (activeTournamentTab !== "mine") return;
@@ -219,6 +220,12 @@ export default function ProfileBody({
       setActivePageTab("profile");
     }
   }, [activePageTab, showFavoritesTab]);
+
+  useEffect(() => {
+    if (activePageTab === "applications" && !showApplicationsTab) {
+      setActivePageTab("profile");
+    }
+  }, [activePageTab, showApplicationsTab]);
 
   useEffect(() => {
     try {
@@ -304,15 +311,17 @@ export default function ProfileBody({
         >
           Профиль
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activePageTab === "applications"}
-          className={`tournament-tabs__item ${activePageTab === "applications" ? "is-active" : "is-inactive"}`}
-          onClick={() => setActivePageTab("applications")}
-        >
-          Мои заявки
-        </button>
+        {showApplicationsTab ? (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activePageTab === "applications"}
+            className={`tournament-tabs__item ${activePageTab === "applications" ? "is-active" : "is-inactive"}`}
+            onClick={() => setActivePageTab("applications")}
+          >
+            Мои заявки
+          </button>
+        ) : null}
         {showAnnouncementsTab ? (
           <button
             type="button"
@@ -350,7 +359,7 @@ export default function ProfileBody({
                 <TournamentListTable
                   tournaments={hasPlayerTournaments ? playerTournaments : []}
                   title="Турниры"
-                  controls={
+                  controls={showCreatedTournamentsTab ? (
                     <div className="app-section-band__tabs player-profile__tournament-tabs" role="tablist" aria-label="Фильтр турниров профиля">
                       <button
                         type="button"
@@ -373,7 +382,7 @@ export default function ProfileBody({
                         </button>
                       ) : null}
                     </div>
-                  }
+                  ) : undefined}
                 />
               )
             ) : managedTournamentsError ? (
