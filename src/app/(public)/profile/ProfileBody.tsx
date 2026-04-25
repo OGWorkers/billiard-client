@@ -275,7 +275,7 @@ export default function ProfileBody({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onStorage = (event: StorageEvent) => {
-      if (event.key === ANNOUNCEMENT_FAVORITES_KEY || event.key === null) {
+      if (event.key === ANNOUNCEMENT_FAVORITES_KEY) {
         refreshFavoriteAnnouncementIds();
       }
     };
