@@ -467,12 +467,12 @@
 /* ERROR STATE */
 .contact-field--invalid input,
 .contact-field--invalid textarea {
-  border-color: #ef4444;
+  border-color: var(--color-danger-500);
 }
 
 /* ERROR + FOCUS */
 .contact-field--invalid input:focus,
 .contact-field--invalid textarea:focus {
-  border-color: #ef4444;
+  border-color: var(--color-danger-500);
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
 }

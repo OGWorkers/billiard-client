@@ -200,6 +200,13 @@
   --color-neutral-950: hsl(240 10% 4%);
   --color-danger-500: hsl(0 84% 60%);
   --color-danger-300: hsl(353 96% 82%);
+
+/* Global error alert styles */
+.auth-alert--error {
+  background: var(--alpha-danger-10);
+  border: 1px solid var(--color-danger-500);
+  color: var(--color-danger-300);
+}
   --alpha-primary-12: hsl(var(--rgb-ui-primary) / 0.12);
   --alpha-primary-15: hsl(var(--rgb-ui-primary) / 0.15);
   --alpha-primary-16: hsl(var(--rgb-ui-primary) / 0.16);
