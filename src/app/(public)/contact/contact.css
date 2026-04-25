@@ -139,11 +139,7 @@
   gap: var(--space-xs);
 }
 
-.contact-field span {
-  color: var(--color-neutral-300);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
+
 
 .contact-field input,
 .contact-field textarea {
@@ -161,7 +157,7 @@
 .contact-field input:focus,
 .contact-field textarea:focus {
   outline: none;
-  border-color: var(--color-accent-soft);
+     border-color: var(--alpha-primary-60);
   background-color: var(--color-surface-neutral-800);
 }
 
@@ -170,6 +166,22 @@
   justify-content: space-between;
   color: var(--color-text-muted);
   font-size: var(--fs-xs);
+}
+
+.contact-field__required,
+.contact-field > span .contact-field__required {
+  color: var(--color-danger);
+  font-weight: 700;
+  margin-left: 0.2em;
+}
+
+.contact-field--invalid input,
+.contact-field--invalid textarea {
+  border-color: var(--alpha-danger-80);
+}
+
+.contact-field--invalid:not(.contact-field--textarea) span:first-child {
+  color: var(--color-danger);
 }
 
 .contact-field__error {
@@ -289,11 +301,7 @@
   gap: var(--space-xs);
 }
 
-.contact-field span {
-  color: var(--color-neutral-300);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-}
+
 
 .contact-field input,
 .contact-field textarea {
@@ -315,13 +323,33 @@
 
 .contact-field input:focus,
 .contact-field textarea:focus {
-  border-color: var(--color-accent-soft);
-  box-shadow: 0 0 0 3px hsl(var(--rgb-ui-primary) / 0.22);
+  outline: none;
+  border-color: var(--alpha-primary-60);
+  background-color: var(--color-surface-neutral-800);
 }
 
 .contact-field textarea {
   resize: vertical;
   min-height: 150px;
+}
+
+.contact-field__textarea-wrap {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+}
+
+.contact-field__textarea-wrap > svg {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  transform: none;
+  color: var(--color-neutral-500);
+  z-index: 1;
+}
+
+.contact-field textarea {
+  padding-left: 38px;
 }
 
 .contact-field__meta {
@@ -427,4 +455,24 @@
   .contact-faq{
     padding: var(--space-md);
   }
+}
+
+.contact-field input,
+.contact-field textarea {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+
+/* ERROR STATE */
+.contact-field--invalid input,
+.contact-field--invalid textarea {
+  border-color: #ef4444;
+}
+
+/* ERROR + FOCUS */
+.contact-field--invalid input:focus,
+.contact-field--invalid textarea:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
 }

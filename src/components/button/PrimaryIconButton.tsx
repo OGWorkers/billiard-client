@@ -10,6 +10,7 @@ interface PrimaryIconButtonProps {
   className?: string;
   disabled?: boolean;
   glowEffect?: boolean;
+  type?: "button" | "submit" | "reset";
 }
 
 export default function PrimaryIconButton({

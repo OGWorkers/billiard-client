@@ -33,6 +33,7 @@ function resolvePageTitle(pathname: string | null): string {
   if (/^\/profile\/[^/]+$/.test(pathname)) return "Профиль игрока";
   if (pathname === "/login") return "Вход";
   if (pathname === "/register") return "Регистрация";
+  if (pathname === "/contact") return "Контакты";
   if (pathname === "/terms") return "Условия использования";
   return "Billiard";
 }
