@@ -16,6 +16,7 @@ const navItems = [
   { href: "/announcement", label: "Объявления" },
   { href: "/rating", label: "Рейтинг" },
   { href: "/club", label: "Клубы" },
+  { href: "/contact", label: "Контакты" },
   // { href: "/coaches", label: "Тренера" },
   // { href: "/masters", label: "Мастера" },
   // { href: "/profile", label: "Кабинет" },

@@ -9,6 +9,7 @@ const footerColumns = [
       { label: "Объявления", href: "/announcement" },
       { label: "Рейтинг", href: "/rating" },
       { label: "Клубы", href: "/club" },
+      { label: "Контакты", href: "/contact" },
     ],
   },
   {

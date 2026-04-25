@@ -2,6 +2,7 @@
   position: relative;
   overflow-x: visible;
   padding: 40px 0 40px 0;
+  isolation: isolate;
 }
 
 .app-section-band__bg {
@@ -11,6 +12,7 @@
   width: 100vw;
   top: 0;
   bottom: 0;
+  z-index: -1;
 
   background: linear-gradient(
     180deg,
