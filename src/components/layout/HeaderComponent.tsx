@@ -12,10 +12,10 @@ import { Settings } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Главная" },
-  { href: "/rating", label: "Рейтинг" },
-  { href: "/club", label: "Клубы" },
   { href: "/tournaments", label: "Турниры" },
   { href: "/announcement", label: "Объявления" },
+  { href: "/rating", label: "Рейтинг" },
+  { href: "/club", label: "Клубы" },
   // { href: "/coaches", label: "Тренера" },
   // { href: "/masters", label: "Мастера" },
   // { href: "/profile", label: "Кабинет" },

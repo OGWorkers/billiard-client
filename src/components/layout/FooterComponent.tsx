@@ -6,6 +6,7 @@ const footerColumns = [
     title: "Платформа",
     items: [
       { label: "Турниры", href: "/tournaments" },
+      { label: "Объявления", href: "/announcement" },
       { label: "Рейтинг", href: "/rating" },
       { label: "Клубы", href: "/club" },
     ],
