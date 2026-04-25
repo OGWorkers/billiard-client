@@ -37,19 +37,19 @@ export default function CreateClubPage() {
         await clubService.create(payload);
         showToast({
           variant: "success",
-          title: "Клуб создан",
-          message: "Новый клуб успешно добавлен.",
+          title: "Заявка отправлена",
+          message: "Заявка на создание клуба отправлена в админ-панель на рассмотрение.",
         });
-        router.push(CLUB_LIST_PATH);
+        router.push("/profile?tab=applications");
       } catch (err) {
         const message = getUserErrorMessage(
           err,
-          "Не удалось создать клуб. Проверьте поля формы и попробуйте снова.",
+          "Не удалось отправить заявку на создание клуба. Проверьте поля формы и попробуйте снова.",
         );
         setSaveError(message);
         showToast({
           variant: "error",
-          title: "Ошибка создания",
+          title: "Ошибка отправки заявки",
           message,
         });
       }
@@ -68,7 +68,7 @@ export default function CreateClubPage() {
   const breadcrumbsItems = [
     { label: "Главная", href: "/" },
     { label: "Клубы", href: CLUB_LIST_PATH },
-    { label: "Создать клуб" },
+    { label: "Заявка на клуб" },
   ];
 
   return (
@@ -86,11 +86,12 @@ export default function CreateClubPage() {
               <div className="club-form-fresh-page__hero-copy">
                 <span className="app-section-band__subtitle">
                   <Building2 size={18} />
-                  Настройки клуба
+                  Заявка на создание
                 </span>
-                <h1 className="club-form-fresh-page__title">Создать клуб</h1>
+                <h1 className="club-form-fresh-page__title">Отправить заявку на клуб</h1>
                 <p className="club-form-fresh-page__lead">
                   Заполните информацию о площадке: адрес, координаты, количество столов и контакты.
+                  После отправки заявка попадет в админскую часть на модерацию.
                 </p>
               </div>
             </div>
@@ -109,7 +110,7 @@ export default function CreateClubPage() {
             <ClubForm
               onSubmit={handleSubmit}
               onCancel={() => router.push(CLUB_LIST_PATH)}
-              submitButtonText="Создать клуб"
+              submitButtonText="Отправить заявку"
               cancelButtonText="Отмена"
               showPhotoUrlField={false}
               onValidationError={(message) =>

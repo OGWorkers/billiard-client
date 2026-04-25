@@ -10,6 +10,23 @@ type ClubListCardProps = {
   hrefBasePath: string;
 };
 
+function formatTablesCountLabel(count: number): string {
+  const absCount = Math.abs(count);
+  const mod100 = absCount % 100;
+  const mod10 = absCount % 10;
+
+  if (mod100 >= 11 && mod100 <= 14) {
+    return `${count} столов`;
+  }
+  if (mod10 === 1) {
+    return `${count} стол`;
+  }
+  if (mod10 >= 2 && mod10 <= 4) {
+    return `${count} стола`;
+  }
+  return `${count} столов`;
+}
+
 export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) {
   const photoSrc = club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
 
@@ -45,7 +62,7 @@ export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) 
           </div>
 
           <div className="club-list-card__footer">
-            <span>{club.tablesCount} столов</span>
+            <span>{formatTablesCountLabel(club.tablesCount)}</span>
             <span className="club-list-card__footer-link">Подробнее →</span>
           </div>
         </div>

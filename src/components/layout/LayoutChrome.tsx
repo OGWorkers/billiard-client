@@ -17,7 +17,7 @@ function resolvePageTitle(pathname: string | null): string {
   if (!pathname || pathname === "/") return "Главная";
   if (pathname === "/rating") return "Рейтинг";
   if (pathname === "/club") return "Клубы";
-  if (pathname === "/club/create") return "Создание клуба";
+  if (pathname === "/club/create") return "Заявка на клуб";
   if (/^\/club\/[^/]+\/update$/.test(pathname)) return "Редактирование клуба";
   if (/^\/club\/[^/]+$/.test(pathname)) return "Клуб";
   if (pathname === "/tournaments") return "Турниры";
