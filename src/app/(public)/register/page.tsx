@@ -533,7 +533,7 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
-                  <label className="register-field register-field--full">
+                  <label className="register-field ">
                     <Input
                       label={
                         userType === "juridical"
@@ -550,24 +550,27 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
+                   <label className="register-field">
+                    <Input
+                      label="Номер телефона"
+                      required
+                      type="tel"
+                      value={form.phone}
+                      onChange={(value) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          phone: formatPhoneNumber(value),
+                        }))
+                      }
+                      placeholder="+7 000 000-00-00"
+                      invalid={attemptedSubmit && !fieldOk.phone}
+                      leadingIcon={<Phone size={14} />}
+                    />
+                  </label>
+
                   {userType === "juridical" ? (
                     <>
-                      <label className="register-field register-field--full">
-                        <Input
-                          label="Название организации / Название ИП"
-                          required
-                          value={form.organizationName ?? ""}
-                          onChange={(value) =>
-                            setForm((prev) => ({
-                              ...prev,
-                              organizationName: value,
-                            }))
-                          }
-                          placeholder="ООО «Пример» или ИП Пример П.П."
-                          invalid={attemptedSubmit && !fieldOk.organizationName}
-                          leadingIcon={<Building2 size={14} />}
-                        />
-                      </label>
+                      
                       <div className="register-field register-field--full">
                         <SelectDropdown
                           label="Тип организации"
@@ -619,7 +622,24 @@ export default function RegisterPage() {
                             leadingIcon={<User size={14} />}
                           />
                         </label>
+                        
                       ) : null}
+                          <label className="register-field register-field--full">
+                            <Input
+                              label="Название организации / Название ИП"
+                              required
+                              value={form.organizationName ?? ""}
+                              onChange={(value) =>
+                                setForm((prev) => ({
+                                  ...prev,
+                                  organizationName: value,
+                                }))
+                              }
+                              placeholder="ООО «Пример» или ИП Пример П.П."
+                              invalid={attemptedSubmit && !fieldOk.organizationName}
+                              leadingIcon={<Building2 size={14} />}
+                            />
+                          </label>
                     </>
                   ) : null}
                   <label className="register-field register-field--full">
@@ -665,23 +685,7 @@ export default function RegisterPage() {
                       />
                     </div>
                   ) : null}
-                  <label className="register-field">
-                    <Input
-                      label="Номер телефона"
-                      required
-                      type="tel"
-                      value={form.phone}
-                      onChange={(value) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          phone: formatPhoneNumber(value),
-                        }))
-                      }
-                      placeholder="+7 000 000-00-00"
-                      invalid={attemptedSubmit && !fieldOk.phone}
-                      leadingIcon={<Phone size={14} />}
-                    />
-                  </label>
+                 
 
                   <div className="register-field">
                     <ComboboxComponent
