@@ -30,6 +30,8 @@ import {
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
+import { geoService } from "@/services/geoService";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
@@ -99,11 +101,15 @@ export default function AnnouncementCreatePageComponent() {
   const [condition, setCondition] = useState<ConditionType>("used");
   const [priceType, setPriceType] = useState<PriceType>("fixed");
   const [price, setPrice] = useState("");
+  const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [experience, setExperience] = useState("");
   const [qualification, setQualification] = useState("");
   const [masterActionType, setMasterActionType] = useState("");
+  const [countryCode, setCountryCode] = useState("");
+  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
+  const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
   const [equipmentType, setEquipmentType] = useState<EquipmentType>("ball");
   const [ballDiameter, setBallDiameter] = useState("");
   const [ballMaterial, setBallMaterial] = useState("");
@@ -145,6 +151,44 @@ export default function AnnouncementCreatePageComponent() {
     };
   }, []);
 
+  // Load countries
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const data = await geoService.getCountries();
+        const normalized = data.map((country) => ({
+          value: country.code,
+          label: country.name,
+        }));
+        setCountries(normalized);
+      } catch (error) {
+        console.error("Failed to load countries:", error);
+      }
+    };
+
+    loadCountries();
+  }, []);
+
+  // Load cities when country changes
+  useEffect(() => {
+    if (!countryCode) return;
+
+    const loadCities = async () => {
+      try {
+        const data = await geoService.getCities(countryCode);
+        const normalized = data.map((city) => ({
+          value: city,
+          label: city,
+        }));
+        setCities(normalized);
+      } catch (error) {
+        console.error("Failed to load cities:", error);
+      }
+    };
+
+    loadCities();
+  }, [countryCode]);
+
   const dict = dictionaries ?? EMPTY_DICTIONARIES;
   const isEquipment = category === "equipment";
   const isCoach = category === "coach";
@@ -155,6 +199,7 @@ export default function AnnouncementCreatePageComponent() {
   const isCategoryValid = category.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
   const isDescriptionValid = description.trim().length > 0;
+  const isCountryValid = country.trim().length > 0;
   const isCityValid = city.trim().length > 0;
   const isPhoneValid = phone.trim().length > 0;
   const isPriceValid = !canShowPriceValue || (Number(price) > 0 && Number.isFinite(Number(price)));
@@ -167,6 +212,7 @@ export default function AnnouncementCreatePageComponent() {
     if (!isCategoryValid) return "Выберите категорию объявления.";
     if (!isPriceTypeValid) return "Выберите тип цены.";
     if (!isDescriptionValid) return "Добавьте описание объявления.";
+    if (!isCountryValid) return "Выберите страну.";
     if (!isCityValid) return "Выберите город.";
     if (!isPhoneValid) return "Укажите контактный телефон.";
     if (!isPriceValid) return "Введите корректную цену.";
@@ -278,7 +324,30 @@ export default function AnnouncementCreatePageComponent() {
               <SelectDropdown label="Категория" required value={category} options={dict.categoryOptions} onChange={(value) => setCategory(value as Category)} ariaLabel="Категория объявления" leadingIcon={<PackageSearch size={16} />} invalid={attemptedSubmit && !isCategoryValid} />
               <SelectDropdown label="Тип цены" required value={priceType} options={dict.priceTypeOptions} onChange={(value) => setPriceType(value as PriceType)} ariaLabel="Тип цены" leadingIcon={<ReceiptText size={16} />} invalid={attemptedSubmit && !isPriceTypeValid} />
               {canShowPriceValue ? <Input label={priceType === "hourly" ? "Цена за час (от)" : "Цена (от)"} type="number" value={price} onChange={setPrice} placeholder="Введите сумму" leadingIcon={<Telescope size={16} />} invalid={attemptedSubmit && !isPriceValid} /> : null}
-              <SelectDropdown label="Город" required value={city} options={dict.cityOptions} onChange={setCity} ariaLabel="Город" leadingIcon={<MapPin size={16} />} invalid={attemptedSubmit && !isCityValid} />
+              <ComboboxComponent
+                items={countries}
+                label="Выберите страну"
+                value={country}
+                placeholder="Страна"
+                getKey={(item) => item.value}
+                getValue={(item) => item.label}
+                onChange={(key, value) => {
+                  setCountryCode(key);
+                  setCountry(value);
+                  setCity(""); // Reset city when country changes
+                }}
+                leadingIcon={<MapPin size={16} />}
+              />
+              <ComboboxComponent
+                items={cities}
+                label="Выберите город"
+                value={city}
+                placeholder="Город"
+                getKey={(item) => item.value}
+                getValue={(item) => item.label}
+                onChange={(_, value) => setCity(value)}
+                leadingIcon={<MapPin size={16} />}
+              />
               <Input label="Телефон" required type="tel" value={phone} onChange={setPhone} placeholder="+7 700 000 00 00" leadingIcon={<Phone size={16} />} invalid={attemptedSubmit && !isPhoneValid} />
               {isEquipment ? (
                 <>

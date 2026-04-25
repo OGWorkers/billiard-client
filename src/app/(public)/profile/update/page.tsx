@@ -364,15 +364,19 @@ export default function ProfileUpdatePage() {
 
                 <div className="profile-update-page__avatar-row">
                   <div className="profile-update-page__avatar-preview-wrap">
-                    <img
-                      className="profile-update-page__avatar-preview"
-                      src={
-                        uploadedPhotoDataUrl ||
-                        user?.photoUrl ||
-                        `https://picsum.photos/seed/profile-${user?.id ?? "guest"}/200/200`
-                      }
-                      alt="Фото профиля"
-                    />
+                    {(uploadedPhotoDataUrl || user?.photoUrl?.trim()) ? (
+                      <img
+                        className="profile-update-page__avatar-preview"
+                        src={uploadedPhotoDataUrl || user?.photoUrl?.trim()}
+                        alt="Фото профиля"
+                      />
+                    ) : (
+                      <img
+                        className="profile-update-page__avatar-preview"
+                        src={`https://picsum.photos/seed/avatar-${(user?.id ?? 0) + 1}/200/200`}
+                        alt="Фото профиля"
+                      />
+                    )}
                   </div>
                   <label className="profile-update-page__upload-field">
                     Загрузить новое фото

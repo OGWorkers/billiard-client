@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
+import { geoService } from "@/services/geoService";
 import { Calendar, Mail, MapPin, PencilLine, Phone, SendHorizontal, User, X } from "lucide-react";
 import "@/styles/layout/AppSectionBand.css";
 import "@/styles/forms/ProfileEditorForm.css";
@@ -25,6 +27,10 @@ export default function TournamentRegistrationWaitingPage() {
     description: "",
   });
 
+  const [countryCode, setCountryCode] = useState("");
+  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
+  const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
+
   const genderOptions = [
     { value: "", label: "Выберите" },
     { value: "male", label: "Мужской" },
@@ -34,6 +40,42 @@ export default function TournamentRegistrationWaitingPage() {
   const setField = (field: keyof typeof form, value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
+
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const data = await geoService.getCountries();
+        const normalized = data.map((country) => ({
+          value: country.code,
+          label: country.name,
+        }));
+        setCountries(normalized);
+      } catch (error) {
+        console.error("Failed to load countries:", error);
+      }
+    };
+
+    loadCountries();
+  }, []);
+
+  useEffect(() => {
+    if (!countryCode) return;
+
+    const loadCities = async () => {
+      try {
+        const data = await geoService.getCities(countryCode);
+        const normalized = data.map((city) => ({
+          value: city,
+          label: city,
+        }));
+        setCities(normalized);
+      } catch (error) {
+        console.error("Failed to load cities:", error);
+      }
+    };
+
+    loadCities();
+  }, [countryCode]);
 
   const handleBirthDateChange = (value: string) => {
     const [rawYear = "", rawMonth = "", rawDay = ""] = value.split("-");
@@ -174,16 +216,22 @@ export default function TournamentRegistrationWaitingPage() {
                 leadingIcon={<Phone size={14} />}
               />
             </label>
-            <label className="profile-editor-form__field register-field">
-              <Input
-                label="Страна"
-                required
+            <div className="profile-editor-form__field register-field">
+              <ComboboxComponent
+                items={countries}
+                label="Выберите страну"
                 value={form.country}
-                onChange={(value) => setField("country", value)}
-                placeholder="Введите страну"
+                placeholder="Страна"
+                getKey={(item) => item.value}
+                getValue={(item) => item.label}
+                onChange={(key, value) => {
+                  setCountryCode(key);
+                  setField("country", value);
+                  setField("city", ""); // Reset city when country changes
+                }}
                 leadingIcon={<MapPin size={14} />}
               />
-            </label>
+            </div>
             <div className="profile-editor-form__field register-field">
               <SelectDropdown
                 label="Пол"
@@ -195,16 +243,18 @@ export default function TournamentRegistrationWaitingPage() {
                 leadingIcon={<User size={14} />}
               />
             </div>
-            <label className="profile-editor-form__field register-field">
-              <Input
-                label="Город"
-                required
+            <div className="profile-editor-form__field register-field">
+              <ComboboxComponent
+                items={cities}
+                label="Выберите город"
                 value={form.city}
-                onChange={(value) => setField("city", value)}
-                placeholder="Введите город"
+                placeholder="Город"
+                getKey={(item) => item.value}
+                getValue={(item) => item.label}
+                onChange={(_, value) => setField("city", value)}
                 leadingIcon={<MapPin size={14} />}
               />
-            </label>
+            </div>
             <label className="profile-editor-form__field profile-editor-form__field--full register-field">
               <span className="app-input__label">
                 Описание

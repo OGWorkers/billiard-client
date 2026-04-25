@@ -4,8 +4,10 @@ import "@/app/(public)/tournaments/tournaments.css";
 import { ReactNode, useEffect, useMemo, useState } from "react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
+import { geoService } from "@/services/geoService";
 import { Building2, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, Text, X } from "lucide-react";
 
 import "@/styles/forms/ClubFormFresh.css";
@@ -126,6 +128,9 @@ export default function ClubForm({
   const [photoUrl, setPhotoUrl] = useState("");
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [countryCode, setCountryCode] = useState("");
+  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
+  const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
   useEffect(() => {
     if (initialData) {
@@ -156,6 +161,42 @@ export default function ClubForm({
     setSubmitAttempted(false);
     setValidationError(null);
   }, [initialData]);
+
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const data = await geoService.getCountries();
+        const normalized = data.map((country) => ({
+          value: country.code,
+          label: country.name,
+        }));
+        setCountries(normalized);
+      } catch (error) {
+        console.error("Failed to load countries:", error);
+      }
+    };
+
+    loadCountries();
+  }, []);
+
+  useEffect(() => {
+    if (!countryCode) return;
+
+    const loadCities = async () => {
+      try {
+        const data = await geoService.getCities(countryCode);
+        const normalized = data.map((city) => ({
+          value: city,
+          label: city,
+        }));
+        setCities(normalized);
+      } catch (error) {
+        console.error("Failed to load cities:", error);
+      }
+    };
+
+    loadCities();
+  }, [countryCode]);
 
   const invalid = useMemo((): FieldInvalid => {
     const latN = Number(latitude.replace(",", "."));
@@ -289,25 +330,33 @@ export default function ClubForm({
         </label>
 
         <label className="club-form-fresh__field">
-          <Input
-            label="Страна"
-            required
+          <ComboboxComponent
+            items={countries}
+            label="Выберите страну"
             value={country}
-            onChange={setCountry}
-            placeholder="Россия"
+            placeholder="Страна"
             invalid={show && invalid.country}
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(key, value) => {
+              setCountryCode(key);
+              setCountry(value);
+              setCity(""); // Reset city when country changes
+            }}
             leadingIcon={<Globe size={14} />}
           />
         </label>
 
         <label className="club-form-fresh__field">
-          <Input
-            label="Город"
-            required
+          <ComboboxComponent
+            items={cities}
+            label="Выберите город"
             value={city}
-            onChange={setCity}
-            placeholder="Москва"
+            placeholder="Город"
             invalid={show && invalid.city}
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(_, value) => setCity(value)}
             leadingIcon={<MapPin size={14} />}
           />
         </label>
