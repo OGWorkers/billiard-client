@@ -16,6 +16,7 @@ import AnnouncementListCard, {
   type AnnouncementItem,
 } from "@/components/announcement/AnnouncementListCard";
 import ClubManagerInviteCard from "@/components/application/ClubManagerInviteCard";
+import ClubApplicationResultCard from "@/components/application/ClubApplicationResultCard";
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
@@ -543,6 +544,10 @@ export default function ProfileBody({
             <TournamentApplicationResultCard
               tournamentName="Кубок Алматы 2026"
               organizerName="Almaty Snooker League"
+              decision="approved"
+            />
+            <ClubApplicationResultCard
+              clubName="Billiards Master Club"
               decision="approved"
             />
           </div>

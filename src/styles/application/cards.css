@@ -105,6 +105,38 @@
   color: var(--color-neutral-500);
 }
 
+.application-card__result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.application-card__status-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+
+.application-card__status-chip--approved {
+  color: var(--color-text-trend-up);
+  border-color: color-mix(in srgb, var(--color-text-trend-up) 45%, transparent);
+  background: color-mix(in srgb, var(--color-text-trend-up) 12%, transparent);
+}
+
+.application-card__status-chip--rejected {
+  color: var(--color-text-trend-down);
+  border-color: color-mix(in srgb, var(--color-text-trend-down) 45%, transparent);
+  background: color-mix(in srgb, var(--color-text-trend-down) 12%, transparent);
+}
+
 .application-card__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -274,5 +306,10 @@
 
   .application-card__description-box {
     max-width: 100%;
+  }
+
+  .application-card__result-head {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
