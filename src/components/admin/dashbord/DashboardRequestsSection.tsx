@@ -1,3 +1,5 @@
+import JuridicalRegisterRequestCard from "@/components/application/JuridicalRegisterRequestCard";
+
 export default function DashboardRequestsSection() {
   return (
     <section className="dashboard-notifications">
@@ -9,7 +11,7 @@ export default function DashboardRequestsSection() {
       </div>
 
       <div className="dashboard-requests-list">
-        <p className="dashboard-empty-state">Список пуст</p>
+        <JuridicalRegisterRequestCard />
       </div>
     </section>
   );

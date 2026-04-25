@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
 import { tokenService } from "@/lib/tokenService";
-import { ChangePasswordRequest, LoginRequest, RegisterRequest, User } from "@/types/user";
+import { ChangePasswordRequest, LoginRequest, RegisterJuridicalRequest, RegisterRequest, User } from "@/types/user";
 
 function toRfc3339BirthDate(birthDate?: string): string | undefined {
   const value = birthDate?.trim();
@@ -37,6 +37,16 @@ export const authService = {
     const { data: res } = await api.post("/auth/register", payload);
 
     tokenService.set(res.accessToken);
+
+    return res.user;
+  },
+
+  async registerJuridical(data: RegisterJuridicalRequest): Promise<User> {
+    const payload: RegisterJuridicalRequest = {
+      ...data,
+    };
+
+    const { data: res } = await api.post("/auth/register", payload);
 
     return res.user;
   },

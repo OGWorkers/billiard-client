@@ -31,11 +31,22 @@ export type Request<TData = any> = {
     comment?: string; // комментарий от админа при обработке
 };
 
+export type GetRequestsResponse = {
+  requests: Request[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
 // Заявка на регистрацию юрлица
 export type JuridicalRegisterRequestData = {
+    firstName: string;
+    lastName: string;
+    middleName: string;
+
     organizationName: string;
-    businessIdNumber: string;
-    individualIdNumber: string;
+    businessIdNumber?: string;
+    individualIdNumber?: string;
 
     phone: string;
     email?: string;
@@ -43,31 +54,47 @@ export type JuridicalRegisterRequestData = {
 
 // Заявка на создание клуба
 export type CreateClubRequestData = {
-    clubName: string;
-    city: string;
-    country: string;
-    address: string;
-    phone: string;
+    name: string;
     description: string;
+
+    photoUrl?: string;
+
+    country: string;
+    city: string;
+    address: string;
+    latitude?: number;
+    longitude?: number;
+
+    tablesCount: number;
+    contactPhone?: string | null;
 };
 
 // Обращение в поддержку
 export type SupportTicketRequestData = {
-    subject: string;
+    firstName: string;
+    email: string;
+    category: "question" | "problem" | "feedback";
     message: string;
-    category: string; // "general", "tournament", "club", "billing"
 };
 
 // Заявка на участие в турнире
 export type TournamentEntryRequestData = {
-    tournamentId: string;
-    tournamentName: string;
-    playerName: string;
-    birthDate: string;
-    gender: "male" | "female" | "other";
-    clubId?: string;
-    rankId?: string;
-    experienceLevel?: string;
+    tournamentId: number;
+
+    firstName: string;
+    lastName: string;
+    midleName?: string;
+    birthDate: string; // ISO string
+
+    email: string;
+    phone: string;
+
+    country: string;
+    city: string;
+
+    gender: string;
+
+    description: string;
 };
 
 // Заявка на вступление в клуб

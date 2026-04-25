@@ -9,13 +9,18 @@
   width: 16rem;
   border-right: 1px solid hsl(var(--border));
   background: hsl(var(--card));
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
   padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0;
   transition: width var(--transition-base);
   flex-shrink: 0;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 .admin-layout__sidebar--collapsed {

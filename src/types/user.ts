@@ -54,7 +54,7 @@ export type RegisterRequest = {
     middleName?: string;
 
     birthDate?: string;
-    userType: string;
+    userType: "physical";
     organizationName?: string;
     businessIdNumber?: string;
     individualIdNumber?: string;
@@ -67,6 +67,23 @@ export type RegisterRequest = {
     countryCode: string;
 
     password: string;
+};
+
+export type RegisterJuridicalRequest = {
+    firstName: string;
+    lastName: string;
+    middleName: string;
+
+    userType: "juridical";
+    organizationName: string;
+    businessIdNumber?: string;
+    individualIdNumber?: string;
+
+    email: string;
+    phone: string;
+
+    city: string;
+    countryCode: string;
 };
 
 export type UserUpdateRequest = {
