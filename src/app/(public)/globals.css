@@ -8,8 +8,8 @@
   --color-surface-deep: hsl(159 44% 8%);
   --color-accent: hsl(158 64% 34%);
   --color-accent-soft: hsl(157 58% 41%);
-  --color-text: hsl(127 20% 92%);
-  --color-text-muted: hsl(140 15% 72%);
+  --color-text: hsl(0 0% 92%);
+  --color-text-muted: hsl(0 0% 72%);
   --color-white: hsl(0 0% 100%);
   --color-gold: hsl(40 56% 64%);
   --color-black: hsl(0 0% 0%);
