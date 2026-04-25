@@ -2,7 +2,7 @@
 
 import { FormEvent, useMemo, useState } from "react";
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, ChevronDown } from "lucide-react";
 import "./contact.css";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import AppSectionBand from "@/components/layout/AppSectionBand";
@@ -140,6 +140,76 @@ export default function ContactPage() {
         </div>
       </section>
 
+      <section className="contact-form card-surface" aria-label="Форма обратной связи">
+        <h2>Отправить сообщение</h2>
+        <form onSubmit={handleSubmit} noValidate>
+          <label className="contact-field">
+            <span>Имя</span>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(event) => handleFieldChange("name", event.target.value)}
+              placeholder="Ваше имя"
+              autoComplete="name"
+            />
+            {errors.name ? <small className="contact-field__error">{errors.name}</small> : null}
+          </label>
+
+          <label className="contact-field">
+            <span>Email</span>
+            <input
+              type="email"
+              value={form.email}
+              onChange={(event) => handleFieldChange("email", event.target.value)}
+              placeholder="you@example.com"
+              autoComplete="email"
+            />
+            {errors.email ? <small className="contact-field__error">{errors.email}</small> : null}
+          </label>
+
+          <label className="contact-field">
+            <span>Тема</span>
+            <input
+              type="text"
+              value={form.subject}
+              onChange={(event) => handleFieldChange("subject", event.target.value)}
+              placeholder="Тема обращения"
+            />
+            {errors.subject ? <small className="contact-field__error">{errors.subject}</small> : null}
+          </label>
+
+          <label className="contact-field">
+            <span>Сообщение</span>
+            <textarea
+              value={form.message}
+              onChange={(event) => handleFieldChange("message", event.target.value)}
+              placeholder="Опишите ваш вопрос"
+              rows={6}
+            />
+            <div className="contact-field__meta">
+              <small>Минимум 20 символов</small>
+              <small>{messageLength}/20</small>
+            </div>
+            {errors.message ? <small className="contact-field__error">{errors.message}</small> : null}
+          </label>
+
+          <PrimaryIconButton
+            text="Отправить"
+            icon={MessageCircle} 
+          />
+
+          {isSubmitted ? (
+            <p className="contact-form__success">
+              Сообщение отправлено. API можно подключить на следующем шаге.
+            </p>
+          ) : null}
+        </form>
+      </section>
+
+      <div className="contact-or-divider">
+        <span>ИЛИ!</span>
+      </div>
+
       <section className="contact-page__grid">
         <article className="contact-card card-surface" aria-label="Контактная информация">
           <h2>Свяжитесь с нами</h2>
@@ -184,83 +254,20 @@ export default function ContactPage() {
           </ul>
         </article>
 
-        <section className="contact-form card-surface" aria-label="Форма обратной связи">
-          <h2>Отправить сообщение</h2>
-          <form onSubmit={handleSubmit} noValidate>
-            <label className="contact-field">
-              <span>Имя</span>
-              <input
-                type="text"
-                value={form.name}
-                onChange={(event) => handleFieldChange("name", event.target.value)}
-                placeholder="Ваше имя"
-                autoComplete="name"
-              />
-              {errors.name ? <small className="contact-field__error">{errors.name}</small> : null}
-            </label>
-
-            <label className="contact-field">
-              <span>Email</span>
-              <input
-                type="email"
-                value={form.email}
-                onChange={(event) => handleFieldChange("email", event.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-              />
-              {errors.email ? <small className="contact-field__error">{errors.email}</small> : null}
-            </label>
-
-            <label className="contact-field">
-              <span>Тема</span>
-              <input
-                type="text"
-                value={form.subject}
-                onChange={(event) => handleFieldChange("subject", event.target.value)}
-                placeholder="Тема обращения"
-              />
-              {errors.subject ? <small className="contact-field__error">{errors.subject}</small> : null}
-            </label>
-
-            <label className="contact-field">
-              <span>Сообщение</span>
-              <textarea
-                value={form.message}
-                onChange={(event) => handleFieldChange("message", event.target.value)}
-                placeholder="Опишите ваш вопрос"
-                rows={6}
-              />
-              <div className="contact-field__meta">
-                <small>Минимум 20 символов</small>
-                <small>{messageLength}/20</small>
-              </div>
-              {errors.message ? <small className="contact-field__error">{errors.message}</small> : null}
-            </label>
-
-            <PrimaryIconButton
-              text="Отправить"
-              icon={MessageCircle} 
-            />
-
-            {isSubmitted ? (
-              <p className="contact-form__success">
-                Сообщение отправлено. API можно подключить на следующем шаге.
-              </p>
-            ) : null}
-          </form>
+        <section className="contact-faq card-surface" aria-label="Частые вопросы">
+          <h2>Часто задаваемые вопросы</h2>
+          <div className="contact-faq__list">
+            {FAQ_ITEMS.map((item) => (
+              <details key={item.question} className="contact-faq__item">
+                <summary>
+                  {item.question}
+                  <ChevronDown size={16} className="contact-faq__icon" />
+                </summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </div>
         </section>
-      </section>
-
-      <section className="contact-faq card-surface" aria-label="Частые вопросы">
-        <h2>Часто задаваемые вопросы</h2>
-        <div className="contact-faq__list">
-          {FAQ_ITEMS.map((item) => (
-            <details key={item.question} className="contact-faq__item">
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
-        </div>
       </section>
     </div>
   </main>
