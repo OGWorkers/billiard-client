@@ -8,41 +8,11 @@ import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/cards.css";
-
-const announcementSeed: AnnouncementItem[] = [
-  {
-    id: 1,
-    title: "Кий ручной работы, венский запил",
-    description: "Продам кий в отличном состоянии. Подходит для русской пирамиды, аккуратное хранение.",
-    categoryLabel: "Оборудование / Кий",
-    city: "Алматы",
-    priceLabel: "320 000 KZT",
-    publishedAt: "Сегодня, 12:40",
-    imageUrl: "https://picsum.photos/seed/announcement-1/800/500",
-  },
-  {
-    id: 2,
-    title: "Тренер по бильярду для новичков",
-    description: "Индивидуальные занятия для начинающих, постановка стойки и базовой техники.",
-    categoryLabel: "Услуги / Тренер",
-    city: "Астана",
-    priceLabel: "10 000 KZT / час",
-    publishedAt: "Вчера, 18:15",
-    imageUrl: "https://picsum.photos/seed/announcement-2/800/500",
-  },
-  {
-    id: 3,
-    title: "Перетяжка столов и ремонт луз",
-    description: "Выезд мастера по городу, качественные материалы, гарантия на выполненные работы.",
-    categoryLabel: "Услуги / Мастер",
-    city: "Шымкент",
-    priceLabel: "Договорная",
-    publishedAt: "22 апреля, 09:10",
-    imageUrl: "https://picsum.photos/seed/announcement-3/800/500",
-  },
-];
-const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
-
+import {
+  readAnnouncementFavoriteIds,
+  writeAnnouncementFavoriteIds,
+} from "@/lib/announcementFavorites";
+import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
 function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
   return {
     id: Number(raw?.id ?? 0),
@@ -70,8 +40,8 @@ async function loadAnnouncements(): Promise<AnnouncementItem[]> {
 export default function AnnouncementPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
-  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(announcementSeed);
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(ANNOUNCEMENT_LIST_SEED);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
   const serverFilterOptions = {
     categories: [] as Array<{ value: string; label: string }>,
     cities: [] as Array<{ value: string; label: string }>,
@@ -99,21 +69,6 @@ export default function AnnouncementPage() {
   }, []);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFavoriteIds(
-          parsed.map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0),
-        );
-      }
-    } catch {
-      setFavoriteIds([]);
-    }
-  }, []);
-
-  useEffect(() => {
     let cancelled = false;
     async function bootstrapAnnouncements() {
       try {
@@ -132,11 +87,7 @@ export default function AnnouncementPage() {
   }, []);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(ANNOUNCEMENT_FAVORITES_KEY, JSON.stringify(favoriteIds));
-    } catch {
-      // ignore storage issues
-    }
+    writeAnnouncementFavoriteIds(favoriteIds);
   }, [favoriteIds]);
 
   function toggleFavorite(id: number) {

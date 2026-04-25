@@ -32,8 +32,7 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
-
-const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
+import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
 
 type ListingSpec = { label: string; value: string };
 
@@ -206,7 +205,7 @@ export default function AnnouncementDetailPageComponent() {
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
   const actionsRef = useRef<HTMLDivElement>(null);
 
   const whatsappDigits = listing.phone.replace(/\D/g, "");
@@ -292,28 +291,7 @@ export default function AnnouncementDetailPageComponent() {
   }
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFavoriteIds(
-          parsed
-            .map((value) => Number(value))
-            .filter((value) => Number.isFinite(value) && value > 0),
-        );
-      }
-    } catch {
-      setFavoriteIds([]);
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(ANNOUNCEMENT_FAVORITES_KEY, JSON.stringify(favoriteIds));
-    } catch {
-      // ignore storage issues
-    }
+    writeAnnouncementFavoriteIds(favoriteIds);
   }, [favoriteIds]);
 
   useEffect(() => {

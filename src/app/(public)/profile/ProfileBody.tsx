@@ -5,7 +5,7 @@
  * Подключает profile.css. Не отвечает за загрузку данных — получает готового User в props.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
@@ -25,6 +25,13 @@ import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
 import "@/styles/announcement/cards.css";
 import "@/styles/application/cards.css";
+import {
+  ANNOUNCEMENT_FAVORITES_KEY,
+  readAnnouncementFavoriteIds,
+  toggleAnnouncementFavoriteId,
+  writeAnnouncementFavoriteIds,
+} from "@/lib/announcementFavorites";
+import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
 
 type RatingRow = {
   system: string;
@@ -40,8 +47,6 @@ type ProfileAnnouncementItem = AnnouncementItem & {
 };
 
 type AnnouncementTab = "active" | "inactive";
-
-const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements";
 
 function normalizeAnnouncementListItem(raw: any): ProfileAnnouncementItem {
   const ownerIdRaw = Number(
@@ -73,6 +78,23 @@ function normalizeAnnouncementListItem(raw: any): ProfileAnnouncementItem {
   };
 }
 
+/** Добавляет демо-карточки из seed для id в избранном, если их нет в ответе API (иначе вкладка «Избранное» пустая). */
+function mergeSeedFavoritesIntoCatalog(
+  apiItems: ProfileAnnouncementItem[],
+  favoriteIds: number[],
+): ProfileAnnouncementItem[] {
+  const idSet = new Set(apiItems.map((item) => item.id));
+  const merged = [...apiItems];
+  for (const id of favoriteIds) {
+    if (idSet.has(id)) continue;
+    const seedRow = ANNOUNCEMENT_LIST_SEED.find((row) => row.id === id);
+    if (!seedRow) continue;
+    merged.push(normalizeAnnouncementListItem(seedRow));
+    idSet.add(id);
+  }
+  return merged;
+}
+
 function formatFullName(u: User): string {
   return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
 }
@@ -102,10 +124,20 @@ export default function ProfileBody({
   const [managedTournamentsLoading, setManagedTournamentsLoading] = useState(false);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
   const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
-  const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>(
-    [],
-  );
+  const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>([]);
   const [announcementCatalog, setAnnouncementCatalog] = useState<ProfileAnnouncementItem[]>([]);
+
+  const refreshFavoriteAnnouncementIds = useCallback(() => {
+    setFavoriteAnnouncementIds(readAnnouncementFavoriteIds());
+  }, []);
+
+  const handleToggleAnnouncementFavorite = useCallback((id: number) => {
+    setFavoriteAnnouncementIds((prev) => {
+      const next = toggleAnnouncementFavoriteId(prev, id);
+      writeAnnouncementFavoriteIds(next);
+      return next;
+    });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -231,32 +263,46 @@ export default function ProfileBody({
   }, [activePageTab, showApplicationsTab]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        setFavoriteAnnouncementIds(
-          parsed
-            .map((value) => Number(value))
-            .filter((value) => Number.isFinite(value) && value > 0),
-        );
-      }
-    } catch {
-      setFavoriteAnnouncementIds([]);
+    refreshFavoriteAnnouncementIds();
+  }, [refreshFavoriteAnnouncementIds]);
+
+  useEffect(() => {
+    if (activePageTab === "favorites") {
+      refreshFavoriteAnnouncementIds();
     }
-  }, []);
+  }, [activePageTab, refreshFavoriteAnnouncementIds]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === ANNOUNCEMENT_FAVORITES_KEY || event.key === null) {
+        refreshFavoriteAnnouncementIds();
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [refreshFavoriteAnnouncementIds]);
 
   useEffect(() => {
     let cancelled = false;
 
     async function loadAnnouncementCatalog() {
+      const favoriteIds = readAnnouncementFavoriteIds();
+      const seedCatalog = ANNOUNCEMENT_LIST_SEED.map(normalizeAnnouncementListItem).filter(
+        (item: AnnouncementItem) => item.id > 0,
+      );
+
       try {
         const response = await fetch("/api/announcements", {
           method: "GET",
           cache: "no-store",
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          if (!cancelled) {
+            setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(seedCatalog, favoriteIds));
+          }
+          return;
+        }
         const payload = await response.json();
         const rows = Array.isArray(payload)
           ? payload
@@ -268,11 +314,11 @@ export default function ProfileBody({
           .filter((item: AnnouncementItem) => item.id > 0);
 
         if (!cancelled) {
-          setAnnouncementCatalog(normalized);
+          setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(normalized, favoriteIds));
         }
       } catch {
         if (!cancelled) {
-          setAnnouncementCatalog([]);
+          setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(seedCatalog, favoriteIds));
         }
       }
     }
@@ -293,9 +339,10 @@ export default function ProfileBody({
   const visibleAnnouncements =
     activeAnnouncementTab === "active" ? activeAnnouncements : inactiveAnnouncements;
 
-  const favoriteAnnouncements = announcementCatalog.filter((item) =>
-    favoriteAnnouncementIds.includes(item.id),
-  );
+  const favoriteAnnouncements = mergeSeedFavoritesIntoCatalog(
+    announcementCatalog,
+    favoriteAnnouncementIds,
+  ).filter((item) => favoriteAnnouncementIds.includes(item.id));
 
   return (
     <section className="player-profile">
@@ -530,7 +577,12 @@ export default function ProfileBody({
           {visibleAnnouncements.length > 0 ? (
             <div className="announcement-page__list">
               {visibleAnnouncements.map((item) => (
-                <AnnouncementListCard key={item.id} item={item} />
+                <AnnouncementListCard
+                  key={item.id}
+                  item={item}
+                  isFavorite={favoriteAnnouncementIds.includes(item.id)}
+                  onToggleFavorite={handleToggleAnnouncementFavorite}
+                />
               ))}
             </div>
           ) : (
@@ -548,7 +600,12 @@ export default function ProfileBody({
           {favoriteAnnouncements.length > 0 ? (
             <div className="announcement-page__list">
               {favoriteAnnouncements.map((item) => (
-                <AnnouncementListCard key={item.id} item={item} />
+                <AnnouncementListCard
+                  key={item.id}
+                  item={item}
+                  isFavorite
+                  onToggleFavorite={handleToggleAnnouncementFavorite}
+                />
               ))}
             </div>
           ) : (
