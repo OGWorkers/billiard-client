@@ -7,13 +7,13 @@ import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
-import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
-import { Building2, Calendar, ImageIcon, PencilLine, SendHorizontal, User, X } from "lucide-react";
+import { authService } from "@/services/authService";
+import { Building2, Calendar, ImageIcon, KeyRound, PencilLine, SendHorizontal, User, X } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
@@ -102,6 +102,14 @@ export default function ProfileUpdatePage() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false); 
   const [isLegalStatusRequestMode, setIsLegalStatusRequestMode] = useState(false);
+  const [uploadedPhotoDataUrl, setUploadedPhotoDataUrl] = useState<string | null>(null);
+  const [passwordForm, setPasswordForm] = useState({
+    oldPassword: "",
+    newPassword: "",
+    confirmPassword: "",
+  });
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [isPasswordSubmitting, setIsPasswordSubmitting] = useState(false);
   const [legalStatusForm, setLegalStatusForm] = useState({
     firstName: "",
     lastName: "",
@@ -156,7 +164,11 @@ export default function ProfileUpdatePage() {
     setIsSubmitting(true); 
 
     try {
-      const updatedUser = await userService.updateMe(payload);
+      const savePayload: UserUpdateRequest = {
+        ...payload,
+        photoUrl: uploadedPhotoDataUrl ?? payload.photoUrl,
+      };
+      const updatedUser = await userService.updateMe(savePayload);
 
       setUser(updatedUser);
       setStatus("Профиль успешно сохранён.");
@@ -183,6 +195,58 @@ export default function ProfileUpdatePage() {
       });
     } finally {
       setIsSubmitting(false); 
+    }
+  };
+
+  const canSubmitPassword =
+    passwordForm.oldPassword.trim().length > 0 &&
+    passwordForm.newPassword.trim().length >= 8 &&
+    passwordForm.newPassword === passwordForm.confirmPassword;
+
+  const handleChangePassword = async () => {
+    setPasswordError(null);
+    if (passwordForm.oldPassword.trim().length === 0) {
+      setPasswordError("Введите текущий пароль.");
+      return;
+    }
+    if (passwordForm.newPassword.trim().length < 8) {
+      setPasswordError("Новый пароль должен содержать минимум 8 символов.");
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      setPasswordError("Подтверждение пароля не совпадает.");
+      return;
+    }
+
+    setIsPasswordSubmitting(true);
+    try {
+      await authService.changePass({
+        oldPassword: passwordForm.oldPassword,
+        newPassword: passwordForm.newPassword,
+      });
+      setPasswordForm({
+        oldPassword: "",
+        newPassword: "",
+        confirmPassword: "",
+      });
+      showToast({
+        variant: "success",
+        title: "Пароль обновлен",
+        message: "Новый пароль успешно сохранен.",
+      });
+    } catch (err: unknown) {
+      const message = getUserErrorMessage(
+        err,
+        "Не удалось изменить пароль. Проверьте текущий пароль и попробуйте снова.",
+      );
+      setPasswordError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка смены пароля",
+        message,
+      });
+    } finally {
+      setIsPasswordSubmitting(false);
     }
   };
 
@@ -276,8 +340,9 @@ export default function ProfileUpdatePage() {
                 </p>
               </div>
               {user?.type === "physical" ? (
-                <PrimaryButton
+                <PrimaryIconButton
                   text={isLegalStatusRequestMode ? "Обычная форма" : "Статус юрлица"}
+                  icon={Building2}
                   onClick={() => setIsLegalStatusRequestMode((prev) => !prev)}
                   className="profile-update-page__hero-action"
                 />
@@ -288,23 +353,133 @@ export default function ProfileUpdatePage() {
 
         <section className="profile-update-page__card">
           {!isLegalStatusRequestMode ? (
-            <ProfileEditorForm
-              initialData={initialData}
-              formKey={user?.id ?? "guest"}
-              submitText={isSubmitting ? "Сохранение..." : "Сохранить"}
-              onSubmit={handleSave}
-              externalError={saveError}
-              showCancelButton
-              onCancel={() => router.push("/profile")}
-              submitButtonClassName="profile-update-page__btn"
-              onValidationError={(message) =>
-                showToast({
-                  variant: "error",
-                  title: "Проверьте форму профиля",
-                  message,
-                })
-              }
-            />
+            <div className="profile-update-page__dashboard-grid">
+              <article className="profile-update-page__settings-card">
+                <header className="profile-update-page__card-head">
+                  <h2 className="profile-update-page__card-title">Общая информация</h2>
+                  <p className="profile-update-page__card-subtitle">
+                    Личные, контактные и профильные данные
+                  </p>
+                </header>
+
+                <div className="profile-update-page__avatar-row">
+                  <div className="profile-update-page__avatar-preview-wrap">
+                    <img
+                      className="profile-update-page__avatar-preview"
+                      src={
+                        uploadedPhotoDataUrl ||
+                        user?.photoUrl ||
+                        `https://picsum.photos/seed/profile-${user?.id ?? "guest"}/200/200`
+                      }
+                      alt="Фото профиля"
+                    />
+                  </div>
+                  <label className="profile-update-page__upload-field">
+                    Загрузить новое фото
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const result = typeof reader.result === "string" ? reader.result : null;
+                          setUploadedPhotoDataUrl(result);
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <ProfileEditorForm
+                  initialData={initialData}
+                  formKey={user?.id ?? "guest"}
+                  submitText={isSubmitting ? "Сохранение..." : "Сохранить изменения"}
+                  onSubmit={handleSave}
+                  externalError={saveError}
+                  showCancelButton
+                  cancelText="Отмена"
+                  onCancel={() => router.push("/profile")}
+                  submitButtonClassName="profile-update-page__btn"
+                  onValidationError={(message) =>
+                    showToast({
+                      variant: "error",
+                      title: "Проверьте форму профиля",
+                      message,
+                    })
+                  }
+                />
+              </article>
+
+              <article className="profile-update-page__settings-card profile-update-page__settings-card--security">
+                <header className="profile-update-page__card-head">
+                  <h2 className="profile-update-page__card-title">Безопасность</h2>
+                  <p className="profile-update-page__card-subtitle">
+                    Обновите пароль, чтобы защитить аккаунт
+                  </p>
+                </header>
+                <div className="profile-editor-form__grid register-card__grid profile-update-page__security-grid">
+                  <label className="profile-editor-form__field register-field">
+                    <Input
+                      label="Текущий пароль"
+                      required
+                      type="password"
+                      value={passwordForm.oldPassword}
+                      onChange={(value) =>
+                        setPasswordForm((prev) => ({ ...prev, oldPassword: value }))
+                      }
+                      placeholder="Введите текущий пароль"
+                      leadingIcon={<KeyRound size={14} />}
+                    />
+                    <span className="error-text"></span>
+                  </label>
+                  <label className="profile-editor-form__field register-field">
+                    <Input
+                      label="Новый пароль"
+                      required
+                      type="password"
+                      value={passwordForm.newPassword}
+                      onChange={(value) =>
+                        setPasswordForm((prev) => ({ ...prev, newPassword: value }))
+                      }
+                      placeholder="Минимум 8 символов"
+                      leadingIcon={<KeyRound size={14} />}
+                    />
+                    <span className="error-text"></span>
+                  </label>
+                  <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+                    <Input
+                      label="Подтверждение нового пароля"
+                      required
+                      type="password"
+                      value={passwordForm.confirmPassword}
+                      onChange={(value) =>
+                        setPasswordForm((prev) => ({ ...prev, confirmPassword: value }))
+                      }
+                      placeholder="Повторите новый пароль"
+                      leadingIcon={<KeyRound size={14} />}
+                    />
+                    <span className="error-text"></span>
+                  </label>
+                </div>
+                {passwordError ? (
+                  <div className="auth-alert auth-alert--error profile-editor-form__alert" role="alert">
+                    {passwordError}
+                  </div>
+                ) : null}
+                <div className="profile-editor-form__actions profile-editor-form__actions--single">
+                  <PrimaryIconButton
+                    text={isPasswordSubmitting ? "Обновление..." : "Обновить пароль"}
+                    icon={KeyRound}
+                    onClick={handleChangePassword}
+                    disabled={isPasswordSubmitting || !canSubmitPassword}
+                    className="profile-update-page__btn"
+                  />
+                </div>
+              </article>
+            </div>
           ) : (
             <>
               <div className="profile-editor-form__grid register-card__grid">

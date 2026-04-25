@@ -228,6 +228,9 @@ export default function ProfileEditorForm({
   return (
     <>
       <div className="profile-editor-form__grid register-card__grid">
+        <div className="profile-editor-form__section-heading profile-editor-form__field--full">
+          <h4>Личные данные</h4>
+        </div>
         <label className="profile-editor-form__field register-field">
           <Input
             label="Имя"
@@ -238,6 +241,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.firstName}
             leadingIcon={<User size={14} />}
           />
+          <span className="error-text"></span>
         </label>
 
         <label className="profile-editor-form__field register-field">
@@ -250,6 +254,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.lastName}
             leadingIcon={<User size={14} />}
           />
+          <span className="error-text"></span>
         </label>
 
         <label className="profile-editor-form__field register-field">
@@ -262,6 +267,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.birthDate}
             leadingIcon={<Calendar size={14} />}
           />
+          <span className="error-text"></span>
         </label>
 
         <label className="profile-editor-form__field register-field">
@@ -272,7 +278,12 @@ export default function ProfileEditorForm({
             placeholder="Введите отчество"
             leadingIcon={<User size={14} />}
           />
+          <span className="error-text"></span>
         </label>
+
+        <div className="profile-editor-form__section-heading profile-editor-form__field--full">
+          <h4>Контакты</h4>
+        </div>
 
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
           <Input
@@ -285,6 +296,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.email}
             leadingIcon={<Mail size={14} />}
           />
+          <span className="error-text"></span>
         </label>
 
         <label className="profile-editor-form__field register-field">
@@ -298,6 +310,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.phone}
             leadingIcon={<Phone size={14} />}
           />
+          <span className="error-text"></span>
         </label>
 
         <div className="profile-editor-form__field register-field">
@@ -319,6 +332,7 @@ export default function ProfileEditorForm({
             }}
             leadingIcon={<MapPin size={14} />}
           />
+          <span className="error-text"></span>
         </div>
 
         <div className="profile-editor-form__field register-field">
@@ -332,6 +346,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.gender}
             leadingIcon={<User size={14} />}
           />
+          <span className="error-text"></span>
         </div>
 
         <div className="profile-editor-form__field register-field">
@@ -346,6 +361,11 @@ export default function ProfileEditorForm({
             onChange={(_, value) => setField("city", value)}
             leadingIcon={<MapPin size={14} />}
           />
+          <span className="error-text"></span>
+        </div>
+
+        <div className="profile-editor-form__section-heading profile-editor-form__field--full">
+          <h4>Данные профиля</h4>
         </div>
 
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
@@ -358,6 +378,7 @@ export default function ProfileEditorForm({
             invalid={attemptedSubmit && !fieldOk.photoUrl}
             leadingIcon={<ImageIcon size={14} />}
           />
+          <span className="error-text"></span>
         </label>
       </div>
 

@@ -30,20 +30,128 @@
 
 .profile-update-page__hero-action {
   align-self: flex-start;
-  min-width: auto;
-  padding: 8px 12px;
-  font-size: var(--fs-sm);
-  white-space: nowrap;
 }
 
 .profile-update-page__card {
-  width: min(100%, 860px);
+  width: 100%;
   margin: 0 auto;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.profile-update-page__dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(320px, 1fr);
+  gap: var(--space-md);
+  align-items: start;
+}
+
+.profile-update-page__settings-card {
+  border: 1px solid var(--alpha-white-08);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 88%, transparent);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.profile-update-page__settings-card--security {
+  position: sticky;
+  top: 92px;
+}
+
+.profile-update-page__card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--alpha-white-08);
+}
+
+.profile-update-page__card-title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  line-height: 1.2;
+  color: var(--color-text);
+}
+
+.profile-update-page__card-subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-text-muted);
+}
+
+.profile-update-page__avatar-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-update-page__avatar-preview-wrap {
+  width: 88px;
+  height: 88px;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--alpha-white-10);
+  background: var(--color-surface-neutral-900);
+  flex-shrink: 0;
+}
+
+.profile-update-page__avatar-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-update-page__upload-field {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.profile-update-page__upload-field input[type="file"] {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-text);
+  padding: 8px 10px;
+}
+
+.profile-update-page__upload-field input[type="file"]:hover {
+  border-color: var(--alpha-primary-60);
+}
+
+.profile-update-page__upload-field input[type="file"]:focus {
+  outline: none;
+  border-color: var(--alpha-primary-60);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--alpha-primary-60) 40%, transparent);
+}
+
+.profile-update-page__settings-card .app-input__field:hover {
+  border-color: var(--alpha-primary-60);
+}
+
+.profile-update-page__settings-card .app-input__field:focus {
+  border-color: var(--alpha-primary-60);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--alpha-primary-60) 40%, transparent);
+}
+
+.profile-update-page__security-grid {
+  grid-template-columns: 1fr;
+}
+
+.error-text {
+  min-height: 16px;
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--color-text-trend-down);
 }
 
 .profile-update-page__title {
@@ -163,10 +271,40 @@
 
   .profile-update-page__card {
     width: 100%;
-    padding: var(--space-md);
+    padding: 0;
   }
 
   .profile-update-page__title {
     font-size: var(--fs-fluid-title);
+  }
+
+  .profile-update-page__dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-update-page__settings-card {
+    padding: 16px;
+  }
+
+  .profile-update-page__settings-card--security {
+    position: static;
+  }
+
+  .profile-update-page__avatar-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-update-page__upload-field {
+    width: 100%;
+  }
+
+  .profile-update-page__upload-field input[type="file"] {
+    width: 100%;
+  }
+
+  .profile-update-page__btn,
+  .profile-editor-form__button {
+    width: 100%;
   }
 }
