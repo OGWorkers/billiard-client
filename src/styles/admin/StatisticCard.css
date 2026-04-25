@@ -1,0 +1,92 @@
+/* ===== StatisticCard ===== */
+
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  transition: border-color var(--transition-base);
+}
+
+.stat-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.stat-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background: var(--alpha-accent-15);
+  color: var(--color-accent-soft);
+  flex-shrink: 0;
+}
+
+.stat-card__title {
+  font-size: var(--fs-base);
+  color: var(--color-white);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.stat-card__total {
+  font-size: var(--fs-fluid-title);
+  font-weight: 700;
+  color: var(--color-neutral-300);
+  line-height: 1.15;
+}
+
+.stat-card__breakdown {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-sm) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--alpha-white-06);
+}
+
+.stat-card__breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--fs-sm);
+}
+
+.stat-card__breakdown-label {
+  color: var(--color-neutral-300);
+}
+
+.stat-card__breakdown-value {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Breakdown accent variants */
+
+.stat-card__breakdown-item--success .stat-card__breakdown-value {
+  color: var(--color-success);
+}
+
+.stat-card__breakdown-item--ongoing .stat-card__breakdown-value {
+  color: var(--color-status-live-text);
+}
+
+.stat-card__breakdown-item--upcoming .stat-card__breakdown-value {
+  color: var(--color-status-upcoming-text);
+}
+
+.stat-card__breakdown-item--finished .stat-card__breakdown-value {
+  color: var(--color-status-finished-text);
+}
+
+.stat-card__breakdown-item--muted .stat-card__breakdown-value {
+  color: var(--color-neutral-300);
+}

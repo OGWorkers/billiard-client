@@ -1,0 +1,128 @@
+/* ===== Admin Dashboard page ===== */
+
+.admin-dashboard {
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.admin-dashboard__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.admin-dashboard__title {
+  margin: 0;
+  font-size: var(--fs-fluid-title);
+  font-weight: 700;
+  color: var(--color-white);
+  line-height: 1.2;
+}
+
+.admin-dashboard__description {
+  margin: 0;
+  font-size: var(--fs-base);
+  color: var(--color-neutral-300);
+}
+
+/* ===== Stats grid ===== */
+
+.dashboard-stats-wrapper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+
+@media (max-width: 1200px) {
+  .dashboard-stats-wrapper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 735px) {
+  .dashboard-stats-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Dashboard body ===== */
+
+.admin-dashboard__body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+}
+
+/* ===== Shared section header ===== */
+
+.dashboard-section__header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: var(--space-md);
+}
+
+.dashboard-section__title {
+  margin: 0;
+  font-size: var(--fs-fluid-sm);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.dashboard-section__subtitle {
+  margin: 0;
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-300);
+}
+
+/* ===== New requests section ===== */
+
+.dashboard-notifications {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  transition: border-color var(--transition-base);
+}
+
+.dashboard-requests-list {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== Tournaments list section (reserved for future) ===== */
+
+.dashboard-tournaments-list {
+  background: color-mix(in srgb, var(--color-surface-soft) 90%, transparent);
+  border: 1px solid var(--alpha-gold-16);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  transition: border-color var(--transition-base);
+}
+
+.dashboard-tournaments-list:hover {
+  border-color: var(--alpha-gold-28);
+}
+
+/* ===== Empty / placeholder state ===== */
+
+.dashboard-empty-state {
+  margin: 0;
+  font-size: var(--fs-base);
+  color: var(--color-neutral-500);
+  text-align: center;
+  padding: var(--space-lg) 0;
+}
+
+/* ===== Responsive adjustments ===== */
+
+@media (max-width: 650px) {
+  .admin-dashboard {
+    padding: var(--space-md);
+    gap: var(--space-lg);
+  }
+}

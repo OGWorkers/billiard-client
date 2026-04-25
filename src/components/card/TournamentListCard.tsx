@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 
-import { withNavigationFrom } from "@/components/layout/BackLink";
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import { formatDateTime } from "@/utils/formatDate";
@@ -13,14 +12,12 @@ import "@/styles/tournaments/TournamentListCard.css";
 
 type TournamentListCardProps = {
   tournaments: TournamentListItem[];
-  /** Проброс `from`/`id` в URL турнира (например, переход со страницы клуба). */
-  navigationContext?: { from: string; id: string | number };
-  offset?: number;
+  isAdmin?: boolean;
 };
 
 export default function TournamentListCard({
   tournaments,
-  navigationContext,
+  isAdmin = false,
 }: TournamentListCardProps) {
   const participantsLimit = 10;
 
@@ -36,11 +33,14 @@ export default function TournamentListCard({
           (clampedParticipants / participantsLimit) * 100,
         );
         const isFull = safeParticipants >= participantsLimit;
+        const detailsHref = isAdmin
+          ? `/admin/tournaments/${t.id}`
+          : `/tournaments/${t.id}`;
 
         return (
           <Link
             key={t.id}
-            href={`/tournaments/${t.id}`}
+            href={detailsHref}
             className="tournaments-page__card group"
           >
             <div className="tournaments-page__card-media">
