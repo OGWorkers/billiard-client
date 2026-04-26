@@ -122,26 +122,31 @@ export default function ContactPage() {
 
   return (
       <main className="page-shell contact-page">
-    <div className="page-shell__wrap max-w w-full">
-      <section className="app-section-band contact-page__band">
-        <div className="app-section-band__bg" />
-        <div className="app-section-band__container contact-page__band-container">
-          <AppBreadcrumbs
-            className="contact-page__breadcrumbs"
-            ariaLabel="Навигация по контактам"
-          />
-          <div className="contact-page__hero">
-            <div className="contact-page__hero-copy">
-              <span className="app-section-band__subtitle">Поддержка</span>
-              <h1 className="contact-page__title">Связаться с нами</h1>
-              <p className="contact-page__lead">
-                Если у вас есть вопросы по турнирам, клубам или аккаунту — напишите
-                нам удобным способом.
-              </p>
+        <div className="page-shell__wrap max-w w-full">
+          <section className="app-section-band contact-page__band">
+            <div className="app-section-band__bg" />
+            <div className="app-section-band__container contact-page__band-container">
+              <AppBreadcrumbs
+                className="contact-page__breadcrumbs"
+                ariaLabel="Навигация по контактам"
+              />
+              <div className="app-section-band__content">
+                <div className="app-section-band__content-text">
+                  <span className="app-section-band__subtitle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-message-circle" aria-hidden="true">
+                      <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                      <path d="M8 12V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v8"></path>
+                      <path d="M18 12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-4"></path>
+                      <path d="m12 8 4 4"></path>
+                    </svg>
+                    Поддержка
+                  </span>
+                  <span className="app-section-band__title">Связаться с нами</span>
+                  <p>Если у вас есть вопросы по турнирам, клубам или аккаунту — напишите нам удобным способом.</p>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
 
       <section className="contact-form card-surface" aria-label="Форма обратной связи">
         <h2>Отправить сообщение</h2>

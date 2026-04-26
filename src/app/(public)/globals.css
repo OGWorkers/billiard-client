@@ -220,7 +220,8 @@
 .auth-alert--error {
   background: var(--alpha-danger-10);
   border: 1px solid var(--color-danger-500);
-  color: var(--color-danger-300);
+  padding: 12px 16px;
+  border-radius: 8px;
 }
   --alpha-primary-12: hsl(var(--rgb-ui-primary) / 0.12);
   --alpha-primary-15: hsl(var(--rgb-ui-primary) / 0.15);

@@ -25,7 +25,8 @@ function getLabel(segment: string) {
   if (segment === "terms") return "Условия использования";
   if (segment === "profile") return "Профиль";
   if (segment === "create") return "Создать";
-   if (segment === "update") return "Обновить";
+  if (segment === "update") return "Обновить";
+  if (segment === "contact") return "Контакты";
 
   if (!isNaN(Number(segment))) return `#${segment}`;
 
