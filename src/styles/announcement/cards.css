@@ -159,6 +159,11 @@
   letter-spacing: 0.01em;
 }
 
+.announcement-list-card:hover,
+.announcement-list-card:focus-within {
+  border-color: hsl(var(--rgb-ui-primary) / 0.4);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 78%, transparent);
+}
 
 .announcement-list-card__footer-link {
   color: color-mix(in srgb, var(--color-fill-meter-high) 72%, transparent);
@@ -166,7 +171,20 @@
   font-size: var(--fs-sm);
   white-space: nowrap;
 }
+.announcement-list-card:hover .announcement-list-card__title,
+.announcement-list-card:focus-within .announcement-list-card__title {
+  color: var(--color-text-trend-up);
+}
 
+.announcement-list-card:hover .announcement-list-card__price,
+.announcement-list-card:focus-within .announcement-list-card__price {
+  color: var(--color-neutral-200);
+}
+
+.announcement-list-card:hover .announcement-list-card__footer-link,
+.announcement-list-card:focus-within .announcement-list-card__footer-link {
+  color: var(--color-text-trend-up);
+}
 
 .announcement-table {
   display: grid;
