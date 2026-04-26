@@ -222,8 +222,8 @@
   min-height: 104px;
   resize: vertical;
   border-radius: 12px;
-  border: 1px solid color-mix(in srgb, var(--alpha-white-10) 80%, transparent);
-  background: color-mix(in srgb, var(--color-surface-neutral-900) 70%, transparent);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
   color: var(--color-text);
   padding: 10px 12px;
   font-size: var(--fs-base);
@@ -235,8 +235,7 @@
 }
 
 .application-card__admin-message:focus-visible {
-  outline: 2px solid var(--alpha-accent-38);
-  outline-offset: 1px;
+  outline: 1px solid var(--alpha-primary-60);
 }
 
 .application-card__actions {

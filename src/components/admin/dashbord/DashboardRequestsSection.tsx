@@ -1,8 +1,8 @@
 "use client";
 
 import JuridicalRegisterRequestCard from "@/components/admin/dashbord/JuridicalRegisterRequestCard";
-import { requestService } from "@/services/requestService";
-import { GetRequestsResponse } from "@/types/request";
+import { adminService } from "@/services/admin/adminService";
+import { GetRequestsResponse } from "@/types/user";
 import { useState, useEffect } from "react";
 
 export default function DashboardRequestsSection() {
@@ -18,7 +18,7 @@ export default function DashboardRequestsSection() {
           status: "pending",
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          userId: "user123",
+          userId: 60,
           data: {
             firstName: "Иван",
             lastName: "Иванов",
@@ -37,7 +37,7 @@ export default function DashboardRequestsSection() {
           status: "pending",
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          userId: "user13",
+          userId: 61,
           data: {
             firstName: "Иван",
             lastName: "Иванов",
@@ -56,7 +56,7 @@ export default function DashboardRequestsSection() {
           status: "pending",
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
-          userId: "user13",
+          userId: 62,
           data: {
             firstName: "Иван",
             lastName: "Иванов",
@@ -79,7 +79,7 @@ export default function DashboardRequestsSection() {
   // useEffect(() => {
   //   const loadRequests = async () => {
   //     try {
-  //       const data = await requestService.admin.getRequests(
+  //       const data = await adminService.getJuridicalRequests(
   //         "register_juridical",
   //         "pending",
   //         1,

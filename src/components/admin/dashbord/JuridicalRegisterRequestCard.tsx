@@ -5,8 +5,8 @@ import { Check, ChevronDown } from "lucide-react";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import { JuridicalRegisterRequestData } from "@/types/request";
-import { requestService } from "@/services/requestService";
+import { JuridicalRegisterRequestData } from "@/types/user";
+import { adminService } from "@/services/admin/adminService";
 
 import "@/styles/application/cards.css";
 
@@ -15,6 +15,7 @@ type JuridicalRegisterRequestCardProps = {
   createdAt?: string;
   data?: Partial<JuridicalRegisterRequestData>;
   status?: string;
+  initialAdminMessage?: string;
 };
 
 export default function JuridicalRegisterRequestCard({
@@ -22,13 +23,19 @@ export default function JuridicalRegisterRequestCard({
   createdAt,
   data,
   status,
+  initialAdminMessage = "",
 }: JuridicalRegisterRequestCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [adminMessage, setAdminMessage] = useState(initialAdminMessage);
 
   const handleApprove = async () => {
     try {
       if (requestId !== undefined) {
-        await requestService.admin.updateRequestStatus(requestId, "approved");
+        await adminService.updateRequestStatus(
+          requestId,
+          "approved",
+          adminMessage.trim(),
+        );
       }
     } catch (error) {
       console.error("Error approving request:", error);
@@ -38,7 +45,11 @@ export default function JuridicalRegisterRequestCard({
   const handleReject = async () => {
     try {
       if (requestId !== undefined) {
-        await requestService.admin.updateRequestStatus(requestId, "rejected");
+        await adminService.updateRequestStatus(
+          requestId,
+          "rejected",
+          adminMessage.trim(),
+        );
       }
     } catch (error) {
       console.error("Error rejecting request:", error);
@@ -141,6 +152,22 @@ export default function JuridicalRegisterRequestCard({
               </span>
             </div>
           </div>
+        </section>
+
+        <section className="application-card__section">
+          <h4 className="application-card__section-title">Сообщение админа</h4>
+          <label className="application-card__admin-message-wrap">
+            <span className="application-card__label">
+              Комментарий к решению
+            </span>
+            <textarea
+              className="application-card__admin-message"
+              placeholder="Оставьте комментарий для заявителя"
+              value={adminMessage}
+              onChange={(event) => setAdminMessage(event.target.value)}
+              rows={4}
+            />
+          </label>
         </section>
 
         <div className="application-card__actions">

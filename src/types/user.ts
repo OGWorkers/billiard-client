@@ -86,6 +86,60 @@ export type UserUpdateRequest = {
     city: string;
 };
 
+// Тип заявки
+export type RequestType =
+    | "register_juridical" // заявка на регистрацию юрлица
+    | "create_club"        // заявка на создание клуба
+    | "support_ticket"     // обращение в поддержку
+    | "tournament_entry"   // заявка на участие в турнире
+    | "club_membership"    // заявка на вступление в клуб
+
+export type RequestStatus =
+    | "pending"
+    | "approved"
+    | "rejected" // отклонена админом
+    | "cancelled" // отменена пользователем
+    | "processed" // обработана, но не имеет статуса, например для поддержки.
+
+export type Request<TData = any> = {
+    id: number;
+    type: RequestType;
+    status: RequestStatus;
+    createdAt: string; // ISO string
+    updatedAt: string; // ISO string
+
+    // Внешний ID, к которому относится заявка
+    userId: number;
+    relatedId?: string;
+
+    // Данные заявки (по типу)
+    data: TData;
+
+    // Для админа
+    comment?: string; // комментарий от админа при обработке
+};
+
+export type GetRequestsResponse = {
+  requests: Request[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+// Заявка на регистрацию юрлица
+export type JuridicalRegisterRequestData = {
+    firstName: string;
+    lastName: string;
+    middleName: string;
+
+    organizationName: string;
+    businessIdNumber?: string;
+    individualIdNumber?: string;
+
+    phone: string;
+    email?: string;
+};
+
 export type LoginRequest = {
     email: string;
     password: string;
