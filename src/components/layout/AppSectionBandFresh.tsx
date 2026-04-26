@@ -218,7 +218,7 @@ export default function AppSectionBandFresh({
                 <Filter size={13} />
                 <span>Фильтры:</span>
               </div>
-              <div className="app-section-band__filters-actions">
+              <div className="app-section-band__filters-actions tournaments-filters--stretched">
                 <SelectDropdown
                   value={statusValue}
                   options={statusOptions}

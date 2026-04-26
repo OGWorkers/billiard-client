@@ -149,17 +149,6 @@
   width: auto;
 }
 
-/* Растягиваем фильтры на больших экранах */
-@media (min-width: 769px) {
-  .app-section-band__filters-actions {
-    width: 100%;
-  }
-  
-  .app-section-band__filters-actions > * {
-    flex: 1;
-    min-width: 200px;
-  }
-}
 
 .announcement-price-filter {
   min-width: 160px;

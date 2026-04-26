@@ -489,6 +489,27 @@
   border-top: 1px solid var(--bracket-match-divider);
 }
 
+/* Растягиваем фильтры на странице турниров для больших экранов */
+.tournaments-filters--stretched {
+  width: 100%;
+}
+
+.tournaments-filters--stretched > * {
+  flex: 1;
+  min-width: 200px;
+}
+
+@media (min-width: 769px) {
+  .tournaments-filters--stretched {
+    width: 100%;
+  }
+  
+  .tournaments-filters--stretched > * {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
 @media (max-width: 860px) {
   .tournaments-card__header {
     flex-direction: column;
