@@ -148,7 +148,7 @@ export default function ContactPage() {
             </div>
           </section>
 
-      <section className="contact-form card-surface" aria-label="Форма обратной связи">
+      <section className="contact-form" aria-label="Форма обратной связи">
         <h2>Отправить сообщение</h2>
         <form>
           <label className="contact-field">
