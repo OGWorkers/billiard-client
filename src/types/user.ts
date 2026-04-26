@@ -62,28 +62,11 @@ export type RegisterRequest = {
     email: string;
     phone: string;
 
-    gender: string;
+    gender?: string;
     city: string;
     countryCode: string;
 
     password: string;
-};
-
-export type RegisterJuridicalRequest = {
-    firstName: string;
-    lastName: string;
-    middleName: string;
-
-    userType: "juridical";
-    organizationName: string;
-    businessIdNumber?: string;
-    individualIdNumber?: string;
-
-    email: string;
-    phone: string;
-
-    city: string;
-    countryCode: string;
 };
 
 export type UserUpdateRequest = {

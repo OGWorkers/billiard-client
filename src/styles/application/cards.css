@@ -5,6 +5,7 @@
   border: 1px solid var(--alpha-white-10);
   border-radius: 14px;
   background: color-mix(in srgb, var(--color-surface-neutral-900) 84%, transparent);
+  width: 100%;
 }
 
 .application-card__toggle {
@@ -122,6 +123,13 @@
   line-height: 1.2;
   border: 1px solid transparent;
   flex-shrink: 0;
+}
+
+.application-card__status {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 8px;
 }
 
 .application-card__status-chip--approved {

@@ -6,6 +6,7 @@ import { Check, ChevronDown } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { JuridicalRegisterRequestData } from "@/types/request";
+import { requestService } from "@/services/requestService";
 
 import "@/styles/application/cards.css";
 
@@ -14,9 +15,6 @@ type JuridicalRegisterRequestCardProps = {
   createdAt?: string;
   data?: Partial<JuridicalRegisterRequestData>;
   status?: string;
-  initialAdminMessage?: string;
-  onApprove?: (params: { requestId?: number; adminMessage: string }) => void;
-  onReject?: (params: { requestId?: number; adminMessage: string }) => void;
 };
 
 export default function JuridicalRegisterRequestCard({
@@ -24,12 +22,28 @@ export default function JuridicalRegisterRequestCard({
   createdAt,
   data,
   status,
-  initialAdminMessage = "",
-  onApprove,
-  onReject,
 }: JuridicalRegisterRequestCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const [adminMessage, setAdminMessage] = useState(initialAdminMessage);
+
+  const handleApprove = async () => {
+    try {
+      if (requestId !== undefined) {
+        await requestService.admin.updateRequestStatus(requestId, "approved");
+      }
+    } catch (error) {
+      console.error("Error approving request:", error);
+    }
+  };
+
+  const handleReject = async () => {
+    try {
+      if (requestId !== undefined) {
+        await requestService.admin.updateRequestStatus(requestId, "rejected");
+      }
+    } catch (error) {
+      console.error("Error rejecting request:", error);
+    }
+  };
 
   return (
     <article className="application-card">
@@ -51,19 +65,21 @@ export default function JuridicalRegisterRequestCard({
             </p>
           </span>
         </div>
-        <span
-          className={`application-card__status-chip application-card__status-chip--${status || "rejected"}`}
-        >
-          {status === "pending"
-            ? "В ожидании"
-            : status === "approved"
-              ? "Одобрено"
-              : "Статус неизвестен"}
-        </span>
-        <ChevronDown
-          size={18}
-          className={`application-card__toggle-icon ${expanded ? "is-open" : ""}`}
-        />
+        <div className="application-card__status">
+          <span
+            className={`application-card__status-chip application-card__status-chip--${status || "rejected"}`}
+          >
+            {status === "pending"
+              ? "В ожидании"
+              : status === "approved"
+                ? "Одобрено"
+                : "Статус неизвестен"}
+          </span>
+          <ChevronDown
+            size={18}
+            className={`application-card__toggle-icon ${expanded ? "is-open" : ""}`}
+          />
+        </div>
       </button>
 
       <div className={`application-card__expand ${expanded ? "is-open" : ""}`}>
@@ -119,44 +135,26 @@ export default function JuridicalRegisterRequestCard({
             <div className="application-card__row">
               <span className="application-card__label">Дата заявки</span>
               <span className="application-card__value">
-                {createdAt?.trim() || "Данные не получены"}
+                {createdAt
+                  ? new Date(createdAt).toLocaleDateString()
+                  : "Данные не получены"}
               </span>
             </div>
           </div>
-        </section>
-
-        <section className="application-card__section">
-          <h4 className="application-card__section-title">Сообщение админа</h4>
-          <label className="application-card__admin-message-wrap">
-            <span className="application-card__label">
-              Комментарий к решению
-            </span>
-            <textarea
-              className="application-card__admin-message"
-              placeholder="Оставьте комментарий для заявителя"
-              value={adminMessage}
-              onChange={(event) => setAdminMessage(event.target.value)}
-              rows={4}
-            />
-          </label>
         </section>
 
         <div className="application-card__actions">
           <PrimaryButton
             text="Отклонить"
             className="application-card__button application-card__button--decline"
-            onClick={() =>
-              onReject?.({ requestId, adminMessage: adminMessage.trim() })
-            }
+            onClick={handleReject}
           />
 
           <PrimaryIconButton
             text="Одобрить"
             icon={Check}
             className="application-card__button application-card__button--approve"
-            onClick={() =>
-              onApprove?.({ requestId, adminMessage: adminMessage.trim() })
-            }
+            onClick={handleApprove}
           />
         </div>
       </div>

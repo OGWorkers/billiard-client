@@ -8,7 +8,7 @@ import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RegisterRequest, RegisterJuridicalRequest } from "@/types/user";
+import { RegisterRequest } from "@/types/user";
 import "./register.css";
 import { authService } from "@/services/authService";
 import { useUserAuth } from "@/hooks/useUserAuth";
@@ -156,9 +156,13 @@ export default function RegisterPage() {
       firstName: form.firstName.trim().length > 0,
       lastName: form.lastName.trim().length > 0,
       middleName:
-        userType === "juridical" ? (form.middleName ?? "").trim().length > 0 : true,
+        userType === "juridical"
+          ? (form.middleName ?? "").trim().length > 0
+          : true,
       organizationName:
-        userType === "juridical" ? (form.organizationName ?? "").trim().length > 0 : true,
+        userType === "juridical"
+          ? (form.organizationName ?? "").trim().length > 0
+          : true,
       businessIdNumber:
         userType === "juridical" && juridicalKind === "too"
           ? /^\d{12}$/.test((form.businessIdNumber ?? "").trim())
@@ -168,15 +172,22 @@ export default function RegisterPage() {
           ? /^\d{12}$/.test((form.individualIdNumber ?? "").trim())
           : true,
       juridicalKind:
-        userType === "juridical" ? juridicalKind === "too" || juridicalKind === "ip" : true,
+        userType === "juridical"
+          ? juridicalKind === "too" || juridicalKind === "ip"
+          : true,
       email: isValidEmail(form.email),
-      // DEV: для юрлица пол/пароль/согласие не требуются
-      gender: userType === "juridical" ? true : form.gender === "male" || form.gender === "female",
+      gender:
+        userType === "juridical"
+          ? true
+          : form.gender === "male" || form.gender === "female",
       phone: isValidContactPhone(form.phone),
       countryCode: form.countryCode.trim().length > 0,
       city: form.city.trim().length > 0,
       password: userType === "juridical" ? true : form.password.length >= 6,
-      confirmPassword: userType === "juridical" ? true : confirmPassword.length > 0 && form.password === confirmPassword,
+      confirmPassword:
+        userType === "juridical"
+          ? true
+          : confirmPassword.length > 0 && form.password === confirmPassword,
       agreeTerms: userType === "juridical" ? true : agreeTerms,
     }),
     [form, confirmPassword, agreeTerms, userType, juridicalKind],
@@ -185,7 +196,8 @@ export default function RegisterPage() {
   function getRegisterValidationMessage(): string {
     if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.lastName) return "Введите фамилию.";
-    if (!fieldOk.middleName) return "Для юридического лица отчество обязательно.";
+    if (!fieldOk.middleName)
+      return "Для юридического лица отчество обязательно.";
     if (!fieldOk.organizationName)
       return "Укажите название организации или ИП.";
     if (!fieldOk.juridicalKind) return "Выберите тип организации.";
@@ -202,75 +214,25 @@ export default function RegisterPage() {
     return "Проверьте заполнение формы.";
   }
 
-  // DEV: старый единый обработчик закомментирован — теперь physical/juridical обрабатываются отдельно
-  // const handleRegisterOld = async () => {
-  //   try {
-  //     setAttemptedSubmit(true);
-  //     setError(null);
-  //     if (Object.values(fieldOk).some((value) => !value)) {
-  //       const message = getRegisterValidationMessage();
-  //       setError(message);
-  //       showToast({ variant: "error", title: "Регистрация не завершена", message });
-  //       return;
-  //     }
-  //     await authService.register(form);
-  //     await login(form.email, form.password);
-  //     showToast({ variant: "success", title: "Аккаунт создан", message: "Регистрация выполнена успешно." });
-  //     router.replace("/profile");
-  //   } catch (e: unknown) {
-  //     const message = getUserErrorMessage(e, "Не удалось завершить регистрацию. Проверьте данные и попробуйте снова.");
-  //     setError(message);
-  //     showToast({ variant: "error", title: "Ошибка регистрации", message });
-  //   }
-  // };
-
-  const handleRegister = async () => {
+  const handleRegisterOld = async () => {
     try {
       setAttemptedSubmit(true);
       setError(null);
-
       if (Object.values(fieldOk).some((value) => !value)) {
         const message = getRegisterValidationMessage();
         setError(message);
-        showToast({ variant: "error", title: "Регистрация не завершена", message });
-        return;
-      }
-
-      if (userType === "juridical") {
-        // DEV: бэкенд пока требует Gender и Password как required на общем эндпоинте /auth/register.
-        // TODO: убрать заглушки, когда бэкендер добавит отдельный эндпоинт или уберёт required с этих полей для юрлица.
-        const payload: RegisterJuridicalRequest & { gender: string; password: string } = {
-          firstName: form.firstName,
-          lastName: form.lastName,
-          middleName: (form.middleName ?? "").trim(),
-          userType: "juridical",
-          organizationName: form.organizationName ?? "",
-          businessIdNumber: juridicalKind === "too" ? (form.businessIdNumber ?? undefined) : undefined,
-          individualIdNumber: juridicalKind === "ip" ? (form.individualIdNumber ?? undefined) : undefined,
-          email: form.email,
-          phone: form.phone,
-          city: form.city,
-          countryCode: form.countryCode,
-          // DEV-заглушки: нужны только пока бэкенд валидирует эти поля как required
-          gender: "male",
-          password: `dev_${Date.now()}`,
-        };
-
-        await authService.registerJuridical(payload);
-
-        // DEV: пока нет страницы «заявка отправлена» — редирект на главную
-        console.log("[DEV] Juridical registration submitted:", payload);
         showToast({
-          variant: "success",
-          title: "Заявка отправлена",
-          message: "Ваша заявка на регистрацию отправлена на рассмотрение администратору.",
+          variant: "error",
+          title: "Регистрация не завершена",
+          message,
         });
-        router.replace("/");
         return;
       }
-
-      // physical — стандартная регистрация
-      await authService.register(form);
+      const payload =
+        userType === "juridical"
+          ? { ...form, gender: "male" }
+          : form;
+      await authService.register(payload);
       await login(form.email, form.password);
       showToast({
         variant: "success",
@@ -309,6 +271,7 @@ export default function RegisterPage() {
 
     setForm((prev) => ({
       ...prev,
+      userType: type as "physical",
       organizationName: "",
       businessIdNumber: "",
       individualIdNumber: "",
@@ -550,7 +513,7 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
-                   <label className="register-field">
+                  <label className="register-field">
                     <Input
                       label="Номер телефона"
                       required
@@ -570,7 +533,6 @@ export default function RegisterPage() {
 
                   {userType === "juridical" ? (
                     <>
-                      
                       <div className="register-field register-field--full">
                         <SelectDropdown
                           label="Тип организации"
@@ -597,11 +559,15 @@ export default function RegisterPage() {
                             onChange={(value) =>
                               setForm((prev) => ({
                                 ...prev,
-                                businessIdNumber: value.replace(/\D/g, "").slice(0, 12),
+                                businessIdNumber: value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 12),
                               }))
                             }
                             placeholder="123456789012"
-                            invalid={attemptedSubmit && !fieldOk.businessIdNumber}
+                            invalid={
+                              attemptedSubmit && !fieldOk.businessIdNumber
+                            }
                             leadingIcon={<Building2 size={14} />}
                           />
                         </label>
@@ -614,32 +580,35 @@ export default function RegisterPage() {
                             onChange={(value) =>
                               setForm((prev) => ({
                                 ...prev,
-                                individualIdNumber: value.replace(/\D/g, "").slice(0, 12),
+                                individualIdNumber: value
+                                  .replace(/\D/g, "")
+                                  .slice(0, 12),
                               }))
                             }
                             placeholder="987654321098"
-                            invalid={attemptedSubmit && !fieldOk.individualIdNumber}
+                            invalid={
+                              attemptedSubmit && !fieldOk.individualIdNumber
+                            }
                             leadingIcon={<User size={14} />}
                           />
                         </label>
-                        
                       ) : null}
-                          <label className="register-field register-field--full">
-                            <Input
-                              label="Название организации / Название ИП"
-                              required
-                              value={form.organizationName ?? ""}
-                              onChange={(value) =>
-                                setForm((prev) => ({
-                                  ...prev,
-                                  organizationName: value,
-                                }))
-                              }
-                              placeholder="ООО «Пример» или ИП Пример П.П."
-                              invalid={attemptedSubmit && !fieldOk.organizationName}
-                              leadingIcon={<Building2 size={14} />}
-                            />
-                          </label>
+                      <label className="register-field register-field--full">
+                        <Input
+                          label="Название организации / Название ИП"
+                          required
+                          value={form.organizationName ?? ""}
+                          onChange={(value) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              organizationName: value,
+                            }))
+                          }
+                          placeholder="ООО «Пример» или ИП Пример П.П."
+                          invalid={attemptedSubmit && !fieldOk.organizationName}
+                          leadingIcon={<Building2 size={14} />}
+                        />
+                      </label>
                     </>
                   ) : null}
                   <label className="register-field register-field--full">
@@ -674,18 +643,17 @@ export default function RegisterPage() {
                       <SelectDropdown
                         label="Пол"
                         required
-                        value={form.gender}
+                        value={form.gender ?? ""}
                         options={genderOptions}
                         onChange={(value) =>
                           setForm((prev) => ({ ...prev, gender: value }))
                         }
                         ariaLabel="Пол"
-                        invalid={attemptedSubmit && !fieldOk.gender}
+                        invalid={attemptedSubmit}
                         leadingIcon={<User size={14} />}
                       />
                     </div>
                   ) : null}
-                 
 
                   <div className="register-field">
                     <ComboboxComponent
@@ -719,73 +687,69 @@ export default function RegisterPage() {
                       leadingIcon={<MapPin size={14} />}
                     />
                   </div>
-                  {/* DEV: для юрлица пароль не нужен — вход после проверки админом */}
-                  {userType === "physical" ? (
-                    <>
-                      <label className="register-field">
-                        <Input
-                          label="Пароль"
-                          required
-                          type={showPassword ? "text" : "password"}
-                          value={form.password}
-                          onChange={(value) =>
-                            setForm((prev) => ({ ...prev, password: value }))
+
+                  <label className="register-field">
+                    <Input
+                      label="Пароль"
+                      required
+                      type={showPassword ? "text" : "password"}
+                      value={form.password}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, password: value }))
+                      }
+                      placeholder="Пароль"
+                      invalid={attemptedSubmit && !fieldOk.password}
+                      leadingIcon={<Lock size={14} />}
+                      trailingContent={
+                        <button
+                          type="button"
+                          className="register-toggle"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                          aria-label={
+                            showPassword ? "Скрыть пароль" : "Показать пароль"
                           }
-                          placeholder="Пароль"
-                          invalid={attemptedSubmit && !fieldOk.password}
-                          leadingIcon={<Lock size={14} />}
-                          trailingContent={
-                            <button
-                              type="button"
-                              className="register-toggle"
-                              onClick={() => setShowPassword((prev) => !prev)}
-                              aria-label={
-                                showPassword ? "Скрыть пароль" : "Показать пароль"
-                              }
-                            >
-                              {showPassword ? (
-                                <EyeOff size={14} />
-                              ) : (
-                                <Eye size={14} />
-                              )}
-                            </button>
+                        >
+                          {showPassword ? (
+                            <EyeOff size={14} />
+                          ) : (
+                            <Eye size={14} />
+                          )}
+                        </button>
+                      }
+                    />
+                  </label>
+                  <label className="register-field">
+                    <Input
+                      label="Подтвердите пароль"
+                      required
+                      type={showConfirmPassword ? "text" : "password"}
+                      value={confirmPassword}
+                      onChange={setConfirmPassword}
+                      placeholder="Повторите пароль"
+                      invalid={attemptedSubmit && !fieldOk.confirmPassword}
+                      leadingIcon={<Lock size={14} />}
+                      trailingContent={
+                        <button
+                          type="button"
+                          className="register-toggle"
+                          onClick={() =>
+                            setShowConfirmPassword((prev) => !prev)
                           }
-                        />
-                      </label>
-                      <label className="register-field">
-                        <Input
-                          label="Подтвердите пароль"
-                          required
-                          type={showConfirmPassword ? "text" : "password"}
-                          value={confirmPassword}
-                          onChange={setConfirmPassword}
-                          placeholder="Повторите пароль"
-                          invalid={attemptedSubmit && !fieldOk.confirmPassword}
-                          leadingIcon={<Lock size={14} />}
-                          trailingContent={
-                            <button
-                              type="button"
-                              className="register-toggle"
-                              onClick={() =>
-                                setShowConfirmPassword((prev) => !prev)
-                              }
-                              aria-label={
-                                showConfirmPassword
-                                  ? "Скрыть пароль"
-                                  : "Показать пароль"
-                              }
-                            >
-                              {showConfirmPassword ? (
-                                <EyeOff size={14} />
-                              ) : (
-                                <Eye size={14} />
-                              )}
-                            </button>
+                          aria-label={
+                            showConfirmPassword
+                              ? "Скрыть пароль"
+                              : "Показать пароль"
                           }
-                        />
-                      </label>
-                    </>
-                  ) : null}
+                        >
+                          {showConfirmPassword ? (
+                            <EyeOff size={14} />
+                          ) : (
+                            <Eye size={14} />
+                          )}
+                        </button>
+                      }
+                    />
+                  </label>
                 </div>
 
                 {/* DEV: для юрлица согласие с условиями не нужно */}
@@ -799,7 +763,8 @@ export default function RegisterPage() {
                       aria-label="Принять условия использования"
                     />
                     <span>
-                      Я принимаю <Link href="/terms">Условия использования</Link>
+                      Я принимаю{" "}
+                      <Link href="/terms">Условия использования</Link>
                     </span>
                   </label>
                 ) : null}
@@ -811,8 +776,12 @@ export default function RegisterPage() {
                 ) : null}
 
                 <PrimaryArrowButton
-                  text={userType === "juridical" ? "Отправить заявку" : "Создать аккаунт"}
-                  onClick={handleRegister}
+                  text={
+                    userType === "juridical"
+                      ? "Отправить заявку"
+                      : "Создать аккаунт"
+                  }
+                  onClick={handleRegisterOld}
                   className="register-submit"
                   arrow={ArrowRight}
                   width="100%"

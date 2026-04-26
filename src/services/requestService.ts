@@ -26,7 +26,7 @@ class RequestService {
         },
 
         updateRequestStatus: async (
-            id: string,
+            id: number,
             status: RequestStatus,
             comment?: string
         ): Promise<Request> => {
