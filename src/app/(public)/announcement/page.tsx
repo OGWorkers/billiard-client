@@ -152,8 +152,7 @@ export default function AnnouncementPage() {
                         damping: 30,
                         delay: index * 0.05 
                       }}
-                      whileHover={{ scale: 1.02 }}
-                    >
+                                          >
                       <AnnouncementListCard
                         item={item}
                         isFavorite={favoriteIds.includes(item.id)}
@@ -181,8 +180,7 @@ export default function AnnouncementPage() {
                         damping: 30,
                         delay: index * 0.05 
                       }}
-                      whileHover={{ scale: 1.01 }}
-                      className="announcement-table__row"
+                                            className="announcement-table__row"
                     >
                       <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
                         <div className="announcement-table__thumb-wrap">

@@ -97,7 +97,6 @@
 }
 
 .announcement-detail__thumb:hover {
-  transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--color-neutral-300) 50%, transparent);
 }
 

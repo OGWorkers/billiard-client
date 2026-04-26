@@ -53,8 +53,7 @@ export default function AnimatedAnnouncementList({
               ...springTransition,
               delay: index * 0.05,
             }}
-            whileHover={{ scale: 1.02 }}
-            className={
+                        className={
               viewMode === "cards"
                 ? "announcement-card"
                 : "announcement-card-horizontal"
