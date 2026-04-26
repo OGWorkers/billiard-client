@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import { Check, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { Check, ChevronDown, Mail, MapPin, Phone, X } from "lucide-react";
 import "@/styles/application/cards.css";
 
 type TournamentParticipationRequestCardProps = {
@@ -23,6 +23,15 @@ export default function TournamentParticipationRequestCard({
   formData,
 }: TournamentParticipationRequestCardProps) {
   const [expanded, setExpanded] = useState(false);
+  const [status, setStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
+
+  const handleApprove = () => {
+    setStatus('approved');
+  };
+
+  const handleReject = () => {
+    setStatus('rejected');
+  };
   const detailedDescription =
     "Я занимаюсь бильярдом несколько лет и регулярно выступаю на локальных турнирах. Хочу принять участие в этом турнире, чтобы получить больше соревновательной практики. К каждой игре подхожу ответственно и заранее готовлюсь к матчам. Для меня важно соблюдать правила, регламент и спортивную этику на площадке. Также я стремлюсь показать стабильный уровень игры в течение всего турнира. При необходимости готов оперативно предоставить дополнительные данные для подтверждения заявки. Буду благодарен за возможность участвовать и представить себя достойно.";
   const avatarFallback =
@@ -50,10 +59,23 @@ export default function TournamentParticipationRequestCard({
             <p className="application-card__name">{applicantName}</p>
           </span>
         </div>
-        <ChevronDown
-          size={18}
-          className={`application-card__toggle-icon ${expanded ? "is-open" : ""}`}
-        />
+        <div className="application-card__right-section">
+          <span
+            className={`application-card__status-chip ${
+              status === 'approved'
+                ? 'application-card__status-chip--approved'
+                : status === 'rejected'
+                ? 'application-card__status-chip--rejected'
+                : 'application-card__status-chip--pending'
+            }`}
+          >
+            {status === 'approved' ? 'Одобрено' : status === 'rejected' ? 'Отказано' : 'Ожидание'}
+          </span>
+          <ChevronDown
+            size={18}
+            className={`application-card__toggle-icon ${expanded ? 'is-open' : ''}`}
+          />
+        </div>
       </button>
 
       <div className={`application-card__expand ${expanded ? "is-open" : ""}`}>
@@ -115,15 +137,35 @@ export default function TournamentParticipationRequestCard({
           </div>
         </section>
 
+        <div className="application-card__status">
+          {status === 'pending' && (
+            <span className="application-card__status-text application-card__status-text--pending">
+              Ожидает рассмотрения
+            </span>
+          )}
+          {status === 'approved' && (
+            <span className="application-card__status-text application-card__status-text--approved">
+              Одобрено
+            </span>
+          )}
+          {status === 'rejected' && (
+            <span className="application-card__status-text application-card__status-text--rejected">
+              Отказано
+            </span>
+          )}
+        </div>
+        
         <div className="application-card__actions">
           <PrimaryButton
             text="Отказать"
             className="application-card__button application-card__button--decline"
+            onClick={() => setStatus('rejected')}
           />
           <PrimaryIconButton
             text="Подтвердить"
             icon={Check}
             className="application-card__button application-card__button--approve"
+            onClick={() => setStatus('approved')}
           />
         </div>
       </div>

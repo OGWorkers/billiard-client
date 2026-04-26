@@ -8,6 +8,27 @@
   width: 100%;
 }
 
+.application-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+}
+
+.application-card__status-chip--corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+
+.application-card__right-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .application-card__toggle {
   display: flex;
   align-items: center;
@@ -123,6 +144,7 @@
   line-height: 1.2;
   border: 1px solid transparent;
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .application-card__status {
@@ -148,6 +170,53 @@
   color: var(--color-status-pending-text);
   border-color: color-mix(in srgb, var(--color-status-pending) 45%, transparent);
   background: color-mix(in srgb, var(--color-status-pending) 12%, transparent);
+}
+
+.application-card__status-text {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: inline-block;
+}
+
+.application-card__status-text--pending {
+  color: var(--color-status-pending-text);
+  background: color-mix(in srgb, var(--color-status-pending) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-status-pending) 45%, transparent);
+}
+
+.application-card__status-text--approved {
+  color: var(--color-status-approved-text);
+  background: color-mix(in srgb, var(--color-status-approved) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-status-approved) 45%, transparent);
+}
+
+.application-card__status-text--rejected {
+  color: var(--color-status-rejected-text);
+  background: color-mix(in srgb, var(--color-status-rejected) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-status-rejected) 45%, transparent);
+}
+
+.application-card__status-badge {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.application-card__status-badge--approved {
+  color: #4ade80;
+  background: color-mix(in srgb, #4ade80 15%, transparent);
+  border: 1px solid color-mix(in srgb, #4ade80 30%, transparent);
+}
+
+.application-card__status-badge--rejected {
+  color: #f87171;
+  background: color-mix(in srgb, #f87171 15%, transparent);
+  border: 1px solid color-mix(in srgb, #f87171 30%, transparent);
 }
 
 .application-card__grid {
