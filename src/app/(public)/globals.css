@@ -29,6 +29,21 @@
   --color-status-finished: hsl(214 11% 48%);
   --color-status-finished-text: hsl(215 20% 65%);
 
+  --color-status-pending: hsl(40 56% 64%);
+  --color-status-pending-text: hsl(40 56% 64%);
+
+  --color-status-rejected: hsl(357 64% 65%);
+  --color-status-rejected-text: hsl(357 64% 65%);
+
+  --color-status-approved: hsl(145 51% 54%);
+  --color-status-approved-text: hsl(145 51% 54%);
+
+  --color-status-cancelled: hsl(0 0% 72%);
+  --color-status-cancelled-text: hsl(0 0% 72%);
+
+  --color-status-processed: hsl(158 64% 34%);
+  --color-status-processed-text: hsl(158 64% 34%);
+
   /* Surface and module backgrounds */
   --card-bg: hsl(240 6% 10% / 0.5);
   --card-border: hsl(240 4% 16% / 0.6);

@@ -125,15 +125,21 @@
 }
 
 .application-card__status-chip--approved {
-  color: var(--color-text-trend-up);
-  border-color: color-mix(in srgb, var(--color-text-trend-up) 45%, transparent);
-  background: color-mix(in srgb, var(--color-text-trend-up) 12%, transparent);
+  color: var(--color-status-approved-text);
+  border-color: color-mix(in srgb, var(--color-status-approved) 45%, transparent);
+  background: color-mix(in srgb, var(--color-status-approved) 12%, transparent);
 }
 
 .application-card__status-chip--rejected {
-  color: var(--color-text-trend-down);
-  border-color: color-mix(in srgb, var(--color-text-trend-down) 45%, transparent);
-  background: color-mix(in srgb, var(--color-text-trend-down) 12%, transparent);
+  color: var(--color-status-rejected-text);
+  border-color: color-mix(in srgb, var(--color-status-rejected) 45%, transparent);
+  background: color-mix(in srgb, var(--color-status-rejected) 12%, transparent);
+}
+
+.application-card__status-chip--pending {
+  color: var(--color-status-pending-text);
+  border-color: color-mix(in srgb, var(--color-status-pending) 45%, transparent);
+  background: color-mix(in srgb, var(--color-status-pending) 12%, transparent);
 }
 
 .application-card__grid {
