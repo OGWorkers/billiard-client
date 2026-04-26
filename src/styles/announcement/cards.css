@@ -58,7 +58,7 @@
 .announcement-list-card__favorite.is-active {
   border-color: var(--color-fill-meter-high);
   background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
-  color: #ff2b2b;
+  color: var(--color-danger-500);
 }
 
 .announcement-list-card__favorite.is-active svg {
@@ -299,7 +299,7 @@
 }
 
 .announcement-table__favorite.is-active {
-  color: #ff2b2b;
+  color: var(--color-danger-500);
   border-color: var(--color-fill-meter-high);
   background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
 }

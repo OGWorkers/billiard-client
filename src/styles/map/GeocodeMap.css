@@ -18,7 +18,7 @@
   min-height: 600px;
   display: flex;
   flex-direction: column;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  background: linear-gradient(135deg, var(--color-white) 0%, var(--color-neutral-200) 100%);
   border: 1px solid var(--alpha-neutral-700-60);
 }
 
@@ -31,14 +31,14 @@
 
 .geocode-map__sidebar {
   width: 100%;
-  background: white;
+  background: var(--color-white);
   border-top: 1px solid var(--alpha-neutral-700-60);
 }
 
 .geocode-map__header {
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--alpha-neutral-700-60);
-  background: rgba(255, 255, 255, 0.9);
+  background: hsl(0 0% 100% / 0.9);
 }
 
 .geocode-map__title {
@@ -108,7 +108,7 @@
 
 .geocode-map__club-card {
   padding: 1rem;
-  background: white;
+  background: var(--color-white);
   border: 1px solid var(--alpha-neutral-700-60);
   border-radius: 0.5rem;
   cursor: pointer;
@@ -117,7 +117,7 @@
 
 .geocode-map__club-card:hover {
   border-color: var(--color-primary-500);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 4px hsl(0 0% 0% / 0.1);
 }
 
 .geocode-map__club-card.selected {

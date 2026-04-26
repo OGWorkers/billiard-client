@@ -53,7 +53,7 @@
   border-radius: 8px;
   position: relative;
   min-height: 74px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px var(--color-bracket-shadow);
 }
 
 .bracket-match--ongoing {
@@ -167,7 +167,7 @@
 }
 
 .bracket-row--loser .bracket-name {
-  color: #777;
+  color: var(--color-text-bracket-loser);
 }
 
 .bracket-row--loser .bracket-score {
@@ -194,14 +194,14 @@
   top: 50%;
   right: calc(var(--connector-horizontal) * -1);
   width: var(--connector-horizontal);
-  border-top: 2px solid #3c3c3c;
+  border-top: 2px solid var(--color-bracket-connector);
 }
 
 .bracket-match-wrapper--connect::before {
   content: "";
   position: absolute;
   right: calc(var(--connector-horizontal) * -1);
-  border-right: 2px solid #3c3c3c;
+  border-right: 2px solid var(--color-bracket-connector);
 }
 
 .bracket-match-wrapper--connect.bracket-match-wrapper--top::before {
@@ -243,7 +243,7 @@
 .bracket-third-place__title {
   font-size: var(--fs-sm);
   text-transform: uppercase;
-  color: #a8a8a8;
+  color: var(--color-text-bracket-third);
   margin-bottom: 10px;
   text-align: right;
 }

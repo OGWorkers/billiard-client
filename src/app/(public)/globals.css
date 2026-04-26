@@ -233,6 +233,24 @@
   --color-showcase-title-highlight: hsl(43 57% 50%);
   --color-tournament-row-bg: hsl(220 6% 9%);
 
+  /* Additional colors for hardcoded values */
+  --color-header-bg: hsl(240 8% 5%);
+  --color-success-light: hsl(142 76% 64%);
+  --color-danger-light: hsl(0 96% 71%);
+  --color-danger-hover: hsl(0 100% 84%);
+  --color-border-tab: hsl(240 4% 16% / 0.6);
+  --color-text-tab-muted: hsl(240 5% 46%);
+  --color-text-tab-hover: hsl(240 7% 84%);
+  --color-bracket-shadow: hsl(0 0% 0% / 0.35);
+  --color-text-bracket-loser: hsl(0 0% 47%);
+  --color-bracket-connector: hsl(0 0% 24%);
+  --color-text-bracket-third: hsl(0 0% 66%);
+  --alpha-white-12: hsl(0 0% 100% / 0.12);
+  --color-favorite-bg: hsl(0 0% 0% / 0.7);
+  --color-favorite-bg-hover: hsl(0 0% 0% / 0.9);
+  --color-card-shadow: hsl(0 0% 0% / 0.3);
+  --color-card-shadow-hover: hsl(0 0% 0% / 0.25);
+
   /* Transitions */
   --transition-base: 0.3s ease;
 

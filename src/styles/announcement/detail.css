@@ -165,7 +165,7 @@
 }
 
 .announcement-detail__favorite.is-active {
-  color: #ff2b2b;
+  color: var(--color-danger-500);
   border-color: var(--color-fill-meter-high);
   background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
 }

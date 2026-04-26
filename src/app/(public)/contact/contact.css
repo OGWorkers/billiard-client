@@ -103,7 +103,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  border-bottom: 1px solid rgba(39, 39, 42, 0.6);
+  border-bottom: 1px solid var(--color-border-tab);
 }
 
 .app-section-band__tabs .tournament-tabs__item {
@@ -113,17 +113,17 @@
   white-space: nowrap;
   border-bottom: 2px solid transparent;
   transition: all 0.2s ease;
-  color: #71717a;
+  color: var(--color-text-tab-muted);
   cursor: pointer;
 }
 
 .app-section-band__tabs .tournament-tabs__item:hover {
-  color: #d4d4d8;
+  color: var(--color-text-tab-hover);
 }
 
 .app-section-band__tabs .tournament-tabs__item.is-active {
-  border-bottom-color: #22c55e;
-  color: #4ade80;
+  border-bottom-color: var(--color-success);
+  color: var(--color-success-light);
 }
 
 /* Стили для breadcrumbs */
@@ -661,7 +661,7 @@
 
 .contact-field input,
 .contact-field textarea {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--alpha-white-12);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
   outline: none;
 }
@@ -676,5 +676,5 @@
 .contact-field--invalid input:focus,
 .contact-field--invalid textarea:focus {
   border-color: var(--color-danger-500);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15);
+  box-shadow: 0 0 0 3px hsl(142 51% 42% / 0.15);
 }
