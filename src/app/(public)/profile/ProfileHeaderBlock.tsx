@@ -15,6 +15,13 @@ function formatGenderLabel(gender?: string): string {
   return "—";
 }
 
+function formatUserTypeLabel(type?: string): string {
+  if (!type) return "—";
+  if (type === "juridical") return "Юридическое лицо";
+  if (type === "physical") return "Физическое лицо";
+  return "—";
+}
+
 export default function ProfileHeaderBlock({
   player,
   fullName,
@@ -91,6 +98,10 @@ export default function ProfileHeaderBlock({
             <div>
               <div className="profile-header-block__caption">Телефон</div>
               <div className="profile-header-block__since">{phoneLabel}</div>
+            </div>
+            <div>
+              <div className="profile-header-block__caption">Тип профиля</div>
+              <div className="profile-header-block__since">{formatUserTypeLabel(player.type)}</div>
             </div>
           </div>
         </div>
