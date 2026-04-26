@@ -23,7 +23,7 @@
 .app-section-band {
   position: relative;
   overflow-x: visible;
-  padding: 40px 0 0px 0 !important;
+  padding: 40px 0 40px 0 ;
   isolation: isolate;
 }
 
@@ -167,7 +167,9 @@
   gap: var(--space-lg);
   margin-bottom: calc(var(--space-xl) * -0.5);
 }
-
+.contact-page__band {
+  padding: 40px 0 0px 0 !important;
+}
 .contact-page__band-container {
   width: 100%;
   display: flex;
