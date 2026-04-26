@@ -131,8 +131,8 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
                         // Проверяем: это тот же клуб, что уже выбран?
                         if (selectedIdRef.current === club.id) {
                             // ВТОРОЕ НАЖАТИЕ -> Переход
-                            router.push(`/clubs/${club.id}`);
-                            onClubClick?.(club); // Вызываем только при переходе
+                            window.location.href = `/club/${club.id}`;
+                            // onClubClick?.(club); // Вызываем только при переходе
                         } else {
                             // ПЕРВОЕ НАЖАТИЕ -> Только зум и popup, БЕЗ перехода
                             selectedIdRef.current = club.id; // Обновляем Ref немедленно
