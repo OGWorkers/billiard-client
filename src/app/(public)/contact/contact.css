@@ -23,7 +23,7 @@
 .app-section-band {
   position: relative;
   overflow-x: visible;
-  padding: 40px 0 40px 0;
+  padding: 40px 0 0px 0 !important;
   isolation: isolate;
 }
 
