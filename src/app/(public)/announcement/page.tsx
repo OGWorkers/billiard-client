@@ -118,6 +118,7 @@ export default function AnnouncementPage() {
           type="announcement"
           icon={Megaphone}
           filters={false}
+          showFilters={true}
           tournamentsCount={announcements.length}
           manager={true}
           searchValue={searchQuery}

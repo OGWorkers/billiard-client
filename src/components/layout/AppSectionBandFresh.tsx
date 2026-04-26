@@ -28,11 +28,12 @@ type ActionConfigItem = {
 
 type AppSectionBandProps = {
   className?: string;
-  greenTitle: string;
+  greenTitle?: string;
   title: string;
+  type?: "tournaments" | "clubs" | "rating" | "announcement";
   icon: LucideIcon;
-  type: "clubs" | "tournaments" | "rating" | "announcement";
   filters?: boolean;
+  showFilters?: boolean;
   tournamentsCount?: number;
   clubsCount?: number;
   playersCount?: number;
@@ -42,9 +43,8 @@ type AppSectionBandProps = {
   statusValue?: TournamentStatusFilter;
   onStatusChange?: (value: TournamentStatusFilter) => void;
   clubsTab?: "list" | "map";
-  onClubsTabChange?: (tab: "list" | "map") => void;
-  onRatingRefresh?: () => void | Promise<void>;
-  // Announcement specific props
+  onClubsTabChange?: (value: "list" | "map") => void;
+  onRatingRefresh?: () => Promise<void>;
   viewMode?: "cards" | "list";
   onViewModeChange?: (mode: "cards" | "list") => void;
   announcementFilters?: {
@@ -59,6 +59,7 @@ export default function AppSectionBandFresh({
   greenTitle,
   icon,
   filters,
+  showFilters,
   type,
   title,
   tournamentsCount,
@@ -110,7 +111,7 @@ export default function AppSectionBandFresh({
     },
   };
 
-  const action = actionConfig[type];
+  const action = type ? actionConfig[type] : undefined;
   const announcementDetailMatch = pathname.match(/^\/announcement\/([^/]+)$/);
   const isAnnouncementCreatePage = type === "announcement" && /^\/announcement\/create\/?$/.test(pathname);
   const isAnnouncementUpdatePage = type === "announcement" && /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
@@ -299,7 +300,7 @@ export default function AppSectionBandFresh({
                 ) : null}
               </div>
             </div>
-          ) : type === "announcement" ? (
+          ) : type === "announcement" && showFilters ? (
             <>
               {/* Filters block */}
               <div className="app-section-band__filters">
