@@ -2,6 +2,7 @@
 
 import "../tournaments.css";
 import "./tournamentsDetail.css";
+import "@/styles/application/cards.css";
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
@@ -41,15 +42,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import "@/styles/application/cards.css";
-
-const PARTICIPANTS_COLUMNS: TableColumn<TournamentPlayer>[] = [
-  {
-    key: "name",
-    header: "Фамилия и имя",
-    render: (u) => [u.lastName, u.firstName].filter(Boolean).join(" "),
-  },
-];
 
 function TournamentDetailsSkeleton() {
   return (
@@ -293,6 +285,7 @@ export default function TournamentDetailsPage() {
     await tournamentService.finish(tournament.id);
     setTournament(await tournamentService.getById(tournament.id));
   };
+  console.log("Render tournament details", { canEditTournament });
 
   return (
     <main className="page-shell">

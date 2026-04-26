@@ -1,7 +1,7 @@
 "use client";
 
 import StatisticCard from "@/components/admin/cards/StatisticCard";
-import { statsService } from "@/services/statsService";
+import { adminService } from "@/services/admin/adminService";
 import { AdminStatsResponse } from "@/types/stats";
 import { useState, useEffect } from "react";
 
@@ -11,7 +11,7 @@ export default function BaseStatisticSection() {
   useEffect(() => {
     const loadStats = async () => {
       try {
-        const data = await statsService.getAdminStats();
+        const data = await adminService.getAdminStats();
         setStats(data);
       } catch (error) {
         console.error("Ошибка при загрузке статистики:", error);

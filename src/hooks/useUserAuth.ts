@@ -15,6 +15,7 @@ type UseUserAuthResult = {
   isGuest: boolean;
   isPhysical: boolean;
   isJuridical: boolean;
+  // isAdmin: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   init: () => Promise<void>;

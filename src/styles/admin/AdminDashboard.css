@@ -66,7 +66,7 @@
 
 .dashboard-section__title {
   margin: 0;
-  font-size: var(--fs-fluid-sm);
+  font-size: var(--fs-fluid-title);
   font-weight: 600;
   color: var(--color-white);
 }
