@@ -311,7 +311,7 @@ export default function AnnouncementCreatePageComponent() {
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <AppSectionBandFresh greenTitle="Лента платформы" title="Создать объявление" type="announcement" icon={Megaphone} filters={false} manager={true} />
-        <section className="announcement-page">
+        <section className="announcement-page_update">
           <div className="announcement-card card-surface announcement-form">
             <h2 className="announcement-card__title announcement-form__title">
               <Plus size={18} />
