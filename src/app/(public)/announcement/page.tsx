@@ -8,9 +8,11 @@ import { motion } from "motion/react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import AnimatedAnnouncementList from "@/components/announcement/AnimatedAnnouncementList";
+import Pagination from "@/components/page/Pagination";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/cards.css";
 import "@/styles/announcement/animated-list.css";
+import "@/styles/tables/Pagination.css";
 import {
   readAnnouncementFavoriteIds,
   writeAnnouncementFavoriteIds,
@@ -45,6 +47,7 @@ export default function AnnouncementPage() {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(ANNOUNCEMENT_LIST_SEED);
   const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
+  const [page, setPage] = useState(1);
   const serverFilterOptions = {
     categories: [] as Array<{ value: string; label: string }>,
     cities: [] as Array<{ value: string; label: string }>,
@@ -58,6 +61,13 @@ export default function AnnouncementPage() {
       (item) => item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q),
     );
   }, [announcements, searchQuery]);
+
+  // Пагинация
+  const itemsPerPage = 12;
+  const total = Math.ceil(filtered.length / itemsPerPage);
+  const startIndex = (page - 1) * itemsPerPage;
+  const paginatedData = filtered.slice(startIndex, startIndex + itemsPerPage);
+  const filteredCount = filtered.length;
 
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -120,80 +130,95 @@ export default function AnnouncementPage() {
         <section className="announcement-page">
           {filtered.length === 0 ? (
             <p className="announcement-page__empty">Объявления не найдены.</p>
-          ) : viewMode === "cards" ? (
-            <motion.div 
-              className="announcement-page__list"
-              layout
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            >
-              {filtered.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  layoutId={`announcement-${item.id}`}
-                  layout
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ 
-                    type: "spring", 
-                    stiffness: 300, 
-                    damping: 30,
-                    delay: index * 0.05 
-                  }}
-                  whileHover={{ scale: 1.02 }}
-                >
-                  <AnnouncementListCard
-                    item={item}
-                    isFavorite={favoriteIds.includes(item.id)}
-                    onToggleFavorite={toggleFavorite}
-                  />
-                </motion.div>
-              ))}
-            </motion.div>
           ) : (
-            <motion.div 
-              className="announcement-table"
-              layout
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            >
-              {filtered.map((item, index) => (
-                <motion.div
-                  key={item.id}
-                  layoutId={`announcement-${item.id}`}
+            <>
+              <div className="announcement-page__results-info">
+                <p className="announcement-page__results-count">
+                  Найдено объявлений: <strong>{filteredCount}</strong>
+                </p>
+              </div>
+              {viewMode === "cards" ? (
+                <motion.div 
+                  className="announcement-page__list"
                   layout
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ 
-                    type: "spring", 
-                    stiffness: 300, 
-                    damping: 30,
-                    delay: index * 0.07 
-                  }}
-                  whileHover={{ scale: 1.01 }}
-                  className="announcement-table__row"
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
                 >
-                  <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
-                    <div className="announcement-table__thumb-wrap">
-                      <Image
-                        className="announcement-table__thumb"
-                        src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
-                        alt={item.title}
-                        width={96}
-                        height={64}
-                        unoptimized
+                  {paginatedData.map((item, index) => (
+                    <motion.div
+                      key={item.id}
+                      layoutId={`announcement-${item.id}`}
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ 
+                        type: "spring", 
+                        stiffness: 300, 
+                        damping: 30,
+                        delay: index * 0.05 
+                      }}
+                      whileHover={{ scale: 1.02 }}
+                    >
+                      <AnnouncementListCard
+                        item={item}
+                        isFavorite={favoriteIds.includes(item.id)}
+                        onToggleFavorite={toggleFavorite}
                       />
-                    </div>
-                    <div className="announcement-table__main">
-                      <p className="announcement-table__title">{item.title}</p>
-                      <p className="announcement-table__desc">{item.description}</p>
-                    </div>
-                    <p className="announcement-table__meta">{item.categoryLabel}</p>
-                    <p className="announcement-table__meta">{item.city}</p>
-                    <p className="announcement-table__price">{item.priceLabel}</p>
-                  </Link>
+                    </motion.div>
+                  ))}
                 </motion.div>
-              ))}
-            </motion.div>
+              ) : (
+                <motion.div 
+                  className="announcement-table"
+                  layout
+                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                >
+                  {paginatedData.map((item, index) => (
+                    <motion.div
+                      key={item.id}
+                      layoutId={`announcement-${item.id}`}
+                      layout
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ 
+                        type: "spring", 
+                        stiffness: 300, 
+                        damping: 30,
+                        delay: index * 0.05 
+                      }}
+                      whileHover={{ scale: 1.01 }}
+                      className="announcement-table__row"
+                    >
+                      <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
+                        <div className="announcement-table__thumb-wrap">
+                          <Image
+                            className="announcement-table__thumb"
+                            src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
+                            alt={item.title}
+                            width={96}
+                            height={64}
+                            unoptimized
+                          />
+                        </div>
+                        <div className="announcement-table__main">
+                          <p className="announcement-table__title">{item.title}</p>
+                          <p className="announcement-table__desc">{item.description}</p>
+                        </div>
+                        <p className="announcement-table__meta">{item.categoryLabel}</p>
+                        <p className="announcement-table__meta">{item.city}</p>
+                        <p className="announcement-table__price">{item.priceLabel}</p>
+                      </Link>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
+            </>
           )}
+          <Pagination
+            page={page}
+            totalPages={total}
+            onPageChange={setPage}
+            ariaLabel="Страницы объявлений снизу"
+          />
         </section>
       </div>
     </main>
