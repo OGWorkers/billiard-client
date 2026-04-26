@@ -226,7 +226,7 @@ export default function ContactPage() {
       </section>
 
       <div className="contact-or-divider">
-        <span>ИЛИ!</span>
+        <span>ИЛИ</span>
       </div>
 
       <section className="contact-page__grid">

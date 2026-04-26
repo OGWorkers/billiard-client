@@ -91,9 +91,40 @@
   gap: 16px;
 }
 
+@media (max-width: 768px) {
+  .app-section-band__filters {
+    width: 100%;
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .app-section-band__filters-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .app-section-band__filters-actions > * {
+    flex: 1;
+    min-width: 140px;
+  }
+  
+  .announcement-price-filter {
+    min-width: 140px;
+  }
+}
+
 @media (max-width: 440px) {
   .app-section-band__filters {
     width: 100%;
+  }
+  
+  .app-section-band__filters-actions {
+    gap: 6px;
+  }
+  
+  .app-section-band__filters-actions > * {
+    min-width: 100%;
   }
 }
 
@@ -142,9 +173,15 @@
   .app-section-band__actions-container {
     flex-direction: column-reverse;
     align-items: flex-start;
+    gap: 16px;
   }
   .app-section-band__actions {
     margin-left: 0;
+    width: 100%;
+  }
+  
+  .app-section-band__filters {
+    width: 100%;
   }
 }
 
@@ -284,6 +321,18 @@
   .app-section-band__search {
     width: 100%;
   }
+  
+  .app-section-band__actions-buttons {
+    width: 100%;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .app-section-band__actions-buttons .band-button,
+  .app-section-band__actions-buttons .custom-button {
+    width: 100%;
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 590px) {
@@ -300,10 +349,23 @@
   .band-button,
   .app-section-band__actions .custom-button {
     width: 100%;
+    min-height: 48px;
+    font-size: var(--fs-base);
   }
 
   .app-section-band__filters-actions {
     width: 100%;
+  }
+  
+  .app-section-band__actions-buttons {
+    width: 100%;
+  }
+  
+  .app-section-band__actions-buttons .band-button,
+  .app-section-band__actions-buttons .custom-button {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
   }
 }
 
