@@ -8,6 +8,8 @@ import {
   ArrowRight,
   RotateCcw,
   CalendarDays,
+  LayoutGrid,
+  List,
 } from "lucide-react";
 import SelectDropdown from "../form/SelectDropdown";
 import { useUserAuth } from "@/hooks/useUserAuth";
@@ -42,6 +44,14 @@ type AppSectionBandProps = {
   clubsTab?: "list" | "map";
   onClubsTabChange?: (tab: "list" | "map") => void;
   onRatingRefresh?: () => void | Promise<void>;
+  // Announcement specific props
+  viewMode?: "cards" | "list";
+  onViewModeChange?: (mode: "cards" | "list") => void;
+  announcementFilters?: {
+    categories: Array<{ value: string; label: string }>;
+    cities: Array<{ value: string; label: string }>;
+    priceTypes: Array<{ value: string; label: string }>;
+  };
 };
 
 export default function AppSectionBandFresh({
@@ -62,6 +72,9 @@ export default function AppSectionBandFresh({
   clubsTab = "list",
   onClubsTabChange,
   onRatingRefresh,
+  viewMode = "cards",
+  onViewModeChange,
+  announcementFilters,
 }: AppSectionBandProps) {
   const { user } = useUserAuth();
   const router = useRouter();
@@ -217,6 +230,25 @@ export default function AppSectionBandFresh({
               </div>
             </div>
           )}
+          {filters && type === "announcement" && (
+            <div className="app-section-band__filters">
+              <div className="app-section-band__filters-header">
+                <Filter size={13} />
+                <span>Фильтры:</span>
+              </div>
+              <div className="app-section-band__filters-actions">
+                <SelectDropdown
+                  value={statusValue}
+                  options={statusOptions}
+                  onChange={(value) =>
+                    onStatusChange?.(value as TournamentStatusFilter)
+                  }
+                  ariaLabel="Все"
+                  leadingIcon={<Filter size={14} />}
+                />
+              </div>
+            </div>
+          )}
           {type === "rating" ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
@@ -267,6 +299,92 @@ export default function AppSectionBandFresh({
                 ) : null}
               </div>
             </div>
+          ) : type === "announcement" ? (
+            <>
+              {/* Filters block */}
+              <div className="app-section-band__filters">
+                <div className="app-section-band__filters-header">
+                  <Filter size={13} />
+                  <span>Фильтры:</span>
+                </div>
+                <div className="app-section-band__filters-actions">
+                  {/* View mode switcher */}
+                  <div className="announcement-page__view-switch" role="tablist" aria-label="Режим отображения объявлений">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={viewMode === "cards"}
+                      className={["announcement-page__view-btn", viewMode === "cards" ? "is-active" : ""].filter(Boolean).join(" ")}
+                      onClick={() => onViewModeChange?.("cards")}
+                    >
+                      <LayoutGrid size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={viewMode === "list"}
+                      className={["announcement-page__view-btn", viewMode === "list" ? "is-active" : ""].filter(Boolean).join(" ")}
+                      onClick={() => onViewModeChange?.("list")}
+                    >
+                      <List size={14} />
+                    </button>
+                  </div>
+                  
+                  {/* Category filter */}
+                  <SelectDropdown
+                    value=""
+                    options={[{ value: "", label: "Категория" }, ...(announcementFilters?.categories || [])]}
+                    onChange={() => {}}
+                    ariaLabel="Категория"
+                    leadingIcon={<Filter size={14} />}
+                  />
+                  
+                  {/* City filter */}
+                  <SelectDropdown
+                    value=""
+                    options={[{ value: "", label: "Город" }, ...(announcementFilters?.cities || [])]}
+                    onChange={() => {}}
+                    ariaLabel="Город"
+                    leadingIcon={<Filter size={14} />}
+                  />
+                  
+                  {/* Price type filter */}
+                  <SelectDropdown
+                    value=""
+                    options={[{ value: "", label: "Тип цены" }, ...(announcementFilters?.priceTypes || [])]}
+                    onChange={() => {}}
+                    ariaLabel="Тип цены"
+                    leadingIcon={<Filter size={14} />}
+                    className="announcement-price-filter"
+                  />
+                </div>
+              </div>
+
+              {/* Actions block */}
+              <div className="app-section-band__actions">
+                <div className="app-section-band__actions-text">
+                  <ChefHat size={13} />
+                  <span>Действия:</span>
+                </div>
+                <div className="app-section-band__actions-buttons">
+                  {hasAnnouncementAction && (
+                    <PrimaryArrowButton
+                      text={announcementAction?.text ?? ""}
+                      onClick={
+                        announcementAction?.onClick
+                          ? announcementAction?.onClick
+                          : () => {
+                              if (announcementAction?.path) router.push(announcementAction.path);
+                            }
+                      }
+                      className="band-button"
+                      arrow={announcementAction?.btnArrow ?? ArrowRight}
+                      glowEffect
+                    />
+                  )}
+                </div>
+              </div>
+            </>
           ) : shouldRenderManagerActions ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
@@ -274,31 +392,18 @@ export default function AppSectionBandFresh({
                 <span>Действия:</span>
               </div>
               <div className="app-section-band__actions-buttons">
-                {((type !== "announcement" && action) ||
-                  (type === "announcement" && !hideAnnouncementAction && announcementAction)) && (
+                {action && (
                   <PrimaryArrowButton
-                    text={(type === "announcement" ? announcementAction?.text : action?.text) ?? ""}
+                    text={action.text}
                     onClick={
-                      (type === "announcement"
-                        ? announcementAction?.onClick
-                        : action?.onClick)
-                        ? (type === "announcement"
-                            ? announcementAction?.onClick
-                            : action?.onClick)
+                      action.onClick
+                        ? action.onClick
                         : () => {
-                            const pathToGo =
-                              type === "announcement"
-                                ? announcementAction?.path
-                                : action?.path;
-                            if (pathToGo) router.push(pathToGo);
+                            if (action.path) router.push(action.path);
                           }
                     }
                     className="band-button"
-                    arrow={
-                      (type === "announcement"
-                        ? announcementAction?.btnArrow
-                        : action?.btnArrow) ?? ArrowRight
-                    }
+                    arrow={action.btnArrow ?? ArrowRight}
                     glowEffect
                   />
                 )}

@@ -111,16 +111,31 @@
 }
 
 .app-section-band__filters-actions {
-  width: 180px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: auto;
+}
+
+.announcement-price-filter {
+  min-width: 160px;
 }
 
 .app-section-band__actions {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 16px;
-
   margin-left: auto;
+  gap: 8px;
+}
+
+.app-section-band__actions-left {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
 }
 
 @media (max-width: 992px) {

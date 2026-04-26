@@ -14,18 +14,20 @@
 }
 
 .announcement-page__view-switch {
+  background: var(--color-surface-neutral-900); 
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
+  
 }
 
 .announcement-page__view-btn {
   border: 1px solid var(--alpha-neutral-700-60);
   background: color-mix(in srgb, var(--color-surface-neutral-900) 70%, transparent);
   color: var(--color-neutral-300);
-  min-height: 34px;
+  min-height: 42px;
   border-radius: var(--radius-sm);
-  padding: 0 12px;
+  padding: 10px 12px;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -35,6 +37,7 @@
 
 .announcement-page__view-btn.is-active {
   border-color: color-mix(in srgb, var(--color-fill-meter-high) 55%, transparent);
+  background: color-mix(in srgb, var(--color-fill-meter-high) 20%, transparent);
   color: var(--color-white);
 }
 

@@ -4,10 +4,13 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, LayoutGrid, List, Megaphone } from "lucide-react";
+import { motion } from "motion/react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
+import AnimatedAnnouncementList from "@/components/announcement/AnimatedAnnouncementList";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/cards.css";
+import "@/styles/announcement/animated-list.css";
 import {
   readAnnouncementFavoriteIds,
   writeAnnouncementFavoriteIds,
@@ -109,76 +112,65 @@ export default function AnnouncementPage() {
           manager={true}
           searchValue={searchQuery}
           onSearchChange={setSearchQuery}
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          announcementFilters={serverFilterOptions}
         />
 
         <section className="announcement-page">
-          <div className="announcement-page__controls">
-            <div className="announcement-page__view-switch" role="tablist" aria-label="Режим отображения объявлений">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "cards"}
-                className={["announcement-page__view-btn", viewMode === "cards" ? "is-active" : ""].filter(Boolean).join(" ")}
-                onClick={() => setViewMode("cards")}
-              >
-                <LayoutGrid size={14} />
-                Карточки
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={viewMode === "list"}
-                className={["announcement-page__view-btn", viewMode === "list" ? "is-active" : ""].filter(Boolean).join(" ")}
-                onClick={() => setViewMode("list")}
-              >
-                <List size={14} />
-                Список
-              </button>
-            </div>
-            <div className="announcement-page__filters">
-              <select className="announcement-page__filter-select" disabled aria-label="Фильтр по категории">
-                <option>Категория (пусто)</option>
-                {serverFilterOptions.categories.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <select className="announcement-page__filter-select" disabled aria-label="Фильтр по городу">
-                <option>Город (пусто)</option>
-                {serverFilterOptions.cities.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <select className="announcement-page__filter-select" disabled aria-label="Фильтр по типу цены">
-                <option>Тип цены (пусто)</option>
-                {serverFilterOptions.priceTypes.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
           {filtered.length === 0 ? (
             <p className="announcement-page__empty">Объявления не найдены.</p>
           ) : viewMode === "cards" ? (
-            <div className="announcement-page__list">
-              {filtered.map((item) => (
-                <AnnouncementListCard
+            <motion.div 
+              className="announcement-page__list"
+              layout
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            >
+              {filtered.map((item, index) => (
+                <motion.div
                   key={item.id}
-                  item={item}
-                  isFavorite={favoriteIds.includes(item.id)}
-                  onToggleFavorite={toggleFavorite}
-                />
+                  layoutId={`announcement-${item.id}`}
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ 
+                    type: "spring", 
+                    stiffness: 300, 
+                    damping: 30,
+                    delay: index * 0.05 
+                  }}
+                  whileHover={{ scale: 1.02 }}
+                >
+                  <AnnouncementListCard
+                    item={item}
+                    isFavorite={favoriteIds.includes(item.id)}
+                    onToggleFavorite={toggleFavorite}
+                  />
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           ) : (
-            <div className="announcement-table">
-              {filtered.map((item) => (
-                <div key={item.id} className="announcement-table__row">
+            <motion.div 
+              className="announcement-table"
+              layout
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            >
+              {filtered.map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  layoutId={`announcement-${item.id}`}
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ 
+                    type: "spring", 
+                    stiffness: 300, 
+                    damping: 30,
+                    delay: index * 0.07 
+                  }}
+                  whileHover={{ scale: 1.01 }}
+                  className="announcement-table__row"
+                >
                   <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
                     <div className="announcement-table__thumb-wrap">
                       <Image
@@ -197,20 +189,10 @@ export default function AnnouncementPage() {
                     <p className="announcement-table__meta">{item.categoryLabel}</p>
                     <p className="announcement-table__meta">{item.city}</p>
                     <p className="announcement-table__price">{item.priceLabel}</p>
-                    <p className="announcement-table__meta">{item.publishedAt}</p>
                   </Link>
-                  <button
-                    type="button"
-                    className={`announcement-table__favorite ${favoriteIds.includes(item.id) ? "is-active" : ""}`}
-                    aria-label={favoriteIds.includes(item.id) ? "Убрать из избранного" : "Добавить в избранное"}
-                    aria-pressed={favoriteIds.includes(item.id)}
-                    onClick={() => toggleFavorite(item.id)}
-                  >
-                    <Heart size={17} />
-                  </button>
-                </div>
+                </motion.div>
               ))}
-            </div>
+            </motion.div>
           )}
         </section>
       </div>
