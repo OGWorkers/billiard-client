@@ -9,6 +9,7 @@ import { clubService } from "@/services/clubService";
 import { Building2 } from "lucide-react";
 import ClubListCard from "@/components/club/ClubListCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import GeocodeMap from "@/components/map/GeocodeMap";
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -128,8 +129,14 @@ export default function ClubsListPage() {
               </div>
             </>
           ) : (
-            <div className="clubs-map-placeholder card-surface">
-              Это карта перезагрузите страницу!
+            <div className="clubs-map-container card-surface">
+              <GeocodeMap 
+                clubs={filteredClubs}
+                onClubClick={(club) => {
+                  // Можно добавить переход на страницу клуба
+                  window.location.href = `${CLUB_LIST_PATH}/${club.id}`;
+                }}
+              />
             </div>
           )}
         </section>

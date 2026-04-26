@@ -1,0 +1,177 @@
+.leaflet-bottom{
+  display:none;
+}
+
+.geocode-map {
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.geocode-map__placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 600px;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  border: 1px solid var(--alpha-neutral-700-60);
+}
+
+.geocode-map__container {
+  flex: 1;
+  min-height: 400px;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.geocode-map__sidebar {
+  width: 100%;
+  background: white;
+  border-top: 1px solid var(--alpha-neutral-700-60);
+}
+
+.geocode-map__header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--alpha-neutral-700-60);
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.geocode-map__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.geocode-map__subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.geocode-map__content {
+  flex: 1;
+  display: flex;
+  padding: 1.5rem;
+  gap: 2rem;
+}
+
+.geocode-map__info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.geocode-map__message {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.geocode-map__message h4 {
+  margin: 1rem 0 0.5rem 0;
+  font-size: 1.125rem;
+  color: var(--color-text-primary);
+}
+
+.geocode-map__message p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.geocode-map__clubs-list {
+  flex: 1;
+  min-width: 300px;
+}
+
+.geocode-map__list-title {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.geocode-map__clubs-grid {
+  display: grid;
+  gap: 0.75rem;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.geocode-map__club-card {
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--alpha-neutral-700-60);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.geocode-map__club-card:hover {
+  border-color: var(--color-primary-500);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.geocode-map__club-card.selected {
+  border-color: var(--color-primary-500);
+  background: var(--color-primary-50);
+}
+
+.geocode-map__club-name {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.geocode-map__club-address,
+.geocode-map__club-phone {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0.25rem 0;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.geocode-map__club-count {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--color-primary-100);
+  color: var(--color-primary-700);
+  font-size: 0.75rem;
+  font-weight: 500;
+  border-radius: 0.25rem;
+}
+
+/* Responsive design */
+@media (min-width: 768px) {
+  .geocode-map {
+    flex-direction: row;
+    height: 600px;
+  }
+
+  .geocode-map__container {
+    flex: 2;
+    min-height: 600px;
+  }
+
+  .geocode-map__sidebar {
+    flex: 1;
+    border-top: none;
+    border-left: 1px solid var(--alpha-neutral-700-60);
+  }
+
+  .geocode-map__clubs-grid {
+    max-height: 450px;
+  }
+}
