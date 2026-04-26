@@ -216,13 +216,7 @@
   --color-danger-500: hsl(0 84% 60%);
   --color-danger-300: hsl(353 96% 82%);
 
-/* Global error alert styles */
-.auth-alert--error {
-  background: var(--alpha-danger-10);
-  border: 1px solid var(--color-danger-500);
-  padding: 12px 16px;
-  border-radius: 8px;
-}
+
   --alpha-primary-12: hsl(var(--rgb-ui-primary) / 0.12);
   --alpha-primary-15: hsl(var(--rgb-ui-primary) / 0.15);
   --alpha-primary-16: hsl(var(--rgb-ui-primary) / 0.16);
@@ -255,6 +249,14 @@
   --fs-fluid-sm: clamp(15.2px, 2.5vw, 16.8px);
   --fs-fluid-title: clamp(21.6px, 2.5vw, 30px);
   --fs-fluid-display: clamp(32px, 4vw, 60px);
+}
+
+/* Global error alert styles */
+.auth-alert--error {
+  background: var(--alpha-danger-10);
+  border: 1px solid var(--color-danger-500);
+  padding: 12px 16px;
+  border-radius: 8px;
 }
 
 /* Base layer */
