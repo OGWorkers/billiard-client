@@ -122,6 +122,7 @@
   background: var(--color-surface-neutral-900);
   color: var(--color-text);
   padding: 8px 10px;
+  cursor: pointer;
 }
 
 .profile-update-page__upload-field input[type="file"]:hover {

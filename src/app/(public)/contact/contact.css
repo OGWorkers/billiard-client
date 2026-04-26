@@ -175,7 +175,6 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-md);
 }
 
 .contact-page__breadcrumbs {
@@ -282,7 +281,7 @@
 }
 
 .contact-form {
-  width: 75%;
+  width: min(100%, 860px);
   margin: 0 auto;
 }
 
