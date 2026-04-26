@@ -133,11 +133,6 @@ export default function AnnouncementPage() {
             <p className="announcement-page__empty">Объявления не найдены.</p>
           ) : (
             <>
-              <div className="announcement-page__results-info">
-                <p className="announcement-page__results-count">
-                  Найдено объявлений: <strong>{filteredCount}</strong>
-                </p>
-              </div>
               {viewMode === "cards" ? (
                 <motion.div 
                   className="announcement-page__list"
