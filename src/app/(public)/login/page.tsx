@@ -205,6 +205,11 @@ export default function LoginPage() {
               />
             </label>
 
+            <div className="auth-forgot-password">
+              <Link href="/forgot-password" className="auth-card__link auth-card__link--small">
+                Забыли пароль?
+              </Link>
+            </div>
 
             {error ? (
               <div className="auth-alert auth-alert--error" role="alert">

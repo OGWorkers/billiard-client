@@ -242,6 +242,15 @@ body main.auth-layout {
   text-decoration: none;
 }
 
+.auth-card__link--small {
+  font-size: var(--fs-sm);
+}
+
+.auth-forgot-password {
+  text-align: left;
+
+}
+
 .auth-back-home {
   display: block;
   text-align: center;
