@@ -52,7 +52,6 @@
 }
 
 .announcement-list-card__favorite.is-active {
-  border-color: var(--color-fill-meter-high);
   background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
   color: var(--color-danger-500);
 }
@@ -169,13 +168,20 @@
   justify-content: space-between;
   gap: var(--space-sm);
   min-height: 36px;
+  flex-shrink: 0;
 }
 
 .announcement-list-card__price {
   color: var(--color-white);
   font-weight: 700;
-  font-size: var(--fs-fluid-sm);
+  font-size: var(--fs-base);
   letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .announcement-list-card:hover,
@@ -432,6 +438,12 @@
 
   .announcement-list-card__price {
     font-size: var(--fs-base);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .announcement-list-card__footer-link {

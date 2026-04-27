@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { Search, Filter, LayoutGrid, List, ChevronDown } from "lucide-react";
+import { Search, Filter, LayoutGrid, List, ChevronDown, MapPin } from "lucide-react";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
 import SecondaryButton from "@/components/button/SecondaryButton";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAnnouncementFilters, type FilterState } from "@/hooks/useAnnouncementFilters";
@@ -32,6 +33,7 @@ export default function SearchAndFilterBar({
     resetFilters,
     handlePriceTypeChange,
     handlePriceChange,
+    handleCountryChange,
     resetSpecificFilters,
     toggleFilters,
     closeFilters,
@@ -107,14 +109,27 @@ export default function SearchAndFilterBar({
           />
         </div>
 
-       
+        <div className="search-filter-bar__filter">
+          <ComboboxComponent
+            items={options.countries}
+            value={filters.country}
+            placeholder="Страна"
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(key, value) => handleCountryChange(key, value)}
+            leadingIcon={<MapPin size={14} />}
+          />
+        </div>
 
         <div className="search-filter-bar__filter">
-          <SelectDropdown
+          <ComboboxComponent
+            items={options.cities}
             value={filters.city}
-            options={options.cities}
-            onChange={(value) => updateFilter("city", value)}
-            ariaLabel="Город"
+            placeholder="Город"
+            getKey={(item) => item.value}
+            getValue={(item) => item.label}
+            onChange={(_, value) => updateFilter("city", value)}
+            leadingIcon={<MapPin size={14} />}
           />
         </div>
 

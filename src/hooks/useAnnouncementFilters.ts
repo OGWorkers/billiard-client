@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
+import { geoService } from "@/services/geoService";
 
 export interface FilterState {
   search: string;
@@ -80,17 +81,57 @@ const initialState: FilterState = {
 export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) {
   const [filters, setFilters] = useState<FilterState>(initialState);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [countries, setCountries] = useState<Array<{ value: string; label: string }>>([]);
+  const [cities, setCities] = useState<Array<{ value: string; label: string }>>([]);
+  const [countryCode, setCountryCode] = useState("");
+
+  // Загрузка стран
+  useEffect(() => {
+    const loadCountries = async () => {
+      try {
+        const data = await geoService.getCountries();
+        const normalized = data.map((country) => ({
+          value: country.code,
+          label: country.name,
+        }));
+        setCountries(normalized);
+      } catch (e) {
+        console.error("Failed to load countries", e);
+      }
+    };
+
+    void loadCountries();
+  }, []);
+
+  // Загрузка городов при изменении страны
+  useEffect(() => {
+    if (!countryCode) {
+      setCities([]);
+      return;
+    }
+
+    const loadCities = async () => {
+      try {
+        const data = await geoService.getCities(countryCode);
+        setCities(
+          data.map((city) => ({
+            value: city,
+            label: city,
+          })),
+        );
+      } catch (e) {
+        console.error("Failed to load cities", e);
+      }
+    };
+
+    void loadCities();
+  }, [countryCode]);
 
   const defaultOptions: FilterOptions = {
-    countries: [
+    countries: countries,
+    cities: cities,
+    types: [],
 
-    ],
-    cities: [
-
-    ],
-    types: [
-
-    ],
     sortOptions: [
       { value: "date", label: "По дате (новые)" },
       { value: "date_desc", label: "По дате (старые)" },
@@ -106,7 +147,7 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   const options = useMemo(() => ({
     ...defaultOptions,
     ...initialOptions,
-  }), [initialOptions]);
+  }), [initialOptions, countries, cities]);
 
   const updateFilter = useCallback(<K extends keyof FilterState>(
     key: K,
@@ -155,6 +196,14 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     updateFilter(field, value);
   }, [filters.priceType, updateFilter]);
 
+  const handleCountryChange = useCallback((key: string, value: string) => {
+    setCountryCode(key);
+    updateMultipleFilters({
+      country: value,
+      city: "", // Сбрасываем город при смене страны
+    });
+  }, [updateMultipleFilters]);
+
   const resetFilters = useCallback(() => {
     setFilters(initialState);
   }, []);
@@ -197,6 +246,7 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     resetSpecificFilters,
     handlePriceTypeChange,
     handlePriceChange,
+    handleCountryChange,
     toggleFilters,
     closeFilters,
     applyFilters,

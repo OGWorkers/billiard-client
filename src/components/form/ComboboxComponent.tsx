@@ -12,7 +12,7 @@ import React, { ReactNode } from "react";
 
 type ComboboxProps<T> = {
   items: T[];
-  label: string;
+  label?: string;
   value?: string;
   invalid?: boolean;
   placeholder?: string;
@@ -42,12 +42,14 @@ export default function ComboboxComponent<T>({
 
   return (
     <div className="app-combobox" ref={containerRef}>
-      <span className="app-combobox__label">
-        {label}
-        <span className="app-input__label-star" aria-hidden="true">
-          {" *"}
+      {label && (
+        <span className="app-combobox__label">
+          {label}
+          <span className="app-input__label-star" aria-hidden="true">
+            {" *"}
+          </span>
         </span>
-      </span>
+      )}
 
       <Combobox items={items} open={open} onOpenChange={setOpen} value={value}>
         <ComboboxInput
