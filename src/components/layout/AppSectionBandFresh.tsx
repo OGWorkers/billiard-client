@@ -126,7 +126,7 @@ export default function AppSectionBandFresh({
     user && canManagePlatform && manager && (hasAnnouncementAction || hasDefaultAction);
 
   return (
-    <section className={`app-section-band ${className}`}>
+    <section className={`app-section-band ${className} ${type === "announcement" ? "app-section-band--announcement" : ""}`}>
       <div className="app-section-band__bg" />
       <div className="app-section-band__container">
         <AppBreadcrumbs />
@@ -152,8 +152,32 @@ export default function AppSectionBandFresh({
               <p>{clubsCount} официально зарегистрированных клуба</p>
             ) : null}
           </div>
-
-          {!(type === "announcement" && hideAnnouncementSearch) ? (
+          
+          {/* Кнопка "Создать объявление" для объявлений */}
+          {type === "announcement" && hasAnnouncementAction && (
+            <div className="app-section-band__header-action">
+              <div className="app-section-band__actions-text">
+                <ChefHat size={13} />
+                <span>Действия:</span>
+              </div>
+              <PrimaryArrowButton
+                text={announcementAction?.text ?? ""}
+                onClick={
+                  announcementAction?.onClick
+                    ? announcementAction?.onClick
+                    : () => {
+                        if (announcementAction?.path) router.push(announcementAction.path);
+                      }
+                }
+                className="band-button"
+                arrow={announcementAction?.btnArrow ?? ArrowRight}
+                glowEffect
+              />
+            </div>
+          )}
+          
+          
+          {type !== "announcement" ? (
             <div className="app-section-band__search">
               <Input
                 type="text"
@@ -164,9 +188,7 @@ export default function AppSectionBandFresh({
                 placeholder={
                   type === "tournaments"
                     ? "Название турнира"
-                    : type === "announcement"
-                      ? "Название объявления"
-                      : type === "clubs"
+                    : type === "clubs"
                         ? "Название клуба, города"
                         : type === "rating"
                           ? "Введите ФИО"
@@ -361,32 +383,8 @@ export default function AppSectionBandFresh({
                 </div>
               </div>
 
-              {/* Actions block */}
-              <div className="app-section-band__actions">
-                <div className="app-section-band__actions-text">
-                  <ChefHat size={13} />
-                  <span>Действия:</span>
-                </div>
-                <div className="app-section-band__actions-buttons">
-                  {hasAnnouncementAction && (
-                    <PrimaryArrowButton
-                      text={announcementAction?.text ?? ""}
-                      onClick={
-                        announcementAction?.onClick
-                          ? announcementAction?.onClick
-                          : () => {
-                              if (announcementAction?.path) router.push(announcementAction.path);
-                            }
-                      }
-                      className="band-button"
-                      arrow={announcementAction?.btnArrow ?? ArrowRight}
-                      glowEffect
-                    />
-                  )}
-                </div>
-              </div>
-            </>
-          ) : shouldRenderManagerActions ? (
+                          </>
+          ) : type !== "announcement" && shouldRenderManagerActions ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">
                 <ChefHat size={13} />

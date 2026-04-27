@@ -3,10 +3,11 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, LayoutGrid, List, Megaphone } from "lucide-react";
+import { Heart, Megaphone } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import AnimatedAnnouncementList from "@/components/announcement/AnimatedAnnouncementList";
+import SearchAndFilterBar from "@/components/announcement/SearchAndFilterBar";
 import Pagination from "@/components/page/Pagination";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/cards.css";
@@ -17,6 +18,7 @@ import {
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
 import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
+import { type FilterState } from "@/hooks/useAnnouncementFilters";
 function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
   return {
     id: Number(raw?.id ?? 0),
@@ -42,11 +44,20 @@ async function loadAnnouncements(): Promise<AnnouncementItem[]> {
 }
 
 export default function AnnouncementPage() {
-  const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(ANNOUNCEMENT_LIST_SEED);
   const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<FilterState>({
+    search: "",
+    country: "",
+    city: "",
+    type: "",
+    priceMin: "",
+    priceMax: "",
+    rating: "",
+    sortBy: "date",
+  });
   const serverFilterOptions = {
     categories: [] as Array<{ value: string; label: string }>,
     cities: [] as Array<{ value: string; label: string }>,
@@ -54,12 +65,66 @@ export default function AnnouncementPage() {
   };
 
   const filtered = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return announcements;
-    return announcements.filter(
-      (item) => item.title.toLowerCase().includes(q) || item.description.toLowerCase().includes(q),
-    );
-  }, [announcements, searchQuery]);
+    let filteredItems = announcements;
+
+    // Search filter
+    if (filters.search.trim()) {
+      const query = filters.search.toLowerCase().trim();
+      filteredItems = filteredItems.filter(
+        (item) => item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query),
+      );
+    }
+
+    // Category filter (using country field for category)
+    if (filters.country) {
+      filteredItems = filteredItems.filter((item) => 
+        item.categoryLabel.toLowerCase().includes(filters.country.toLowerCase())
+      );
+    }
+
+    // City filter
+    if (filters.city) {
+      filteredItems = filteredItems.filter((item) => 
+        item.city.toLowerCase().includes(filters.city.toLowerCase())
+      );
+    }
+
+    // Type filter (using categoryLabel as type)
+    if (filters.type) {
+      filteredItems = filteredItems.filter((item) => 
+        item.categoryLabel.toLowerCase().includes(filters.type.toLowerCase())
+      );
+    }
+
+    // Price range filter
+    if (filters.priceMin || filters.priceMax) {
+      filteredItems = filteredItems.filter((item) => {
+        const price = item.priceLabel;
+        // In real app, this would parse actual numeric price
+        return true; // Simplified for now
+      });
+    }
+
+    // Sort
+    filteredItems = [...filteredItems].sort((a, b) => {
+      switch (filters.sortBy) {
+        case "date":
+          return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+        case "name":
+          return a.title.localeCompare(b.title);
+        case "rating":
+          // In real app, this would sort by actual rating
+          return 0;
+        case "price":
+          // In real app, this would sort by actual price
+          return 0;
+        default:
+          return 0;
+      }
+    });
+
+    return filteredItems;
+  }, [announcements, filters]);
 
   // Пагинация
   const itemsPerPage = 12;
@@ -102,6 +167,11 @@ export default function AnnouncementPage() {
     writeAnnouncementFavoriteIds(favoriteIds);
   }, [favoriteIds]);
 
+  const handleFiltersChange = (newFilters: FilterState) => {
+    setFilters(newFilters);
+    setPage(1); // Reset to first page when filters change
+  };
+
   function toggleFavorite(id: number) {
     setFavoriteIds((current) =>
       current.includes(id) ? current.filter((itemId) => itemId !== id) : [...current, id],
@@ -117,14 +187,24 @@ export default function AnnouncementPage() {
           type="announcement"
           icon={Megaphone}
           filters={false}
-          showFilters={true}
+          showFilters={false}
           tournamentsCount={announcements.length}
           manager={true}
-          searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
+          searchValue={filters.search}
+          onSearchChange={(value) => handleFiltersChange({ ...filters, search: value })}
           viewMode={viewMode}
           onViewModeChange={setViewMode}
-          announcementFilters={serverFilterOptions}
+          announcementFilters={{
+            categories: [],
+            cities: [],
+            priceTypes: [],
+          }}
+        />
+
+        <SearchAndFilterBar
+          viewMode={viewMode}
+          onViewModeChange={setViewMode}
+          onFiltersChange={handleFiltersChange}
         />
 
         <section className="announcement-page">

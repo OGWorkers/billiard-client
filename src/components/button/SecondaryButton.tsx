@@ -7,6 +7,7 @@ interface SecondaryButtonProps {
   onClick?: ButtonClickHandler;
   className?: string;
   disabled?: boolean;
+  trailingIcon?: React.ReactNode;
 }
 
 export default function SecondaryButton({
@@ -15,6 +16,7 @@ export default function SecondaryButton({
   onClick,
   className,
   disabled = false,
+  trailingIcon,
 }: SecondaryButtonProps) {
   return (
     <ButtonBase
@@ -25,6 +27,7 @@ export default function SecondaryButton({
       variantClassName="secondary-button"
     >
       {text}
+      {trailingIcon && <span className="secondary-button__icon">{trailingIcon}</span>}
     </ButtonBase>
   );
 }
