@@ -285,7 +285,6 @@ export default function TournamentDetailsPage() {
     await tournamentService.finish(tournament.id);
     setTournament(await tournamentService.getById(tournament.id));
   };
-  console.log("Render tournament details", { canEditTournament });
 
   return (
     <main className="page-shell">
@@ -305,14 +304,11 @@ export default function TournamentDetailsPage() {
             <AppBreadcrumbs items={[]} className="tournament-hero__breadcrumbs"/>
 
             <div className="tournament-hero__badges">
-              <span className={`badge badge--status ${tournament.status}`}>
-                {tournament.status === "ongoing" && (
-                  <span className="badge__dot badge__dot--pulse" />
-                )}
+              <span className={`badge badge--status ${tournament.status}`}> 
                 {tournamentStatusLabel(tournament.status)}
               </span>
 
-              <span className="badge badge--game">Снукер</span>
+              <span className="badge badge--game">Русский бильярд</span>
 
               <span className="badge badge--type">Открытый</span>
             </div>
