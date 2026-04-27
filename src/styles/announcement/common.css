@@ -25,6 +25,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  border-radius: var(--radius-sm);
   
 }
 

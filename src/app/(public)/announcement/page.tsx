@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, LayoutGrid, List, Megaphone } from "lucide-react";
-import { motion } from "motion/react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import AnimatedAnnouncementList from "@/components/announcement/AnimatedAnnouncementList";
@@ -134,54 +133,21 @@ export default function AnnouncementPage() {
           ) : (
             <>
               {viewMode === "cards" ? (
-                <motion.div 
-                  className="announcement-page__list"
-                  layout
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                >
+                <div className="announcement-page__list">
                   {paginatedData.map((item, index) => (
-                    <motion.div
-                      key={item.id}
-                      layoutId={`announcement-${item.id}`}
-                      layout
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ 
-                        type: "spring", 
-                        stiffness: 300, 
-                        damping: 30,
-                        delay: index * 0.05 
-                      }}
-                                          >
+                    <div key={item.id}>
                       <AnnouncementListCard
                         item={item}
                         isFavorite={favoriteIds.includes(item.id)}
                         onToggleFavorite={toggleFavorite}
                       />
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.div>
+                </div>
               ) : (
-                <motion.div 
-                  className="announcement-table"
-                  layout
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                >
+                <div className="announcement-table">
                   {paginatedData.map((item, index) => (
-                    <motion.div
-                      key={item.id}
-                      layoutId={`announcement-${item.id}`}
-                      layout
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ 
-                        type: "spring", 
-                        stiffness: 300, 
-                        damping: 30,
-                        delay: index * 0.05 
-                      }}
-                                            className="announcement-table__row"
-                    >
+                    <div key={item.id} className="announcement-table__row">
                       <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
                         <div className="announcement-table__thumb-wrap">
                           <Image
@@ -201,9 +167,9 @@ export default function AnnouncementPage() {
                         <p className="announcement-table__meta">{item.city}</p>
                         <p className="announcement-table__price">{item.priceLabel}</p>
                       </Link>
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.div>
+                </div>
               )}
             </>
           )}

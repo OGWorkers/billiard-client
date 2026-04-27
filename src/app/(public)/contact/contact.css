@@ -437,9 +437,8 @@
 
 .contact-or-divider span {
   padding: 0 var(--space-lg);
-  background: var(--color-surface-deep);
-  color: var(--color-text-muted);
-  font-size: var(--fs-sm);
+  color: var(--color-white);
+  font-size: var(--fs-xl);
   font-weight: 500;
 }
 
