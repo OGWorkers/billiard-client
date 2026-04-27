@@ -99,6 +99,12 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .app-pagination {
+    justify-content: center;
+  }
+}
+
 @media (max-width: 640px) {
   .app-pagination {
     gap: var(--space-pagination-gap-tight);

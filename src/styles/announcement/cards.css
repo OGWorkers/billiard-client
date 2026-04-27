@@ -8,6 +8,7 @@
   position: relative;
   width: 100%;
   min-width: 0;
+  height: 420px;
   border-radius: 1.5rem;
   border: 1px solid var(--alpha-neutral-700-60);
   background: var(--color-club-card-bg);
@@ -355,6 +356,7 @@
 
   .announcement-list-card {
     border-radius: 1rem;
+    height: 380px;
   }
 
   .announcement-list-card__favorite {
