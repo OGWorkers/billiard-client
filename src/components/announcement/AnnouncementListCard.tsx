@@ -13,6 +13,7 @@ export type AnnouncementItem = {
   priceLabel: string;
   publishedAt: string;
   imageUrl?: string;
+  condition?: "new" | "used";
 };
 
 type AnnouncementListCardProps = {
@@ -28,6 +29,12 @@ export default function AnnouncementListCard({
 }: AnnouncementListCardProps) {
   return (
     <article className="announcement-list-card">
+      {/* Временно для тестирования */}
+      {true && (
+        <div className="announcement-list-card__condition">
+          {"Б/У"}
+        </div>
+      )}
       <button
         type="button"
         className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}

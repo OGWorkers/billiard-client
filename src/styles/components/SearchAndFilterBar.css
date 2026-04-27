@@ -14,8 +14,9 @@
   min-width: 250px;
 }
 
-.search-filter-bar__search .app-input--theme-search {
+.search-filter-bar__search .app-input.app-input--theme-search {
   width: 100%;
+  max-width: 400px;
 }
 
 .search-filter-bar__filter {

@@ -100,26 +100,14 @@ export default function SearchAndFilterBar({
         <div className="search-filter-bar__search">
           <Input
             variant="theme-search"
-            placeholder="Поиск по городу..."
+            placeholder="Поиск по названию..."
             value={searchValue}
             onChange={setSearchValue}
             leadingIcon="search"
           />
         </div>
 
-        <div className="search-filter-bar__filter">
-          <SelectDropdown
-            value={filters.category}
-            options={[
-              { value: "", label: "Категория" },
-              { value: "equipment", label: "Снаряжение" },
-              { value: "coach", label: "Тренер" },
-              { value: "master", label: "Мастер" },
-            ]}
-            onChange={handleCategoryChange}
-            ariaLabel="Категории"
-          />
-        </div>
+       
 
         <div className="search-filter-bar__filter">
           <SelectDropdown
@@ -183,7 +171,7 @@ export default function SearchAndFilterBar({
                   value={filters.category}
                   options={[
                     { value: "", label: "Категория" },
-                    { value: "equipment", label: "Снаряжение" },
+                    { value: "equipment", label: "Оборудование" },
                     { value: "coach", label: "Тренер" },
                     { value: "master", label: "Мастер" },
                   ]}
@@ -268,7 +256,7 @@ export default function SearchAndFilterBar({
 
                       </div>
 
-          {/* Динамические фильтры для снаряжения */}
+          {/* Динамические фильтры для оборудования */}
           {filters.category === "equipment" && (
             <div className="advanced-filters__section">
               <h4 className="advanced-filters__section-title">Характеристики</h4>
