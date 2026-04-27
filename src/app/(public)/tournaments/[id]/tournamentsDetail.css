@@ -103,7 +103,25 @@
   gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
-
+.tournament-hero__badges .badge {
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--alpha-white-10) 30%, transparent);
+  backdrop-filter: blur(4px);
+}
+ 
+.tournament-hero__badges .badge--status {
+  background: color-mix(in srgb, var(--color-neutral-950) 30%, transparent);
+}
+ 
+.tournament-hero__badges .badge--status.ongoing {
+  background: color-mix(in srgb, var(--color-status-live) 30%, transparent);
+  border-color: color-mix(in srgb, var(--color-status-live) 70%, transparent);
+}
+ 
+.tournament-hero__badges .badge--status.upcoming {
+  background: color-mix(in srgb, var(--color-status-upcoming) 30%, transparent);
+  border-color: color-mix(in srgb, var(--color-status-upcoming) 70%, transparent);
+}
 /* Общий бейдж */
 .badge {
   font-size: var(--fs-xs);
