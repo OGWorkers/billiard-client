@@ -41,6 +41,24 @@ class ClubService {
     return data;
   }
 
+  async getHomePageClubs(limit = 4): Promise<Club[]> {
+    const params = new URLSearchParams({
+      active: "true", // Показывать только активные клубы
+      limit: String(limit),
+    });
+
+    const res = await fetch(`${API_URL}?${params.toString()}`, {
+      method: "GET",
+    });
+
+    if (!res.ok) {
+      throw new Error("Не удалось загрузить клубы для главной страницы");
+    }
+
+    const data = await res.json();
+    return data;
+  }
+
   async getById(id: number): Promise<Club | null> {
     const res = await fetch(`${API_URL}/${id}`, { method: "GET" });
     if (res.status === 404) return null;

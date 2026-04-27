@@ -38,9 +38,9 @@ export default function MainPage() {
       setPlayersError(null);
 
       const [tournamentsResult, clubsResult, playersResult] = await Promise.allSettled([
-        tournamentService.getAll(),
-        clubService.getAll(),
-        ratingService.getTop(),
+        tournamentService.getHomePageTournaments(),
+        clubService.getHomePageClubs(),
+        ratingService.getTopRatedPlayers(),
       ]);
 
       if (!active) return;
