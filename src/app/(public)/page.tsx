@@ -6,6 +6,7 @@ import HeroSection from "@/components/page/HeroSection";
 import HomeTournamentsSection from "@/components/page/HomeTournamentsSection";
 import HomeClubsSection from "@/components/page/HomeClubsSection";
 import HomeTopPlayersSection from "@/components/page/HomeTopPlayersSection";
+import HomePartnersSection from "@/components/page/HomePartners";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import { ratingService } from "@/services/ratingService";
@@ -101,6 +102,7 @@ export default function MainPage() {
             isLoading={isLoadingPlayers}
             error={playersError}
           />
+          <HomePartnersSection />
         </div>
       </div>
     </main>
