@@ -1,7 +1,5 @@
 import { api } from "@/lib/api";
 
-const API = "/api/stats"
-
 class GeoService {
     async getCountries(): Promise<Country[]> {
         const { data } = await api.get("/geo/countries")
