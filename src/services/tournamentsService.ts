@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { Bracket, CreateTournamentRequest, Tournament, UpdateTournamentRequest } from "@/types/tournament";
+import type { Bracket, CreateTournamentApplicationRequest, CreateTournamentRequest, Tournament, TournamentApplication, UpdateTournamentRequest } from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
 
@@ -36,6 +36,25 @@ class TournamentService {
 
   async unRegisterUser(tournamentId: number): Promise<any> {
     const { data } = await api.delete(`/tournaments/${tournamentId}/players`);
+    return data;
+  }
+
+  async getApplications(tournamentId: number): Promise<TournamentApplication[]> {
+    const { data } = await api.get(`/tournaments/${tournamentId}/applications`)
+    return data;
+  }
+
+  async getApplicationsByUser(): Promise<TournamentApplication[]> {
+    const { data } = await api.get(`/tournaments/applications/my`)
+    return data;
+  }
+
+  async toggleApplicationStatus(applicationId: number, status: string): Promise<void> {
+    await api.patch(`/tournaments/applications/${applicationId}/status`, { status })
+  }
+
+  async createApplication(requestData: CreateTournamentApplicationRequest): Promise<any> {
+    const { data } = await api.post(`/tournaments/applications`, requestData);
     return data;
   }
 

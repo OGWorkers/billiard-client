@@ -57,6 +57,38 @@ export type TournamentListItem = {
   status: string;
 };
 
+export type TournamentApplication = {
+    id: number
+    tournamentId: number
+    userId: number
+    firstName: string
+    lastName: string
+    middleName: string
+    birthDate: string
+    email: string
+    phone: string
+    gender: string
+    countryCode: string
+    city: string
+    bio: string
+    status: "pending" | "approved" | "rejected"
+    createdAt: string
+}
+
+export type CreateTournamentApplicationRequest = {
+    tournamentId: number
+    firstName: string
+    lastName: string
+    middleName: string
+    birthDate: string
+    email: string
+    phone: string
+    gender: string
+    countryCode: string
+    city: string
+    bio: string
+}
+
 export type CreateTournamentRequest = {
   title: string;
   description: string;
