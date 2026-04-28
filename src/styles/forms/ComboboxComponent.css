@@ -40,6 +40,12 @@
   z-index: 101;
 }
 
+@media (max-width: 769px) {
+  .app-combobox__trigger input{
+    font-size: var(--fs-sm);
+  }
+}
+
 .app-combobox__container:focus-within {
   border-color: var(--alpha-primary-60);
 }
