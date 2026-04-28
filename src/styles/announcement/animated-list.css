@@ -11,6 +11,7 @@
   flex-direction: column;
   gap: 16px;
   padding: 0;
+  width: 100%;
 }
 
 /* Карточки для grid view */
@@ -66,6 +67,8 @@
   color: var(--color-white);
   cursor: pointer;
   transition: all 0.2s ease;
+  z-index: 10;
+  outline: none;
 }
 
 .announcement-card__favorite:hover {
@@ -135,6 +138,19 @@
   border-radius: 12px;
   overflow: hidden;
   cursor: pointer;
+  width: 100%;
+  transition: 
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.announcement-card-horizontal:hover {
+  transform: translateY(-1px);
+  border-color: var(--alpha-primary-60);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 78%, transparent);
+  box-shadow: var(--shadow-soft);
 }
 
 
@@ -237,6 +253,8 @@
   color: var(--color-white);
   cursor: pointer;
   transition: all 0.2s ease;
+  z-index: 10;
+  outline: none;
 }
 
 .announcement-card-horizontal__favorite:hover {
@@ -247,6 +265,48 @@
 .announcement-card-horizontal__favorite.is-favorite {
   color: var(--color-danger-500);
 }
+
+.announcement-card-horizontal:hover .announcement-card-horizontal__title {
+  color: var(--color-text-trend-up);
+}
+
+.announcement-card-horizontal__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.announcement-card-horizontal__footer-link {
+  color: color-mix(in srgb, var(--color-fill-meter-high) 72%, transparent);
+  font-weight: 500;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+.announcement-card-horizontal:hover .announcement-card-horizontal__footer-link {
+  color: var(--color-text-trend-up);
+}
+
+.announcement-card-horizontal__price {
+  color: var(--color-white);
+}
+
+.announcement-card-horizontal__status {
+  position: absolute;
+  top: 16px;
+  right: 56px;
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-400);
+  background: var(--alpha-neutral-700-30);
+  padding: 2px 8px;
+  border-radius: 4px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  height: 32px;
+}
+
 
 /* Адаптивность */
 @media (max-width: 768px) {

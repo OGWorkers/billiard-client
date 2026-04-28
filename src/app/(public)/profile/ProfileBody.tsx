@@ -74,6 +74,7 @@ function normalizeAnnouncementListItem(raw: any): ProfileAnnouncementItem {
     priceLabel: String(raw?.priceLabel ?? raw?.price_label ?? "Договорная"),
     publishedAt: String(raw?.publishedAt ?? raw?.published_at ?? "Только что"),
     imageUrl: raw?.imageUrl ?? raw?.image_url ?? undefined,
+    condition: raw?.condition as "new" | "used" | undefined,
     isActive,
     ownerId: Number.isFinite(ownerIdRaw) ? ownerIdRaw : null,
   };

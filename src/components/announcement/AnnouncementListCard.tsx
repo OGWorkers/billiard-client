@@ -29,10 +29,10 @@ export default function AnnouncementListCard({
 }: AnnouncementListCardProps) {
   return (
     <article className="announcement-list-card">
-      {/* Временно для тестирования */}
-      {true && (
+      {/* 🏷 STATUS */}
+      {item.condition && (
         <div className="announcement-list-card__condition">
-          {"Б/У"}
+          {item.condition === "used" ? "Б/У" : "Новое"}
         </div>
       )}
       <button
@@ -40,6 +40,9 @@ export default function AnnouncementListCard({
         className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
         aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
         aria-pressed={isFavorite}
+        onMouseDown={(event) => {
+          event.preventDefault();
+        }}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

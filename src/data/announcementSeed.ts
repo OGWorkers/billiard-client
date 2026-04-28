@@ -12,6 +12,7 @@ export const ANNOUNCEMENT_LIST_SEED: AnnouncementItem[] = [
     priceLabel: "320 000 KZT",
     publishedAt: "Сегодня, 12:40",
     imageUrl: "https://picsum.photos/seed/announcement-1/800/500",
+    condition: "used",
   },
   {
     id: 2,
@@ -23,6 +24,7 @@ export const ANNOUNCEMENT_LIST_SEED: AnnouncementItem[] = [
     priceLabel: "10 000 KZT / час",
     publishedAt: "Вчера, 18:15",
     imageUrl: "https://picsum.photos/seed/announcement-2/800/500",
+    condition: "new",
   },
   {
     id: 3,
@@ -34,5 +36,6 @@ export const ANNOUNCEMENT_LIST_SEED: AnnouncementItem[] = [
     priceLabel: "Договорная",
     publishedAt: "22 апреля, 09:10",
     imageUrl: "https://picsum.photos/seed/announcement-3/800/500",
+    condition: "used",
   },
 ];

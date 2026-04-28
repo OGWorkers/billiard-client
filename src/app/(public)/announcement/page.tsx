@@ -3,10 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Megaphone } from "lucide-react";
+import { Heart, MapPin, Megaphone } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
-import AnimatedAnnouncementList from "@/components/announcement/AnimatedAnnouncementList";
 import SearchAndFilterBar from "@/components/announcement/SearchAndFilterBar";
 import Pagination from "@/components/page/Pagination";
 import "@/styles/announcement/common.css";
@@ -225,27 +224,60 @@ export default function AnnouncementPage() {
                   ))}
                 </div>
               ) : (
-                <div className="announcement-table">
-                  {paginatedData.map((item, index) => (
-                    <div key={item.id} className="announcement-table__row">
-                      <Link href={`/announcement/${item.id}`} className="announcement-table__row-link">
-                        <div className="announcement-table__thumb-wrap">
+                <div className="announcement-page__list-view">
+                  {paginatedData.map((item) => (
+                    <div key={item.id} className="announcement-card-horizontal">
+                      <Link href={`/announcement/${item.id}`} className="announcement-card-horizontal__content">
+                        <div className="announcement-card-horizontal__image-container">
                           <Image
-                            className="announcement-table__thumb"
+                            className="announcement-card-horizontal__image"
                             src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
                             alt={item.title}
-                            width={96}
-                            height={64}
+                            fill
+                            sizes="(max-width: 768px) 100vw, 120px"
                             unoptimized
                           />
                         </div>
-                        <div className="announcement-table__main">
-                          <p className="announcement-table__title">{item.title}</p>
-                          <p className="announcement-table__desc">{item.description}</p>
+                        <div className="announcement-card-horizontal__info">
+                          <h3 className="announcement-card-horizontal__title">{item.title}</h3>
+                          <p className="announcement-card-horizontal__description">{item.description}</p>
+                          <div className="announcement-card-horizontal__meta">
+                            <span className="announcement-card-horizontal__category">{item.categoryLabel}</span>
+                            <span className="announcement-card-horizontal__location">
+                              <MapPin size={12} />
+                              {item.city}
+                            </span>
+                            <span className="announcement-card-horizontal__price">{item.priceLabel}</span>
+                          </div>
+                          <div className="announcement-card-horizontal__footer">
+                            <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
+                          </div>
                         </div>
-                        <p className="announcement-table__meta">{item.categoryLabel}</p>
-                        <p className="announcement-table__meta">{item.city}</p>
-                        <p className="announcement-table__price">{item.priceLabel}</p>
+                        
+                        {/* 🏷 STATUS */}
+                        {item.condition && (
+                          <span className="announcement-card-horizontal__status">
+                            {item.condition === "used" ? "Б/У" : "Новое"}
+                          </span>
+                        )}
+                        
+                        {/* ❤️ FAVORITE */}
+                        <button
+                          type="button"
+                          className={`announcement-card-horizontal__favorite ${
+                            favoriteIds.includes(item.id) ? "is-favorite" : ""
+                          }`}
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleFavorite(item.id);
+                          }}
+                        >
+                          <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
+                        </button>
                       </Link>
                     </div>
                   ))}
