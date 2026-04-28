@@ -19,6 +19,18 @@ export type Club = {
   contactPhone: string | null;
 };
 
+export type InvitationStatus = 'pending' | 'accepted' | 'rejected'
+
+export type ClubInvitation = {
+    id: number
+    clubId: number
+    status: InvitationStatus
+    createdAt: string
+
+    club: Club
+    invitedBy: ClubManagerResponse
+}
+
 export type CreateClubRequest = {
   name: string;
   description: string;

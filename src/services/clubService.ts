@@ -1,5 +1,5 @@
 import { api } from "@/lib/api";
-import type { Club, CreateClubRequest, UpdateClubRequest } from "@/types/club";
+import type { Club, ClubInvitation, CreateClubRequest, InvitationStatus, UpdateClubRequest } from "@/types/club";
 
 const API_URL = "/api/clubs";
 
@@ -66,8 +66,20 @@ class ClubService {
     return res.json();
   }
 
+  // Приглашения
+  async getMyInvitations(): Promise<ClubInvitation[]> {
+    const { data } = await api.get(`/clubs/invitations/my`)
+    return data
+  }
+  
+  // Обговорить с беком, может стоить сделать эндпоинт invitations
   async addManager(clubId: number, userId: number): Promise<void> {
-    await api.post(`/clubs/${clubId}/managers/${userId}`);
+    //await api.post(`/clubs/${clubId}/managers/${userId}`);
+    await api.post(`/clubs/${clubId}/invitations`, { userId })
+  }
+
+  async respondToInvitation(invitationId: number, status: Extract<InvitationStatus, 'accepted' | 'rejected'>): Promise<void> {
+    await api.patch(`/clubs/invitations/${invitationId}/status`, { status })
   }
 }
 

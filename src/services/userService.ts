@@ -23,7 +23,7 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
 
   class UserService {
     async getAll(): Promise<User[]> {
-      const res = await fetch(`${API_URL}/top`);
+      const res = await fetch(`${API_URL}`);
 
       if (!res.ok) {
         throw new Error("Не удалось загрузить игроков");
