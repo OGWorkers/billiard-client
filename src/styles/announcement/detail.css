@@ -145,15 +145,11 @@
   justify-content: center;
   cursor: pointer;
   padding: 0;
-  transition:
-    transform 0.18s ease,
-    color 0.2s ease,
-    background-color 0.2s ease;
+
 }
 
 .announcement-detail__favorite svg {
   fill: transparent;
-  transition: fill 0.2s ease;
 }
 
 .announcement-detail__favorite:hover {
@@ -233,6 +229,10 @@
 
 .announcement-detail__actions-item--danger {
   color: color-mix(in srgb, var(--color-danger-500) 82%, var(--color-white));
+}
+
+.announcement-detail__actions-item--warning {
+  color: color-mix(in srgb, var(--color-warning-500) 82%, var(--color-white));
 }
 
 .announcement-detail__chips {

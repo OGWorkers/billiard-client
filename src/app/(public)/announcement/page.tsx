@@ -56,6 +56,31 @@ export default function AnnouncementPage() {
     priceMax: "",
     rating: "",
     sortBy: "date",
+    // New fields for dynamic filtering
+    category: "",
+    subcategory: "",
+    priceType: "",
+    condition: "",
+    price: "",
+    priceHourly: "",
+    // Equipment specific fields
+    diameter: "",
+    material: "",
+    numbering: "",
+    cueBallColor: "",
+    cueBallDiameter: "",
+    manufacturer: "",
+    size: "",
+    slabThickness: "",
+    furnitureType: "",
+    view: "",
+    trimming: "",
+    composition: "",
+    accessoryType: "",
+    // Coach/Master fields
+    experience: "",
+    qualification: "",
+    actionType: "",
   });
   const serverFilterOptions = {
     categories: [] as Array<{ value: string; label: string }>,

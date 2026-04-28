@@ -22,6 +22,7 @@ export default function SearchAndFilterBar({
   onFiltersChange,
 }: SearchAndFilterBarProps) {
   const [searchValue, setSearchValue] = useState("");
+  const [isClosing, setIsClosing] = useState(false);
   const {
     filters,
     options,
@@ -53,6 +54,29 @@ export default function SearchAndFilterBar({
   useEffect(() => {
     onFiltersChange?.(filters);
   }, [filters, onFiltersChange]);
+
+  // Handle smooth closing animation
+  useEffect(() => {
+    if (!isFiltersOpen && isClosing) {
+      const timer = setTimeout(() => {
+        setIsClosing(false);
+      }, 400); // Match the CSS transition duration
+      return () => clearTimeout(timer);
+    }
+  }, [isFiltersOpen, isClosing]);
+
+  // Start closing animation when filters are being closed
+  const handleToggleFilters = useCallback(() => {
+    if (isFiltersOpen) {
+      setIsClosing(true);
+      // Delay the actual closing to allow animation to start
+      setTimeout(() => {
+        toggleFilters();
+      }, 50);
+    } else {
+      toggleFilters();
+    }
+  }, [isFiltersOpen, toggleFilters]);
 
   const handleCategoryChange = useCallback((value: string) => {
     // Reset specific filters when category changes
@@ -142,7 +166,7 @@ export default function SearchAndFilterBar({
         <div className="search-filter-bar__sort">
           <SelectDropdown
             value={filters.sortBy}
-            options={[{ value: "date", label: "Сортировка" }, ...options.sortOptions.slice(1)]}
+            options={options.sortOptions}
             onChange={handleSortChange}
             ariaLabel="Сортировка"
           />
@@ -151,7 +175,7 @@ export default function SearchAndFilterBar({
         <div className="search-filter-bar__filter-btn">
           <SecondaryButton
             text="Фильтры"
-            onClick={toggleFilters}
+            onClick={handleToggleFilters}
             className={hasActiveFilters ? "has-active-filters" : ""}
             trailingIcon={<ChevronDown size={16} className={`chevron-icon ${isFiltersOpen ? 'rotated' : ''}`} />}
           />
@@ -180,10 +204,11 @@ export default function SearchAndFilterBar({
         </div>
       </div>
 
-      <div className={`advanced-filters-inline ${isFiltersOpen ? 'open' : ''}`}>
+      <div className={`advanced-filters-inline ${isFiltersOpen ? 'open' : ''} ${isClosing ? 'closing' : ''}`}>
         <div className="advanced-filters">
-          {/* Основные фильтры */}
-          <div className="advanced-filters__section">
+          <div className="advanced-filters__content">
+            {/* Основные фильтры */}
+            <div className="advanced-filters__section">
             <h4 className="advanced-filters__section-title">Основные фильтры</h4>
             
             <div className="advanced-filters__row">
@@ -212,6 +237,7 @@ export default function SearchAndFilterBar({
                     { value: "fixed", label: "Фиксированная" },
                     { value: "negotiable", label: "Договорная" },
                     { value: "hourly", label: "Почасовая" },
+                    { value: "range", label: "Диапазон" },
                   ]}
                   onChange={handlePriceTypeChange}
                   ariaLabel="Выбор типа цены"
@@ -239,17 +265,30 @@ export default function SearchAndFilterBar({
               <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
                   <Input
-                    placeholder="Цена от"
+                    placeholder="Цена"
+                    value={filters.price}
+                    onChange={(value) => updateFilter("price", value)}
+                    type="number"
+                  />
+                </div>
+              </div>
+            )}
+
+            {filters.priceType === "range" && (
+              <div className="advanced-filters__row">
+                <div className="advanced-filters__field">
+                  <Input
+                    placeholder="Минимальная цена"
                     value={filters.priceMin}
-                    onChange={(value) => handlePriceChange("priceMin", value)}
+                    onChange={(value) => updateFilter("priceMin", value)}
                     type="number"
                   />
                 </div>
                 <div className="advanced-filters__field">
                   <Input
-                    placeholder="Цена до"
+                    placeholder="Максимальная цена"
                     value={filters.priceMax}
-                    onChange={(value) => handlePriceChange("priceMax", value)}
+                    onChange={(value) => updateFilter("priceMax", value)}
                     type="number"
                   />
                 </div>
@@ -260,17 +299,9 @@ export default function SearchAndFilterBar({
               <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
                   <Input
-                    placeholder="Почасовая ставка от"
-                    value={filters.priceMin}
-                    onChange={(value) => handlePriceChange("priceMin", value)}
-                    type="number"
-                  />
-                </div>
-                <div className="advanced-filters__field">
-                  <Input
-                    placeholder="Почасовая ставка до"
-                    value={filters.priceMax}
-                    onChange={(value) => handlePriceChange("priceMax", value)}
+                    placeholder="Цена за час"
+                    value={filters.priceHourly}
+                    onChange={(value) => updateFilter("priceHourly", value)}
                     type="number"
                   />
                 </div>
@@ -574,6 +605,7 @@ export default function SearchAndFilterBar({
 
           
 
+          </div>
           <div className="advanced-filters__actions">
             <SecondaryButton
               text="Сбросить"

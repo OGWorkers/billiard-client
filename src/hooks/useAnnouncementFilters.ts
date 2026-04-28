@@ -17,6 +17,8 @@ export interface FilterState {
   subcategory: string;
   priceType: string;
   condition: string;
+  price: string;
+  priceHourly: string;
   // Equipment specific fields
   diameter: string;
   material: string;
@@ -52,12 +54,14 @@ const initialState: FilterState = {
   priceMin: "",
   priceMax: "",
   rating: "",
-  sortBy: "date",
+  sortBy: "",
   // New fields for dynamic filtering
   category: "",
   subcategory: "",
   priceType: "",
   condition: "",
+  price: "",
+  priceHourly: "",
   // Equipment specific fields
   diameter: "",
   material: "",
@@ -133,14 +137,13 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     types: [],
 
     sortOptions: [
+      {value: "", label: "Сортировать"},
       { value: "date", label: "По дате (новые)" },
       { value: "date_desc", label: "По дате (старые)" },
       { value: "price_asc", label: "По цене (сначала дешевые)" },
       { value: "price_desc", label: "По цене (сначала дорогие)" },
       { value: "name", label: "По названию (А-Я)" },
       { value: "name_desc", label: "По названию (Я-А)" },
-      { value: "popularity", label: "По популярности" },
-      { value: "rating", label: "По рейтингу" },
     ],
   };
 

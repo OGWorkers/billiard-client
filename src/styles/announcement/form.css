@@ -151,6 +151,41 @@
   color: var(--color-text-muted);
 }
 
+.announcement-form__sync-checkbox {
+  margin-top: 4px;
+  padding: 4px 0;
+}
+
+.announcement-form__sync-checkbox label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-400);
+  cursor: pointer;
+}
+
+.announcement-form__sync-checkbox input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--color-fill-meter-high);
+}
+
+.announcement-form__negotiable-price {
+  grid-column: 1 / -1;
+  padding: 16px;
+  background: var(--color-surface-neutral-800);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--alpha-neutral-700-60);
+  text-align: center;
+}
+
+.announcement-form__negotiable-label {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--color-neutral-200);
+}
+
 @media (max-width: 900px) {
   .announcement-form__grid {
     grid-template-columns: 1fr;

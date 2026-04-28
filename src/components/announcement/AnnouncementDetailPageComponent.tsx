@@ -14,6 +14,7 @@ import {
   Megaphone,
   MessageCircle,
   MoreHorizontal,
+  Pause,
   Pencil,
   Phone,
   Ruler,
@@ -28,6 +29,7 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { useUserAuth } from "@/hooks/useUserAuth";
+import { updateAnnouncementStatus } from "@/services/announcementService";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
@@ -290,6 +292,32 @@ export default function AnnouncementDetailPageComponent() {
     })();
   }
 
+  function handleDeactivateClick() {
+    setIsActionsOpen(false);
+    void (async () => {
+      try {
+        await updateAnnouncementStatus({ 
+          id: Number(listing.id), 
+          isActive: false 
+        });
+        showToast({
+          variant: "success",
+          title: "Объявление деактивировано",
+          message: "Объявление перемещено в неактивные.",
+        });
+        // Перенаправляем в профиль на вкладку неактивных объявлений
+        window.location.href = "/profile?tab=announcements&announcementTab=inactive";
+      } catch (error) {
+        const message = getUserErrorMessage(error, "Не удалось деактивировать объявление.");
+        showToast({
+          variant: "error",
+          title: "Ошибка деактивации объявления",
+          message,
+        });
+      }
+    })();
+  }
+
   useEffect(() => {
     writeAnnouncementFavoriteIds(favoriteIds);
   }, [favoriteIds]);
@@ -465,6 +493,10 @@ export default function AnnouncementDetailPageComponent() {
                               <Pencil size={14} />
                               <span>Редактировать</span>
                             </Link>
+                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--warning" role="menuitem" onClick={handleDeactivateClick}>
+                              <Pause size={14} />
+                              <span>Деактивировать</span>
+                            </button>
                             <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDeleteClick}>
                               <Trash2 size={14} />
                               <span>Удалить</span>

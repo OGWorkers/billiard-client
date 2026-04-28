@@ -43,6 +43,7 @@
 
 .app-select__trigger--placeholder {
   color: var(--color-neutral-500);
+  font-weight: 500;
 }
 
 .app-select__leading-icon {
