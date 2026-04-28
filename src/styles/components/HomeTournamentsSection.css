@@ -4,6 +4,17 @@
   gap: 20px;
 }
 
+.tournaments-page__card-title {
+  width: 60%;
+  white-space: wrap;
+}
+
+@media (max-width: 1390px) {
+  .home-section__content_tournaments .tournaments-page__card {
+    flex-direction: column;
+  }
+}
+
 .home-section__support {
   display: flex;
   flex-direction: column;
@@ -20,16 +31,6 @@
   color: var(--destructive);
   font-size: 14px;
   font-weight: 500;
-}
-
-
-.home-section__tournaments .tournaments-page__card-title-info {
-  font-size: 5px !important;
-}
-
-.home-section__tournaments .tournaments-page__badge {
-  font-size: 7px !important;
-  padding: 2px 6px !important;
 }
 
 .support-title {
