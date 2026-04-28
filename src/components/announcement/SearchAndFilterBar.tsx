@@ -61,6 +61,12 @@ export default function SearchAndFilterBar({
       "manufacturer", "size", "slabThickness", "furnitureType", "view", "trimming",
       "composition", "accessoryType", "experience", "qualification", "actionType"
     ];
+    
+    // Reset condition filter for non-equipment categories
+    if (value === "coach" || value === "master") {
+      specificFilters.push("condition");
+    }
+    
     resetSpecificFilters(specificFilters);
     updateFilter("category", value);
   }, [updateFilter, resetSpecificFilters]);
@@ -212,18 +218,20 @@ export default function SearchAndFilterBar({
                 />
               </div>
               
-              <div className="advanced-filters__field">
-                <SelectDropdown
-                  value={filters.condition}
-                  options={[
-                    { value: "", label: "Состояние" },
-                    { value: "new", label: "Новое" },
-                    { value: "used", label: "Б/У" },
-                  ]}
-                  onChange={(value) => updateFilter("condition", value)}
-                  ariaLabel="Выбор состояния"
-                />
-              </div>
+              {filters.category !== "coach" && filters.category !== "master" && (
+                <div className="advanced-filters__field">
+                  <SelectDropdown
+                    value={filters.condition}
+                    options={[
+                      { value: "", label: "Состояние" },
+                      { value: "new", label: "Новое" },
+                      { value: "used", label: "Б/У" },
+                    ]}
+                    onChange={(value) => updateFilter("condition", value)}
+                    ariaLabel="Выбор состояния"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Фильтры цены в зависимости от типа */}

@@ -136,7 +136,7 @@
 .announcement-detail__favorite {
   width: 34px;
   height: 34px;
-  border: 1px solid var(--alpha-neutral-700-60);
+  border: none;
   border-radius: var(--radius-pill);
   background: var(--color-surface-neutral-900);
   color: var(--color-neutral-300);
@@ -147,7 +147,6 @@
   padding: 0;
   transition:
     transform 0.18s ease,
-    border-color 0.2s ease,
     color 0.2s ease,
     background-color 0.2s ease;
 }
@@ -160,12 +159,10 @@
 .announcement-detail__favorite:hover {
   transform: scale(1.05);
   color: var(--color-danger);
-  border-color: color-mix(in srgb, var(--color-danger) 55%, var(--alpha-neutral-700-60));
 }
 
 .announcement-detail__favorite.is-active {
   color: var(--color-danger-500);
-  border-color: var(--color-fill-meter-high);
   background: color-mix(in srgb, var(--color-neutral-900) 82%, transparent);
 }
 
