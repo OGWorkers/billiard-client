@@ -29,12 +29,13 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { useUserAuth } from "@/hooks/useUserAuth";
-import { updateAnnouncementStatus } from "@/services/announcementService";
+import { announcementService } from "@/services/announcementService";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
+import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
 
 type ListingSpec = { label: string; value: string };
 
@@ -177,26 +178,19 @@ export default function AnnouncementDetailPageComponent() {
   const listingFallback = useMemo(
     (): ListingDetailModel => ({
       id,
-      title: "Профессиональный кий Predator 314-3",
-      category: "Оборудование",
-      subcategory: "cue",
-      equipmentType: "cue",
-      condition: "Б/у",
-      price: "85 000 ₸",
-      priceType: "fixed",
-      city: "Алматы, Казахстан",
-      publishedAt: "Опубликовано 2 часа назад",
-      description:
-        "Продам профессиональный кий Predator 314-3 в отличном состоянии. Использовался аккуратно, подходит для русской пирамиды и пула.",
-      cueMaterial: "Клен",
-      cueManufacturer: "Predator",
-      contactName: "Алексей М.",
-      phone: "+7 777 123 45 67",
-      photos: [
-        "https://picsum.photos/seed/announcement-detail-1/1200/760",
-        "https://picsum.photos/seed/announcement-detail-2/1200/760",
-        "https://picsum.photos/seed/announcement-detail-3/1200/760",
-      ],
+      title: "Загрузка...",
+      category: "",
+      subcategory: "",
+      equipmentType: "",
+      condition: "",
+      price: "",
+      priceType: "",
+      city: "",
+      publishedAt: "",
+      description: "",
+      contactName: "",
+      phone: "",
+      photos: [],
     }),
     [id],
   );
@@ -296,10 +290,7 @@ export default function AnnouncementDetailPageComponent() {
     setIsActionsOpen(false);
     void (async () => {
       try {
-        await updateAnnouncementStatus({ 
-          id: Number(listing.id), 
-          isActive: false 
-        });
+        await announcementService.toggleStatus(Number(listing.id), 'inactive');
         showToast({
           variant: "success",
           title: "Объявление деактивировано",
@@ -330,7 +321,48 @@ export default function AnnouncementDetailPageComponent() {
           method: "GET",
           cache: "no-store",
         });
-        if (!response.ok) return;
+        if (!response.ok) {
+          // Если API не отвечает, используем данные из announcementSeed.ts
+          const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id);
+          if (seedItem && !cancelled) {
+            setListing({
+              id: String(seedItem.id),
+              title: seedItem.title,
+              category: seedItem.categoryLabel.split(' / ')[0] || "Оборудование",
+              subcategory: seedItem.categoryLabel.split(' / ')[1] || "Кий",
+              condition: seedItem.condition === "used" ? "Б/у" : "Новое",
+              price: seedItem.priceLabel,
+              priceType: "fixed",
+              city: seedItem.city,
+              publishedAt: seedItem.publishedAt,
+              description: seedItem.description,
+              contactName: "Контактное лицо",
+              phone: "+7 777 123 45 67",
+              photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
+              equipmentType: seedItem.categoryLabel.split(' / ')[1] || "Кий",
+              experience: "",
+              qualification: "",
+              actionType: "",
+              ballDiameter: "",
+              ballMaterial: "",
+              ballNumbering: "",
+              cueBallColor: "",
+              cueBallDiameter: "",
+              tableManufacturer: "",
+              tableSize: "",
+              tableMaterial: "",
+              tableSlabThickness: "",
+              furnitureType: "",
+              cueView: "",
+              cueTrimming: "",
+              cueMaterial: "",
+              cueComposition: "",
+              cueManufacturer: "",
+              accessoryType: "",
+            });
+          }
+          return;
+        }
         const payload = await response.json();
         const row = payload?.item ?? payload;
         if (!row || cancelled) return;
@@ -380,7 +412,45 @@ export default function AnnouncementDetailPageComponent() {
           accessoryType: String(row.accessory_type ?? row.accessoryType ?? ""),
         });
       } catch {
-        // keep fallback mock until detail endpoint contract is ready
+        // Если произошла ошибка, также используем данные из announcementSeed.ts
+        const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id);
+        if (seedItem && !cancelled) {
+          setListing({
+            id: String(seedItem.id),
+            title: seedItem.title,
+            category: seedItem.categoryLabel.split(' / ')[0] || "Оборудование",
+            subcategory: seedItem.categoryLabel.split(' / ')[1] || "Кий",
+            condition: seedItem.condition === "used" ? "Б/у" : "Новое",
+            price: seedItem.priceLabel,
+            priceType: "fixed",
+            city: seedItem.city,
+            publishedAt: seedItem.publishedAt,
+            description: seedItem.description,
+            contactName: "Контактное лицо",
+            phone: "+7 777 123 45 67",
+            photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
+            equipmentType: seedItem.categoryLabel.split(' / ')[1] || "Кий",
+            experience: "",
+            qualification: "",
+            actionType: "",
+            ballDiameter: "",
+            ballMaterial: "",
+            ballNumbering: "",
+            cueBallColor: "",
+            cueBallDiameter: "",
+            tableManufacturer: "",
+            tableSize: "",
+            tableMaterial: "",
+            tableSlabThickness: "",
+            furnitureType: "",
+            cueView: "",
+            cueTrimming: "",
+            cueMaterial: "",
+            cueComposition: "",
+            cueManufacturer: "",
+            accessoryType: "",
+          });
+        }
       }
     }
     void bootstrapDetail();
