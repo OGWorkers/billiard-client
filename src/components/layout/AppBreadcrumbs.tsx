@@ -22,6 +22,7 @@ function getLabel(segment: string) {
   if (segment === "tournaments") return "Турниры";
   if (segment === "announcement") return "Объявления";
   if (segment === "rating") return "Рейтинг";
+  if (segment === "support") return "Спонсоры";
   if (segment === "terms") return "Условия использования";
   if (segment === "profile") return "Профиль";
   if (segment === "create") return "Создать";

@@ -1,0 +1,188 @@
+.home-section__content_tournaments {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+}
+
+.home-section__support {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  gap: 12px;
+  height: 100%;
+}
+
+.home-section__support .home-section__cta {
+  margin-top: auto;
+}
+
+.status-text--error {
+  color: var(--destructive);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+
+.home-section__tournaments .tournaments-page__card-title-info {
+  font-size: 5px !important;
+}
+
+.home-section__tournaments .tournaments-page__badge {
+  font-size: 7px !important;
+  padding: 2px 6px !important;
+}
+
+.support-title {
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.support-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.support-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--muted);
+  border-radius: 8px;
+}
+
+.support-name {
+  font-weight: 500;
+  font-size: 14px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  flex-shrink: 1;
+}
+
+.support-amount {
+  font-size: 14px;
+  color: var(--primary);
+  font-weight: 600;
+  margin: 0;
+}
+
+@media (max-width: 1440px) {
+  .home-section__content_tournaments {
+    gap: 18px;
+  }
+
+  .home-section__support {
+    padding: 14px;
+  }
+
+  .support-info {
+    padding: 7px 10px;
+  }
+
+  .support-name {
+    font-size: 13px;
+    max-width: 110px;
+  }
+
+  .support-amount {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .home-section__content_tournaments {
+    gap: 18px;
+  }
+
+  .home-section__support {
+    padding: 14px;
+  }
+
+  .support-info {
+    padding: 7px 10px;
+  }
+
+  .support-name {
+    font-size: 13px;
+    max-width: 110px;
+  }
+
+  .support-amount {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 768px) {
+  .home-section__content_tournaments {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .home-section__support {
+    height: auto;
+    padding: 12px;
+  }
+
+  .support-list {
+    max-height: 300px;
+    overflow-y: auto;
+  }
+
+  .support-info {
+    padding: 6px 8px;
+  }
+
+  .support-name {
+    font-size: 13px;
+    max-width: 100px;
+  }
+
+  .support-amount {
+    font-size: 13px;
+  }
+
+  .support-list::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .support-list::-webkit-scrollbar-track {
+    background: var(--muted);
+    border-radius: 2px;
+  }
+
+  .support-list::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 2px;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-section__support {
+    padding: 8px;
+  }
+
+  .support-info {
+    padding: 4px 6px;
+    gap: 8px;
+  }
+
+  .support-name {
+    font-size: 12px;
+    max-width: 80px;
+  }
+
+  .support-amount {
+    font-size: 12px;
+  }
+
+  .support-title {
+    font-size: 16px;
+  }
+}

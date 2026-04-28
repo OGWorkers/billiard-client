@@ -30,7 +30,7 @@ type AppSectionBandProps = {
   className?: string;
   greenTitle?: string;
   title: string;
-  type?: "tournaments" | "clubs" | "rating" | "announcement";
+  type?: "tournaments" | "clubs" | "rating" | "announcement" | "support";
   icon: LucideIcon;
   filters?: boolean;
   showFilters?: boolean;
@@ -143,12 +143,16 @@ export default function AppSectionBandFresh({
                 Список игроков по рейтинговым очкам на основе результатов матчей
                 и турниров.
               </p>
+            ) : type === "support" ? (
+              <p>
+                Мы благодарим всех, кто нам помогает, от всей души желаем вам больших профессиональных успехов и олимпийских достижений!
+              </p>
             ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
               <p>{tournamentsCount} официально зарегистрированных турнира</p>
             ) : type === "announcement" && tournamentsCount !== undefined ? (
               <p>{tournamentsCount} опубликованных объявлений</p>
-            ) : clubsCount !== undefined ? (
+            ) : clubsCount !== undefined && type !== "support" ? (
               <p>{clubsCount} официально зарегистрированных клуба</p>
             ) : null}
           </div>
@@ -177,7 +181,7 @@ export default function AppSectionBandFresh({
           )}
           
           
-          {type !== "announcement" ? (
+          {type !== "announcement" && type !== "support" ? (
             <div className="app-section-band__search">
               <Input
                 type="text"

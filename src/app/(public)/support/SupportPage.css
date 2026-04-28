@@ -1,0 +1,367 @@
+.support-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+
+.support-content {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 40px;
+  align-items: start;
+}
+
+.support-header {
+  text-align: center;
+  background: linear-gradient(135deg, var(--primary/10), var(--primary/5));
+  border-radius: 20px;
+  padding: 60px 40px;
+  border: 1px solid var(--primary/20);
+}
+
+.support-header__content {
+  max-width: 600px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.support-header__icon {
+  width: 80px;
+  height: 80px;
+  background: linear-gradient(135deg, var(--primary), var(--primary/80));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.support-header__icon svg {
+  width: 40px;
+  height: 40px;
+}
+
+.support-header__title {
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+}
+
+.support-header__text {
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.support-stats {
+  display: flex;
+  gap: 40px;
+  justify-content: center;
+}
+
+.support-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.support-stat__number {
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.support-stat__label {
+  font-size: 16px;
+  color: var(--muted-foreground);
+}
+
+.support-sponsors {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  padding: 32px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+.support-sponsors__title {
+  font-size: 28px;
+  font-weight: 600;
+  text-align: center;
+  margin: 0;
+}
+
+.support-sponsors__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+  padding: 8px;
+}
+
+.support-sponsor-card {
+  background: linear-gradient(135deg, var(--card), var(--muted/30));
+  border: 1px solid var(--border);
+  padding: 24px;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid hsl(var(--border));;  
+}
+
+.support-sponsor-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--primary/60));
+  opacity: 0;
+}
+
+.support-sponsor-card:hover::before {
+  opacity: 1;
+}
+
+.support-sponsor__info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border/50);
+}
+
+.support-sponsor__name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--foreground);
+}
+
+.support-sponsor__amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+  margin: 0;
+  white-space: nowrap;
+  background: linear-gradient(135deg, var(--primary/20), var(--primary/10));
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--primary/30);
+}
+
+.support-sponsor__comment {
+  font-size: 14px;
+  color: var(--muted-foreground);
+  font-style: italic;
+  margin: 0;
+  line-height: 1.5;
+  padding: 12px;
+  background: var(--muted/20);
+  border-radius: 8px;
+  border-left: 3px solid var(--primary/40);
+}
+
+.support-payment {
+  display: flex;
+  justify-content: flex-end;
+  position: sticky;
+  top: 20px;
+}
+
+.support-payment__card {
+  width: 400px;
+  padding: 32px;
+}
+
+.support-payment__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.support-payment__icon {
+  width: 40px;
+  height: 40px;
+  background: var(--muted);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+}
+
+.support-payment__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.support-payment__title {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.payment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.payment-form__company {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.payment-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.payment-form__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  
+  border-bottom: 1px solid hsl(var(--border));
+  
+}
+
+.payment-form__group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  
+}
+
+.payment-form__field {
+  padding: 10px 12px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: monospace;
+  color: var(--foreground);
+  word-break: break-all;
+}
+
+.payment-form__actions {
+  margin-top: 8px;
+}
+
+.payment-form__copy {
+  width: 100%;
+  padding: 12px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.payment-form__copy:hover {
+  background: var(--primary/90);
+  transform: translateY(-1px);
+}
+
+.support-cta {
+  display: flex;
+  justify-content: center;
+  padding: 40px 0;
+}
+
+.support-cta__button {
+  min-width: 200px;
+}
+
+@media (max-width: 768px) {
+  .support-page {
+    padding: 20px 16px;
+    gap: 40px;
+  }
+
+  .support-content {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .support-header {
+    padding: 40px 20px;
+  }
+
+  .support-header__title {
+    font-size: 28px;
+  }
+
+  .support-header__text {
+    font-size: 16px;
+  }
+
+  .support-stats {
+    gap: 24px;
+  }
+
+  .support-stat__number {
+    font-size: 24px;
+  }
+
+  .support-sponsors__title {
+    font-size: 24px;
+  }
+
+  .support-sponsors__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .support-payment {
+    justify-content: center;
+  }
+
+  .support-payment__card {
+    width: 100%;
+    max-width: 400px;
+    padding: 24px;
+  }
+
+  .support-payment__header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .payment-form__row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .payment-form__field {
+    font-size: 13px;
+  }
+}
