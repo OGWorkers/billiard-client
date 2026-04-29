@@ -8,7 +8,6 @@ import {
   Factory,
   FileText,
   Gem,
-  Globe,
   GraduationCap,
   Images,
   Layers3,
@@ -25,7 +24,6 @@ import {
   Ruler,
   ShieldCheck,
   Sofa,
-  Table2,
   Telescope,
   Type,
   UserCog,
@@ -224,9 +222,6 @@ export default function AnnouncementCreatePageComponent() {
   const [ballDiameter, setBallDiameter] = useState("");
   const [ballMaterial, setBallMaterial] = useState("");
   const [ballNumbering, setBallNumbering] = useState("true");
-  const [cueBallColor, setCueBallColor] = useState("");
-  const [cueBallDiameter, setCueBallDiameter] = useState("");
-  const [tableManufacturer, setTableManufacturer] = useState("");
   const [tableSize, setTableSize] = useState("");
   const [tableMaterial, setTableMaterial] = useState("");
   const [tableSlabThickness, setTableSlabThickness] = useState("");
@@ -235,7 +230,6 @@ export default function AnnouncementCreatePageComponent() {
   const [cueTrimming, setCueTrimming] = useState("");
   const [cueMaterial, setCueMaterial] = useState("");
   const [cueComposition, setCueComposition] = useState("");
-  const [cueManufacturer, setCueManufacturer] = useState("");
   const [accessoryType, setAccessoryType] = useState("");
   const [photoUrls, setPhotoUrls] = useState<string[]>([""]);
   const [dictionaries, setDictionaries] = useState<AnnouncementDictionaries | null>(null);

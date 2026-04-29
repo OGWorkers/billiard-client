@@ -1,11 +1,9 @@
 "use client";
 
-import { FormEvent, useMemo, useState, useEffect } from "react";
-import Link from "next/link";
+import { useMemo, useState } from "react";
 import { Mail, MapPin, MessageCircle, Phone, ChevronDown, User, Edit } from "lucide-react";
 import "./contact.css";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import AppSectionBand from "@/components/layout/AppSectionBand";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import Input from "@/components/form/InputComponent";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -13,21 +11,21 @@ import "@/styles/layout/AppSectionBand.css";
 import "@/styles/buttons/PrimaryButton.css";
 import "@/styles/forms/Input.css";
 
-type ContactFormState = {
-  name: string;
-  email: string;
-  subject: string;
-  message: string;
-};
+// type ContactFormState = {
+//   name: string;
+//   email: string;
+//   subject: string;
+//   message: string;
+// };
 
-type ContactFormErrors = Partial<Record<keyof ContactFormState, string>>;
+// type ContactFormErrors = Partial<Record<keyof ContactFormState, string>>;
 
-const INITIAL_FORM: ContactFormState = {
-  name: "",
-  email: "",
-  subject: "",
-  message: "",
-};
+// const INITIAL_FORM: ContactFormState = {
+//   name: "",
+//   email: "",
+//   subject: "",
+//   message: "",
+// };
 
 const FAQ_ITEMS = [
   {

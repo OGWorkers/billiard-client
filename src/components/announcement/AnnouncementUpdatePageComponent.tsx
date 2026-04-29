@@ -8,7 +8,6 @@ import {
   Factory,
   FileText,
   Gem,
-  Globe,
   GraduationCap,
   Images,
   Layers3,
@@ -26,7 +25,6 @@ import {
   Save,
   ShieldCheck,
   Sofa,
-  Table2,
   Telescope,
   Trash2,
   Type,
@@ -208,6 +206,7 @@ export default function AnnouncementUpdatePageComponent() {
   const { user, initialized, isAuthorized } = useRequireAuth();
   const params = useParams<{ id: string }>();
   const announcementId = params.id ?? "";
+  
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Category>("");
@@ -232,9 +231,7 @@ export default function AnnouncementUpdatePageComponent() {
   const [ballDiameter, setBallDiameter] = useState("");
   const [ballMaterial, setBallMaterial] = useState("");
   const [ballNumbering, setBallNumbering] = useState("true");
-  const [cueBallColor, setCueBallColor] = useState("");
-  const [cueBallDiameter, setCueBallDiameter] = useState("");
-  const [tableManufacturer, setTableManufacturer] = useState("");
+
   const [tableSize, setTableSize] = useState("");
   const [tableMaterial, setTableMaterial] = useState("");
   const [tableSlabThickness, setTableSlabThickness] = useState("");
@@ -243,7 +240,6 @@ export default function AnnouncementUpdatePageComponent() {
   const [cueTrimming, setCueTrimming] = useState("");
   const [cueMaterial, setCueMaterial] = useState("");
   const [cueComposition, setCueComposition] = useState("");
-  const [cueManufacturer, setCueManufacturer] = useState("");
   const [accessoryType, setAccessoryType] = useState("");
   const [photoUrls, setPhotoUrls] = useState<string[]>([""]);
   const [dictionaries, setDictionaries] = useState<AnnouncementDictionaries | null>(null);
@@ -570,6 +566,7 @@ export default function AnnouncementUpdatePageComponent() {
         const payload = await response.json();
         const row = payload?.item ?? payload;
         if (!row || cancelled) return;
+
         setTitle(String(row.title ?? ""));
         setDescription(String(row.description ?? ""));
         setCategory((row.category as Category) ?? "equipment");
@@ -583,11 +580,18 @@ export default function AnnouncementUpdatePageComponent() {
         setQualification(String(row.qualification ?? ""));
         setMasterActionType(String(row.action_type ?? ""));
         setEquipmentType((row.equipment_type as EquipmentType) ?? "ball");
+
         if (Array.isArray(row.images) && row.images.length > 0) {
-          setPhotoUrls(row.images.map((item: any) => String(item.image_url ?? item.url ?? "")).filter(Boolean));
+          setPhotoUrls(
+            row.images
+              .map((item: { image_url?: string; url?: string }) => 
+                String(item.image_url ?? item.url ?? "")
+              )
+              .filter(Boolean)
+          );
         }
       } catch {
-        // keep local defaults when endpoint is unavailable
+        // keep local defaults
       }
     }
     if (announcementId) {

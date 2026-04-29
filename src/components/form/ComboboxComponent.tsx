@@ -5,7 +5,7 @@ import {
   ComboboxInput,
   ComboboxItem,
   ComboboxList,
-  ComboboxTrigger,
+  // ComboboxTrigger,
 } from "@/components/ui/combobox";
 import "@/styles/forms/ComboboxComponent.css";
 import React, { ReactNode } from "react";
@@ -35,7 +35,7 @@ export default function ComboboxComponent<T>({
   getValue,
   renderItem,
   onChange,
-  leadingIcon,
+  // leadingIcon,
 }: ComboboxProps<T>) {
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);

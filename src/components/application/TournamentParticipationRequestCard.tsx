@@ -1,7 +1,7 @@
 import { useState } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
-import { Check, ChevronDown, Mail, MapPin, Phone, X } from "lucide-react";
+import { Check, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
 import "@/styles/application/cards.css";
 
 type TournamentParticipationRequestCardProps = {
@@ -25,13 +25,13 @@ export default function TournamentParticipationRequestCard({
   const [expanded, setExpanded] = useState(false);
   const [status, setStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
 
-  const handleApprove = () => {
-    setStatus('approved');
-  };
+  // const handleApprove = () => {
+  //   setStatus('approved');
+  // };
 
-  const handleReject = () => {
-    setStatus('rejected');
-  };
+  // const handleReject = () => {
+  //   setStatus('rejected');
+  // };
   const detailedDescription =
     "Я занимаюсь бильярдом несколько лет и регулярно выступаю на локальных турнирах. Хочу принять участие в этом турнире, чтобы получить больше соревновательной практики. К каждой игре подхожу ответственно и заранее готовлюсь к матчам. Для меня важно соблюдать правила, регламент и спортивную этику на площадке. Также я стремлюсь показать стабильный уровень игры в течение всего турнира. При необходимости готов оперативно предоставить дополнительные данные для подтверждения заявки. Буду благодарен за возможность участвовать и представить себя достойно.";
   const avatarFallback =

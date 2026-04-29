@@ -1,8 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { ArrowRight, Heart, CreditCard } from "lucide-react";
-import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
+import { Heart, CreditCard } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "./SupportPage.css";
 
@@ -110,7 +109,7 @@ const sponsors = [
 ];
 
 export default function SupportPage() {
-  const totalAmount = sponsors.reduce((sum, sponsor) => sum + sponsor.amount, 0);
+  // const totalAmount = sponsors.reduce((sum, sponsor) => sum + sponsor.amount, 0);
 
   return (
     <main className="page-shell">
@@ -161,7 +160,7 @@ export default function SupportPage() {
             
             <div className="payment-form">
               <div className="payment-form__company">
-                <label>Компания: ООО "БИЛЬЯРД-СЕРВИС"</label>
+                <label>Компания: ООО &quot;БИЛЬЯРД-СЕРВИС&quot;</label>
               </div>
               
               <div className="payment-form__row">

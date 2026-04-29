@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { Search, Filter, LayoutGrid, List, ChevronDown, MapPin } from "lucide-react";
+import { LayoutGrid, List, ChevronDown, MapPin } from "lucide-react";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -30,14 +30,11 @@ export default function SearchAndFilterBar({
     hasActiveFilters,
     activeFiltersCount,
     updateFilter,
-    updateMultipleFilters,
     resetFilters,
     handlePriceTypeChange,
-    handlePriceChange,
     handleCountryChange,
     resetSpecificFilters,
     toggleFilters,
-    closeFilters,
     applyFilters,
   } = useAnnouncementFilters();
 
@@ -105,10 +102,6 @@ export default function SearchAndFilterBar({
     resetSpecificFilters(equipmentFilters);
     updateFilter("subcategory", value);
   }, [updateFilter, resetSpecificFilters]);
-
-  const handleTypeChange = useCallback((value: string) => {
-    updateFilter("type", value);
-  }, [updateFilter]);
 
   const handleSortChange = useCallback((value: string) => {
     updateFilter("sortBy", value);

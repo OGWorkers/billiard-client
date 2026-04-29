@@ -1,11 +1,21 @@
 "use client";
 
-import { useState, useEffect, useRef } from 'react';
-import { useRouter } from 'next/navigation'; // Импортируем роутер
-import { MapPin, Building2, Phone } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import '@/styles/map/GeocodeMap.css';
+
+// Определяем интерфейс клуба на основе используемых полей
+interface Club {
+    id: string | number;
+    name: string;
+    latitude?: number;
+    longitude?: number;
+    address?: string;
+    city?: string;
+    contactPhone?: string;
+}
 
 // Исправляем пути к иконкам
 const DefaultIcon = L.icon({
@@ -13,22 +23,20 @@ const DefaultIcon = L.icon({
     shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
     iconSize: [25, 41],
     iconAnchor: [12, 41],
-    popupAnchor: [1, -34], // Чтобы попап открывался чуть выше маркера
+    popupAnchor: [1, -34],
 });
 L.Marker.prototype.options.icon = DefaultIcon;
 
 interface GeocodeMapProps {
-    clubs: any[];
-    onClubClick?: (club: any) => void;
+    clubs: Club[];
+    onClubClick?: (club: Club) => void;
 }
 
 export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
     const router = useRouter();
-    const [selectedClubId, setSelectedClubId] = useState<any>(null);
-    const [loading, setLoading] = useState(true);
     
-    // Ссылка для отслеживания текущего ID в обработчиках Leaflet
-    const selectedIdRef = useRef<any>(null);
+    // Типизируем Ref (ID может быть строкой или числом)
+    const selectedIdRef = useRef<string | number | null>(null);
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const mapInstance = useRef<L.Map | null>(null);
     const markersGroup = useRef<L.LayerGroup | null>(null);
@@ -55,7 +63,6 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         }).addTo(mapInstance.current);
 
         markersGroup.current = L.layerGroup().addTo(mapInstance.current);
-        setLoading(false);
 
         return () => {
             if (mapInstance.current) {
@@ -64,19 +71,6 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
             }
         };
     }, []);
-
-    const handleClubClick = (club: any, coords?: [number, number]) => {
-        setSelectedClubId(club.id);
-        onClubClick?.(club);
-    };
-
-    // Обработчик двойного клика на маркер для перехода на страницу
-    const handleMarkerDoubleClick = (club: any, coords?: [number, number]) => {
-        if (coords && mapInstance.current) {
-            mapInstance.current.flyTo(coords, 15); // Плавный зум к клубу
-        }
-        onClubClick?.(club);
-    };
 
     // 2. Установка маркеров с логикой двойного клика
     useEffect(() => {
@@ -98,12 +92,11 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
                             lat = parseFloat(data[0].lat);
                             lng = parseFloat(data[0].lon);
                         }
-                        await new Promise(r => setTimeout(r, 400)); // Небольшая задержка
+                        await new Promise(r => setTimeout(r, 400)); // Небольшая задержка для API
                     } catch (e) { console.error(e); }
                 }
 
                 if (lat && lng) {
-                    // Создаем красивый HTML для попапа
                     const popupHTML = `
                         <div style="font-family: sans-serif; padding: 5px;">
                             <b style="font-size: 14px; color: #1e293b;">${club.name}</b><br/>
@@ -125,25 +118,22 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
                         .addTo(markersGroup.current!);
 
                     marker.on('click', (e) => {
-                        // Остановка всплытия события, чтобы не срабатывали клики по карте
                         L.DomEvent.stopPropagation(e);
 
-                        // Проверяем: это тот же клуб, что уже выбран?
                         if (selectedIdRef.current === club.id) {
                             // ВТОРОЕ НАЖАТИЕ -> Переход
-                            window.location.href = `/club/${club.id}`;
-                            // onClubClick?.(club); // Вызываем только при переходе
+                            // Используем router.push вместо window.location для SPA поведения
+                            router.push(`/club/${club.id}`);
+                            onClubClick?.(club);
                         } else {
-                            // ПЕРВОЕ НАЖАТИЕ -> Только зум и popup, БЕЗ перехода
-                            selectedIdRef.current = club.id; // Обновляем Ref немедленно
-                            setSelectedClubId(club.id);      // Обновляем стейт для синхронизации
+                            // ПЕРВОЕ НАЖАТИЕ -> Только зум
+                            selectedIdRef.current = club.id;
                             
-                            mapInstance.current?.flyTo([lat, lng], 15, {
+                            mapInstance.current?.flyTo([lat!, lng!], 15, {
                                 duration: 1.5
                             });
                             
                             marker.openPopup();
-                            // НЕ вызываем onClubClick здесь - только показываем инфо
                         }
                     });
                 }
@@ -151,7 +141,7 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         };
 
         updateMarkers();
-    }, [clubs, router]);
+    }, [clubs, router, onClubClick]);
 
     return (
         <div className="geocode-map" style={{ height: '600px', width: '100%' }}>

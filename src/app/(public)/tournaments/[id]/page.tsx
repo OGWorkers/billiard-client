@@ -246,7 +246,7 @@ export default function TournamentDetailsPage() {
   }
 
   const descriptionText = tournament.description.trim();
-  const hasDescription = descriptionText.length > 0;
+  // const hasDescription = descriptionText.length > 0;
 
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
