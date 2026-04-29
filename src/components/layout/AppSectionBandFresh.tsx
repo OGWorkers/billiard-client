@@ -116,7 +116,7 @@ export default function AppSectionBandFresh({
   const isAnnouncementCreatePage = type === "announcement" && /^\/announcement\/create\/?$/.test(pathname);
   const isAnnouncementUpdatePage = type === "announcement" && /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
   const isAnnouncementDetailPage = type === "announcement" && Boolean(announcementDetailMatch);
-  const hideAnnouncementSearch = isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
+  // const hideAnnouncementSearch = isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
   const hideAnnouncementAction =
     isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
   const announcementAction = action;

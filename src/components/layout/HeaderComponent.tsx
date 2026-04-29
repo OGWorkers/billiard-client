@@ -94,23 +94,24 @@ export default function Header2() {
   const ticking = useRef(false);
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!menuOpen && !profileMenuOpen) return;
 
-    setMenuOpen(false);
-    setProfileMenuOpen(false);
-  }, [pathname]);
+  const toggleMenu = () => {
+    setMenuOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setIsHiddenOnScroll(false);
+        setProfileMenuOpen(false);
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
-    if (!menuOpen) {
-      return;
-    }
+    if (!menuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setMenuOpen(false);
-      }
+      if (e.key === "Escape") setMenuOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -129,9 +130,7 @@ export default function Header2() {
     };
 
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setProfileMenuOpen(false);
-      }
+      if (event.key === "Escape") setProfileMenuOpen(false);
     };
 
     window.addEventListener("mousedown", onClickOutside);
@@ -146,33 +145,25 @@ export default function Header2() {
     if (!profileMenuOpen) return;
     if (typeof window !== "undefined" && window.innerWidth <= 900) return;
 
-    const onScrollClose = () => {
-      setProfileMenuOpen(false);
-    };
+    const onScrollClose = () => setProfileMenuOpen(false);
 
     window.addEventListener("scroll", onScrollClose, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScrollClose);
-    };
+    return () => window.removeEventListener("scroll", onScrollClose);
   }, [profileMenuOpen]);
 
   useEffect(() => {
-    if (menuOpen) {
-      
-      setIsHiddenOnScroll(prev => (prev ? false : prev));
-      return;
-    }
-  
+    if (menuOpen) return;
+
     lastScrollYRef.current = window.scrollY;
-  
+
     const onScroll = () => {
       if (ticking.current) return;
       ticking.current = true;
-  
+
       requestAnimationFrame(() => {
         const currentScrollY = window.scrollY;
         const delta = currentScrollY - lastScrollYRef.current;
-  
+
         if (currentScrollY <= 8) {
           setIsHiddenOnScroll(false);
         } else if (delta > 4) {
@@ -180,23 +171,23 @@ export default function Header2() {
         } else if (delta < -4) {
           setIsHiddenOnScroll(false);
         }
-  
+
         lastScrollYRef.current = currentScrollY;
         ticking.current = false;
       });
     };
-  
+
     window.addEventListener("scroll", onScroll, { passive: true });
-  
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
+
+    return () => window.removeEventListener("scroll", onScroll);
   }, [menuOpen]);
+
+  const isEffectivelyHidden = isHiddenOnScroll && !menuOpen;
 
   return (
     <header
       className={`header${menuOpen ? " header--menu-open" : ""}${
-        isHiddenOnScroll ? " header--hidden-on-scroll" : ""
+        isEffectivelyHidden ? " header--hidden-on-scroll" : ""
       } hf-paddings`}
     >
       <button
@@ -227,6 +218,7 @@ export default function Header2() {
             const a = (e.target as HTMLElement).closest("a[href]");
             if (a) {
               setMenuOpen(false);
+              setProfileMenuOpen(false);
             }
           }}
         >
@@ -235,7 +227,14 @@ export default function Header2() {
               <ul className="header__nav-list">
                 {navItems.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className={navLinkClass(pathname, item.href)}>
+                    <Link 
+                      href={item.href} 
+                      className={navLinkClass(pathname, item.href)} 
+                      onClick={() => {
+                        setMenuOpen(false); 
+                        setProfileMenuOpen(false);
+                      }}
+                    >
                       {item.label}
                     </Link>
                   </li>
@@ -343,7 +342,7 @@ export default function Header2() {
           className="header__menu-toggle"
           aria-expanded={menuOpen}
           aria-controls="header-main-nav"
-          onClick={() => setMenuOpen((o) => !o)}
+          onClick={toggleMenu}
         >
           <span className="header__menu-toggle-bars" aria-hidden />
           <span className="header__visually-hidden">{menuOpen ? "Закрыть меню" : "Открыть меню"}</span>
