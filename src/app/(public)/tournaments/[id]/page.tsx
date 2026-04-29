@@ -5,25 +5,23 @@ import "./tournamentsDetail.css";
 import "@/styles/application/cards.css";
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useSearchParams, useRouter } from "next/navigation"; 
 import AppImage from "@/components/media/AppImage";
 
 import BackLink from "@/components/layout/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import Tooltip from "@/components/tooltip/Tooltip";
-import { type TableColumn } from "@/components/list/DataTable";
 
 import { useTournament } from "@/hooks/useTournament";
 import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
-import { buildTournamentInfo } from "@/utils/tournamentDetails";
+// buildTournamentInfo удален из импорта, так как не используется
 import { formatDateTime } from "@/utils/formatDate";
 
-import { Bracket, type TournamentPlayer } from "@/types/tournament";
+import { Bracket } from "@/types/tournament"; 
 import { tournamentService } from "@/services/tournamentsService";
 import { useUserAuth } from "@/hooks/useUserAuth";
-import { useRouter } from "next/navigation";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
@@ -34,14 +32,13 @@ import TournamentParticipationRequestCard from "@/components/application/Tournam
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from "@/components/ui/dialog"; 
 
 function TournamentDetailsSkeleton() {
   return (
@@ -82,7 +79,6 @@ function TournamentDetailsSkeleton() {
 }
 
 export default function TournamentDetailsPage() {
-  const [activeTab, setActiveTab] = useState<Tab>("info");
   const [open, setOpen] = useState(false);
   const { user } = useUserAuth();
   const router = useRouter();
@@ -103,16 +99,25 @@ export default function TournamentDetailsPage() {
     reload,
   } = useTournament(parsedId);
 
-  const {
-    players,
-    loading: playersLoading,
-    error: playersError,
-  } = useTournamentPlayers(tournament);
-  const canEditTournament =
+  const { players } = useTournamentPlayers(tournament);
+  
+  const canEditTournament = useMemo(() => 
     user != null &&
     tournament != null &&
-    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ??
-      false);
+    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ?? false),
+    [user, tournament]
+  );
+
+  /**
+   * Вычисляем активную вкладку напрямую из URL.
+   * Это предотвращает "каскадные рендеры" и ошибки lint.
+   */
+  const activeTab = useMemo<Tab>(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam === "bracket" || tabParam === "players") return tabParam as Tab;
+    if (tabParam === "applications" && canEditTournament) return "applications";
+    return "info";
+  }, [searchParams, canEditTournament]);
 
   useEffect(() => {
     if (!tournament?.id) return;
@@ -120,7 +125,7 @@ export default function TournamentDetailsPage() {
     let cancelled = false;
 
     async function loadBracket() {
-      const bracket = await tournamentService.getBracket(tournament!!.id);
+      const bracket = await tournamentService.getBracket(tournament!.id);
       if (!cancelled) {
         setTourBracket(bracket);
       }
@@ -131,23 +136,6 @@ export default function TournamentDetailsPage() {
     return () => {
       cancelled = true;
     };
-  }, [tournament?.id]);
-
-  useEffect(() => {
-    const tab = searchParams.get("tab");
-    if (tab === "bracket" || tab === "players") {
-      setActiveTab(tab);
-      return;
-    }
-    if (tab === "applications" && canEditTournament) {
-      setActiveTab(tab);
-      return;
-    }
-    setActiveTab("info");
-  }, [searchParams, canEditTournament]);
-
-  const infoFields = useMemo(() => {
-    return tournament ? buildTournamentInfo(tournament) : [];
   }, [tournament]);
 
   const finalWinnerId = useMemo(() => {
@@ -166,20 +154,20 @@ export default function TournamentDetailsPage() {
     if (tourBracket.type === "single_elimination") return "Single Elimination";
     if (tourBracket.type === "double_elimination") return "Double Elimination";
     return tourBracket.type;
-  }, [tourBracket?.type]);
+  }, [tourBracket]);
 
   const matchesRuleLabel = useMemo(() => {
     if (!tourBracket?.matchesRule || !tourBracket.targetValue) return "Правило не указано";
     if (tourBracket.matchesRule === "best_of") return `BO${tourBracket.targetValue}`;
     if (tourBracket.matchesRule === "race_to") return `Race to ${tourBracket.targetValue}`;
     return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
-  }, [tourBracket?.matchesRule, tourBracket?.targetValue]);
+  }, [tourBracket]);
 
-  // const handleRegisterTournament = async () => {
-  //   if (!tournament) return;
-  //   await tournamentService.registerUser(tournament.id);
-  //   setTournament(await tournamentService.getById(tournament.id));
-  // };
+      // const handleRegisterTournament = async () => {
+      //   if (!tournament) return;
+      //   await tournamentService.registerUser(tournament.id);
+      //   setTournament(await tournamentService.getById(tournament.id));
+      // };
 
   const handleRegisterTournament = () => {
     if (!parsedId) return;
@@ -189,7 +177,8 @@ export default function TournamentDetailsPage() {
   const handleUnRegisterTournament = async () => {
     if (!tournament) return;
     await tournamentService.unRegisterUser(tournament.id);
-    setTournament(await tournamentService.getById(tournament.id));
+    const refreshed = await tournamentService.getById(tournament.id);
+    if (refreshed) setTournament(refreshed);
   };
 
   if (parsedId === null) {
@@ -245,9 +234,6 @@ export default function TournamentDetailsPage() {
     );
   }
 
-  const descriptionText = tournament.description.trim();
-  // const hasDescription = descriptionText.length > 0;
-
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
@@ -257,7 +243,9 @@ export default function TournamentDetailsPage() {
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
     if (nextTab === "applications" && !canEditTournament) return;
-    setActiveTab(nextTab);
+    
+    // setActiveTab здесь больше не нужен, так как изменение URL 
+    // автоматически обновит значение activeTab через useMemo выше.
 
     const nextParams = new URLSearchParams(searchParams.toString());
     if (nextTab === "info") {
@@ -277,13 +265,15 @@ export default function TournamentDetailsPage() {
     if (!tournament) return;
     await tournamentService.start(tournament.id);
     setOpen(false);
-    setTournament(await tournamentService.getById(tournament.id));
+    const refreshed = await tournamentService.getById(tournament.id);
+    if (refreshed) setTournament(refreshed);
   };
 
   const handleFinishTournament = async () => {
     if (!tournament) return;
     await tournamentService.finish(tournament.id);
-    setTournament(await tournamentService.getById(tournament.id));
+    const refreshed = await tournamentService.getById(tournament.id);
+    if (refreshed) setTournament(refreshed);
   };
 
   return (
@@ -350,7 +340,7 @@ export default function TournamentDetailsPage() {
                 <SecondaryIconButton
                   text="Редактировать"
                   icon={Pen}
-                  onClick={() => router.push(`${parsedId}/update`)}
+                  onClick={() => router.push(`/tournaments/${parsedId}/update`)}
                 />
               ) : null}
               {tournament.status === "upcoming" &&
@@ -360,7 +350,6 @@ export default function TournamentDetailsPage() {
                       <SecondaryIconButton
                         text="Начать турнир"
                         icon={Play}
-                        onClick={() => setOpen(true)}
                       />
                     </DialogTrigger>
                     <DialogContent>
@@ -415,7 +404,7 @@ export default function TournamentDetailsPage() {
                   <Info size={14} className="card__icon" />
                   Описание
                 </h3>
-                {tournament.description != "" ? (
+                {tournament.description ? (
                   <p className="card__text">{tournament.description}</p>
                 ) : (
                   <p className="card__text">Нет описания.</p>
@@ -483,7 +472,6 @@ export default function TournamentDetailsPage() {
                       label: "Дата начала",
                       value: formatDateTime(tournament.startDate),
                     },
-                    //{ label: "Призовой", value: tournament.prizePool },
                   ].map(({ label, value }) => (
                     <div key={label} className="details__row">
                       <span className="details__label">{label}</span>
