@@ -4,9 +4,10 @@ import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { MapPin, Phone, MousePointerClick } from "lucide-react";
+import { renderToStaticMarkup } from 'react-dom/server';
 import '@/styles/map/GeocodeMap.css';
 
-// Определяем интерфейс клуба на основе используемых полей
 interface Club {
     id: string | number;
     name: string;
@@ -17,48 +18,45 @@ interface Club {
     contactPhone?: string;
 }
 
-// Исправляем пути к иконкам
-const DefaultIcon = L.icon({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-});
-L.Marker.prototype.options.icon = DefaultIcon;
-
 interface GeocodeMapProps {
     clubs: Club[];
     onClubClick?: (club: Club) => void;
 }
 
+// Создаем HTML-строку для иконки маркера
+const markerIconHtml = renderToStaticMarkup(
+    <div className="custom-marker-wrapper">
+        <MapPin size={32} color="#258e15" fill="#fee2e2" strokeWidth={2} />
+    </div>
+);
+
+const customMarkerIcon = L.divIcon({
+    html: markerIconHtml,
+    className: 'custom-leaflet-icon', // удаляем стандартные стили фона leaflet
+    iconSize: [32, 32],
+    iconAnchor: [16, 32], // точка, которой маркер "касается" земли (центр снизу)
+    popupAnchor: [0, -32],
+});
+
+// Иконки для использования внутри попапа (как строки)
+const PinIconSvg = renderToStaticMarkup(<MapPin size={14} className="inline-block mr-1" />);
+const PhoneIconSvg = renderToStaticMarkup(<Phone size={14} className="inline-block mr-1" />);
+const ClickIconSvg = renderToStaticMarkup(<MousePointerClick size={12} className="inline-block mr-1" />);
+
 export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
     const router = useRouter();
-    
-    // Типизируем Ref (ID может быть строкой или числом)
     const selectedIdRef = useRef<string | number | null>(null);
     const mapContainerRef = useRef<HTMLDivElement>(null);
     const mapInstance = useRef<L.Map | null>(null);
     const markersGroup = useRef<L.LayerGroup | null>(null);
 
-    // 1. Инициализация карты
     useEffect(() => {
         if (!mapContainerRef.current || mapInstance.current) return;
 
         mapInstance.current = L.map(mapContainerRef.current).setView([48.0196, 66.9237], 5);
 
-        const worldBounds: [[number, number], [number, number]] = [
-            [-90, -180],
-            [90, 180]
-        ];
-        
-        mapInstance.current.setMaxBounds(worldBounds);
-        mapInstance.current.setMinZoom(2);
-        mapInstance.current.setMaxZoom(18);
-
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '© OpenStreetMap contributors',
-            bounds: worldBounds,
             noWrap: true
         }).addTo(mapInstance.current);
 
@@ -72,7 +70,6 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         };
     }, []);
 
-    // 2. Установка маркеров с логикой двойного клика
     useEffect(() => {
         if (!mapInstance.current || !markersGroup.current) return;
 
@@ -92,47 +89,43 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
                             lat = parseFloat(data[0].lat);
                             lng = parseFloat(data[0].lon);
                         }
-                        await new Promise(r => setTimeout(r, 400)); // Небольшая задержка для API
                     } catch (e) { console.error(e); }
                 }
 
                 if (lat && lng) {
                     const popupHTML = `
-                        <div style="font-family: sans-serif; padding: 5px;">
-                            <b style="font-size: 14px; color: #1e293b;">${club.name}</b><br/>
-                            <div style="display: flex; align-items: center; gap: 4px; margin-top: 5px; color: #64748b; font-size: 12px;">
-                                📍 ${club.address || club.city}
+                        <div style="font-family: sans-serif; min-width: 160px;">
+                            <b style="font-size: 14px; color: #1e293b; display: block; margin-bottom: 8px;">${club.name}</b>
+                            
+                            <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; color: #64748b; font-size: 12px;">
+                                <span style="color: #258e15; flex-shrink: 0;">${PinIconSvg}</span>
+                                <span>${club.address || club.city}</span>
                             </div>
+
                             ${club.contactPhone ? `
-                            <div style="display: flex; align-items: center; gap: 4px; margin-top: 3px; color: #3b82f6; font-size: 12px;">
-                                📞 ${club.contactPhone}
+                            <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #3b82f6; font-size: 12px;">
+                                <span style="flex-shrink: 0;">${PhoneIconSvg}</span>
+                                <a href="tel:${club.contactPhone}" style="text-decoration: none; color: inherit;">${club.contactPhone}</a>
                             </div>` : ''}
-                            <div style="margin-top: 8px; font-size: 10px; color: #94a3b8; border-top: 1px solid #e2e8f0; pt: 4px;">
-                                Нажмите еще раз для перехода
+
+                            <div style="margin-top: 10px; padding-top: 8px; font-size: 11px; color: #94a3b8; border-top: 1px solid #f1f5f9; display: flex; align-items: center; gap: 4px;">
+                                ${ClickIconSvg} Нажмите еще раз для перехода
                             </div>
                         </div>
                     `;
 
-                    const marker = L.marker([lat, lng])
+                    const marker = L.marker([lat, lng], { icon: customMarkerIcon })
                         .bindPopup(popupHTML)
                         .addTo(markersGroup.current!);
 
                     marker.on('click', (e) => {
                         L.DomEvent.stopPropagation(e);
-
                         if (selectedIdRef.current === club.id) {
-                            // ВТОРОЕ НАЖАТИЕ -> Переход
-                            // Используем router.push вместо window.location для SPA поведения
                             router.push(`/club/${club.id}`);
                             onClubClick?.(club);
                         } else {
-                            // ПЕРВОЕ НАЖАТИЕ -> Только зум
                             selectedIdRef.current = club.id;
-                            
-                            mapInstance.current?.flyTo([lat!, lng!], 15, {
-                                duration: 1.5
-                            });
-                            
+                            mapInstance.current?.flyTo([lat!, lng!], 15, { duration: 1.2 });
                             marker.openPopup();
                         }
                     });
@@ -145,6 +138,23 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
 
     return (
         <div className="geocode-map" style={{ height: '600px', width: '100%' }}>
+            <style dangerouslySetInnerHTML={{ __html: `
+                .custom-leaflet-icon {
+                    background: transparent !important;
+                    border: none !important;
+                }
+                .custom-marker-wrapper {
+                    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+                    transition: transform 0.2s;
+                }
+                .custom-marker-wrapper:hover {
+                    transform: scale(1.1);
+                }
+                .leaflet-popup-content-wrapper {
+                    border-radius: 12px;
+                    padding: 4px;
+                }
+            `}} />
             <div 
                 ref={mapContainerRef} 
                 className="geocode-map__container" 
