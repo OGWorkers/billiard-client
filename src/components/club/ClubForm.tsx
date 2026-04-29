@@ -8,7 +8,7 @@ import ComboboxComponent from "@/components/form/ComboboxComponent";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { geoService } from "@/services/geoService";
-import { Building2, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, Text, X } from "lucide-react";
+import { Building2, Edit, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, X } from "lucide-react";
 
 import "@/styles/forms/ClubFormFresh.css";
 
@@ -321,7 +321,7 @@ export default function ClubForm({
             Описание клуба <span className="club-form-fresh__req">*</span>
           </span>
           <div className="club-form-fresh__textarea-wrap">
-            <Text size={14} />
+            <Edit size={14} />
             <textarea
               value={description}
               placeholder="Краткое описание клуба"

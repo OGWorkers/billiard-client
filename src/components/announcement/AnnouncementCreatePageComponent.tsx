@@ -4,7 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Award,
+  ArrowDown,
+  ArrowUp,
   CircleDot,
+  Clock,
+  Edit,
+  Eye,
   Factory,
   FileText,
   Gem,
@@ -14,8 +19,6 @@ import {
   MapPin,
   Megaphone,
   Package,
-  Eye,
-  TreePine,
   PackageSearch,
   Palette,
   Phone,
@@ -25,13 +28,11 @@ import {
   ShieldCheck,
   Sofa,
   Telescope,
+  TreePine,
   Type,
   UserCog,
   Wrench,
   X,
-  Clock,
-  ArrowDown,
-  ArrowUp,
 } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import Input from "@/components/form/InputComponent";
@@ -44,6 +45,7 @@ import { getUserErrorMessage } from "@/utils/userError";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/form.css";
+import "@/app/(public)/contact/contact.css";
 
 type Category = "equipment" | "coach" | "master" | "";
 type PriceType = "fixed" | "negotiable" | "hourly" | "range" | "";
@@ -681,10 +683,28 @@ export default function AnnouncementCreatePageComponent() {
               {isMaster ? <SelectDropdown label="Тип услуги" required value={masterActionType} options={dict.masterActionOptions} onChange={setMasterActionType} ariaLabel="Тип услуги мастера" leadingIcon={<Wrench size={16} />} invalid={attemptedSubmit && !isMasterActionValid} /> : null}
             </div>
             <div className="announcement-form__group">
-              <h3 className="announcement-form__subtitle"><FileText size={16} /><span>Описание</span></h3>
-              <label className="announcement-form__textarea-wrap">
-                <span className="announcement-form__label">Текст объявления <span className="app-input__label-star">*</span></span>
-                <textarea className={["announcement-form__textarea", attemptedSubmit && !isDescriptionValid ? "app-input__field--invalid" : ""].filter(Boolean).join(" ")} value={description} onChange={(event) => setDescription(event.target.value)} rows={6} placeholder="📄 Описание" />
+              <h3 className="announcement-form__subtitle"><Edit size={16} /><span>Описание</span></h3>
+              <label className={`contact-field contact-field--textarea ${attemptedSubmit && !isDescriptionValid ? "contact-field--invalid" : ""}`}>
+                <span className="app-input__label">
+                  Текст объявления
+                  <span className="app-input__label-star" aria-hidden="true">
+                    *
+                  </span>
+                </span>
+                <div className="contact-field__textarea-wrap">
+                  <Edit size={14} />
+                  <textarea
+                    value={description}
+                    placeholder="Описание"
+                    onChange={(event) => setDescription(event.target.value)}
+                    className={attemptedSubmit && !isDescriptionValid ? "contact-field__control--invalid" : ""}
+                    rows={6}
+                  />
+                </div>
+                <div className="contact-field__meta">
+                  <small>Минимум 10 символов</small>
+                  <small>{description.trim().length}/10</small>
+                </div>
               </label>
             </div>
             <div className="announcement-form__group">

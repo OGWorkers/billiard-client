@@ -350,12 +350,7 @@
   transition: border-color var(--transition-base), background-color var(--transition-base);
 }
 
-.contact-field input:focus,
-.contact-field textarea:focus {
-  outline: none;
-  border-color: var(--alpha-primary-60);
-  background-color: var(--color-surface-neutral-800);
-}
+
 
 .contact-field__meta {
   display: flex;
@@ -517,16 +512,11 @@
   transition: border-color var(--transition-base), box-shadow var(--transition-base);
 }
 
-.contact-field input::placeholder,
-.contact-field textarea::placeholder {
-  color: var(--color-neutral-500);
-}
 
 .contact-field input:focus,
 .contact-field textarea:focus {
   outline: none;
   border-color: var(--alpha-primary-60);
-  background-color: var(--color-surface-neutral-800);
 }
 
 .contact-field textarea {

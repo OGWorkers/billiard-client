@@ -7,11 +7,12 @@ import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import { geoService } from "@/services/geoService";
-import { Calendar, Mail, MapPin, PencilLine, Phone, SendHorizontal, User, X } from "lucide-react";
+import { Calendar, Edit, Mail, MapPin, PencilLine, Phone, SendHorizontal, User, X } from "lucide-react";
 import "@/styles/layout/AppSectionBand.css";
 import "@/styles/forms/ProfileEditorForm.css";
 import "@/app/(public)/profile/profile.css";
 import "@/app/(public)/profile/update/profile-update.css";
+import "@/app/(public)/contact/contact.css";
 
 export default function TournamentRegistrationWaitingPage() {
   const [form, setForm] = useState({
@@ -255,20 +256,26 @@ export default function TournamentRegistrationWaitingPage() {
                 leadingIcon={<MapPin size={14} />}
               />
             </div>
-            <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+            <label className={`contact-field contact-field--textarea profile-editor-form__field--full`}>
               <span className="app-input__label">
                 Описание
                 <span className="app-input__label-star" aria-hidden="true">
                   {" *"}
                 </span>
               </span>
-              <textarea
-                className="app-input__field"
-                value={form.description}
-                onChange={(event) => setField("description", event.target.value)}
-                placeholder="Кратко расскажите о вашем уровне игры и игровом опыте."
-                rows={4}
-              />
+              <div className="contact-field__textarea-wrap">
+                <Edit size={14} />
+                <textarea
+                  value={form.description}
+                  placeholder="Кратко расскажите о вашем уровне игры и игровом опыте."
+                  onChange={(event) => setField("description", event.target.value)}
+                  rows={4}
+                />
+              </div>
+              <div className="contact-field__meta">
+                <small>Минимум 10 символов</small>
+                <small>{form.description.trim().length}/10</small>
+              </div>
             </label>
           </div>
           <p className="profile-update-page__status" role="status">

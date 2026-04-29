@@ -4,7 +4,7 @@ import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
 import { useEffect, useState } from "react";
-import { Building2, Calendar, Plus, Text, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Edit, Plus, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -162,7 +162,7 @@ export default function CreateTournamentPage() {
                   <span className="app-input__label">Описание турнира</span>
                   <span className="app-input__control tournament-create-form__textarea-control">
                     <span className="app-input__leading-icon">
-                      <Text size={14} />
+                      <Edit size={14} />
                     </span>
                     <textarea
                       className={[

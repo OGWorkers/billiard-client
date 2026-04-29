@@ -16,7 +16,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Calendar, Network, Save, Scale, Text, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Edit, Network, Save, Scale, Trophy, X } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -114,7 +114,7 @@ export default function UpdateTournamentPage() {
                     </span>
                     <span className="app-input__control tournament-create-form__textarea-control">
                       <span className="app-input__leading-icon">
-                        <Text size={14} />
+                        <Edit size={14} />
                       </span>
                       <textarea
                         className={[
