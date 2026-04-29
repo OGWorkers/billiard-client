@@ -25,7 +25,7 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
-import { Flag, Info, Pen, Trophy, Play, Scale } from "lucide-react";
+import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 import TournamentParticipationRequestCard from "@/components/application/TournamentParticipationRequestCard";
@@ -39,6 +39,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"; 
+import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 
 function TournamentDetailsSkeleton() {
   return (
@@ -313,10 +314,11 @@ export default function TournamentDetailsPage() {
             </div>
 
             {!isUserRegistered ? (
-              <PrimaryButton
+              <PrimaryArrowButton
                 text="Зарегистрироваться"
                 onClick={handleRegisterTournament}
                 className="registration-cta__button"
+                arrow={MoveRight}
               />
             ) : (
               <PrimaryButton

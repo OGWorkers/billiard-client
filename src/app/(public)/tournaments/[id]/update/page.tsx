@@ -16,7 +16,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Calendar, Save, Text, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Network, Save, Scale, Text, Trophy, X } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -160,6 +160,7 @@ export default function UpdateTournamentPage() {
                     options={MATCH_RULE_OPTIONS}
                     onChange={handleMatchesRuleChange}
                     ariaLabel="Формат матча"
+                    leadingIcon={<Scale size={14} />}
                   />
                 </div>
 
@@ -196,6 +197,7 @@ export default function UpdateTournamentPage() {
                     options={BRACKET_TYPE_OPTIONS}
                     onChange={(value) => updateField("bracketType", value)}
                     ariaLabel="Тип сетки"
+                    leadingIcon={<Network size={14}/>}
                   />
                 </div>
 

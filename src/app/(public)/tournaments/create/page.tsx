@@ -94,22 +94,16 @@ export default function CreateTournamentPage() {
   const isTitleValid = title.trim().length > 0;
   const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
   const isStartDateValid = startDate.trim().length > 0;
-  const isMatchesRuleValid = matchesRule === "best_of" || matchesRule === "race_to";
-  const isBracketTypeValid = bracketType.trim().length > 0;
   const isTargetValid =
-    matchesRule === "best_of"
-      ? ["3", "5", "7"].includes(targetValue)
-      : matchesRule === "race_to"
-        ? Number(targetValue) >= 1 && Number(targetValue) <= 10
-        : false;
+    matchesRule === "race_to"
+      ? Number(targetValue) >= 1 && Number(targetValue) <= 10
+      : true;
 
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите название турнира.";
     if (!isClubValid) return "Выберите клуб организатора.";
     if (!isStartDateValid) return "Укажите дату начала турнира.";
-    if (!isMatchesRuleValid) return "Выберите формат матча.";
     if (!isTargetValid) return "Укажите корректный target value для выбранного формата.";
-    if (!isBracketTypeValid) return "Выберите тип сетки.";
     return "Проверьте заполнение формы.";
   }
 
@@ -174,7 +168,6 @@ export default function CreateTournamentPage() {
                       className={[
                         "app-input__field",
                         "tournament-create-form__textarea",
-                        attemptedSubmit ? "app-input__field--invalid" : "",
                       ]
                         .filter(Boolean)
                         .join(" ")}
@@ -219,7 +212,6 @@ export default function CreateTournamentPage() {
                   options={MATCH_RULE_OPTIONS}
                   onChange={handleMatchesRuleChange}
                   ariaLabel="Формат матча"
-                  invalid={attemptedSubmit && !isMatchesRuleValid}
                 />
               </div>
 
@@ -231,7 +223,6 @@ export default function CreateTournamentPage() {
                     options={TARGET_VALUE_BEST_OF_OPTIONS}
                     onChange={setTargetValue}
                     ariaLabel="Target value"
-                    invalid={attemptedSubmit && !["3", "5", "7"].includes(targetValue)}
                   />
                 </div>
               ) : null}
@@ -256,7 +247,6 @@ export default function CreateTournamentPage() {
                   options={BRACKET_TYPE_OPTIONS}
                   onChange={setBracketType}
                   ariaLabel="Тип сетки"
-                  invalid={attemptedSubmit && !isBracketTypeValid}
                 />
               </div>
 
@@ -297,9 +287,7 @@ export default function CreateTournamentPage() {
                     !isTitleValid ||
                     !isClubValid ||
                     !isStartDateValid ||
-                    !isMatchesRuleValid ||
-                    !isTargetValid ||
-                    !isBracketTypeValid;
+                    !isTargetValid;
                   if (hasInvalid) {
                     const message = getValidationMessage();
                     setValidationError(message);
