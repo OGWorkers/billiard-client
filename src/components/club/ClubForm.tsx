@@ -115,52 +115,54 @@ export default function ClubForm({
   showPhotoUrlField = true,
   onValidationError,
 }: ClubFormProps) {
-  const isCreateMode = !initialData;
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [country, setCountry] = useState("");
-  const [city, setCity] = useState("");
-  const [address, setAddress] = useState("");
-  const [latitude, setLatitude] = useState("");
-  const [longitude, setLongitude] = useState("");
-  const [tablesCount, setTablesCount] = useState("");
-  const [contactPhone, setContactPhone] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
+   const isCreateMode = !initialData;
+  const initial = initialData ? stateFromInitial(initialData) : emptyFormState();
+
+  const [name, setName] = useState(initial.name);
+  const [description, setDescription] = useState(initial.description);
+  const [country, setCountry] = useState(initial.country);
+  const [city, setCity] = useState(initial.city);
+  const [address, setAddress] = useState(initial.address);
+  const [latitude, setLatitude] = useState(initial.latitude);
+  const [longitude, setLongitude] = useState(initial.longitude);
+  const [tablesCount, setTablesCount] = useState(initial.tablesCount);
+  const [contactPhone, setContactPhone] = useState(initial.contactPhone);
+  const [photoUrl, setPhotoUrl] = useState(initial.photoUrl);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [countryCode, setCountryCode] = useState("");
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
-  useEffect(() => {
-    if (initialData) {
-      const s = stateFromInitial(initialData);
-      setName(s.name);
-      setDescription(s.description);
-      setCountry(s.country);
-      setCity(s.city);
-      setAddress(s.address);
-      setLatitude(s.latitude);
-      setLongitude(s.longitude);
-      setTablesCount(s.tablesCount);
-      setContactPhone(s.contactPhone);
-      setPhotoUrl(s.photoUrl);
-    } else {
-      const s = emptyFormState();
-      setName(s.name);
-      setDescription(s.description);
-      setCountry(s.country);
-      setCity(s.city);
-      setAddress(s.address);
-      setLatitude(s.latitude);
-      setLongitude(s.longitude);
-      setTablesCount(s.tablesCount);
-      setContactPhone(s.contactPhone);
-      setPhotoUrl(s.photoUrl);
-    }
-    setSubmitAttempted(false);
-    setValidationError(null);
-  }, [initialData]);
+  // useEffect(() => {
+  //   if (initialData) {
+  //     const s = stateFromInitial(initialData);
+  //     setName(s.name);
+  //     setDescription(s.description);
+  //     setCountry(s.country);
+  //     setCity(s.city);
+  //     setAddress(s.address);
+  //     setLatitude(s.latitude);
+  //     setLongitude(s.longitude);
+  //     setTablesCount(s.tablesCount);
+  //     setContactPhone(s.contactPhone);
+  //     setPhotoUrl(s.photoUrl);
+  //   } else {
+  //     const s = emptyFormState();
+  //     setName(s.name);
+  //     setDescription(s.description);
+  //     setCountry(s.country);
+  //     setCity(s.city);
+  //     setAddress(s.address);
+  //     setLatitude(s.latitude);
+  //     setLongitude(s.longitude);
+  //     setTablesCount(s.tablesCount);
+  //     setContactPhone(s.contactPhone);
+  //     setPhotoUrl(s.photoUrl);
+  //   }
+  //   setSubmitAttempted(false);
+  //   setValidationError(null);
+  // }, [initialData]);
 
   useEffect(() => {
     const loadCountries = async () => {

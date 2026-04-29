@@ -399,7 +399,8 @@ export default function ProfileUpdatePage() {
 
                 <ProfileEditorForm
                   initialData={initialData}
-                  formKey={user?.id ?? "guest"}
+                  key={user?.id ?? "guest"}
+                  // formKey={user?.id ?? "guest"}
                   submitText={isSubmitting ? "Сохранение..." : "Сохранить изменения"}
                   onSubmit={handleSave}
                   externalError={saveError}

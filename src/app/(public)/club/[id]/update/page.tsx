@@ -284,8 +284,8 @@ export default function EditClubPage() {
           {club && user && user.type !== "physical" && isUserClubManager(club, user.id) ? (
             <div className="club-form-page__panel club-form-fresh-page__panel">
               <ClubForm
-                key={club.id}
-                initialData={initialPayload}
+                key={club?.id ?? "create"}
+                initialData={club}
                 onSubmit={handleSubmit}
                 onCancel={() => router.push(`${CLUB_LIST_PATH}/${clubId}`)}
                 submitButtonText="Сохранить"

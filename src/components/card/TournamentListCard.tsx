@@ -19,20 +19,20 @@ export default function TournamentListCard({
   tournaments,
   isAdmin = false,
 }: TournamentListCardProps) {
-  const participantsLimit = 10;
+  // const participantsLimit = 10;
 
   return (
     <div className="tournaments-page__grid">
       {tournaments.map((t) => {
         const safeParticipants = Math.max(0, t.participantsCount);
-        const clampedParticipants = Math.min(
-          safeParticipants,
-          participantsLimit,
-        );
-        const fillPercent = Math.round(
-          (clampedParticipants / participantsLimit) * 100,
-        );
-        const isFull = safeParticipants >= participantsLimit;
+        // const clampedParticipants = Math.min(
+        //   safeParticipants,
+        //   participantsLimit,
+        // );
+        // const fillPercent = Math.round(
+        //   (clampedParticipants / participantsLimit) * 100,
+        // );
+        // const isFull = safeParticipants >= participantsLimit;
         const detailsHref = isAdmin
           ? `/admin/tournaments/${t.id}`
           : `/tournaments/${t.id}`;

@@ -82,7 +82,6 @@ function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
 
 type ProfileEditorFormProps = {
   initialData: Partial<UserUpdateRequest>;
-  formKey?: string | number;
   submitText: string;
   onSubmit: (form: UserUpdateRequest) => Promise<void> | void;
   externalError?: string | null;
@@ -96,7 +95,6 @@ type ProfileEditorFormProps = {
 
 export default function ProfileEditorForm({
   initialData,
-  formKey,
   submitText,
   onSubmit,
   externalError = null,
@@ -115,13 +113,13 @@ export default function ProfileEditorForm({
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
-  useEffect(() => {
-    setForm(normalizeForm(initialData));
-    setAttemptedSubmit(false);
-    setValidationError(null);
-    setCountryCode("");
-    setCities([]);
-  }, [formKey, initialData]);
+  // useEffect(() => {
+  //   setForm(normalizeForm(initialData));
+  //   setAttemptedSubmit(false);
+  //   setValidationError(null);
+  //   setCountryCode("");
+  //   setCities([]);
+  // }, [formKey, initialData]);
 
   useEffect(() => {
     const loadCountries = async () => {
@@ -151,20 +149,15 @@ export default function ProfileEditorForm({
   }, [initialData]);
 
   useEffect(() => {
-    if (!countryCode) {
-      setCities([]);
-      return;
-    }
+    if (!countryCode) return;
 
     const loadCities = async () => {
       try {
         const data = await geoService.getCities(countryCode);
-        setCities(
-          data.map((city) => ({
-            value: city,
-            label: city,
-          })),
-        );
+        setCities(data.map(city => ({
+          value: city,
+          label: city,
+        })));
       } catch (e) {
         console.error("Failed to load cities", e);
       }
@@ -324,6 +317,7 @@ export default function ProfileEditorForm({
             getValue={(item) => item.label}
             onChange={(key, value) => {
               setCountryCode(key);
+              setCities([]);
               setForm((prev) => ({
                 ...prev,
                 country: value,

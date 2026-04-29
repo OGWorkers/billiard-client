@@ -95,6 +95,8 @@ export default function Header2() {
   const profileMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!menuOpen && !profileMenuOpen) return;
+
     setMenuOpen(false);
     setProfileMenuOpen(false);
   }, [pathname]);
@@ -156,7 +158,8 @@ export default function Header2() {
 
   useEffect(() => {
     if (menuOpen) {
-      setIsHiddenOnScroll(false);
+      
+      setIsHiddenOnScroll(prev => (prev ? false : prev));
       return;
     }
   
