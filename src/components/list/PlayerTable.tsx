@@ -14,6 +14,9 @@ const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";
 
 type Trend = "up" | "down" | "same";
 
+// Создаем общий тип для всех возможных данных в таблице
+type TableRowData = User | TournamentPlayer | { id: string; [key: string]: unknown };
+
 function trend(prev: number | undefined, curr: number): Trend {
   if (prev === undefined) return "same";
   if (curr > prev) return "up";
@@ -73,25 +76,32 @@ export default function PlayerTable({
   useEffect(() => {
     if (variant !== "rating") return;
 
-    try {
-      setPrevById(
-        JSON.parse(localStorage.getItem(RATING_SNAPSHOT_KEY) || "{}"),
-      );
-    } catch {
-      setPrevById({});
+    const savedData = localStorage.getItem(RATING_SNAPSHOT_KEY);
+    if (savedData) {
+      try {
+        const parsed = JSON.parse(savedData);
+        requestAnimationFrame(() => {
+          setPrevById(parsed);
+        });
+      } catch {
+        requestAnimationFrame(() => {
+          setPrevById({});
+        });
+      }
     }
   }, [variant]);
 
   useEffect(() => {
-    if (variant !== "rating") return;
-    if (!players.length) return;
+    if (variant !== "rating" || !players.length) return;
 
     try {
       const raw = localStorage.getItem(RATING_SNAPSHOT_KEY);
       const next: Record<number, number> = raw ? JSON.parse(raw) : {};
 
       for (const p of players as User[]) {
-        next[p.id] = p.rating;
+        if (p.id && p.rating !== undefined) {
+          next[p.id] = p.rating;
+        }
       }
 
       localStorage.setItem(RATING_SNAPSHOT_KEY, JSON.stringify(next));
@@ -106,12 +116,8 @@ export default function PlayerTable({
       header: "#",
       render: (_: User, index: number) => {
         const rank = offset + index + 1;
-        const mod =
-          rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
-
-        return (
-          <span className={`player-table__rank-badge ${mod}`}>{rank}</span>
-        );
+        const mod = rank <= 3 ? rankBadgeClass[rank] : "player-table__rank-badge--muted";
+        return <span className={`player-table__rank-badge ${mod}`}>{rank}</span>;
       },
     },
     {
@@ -119,7 +125,6 @@ export default function PlayerTable({
       header: "Изм.",
       render: (item: User) => {
         const t = trend(prevById[item.id], item.rating);
-
         return <span className={trendClass[t]}>{trendSymbol[t]}</span>;
       },
     },
@@ -133,7 +138,14 @@ export default function PlayerTable({
         return (
           <div className="player-table__user">
             {photo ? (
-              <img src={photo} alt={name} className="player-table__avatar" />
+              <Image 
+                src={photo} 
+                alt={name} 
+                className="player-table__avatar" 
+                width={34} 
+                height={34}
+                unoptimized // Добавьте это, если домены картинок динамические
+              />
             ) : (
               <Image
                 src={`https://picsum.photos/seed/avatar-${item.id}/68/68`}
@@ -142,7 +154,6 @@ export default function PlayerTable({
                 height={34}
               />
             )}
-
             <span className="player-table__link">{name}</span>
           </div>
         );
@@ -161,12 +172,9 @@ export default function PlayerTable({
 
         return (
           <div className="player-table__winpct">
-            <span
-              className={`player-table__winpct-value player-table__winpct-value--${tier}`}
-            >
+            <span className={`player-table__winpct-value player-table__winpct-value--${tier}`}>
               {pct.toFixed(1)}%
             </span>
-
             <div className="player-table__win-bar">
               <div
                 className={`player-table__win-bar-fill player-table__win-bar-fill--${tier}`}
@@ -199,17 +207,19 @@ export default function PlayerTable({
         return (
           <div className="player-table__user">
             {item.photoUrl ? (
-              <img
+              <Image
                 src={item.photoUrl}
                 alt={name}
                 className="player-table__avatar"
+                width={34}
+                height={34}
+                unoptimized
               />
             ) : (
               <div className="player-table__avatar player-table__avatar--fallback">
                 <CircleUser />
               </div>
             )}
-
             <span className="player-table__link">{name}</span>
           </div>
         );
@@ -217,10 +227,11 @@ export default function PlayerTable({
     },
   ];
 
+  // Исправляем ошибки с 'any' через приведение к базовому типу колонки
   const columns =
     variant === "tournament"
-      ? (tournamentColumns as Array<TableColumn<any>>)
-      : (ratingColumns as Array<TableColumn<any>>);
+      ? (tournamentColumns as Array<TableColumn<TableRowData>>)
+      : (ratingColumns as Array<TableColumn<TableRowData>>);
 
   const skeletonRows = Array.from({ length: 8 }, (_, index) => ({
     id: `skeleton-${index}`,
@@ -246,10 +257,15 @@ export default function PlayerTable({
   ].filter((column) => !(hideChangeColumn && column.key === "change"));
 
   const isLoadingRows = loading && variant === "rating";
+  
+  // Убираем explicit any
   const renderedColumns = isLoadingRows
-    ? (skeletonColumns as Array<TableColumn<any>>)
+    ? (skeletonColumns as Array<TableColumn<TableRowData>>)
     : columns;
-  const renderedRows = isLoadingRows ? (skeletonRows as any[]) : (players as any[]);
+    
+  const renderedRows = isLoadingRows 
+    ? (skeletonRows as TableRowData[]) 
+    : (players as TableRowData[]);
 
   return (
     <div
@@ -260,7 +276,7 @@ export default function PlayerTable({
       <DataTable
         rows={renderedRows}
         columns={renderedColumns}
-        getRowKey={(row) => row.id}
+        getRowKey={(row) => String(row.id)}
         tableClassName="player-table"
         rowClassName="player-table__row"
         onRowClick={
