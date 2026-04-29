@@ -20,7 +20,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
-  Calendar,
+  // Calendar,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -663,7 +663,7 @@ export default function RegisterPage() {
                       invalid={attemptedSubmit && !fieldOk.countryCode}
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}
-                      onChange={(key, value) =>
+                      onChange={(key) =>
                         setForm((prev) => ({
                           ...prev,
                           countryCode: key,

@@ -7,6 +7,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
@@ -49,7 +50,34 @@ type ProfileAnnouncementItem = AnnouncementItem & {
 
 type AnnouncementTab = "active" | "inactive";
 
-function normalizeAnnouncementListItem(raw: any): ProfileAnnouncementItem {
+interface RawAnnouncementData {
+  id?: number | string;
+  title?: string;
+  description?: string;
+  categoryLabel?: string;
+  category_label?: string;
+  city?: string;
+  priceLabel?: string;
+  price_label?: string;
+  publishedAt?: string;
+  published_at?: string;
+  imageUrl?: string;
+  image_url?: string;
+  condition?: string;
+  userId?: number | string;
+  user_id?: number | string;
+  authorId?: number | string;
+  author_id?: number | string;
+  ownerId?: number | string;
+  owner_id?: number | string;
+  status?: string;
+  listing_status?: string;
+  state?: string;
+  publication_status?: string;
+  is_active?: boolean;
+}
+
+function normalizeAnnouncementListItem(raw: RawAnnouncementData): ProfileAnnouncementItem {
   const ownerIdRaw = Number(
     raw?.userId ?? raw?.user_id ?? raw?.authorId ?? raw?.author_id ?? raw?.ownerId ?? raw?.owner_id,
   );
@@ -91,7 +119,7 @@ function mergeSeedFavoritesIntoCatalog(
     if (idSet.has(id)) continue;
     const seedRow = ANNOUNCEMENT_LIST_SEED.find((row) => row.id === id);
     if (!seedRow) continue;
-    merged.push(normalizeAnnouncementListItem(seedRow));
+    merged.push(normalizeAnnouncementListItem(seedRow as RawAnnouncementData));
     idSet.add(id);
   }
   return merged;
@@ -160,6 +188,7 @@ export default function ProfileBody({
         if (!cancelled) setTournamentsLoading(false);
       }
     };
+
 
     void load();
     return () => {
@@ -306,11 +335,11 @@ export default function ProfileBody({
           return;
         }
         const payload = await response.json();
-        const rows = Array.isArray(payload)
+        const rows = (Array.isArray(payload)
           ? payload
           : Array.isArray(payload?.items)
             ? payload.items
-            : [];
+            : []) as RawAnnouncementData[]; // Кастим к нашему интерфейсу
         const normalized = rows
           .map(normalizeAnnouncementListItem)
           .filter((item: AnnouncementItem) => item.id > 0);
@@ -517,10 +546,14 @@ export default function ProfileBody({
                       className="player-profile__club-card"
                     >
                       <div className="player-profile__club-card-avatar-wrap">
-                        <img
+                        {/* Исправлено: замена img на Image */}
+                        <Image
                           className="player-profile__club-card-avatar"
                           src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
                           alt={club.name}
+                          width={64}
+                          height={64}
+                          unoptimized // Т.к. используются внешние рандомные ссылкиpicsum.photos
                         />
                       </div>
                       <div className="player-profile__club-card-body">
