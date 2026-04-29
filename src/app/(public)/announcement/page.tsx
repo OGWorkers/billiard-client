@@ -18,7 +18,24 @@ import {
 } from "@/lib/announcementFavorites";
 import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
 import { type FilterState } from "@/hooks/useAnnouncementFilters";
-function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
+
+interface RawAnnouncementItem {
+  id?: number | string;
+  title?: string;
+  description?: string;
+  categoryLabel?: string;
+  category_label?: string;
+  city?: string;
+  priceLabel?: string;
+  price_label?: string;
+  publishedAt?: string;
+  published_at?: string;
+  imageUrl?: string;
+  image_url?: string;
+  condition?: "new" | "used";
+}
+
+function normalizeAnnouncementListItem(raw: RawAnnouncementItem): AnnouncementItem {
   return {
     id: Number(raw?.id ?? 0),
     title: String(raw?.title ?? "Без названия"),
@@ -28,6 +45,7 @@ function normalizeAnnouncementListItem(raw: any): AnnouncementItem {
     priceLabel: String(raw?.priceLabel ?? raw?.price_label ?? "Договорная"),
     publishedAt: String(raw?.publishedAt ?? raw?.published_at ?? "Только что"),
     imageUrl: raw?.imageUrl ?? raw?.image_url ?? undefined,
+    condition: raw?.condition
   };
 }
 
@@ -56,14 +74,12 @@ export default function AnnouncementPage() {
     priceMax: "",
     rating: "",
     sortBy: "date",
-    // New fields for dynamic filtering
     category: "",
     subcategory: "",
     priceType: "",
     condition: "",
     price: "",
     priceHourly: "",
-    // Equipment specific fields
     diameter: "",
     material: "",
     numbering: "",
@@ -77,21 +93,14 @@ export default function AnnouncementPage() {
     trimming: "",
     composition: "",
     accessoryType: "",
-    // Coach/Master fields
     experience: "",
     qualification: "",
     actionType: "",
   });
-  const serverFilterOptions = {
-    categories: [] as Array<{ value: string; label: string }>,
-    cities: [] as Array<{ value: string; label: string }>,
-    priceTypes: [] as Array<{ value: string; label: string }>,
-  };
 
   const filtered = useMemo(() => {
     let filteredItems = announcements;
 
-    // Search filter
     if (filters.search.trim()) {
       const query = filters.search.toLowerCase().trim();
       filteredItems = filteredItems.filter(
@@ -99,37 +108,30 @@ export default function AnnouncementPage() {
       );
     }
 
-    // Category filter (using country field for category)
     if (filters.country) {
       filteredItems = filteredItems.filter((item) => 
         item.categoryLabel.toLowerCase().includes(filters.country.toLowerCase())
       );
     }
 
-    // City filter
     if (filters.city) {
       filteredItems = filteredItems.filter((item) => 
         item.city.toLowerCase().includes(filters.city.toLowerCase())
       );
     }
 
-    // Type filter (using categoryLabel as type)
     if (filters.type) {
       filteredItems = filteredItems.filter((item) => 
         item.categoryLabel.toLowerCase().includes(filters.type.toLowerCase())
       );
     }
 
-    // Price range filter
     if (filters.priceMin || filters.priceMax) {
-      filteredItems = filteredItems.filter((item) => {
-        const price = item.priceLabel;
-        // In real app, this would parse actual numeric price
-        return true; // Simplified for now
+      filteredItems = filteredItems.filter(() => {
+        return true; 
       });
     }
 
-    // Sort
     filteredItems = [...filteredItems].sort((a, b) => {
       switch (filters.sortBy) {
         case "date":
@@ -137,10 +139,8 @@ export default function AnnouncementPage() {
         case "name":
           return a.title.localeCompare(b.title);
         case "rating":
-          // In real app, this would sort by actual rating
           return 0;
         case "price":
-          // In real app, this would sort by actual price
           return 0;
         default:
           return 0;
@@ -150,13 +150,11 @@ export default function AnnouncementPage() {
     return filteredItems;
   }, [announcements, filters]);
 
-  // Пагинация
   const itemsPerPage = 12;
   const total = Math.ceil(filtered.length / itemsPerPage);
   const startIndex = (page - 1) * itemsPerPage;
   const paginatedData = filtered.slice(startIndex, startIndex + itemsPerPage);
-  const filteredCount = filtered.length;
-
+  
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
     function syncMobileMode(event: MediaQueryList | MediaQueryListEvent) {
@@ -178,7 +176,7 @@ export default function AnnouncementPage() {
           setAnnouncements(data);
         }
       } catch {
-        // keep seed fallback until backend endpoint is ready
+        // fallback
       }
     }
     void bootstrapAnnouncements();
@@ -193,7 +191,7 @@ export default function AnnouncementPage() {
 
   const handleFiltersChange = (newFilters: FilterState) => {
     setFilters(newFilters);
-    setPage(1); // Reset to first page when filters change
+    setPage(1);
   };
 
   function toggleFavorite(id: number) {
@@ -238,7 +236,8 @@ export default function AnnouncementPage() {
             <>
               {viewMode === "cards" ? (
                 <div className="announcement-page__list">
-                  {paginatedData.map((item, index) => (
+                  {/* Исправлено: удален неиспользуемый index */}
+                  {paginatedData.map((item) => (
                     <div key={item.id}>
                       <AnnouncementListCard
                         item={item}
@@ -279,14 +278,12 @@ export default function AnnouncementPage() {
                           </div>
                         </div>
                         
-                        {/* 🏷 STATUS */}
                         {item.condition && (
                           <span className="announcement-card-horizontal__status">
                             {item.condition === "used" ? "Б/У" : "Новое"}
                           </span>
                         )}
                         
-                        {/* ❤️ FAVORITE */}
                         <button
                           type="button"
                           className={`announcement-card-horizontal__favorite ${

@@ -53,7 +53,11 @@ import "@/styles/announcement/form.css";
 type Category = "equipment" | "coach" | "master" | "";
 type PriceType = "fixed" | "negotiable" | "hourly" | "range" | "";
 type ConditionType = "new" | "used";
-type EquipmentType = "ball" | "table" | "furniture" | "cue" | "accessory" | "";
+type EquipmentType =
+  | "ball" | "table" | "furniture" | "cue" | "accessory"
+  | "beginner" | "intermediate" | "advanced" | "professional" // Уровни тренера
+  | "repair" | "maintenance" | "installation" | "consultation" // Типы работ мастера
+  | "";
 const PHOTO_LIMIT = 5;
 
 type AnnouncementDictionaries = {
@@ -206,7 +210,7 @@ export default function AnnouncementUpdatePageComponent() {
   const { user, initialized, isAuthorized } = useRequireAuth();
   const params = useParams<{ id: string }>();
   const announcementId = params.id ?? "";
-  
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Category>("");
@@ -308,10 +312,10 @@ export default function AnnouncementUpdatePageComponent() {
   // Phone formatting functions
   function formatPhoneNumber(value: string): string {
     if (!value) return "";
-    
+
     // Remove all non-digit characters
     const digits = value.replace(/\D/g, "");
-    
+
     // Check if starts with 7 or 8, if not add 7
     let processedDigits = digits;
     if (digits.length > 0 && !digits.startsWith("7") && !digits.startsWith("8")) {
@@ -321,32 +325,32 @@ export default function AnnouncementUpdatePageComponent() {
     } else if (digits.startsWith("7")) {
       processedDigits = digits.slice(0, 11);
     }
-    
+
     // Limit to 11 digits (7 + 10 digits)
     processedDigits = processedDigits.slice(0, 11);
-    
+
     // Format the number
     if (processedDigits.length <= 1) {
       return processedDigits;
     }
-    
+
     let result = processedDigits.substring(0, 1);
-    
+
     const part2 = processedDigits.substring(1, 4);
     if (part2) {
       result += ` ${part2}`;
     }
-    
+
     const part3 = processedDigits.substring(4, 7);
     if (part3) {
       result += ` ${part3}`;
     }
-    
+
     const part4 = processedDigits.substring(7, 9);
     if (part4) {
       result += `-${part4}`;
     }
-    
+
     const part5 = processedDigits.substring(9, 11);
     if (part5) {
       result += `-${part5}`;
@@ -382,7 +386,7 @@ export default function AnnouncementUpdatePageComponent() {
   const isEquipment = category === "equipment";
   const isCoach = category === "coach";
   const isMaster = category === "master";
-    const photoCountLabel = useMemo(() => `${photoUrls.filter((url) => url.trim().length > 0).length}/${PHOTO_LIMIT}`, [photoUrls]);
+  const photoCountLabel = useMemo(() => `${photoUrls.filter((url) => url.trim().length > 0).length}/${PHOTO_LIMIT}`, [photoUrls]);
   const isTitleValid = title.trim().length > 0;
   const isCategoryValid = category.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
@@ -392,9 +396,9 @@ export default function AnnouncementUpdatePageComponent() {
   const isPhoneWhatsAppValid = isValidContactPhone(phoneWhatsApp);
   const isPriceValid = priceType === "negotiable" || (
     priceType === "fixed" ? (Number(price) > 0 && Number.isFinite(Number(price))) :
-    priceType === "hourly" ? (Number(priceHourly) > 0 && Number.isFinite(Number(priceHourly))) :
-    priceType === "range" ? (Number(priceMin) > 0 && Number.isFinite(Number(priceMin)) && Number(priceMax) > 0 && Number.isFinite(Number(priceMax)) && Number(priceMax) >= Number(priceMin)) :
-    false
+      priceType === "hourly" ? (Number(priceHourly) > 0 && Number.isFinite(Number(priceHourly))) :
+        priceType === "range" ? (Number(priceMin) > 0 && Number.isFinite(Number(priceMin)) && Number(priceMax) > 0 && Number.isFinite(Number(priceMax)) && Number(priceMax) >= Number(priceMin)) :
+          false
   );
   const isEquipmentTypeValid = !isEquipment || equipmentType.trim().length > 0;
   const isMasterActionValid = !isMaster || masterActionType.trim().length > 0;
@@ -430,7 +434,7 @@ export default function AnnouncementUpdatePageComponent() {
     setPhotoUrls((prev) => prev.map((item, idx) => (idx === index ? value : item)));
   }
 
-    function addPhotoField() {
+  function addPhotoField() {
     setPhotoUrls((prev) => (prev.length >= PHOTO_LIMIT ? prev : [...prev, ""]));
   }
   function removePhotoField(index: number) {
@@ -468,9 +472,9 @@ export default function AnnouncementUpdatePageComponent() {
       category,
       condition: isEquipment ? condition : undefined,
       price_type: priceType,
-      price: priceType === "fixed" ? Number(price || 0) : 
-            priceType === "hourly" ? Number(priceHourly || 0) : 
-            priceType === "range" ? Number(priceMin || 0) : null,
+      price: priceType === "fixed" ? Number(price || 0) :
+        priceType === "hourly" ? Number(priceHourly || 0) :
+          priceType === "range" ? Number(priceMin || 0) : null,
       price_max: priceType === "range" ? Number(priceMax || 0) : undefined,
       city,
       phone_call: phoneCall,
@@ -478,7 +482,7 @@ export default function AnnouncementUpdatePageComponent() {
       experience: isCoach || isMaster ? experience : undefined,
       qualification: isCoach ? qualification : undefined,
       action_type: isMaster ? masterActionType : undefined,
-      equipment_type: isEquipment ? equipmentType : undefined,
+      equipment_type: (isEquipment || isCoach || isMaster) ? equipmentType : undefined,
       images: photoUrls
         .map((url, index) => ({ image_url: url.trim(), order_index: index }))
         .filter((item) => item.image_url !== ""),
@@ -584,7 +588,7 @@ export default function AnnouncementUpdatePageComponent() {
         if (Array.isArray(row.images) && row.images.length > 0) {
           setPhotoUrls(
             row.images
-              .map((item: { image_url?: string; url?: string }) => 
+              .map((item: { image_url?: string; url?: string }) =>
                 String(item.image_url ?? item.url ?? "")
               )
               .filter(Boolean)
@@ -633,50 +637,50 @@ export default function AnnouncementUpdatePageComponent() {
               {priceType && (
                 <>
                   {priceType === "fixed" && (
-                    <Input 
-                      label="Цена" 
-                      type="number" 
-                      value={price} 
-                      onChange={setPrice} 
-                      placeholder="Введите сумму" 
-                      leadingIcon={<Telescope size={16} />} 
-                      invalid={attemptedSubmit && !isPriceValid} 
+                    <Input
+                      label="Цена"
+                      type="number"
+                      value={price}
+                      onChange={setPrice}
+                      placeholder="Введите сумму"
+                      leadingIcon={<Telescope size={16} />}
+                      invalid={attemptedSubmit && !isPriceValid}
                     />
                   )}
                   {priceType === "hourly" && (
-                    <Input 
-                      label="Цена за час" 
-                      type="number" 
-                      value={priceHourly} 
-                      onChange={setPriceHourly} 
-                      placeholder="Введите почасовую ставку" 
-                      leadingIcon={<Clock size={16} />} 
-                      invalid={attemptedSubmit && !isPriceValid} 
+                    <Input
+                      label="Цена за час"
+                      type="number"
+                      value={priceHourly}
+                      onChange={setPriceHourly}
+                      placeholder="Введите почасовую ставку"
+                      leadingIcon={<Clock size={16} />}
+                      invalid={attemptedSubmit && !isPriceValid}
                     />
                   )}
                   {priceType === "range" && (
                     <>
-                      <Input 
-                        label="Минимальная цена" 
-                        type="number" 
-                        value={priceMin} 
-                        onChange={setPriceMin} 
-                        placeholder="Минимальная сумма" 
-                        leadingIcon={<ArrowDown size={16} />} 
-                        invalid={attemptedSubmit && !isPriceValid} 
+                      <Input
+                        label="Минимальная цена"
+                        type="number"
+                        value={priceMin}
+                        onChange={setPriceMin}
+                        placeholder="Минимальная сумма"
+                        leadingIcon={<ArrowDown size={16} />}
+                        invalid={attemptedSubmit && !isPriceValid}
                       />
-                      <Input 
-                        label="Максимальная цена" 
-                        type="number" 
-                        value={priceMax} 
-                        onChange={setPriceMax} 
-                        placeholder="Максимальная сумма" 
-                        leadingIcon={<ArrowUp size={16} />} 
-                        invalid={attemptedSubmit && !isPriceValid} 
+                      <Input
+                        label="Максимальная цена"
+                        type="number"
+                        value={priceMax}
+                        onChange={setPriceMax}
+                        placeholder="Максимальная сумма"
+                        leadingIcon={<ArrowUp size={16} />}
+                        invalid={attemptedSubmit && !isPriceValid}
                       />
                     </>
                   )}
-                                  </>
+                </>
               )}
               <ComboboxComponent
                 items={countries}
@@ -703,15 +707,15 @@ export default function AnnouncementUpdatePageComponent() {
                 leadingIcon={<MapPin size={16} />}
               />
               <div>
-                  <Input 
-                  label="Телефон (для звонков)" 
-                  required 
-                  type="tel" 
-                  value={phoneCall} 
-                  onChange={handlePhoneCallChange} 
-                  placeholder="+7 700 000 00 00" 
-                  leadingIcon={<Phone size={16} />} 
-                  invalid={attemptedSubmit && !isPhoneCallValid} 
+                <Input
+                  label="Телефон (для звонков)"
+                  required
+                  type="tel"
+                  value={phoneCall}
+                  onChange={handlePhoneCallChange}
+                  placeholder="+7 700 000 00 00"
+                  leadingIcon={<Phone size={16} />}
+                  invalid={attemptedSubmit && !isPhoneCallValid}
                 />
                 <div className="announcement-form__sync-checkbox">
                   <label>
@@ -724,19 +728,19 @@ export default function AnnouncementUpdatePageComponent() {
                   </label>
                 </div>
               </div>
-              
+
               <div>
-                <Input 
-                  label="WhatsApp" 
-                  required 
-                  type="tel" 
-                  value={phoneWhatsApp} 
-                  onChange={handlePhoneWhatsAppChange} 
-                  placeholder="+7 700 000 00 00" 
+                <Input
+                  label="WhatsApp"
+                  required
+                  type="tel"
+                  value={phoneWhatsApp}
+                  onChange={handlePhoneWhatsAppChange}
+                  placeholder="+7 700 000 00 00"
                   leadingIcon={<Phone size={16} />}
                   invalid={attemptedSubmit && !isPhoneWhatsAppValid}
                 />
-                
+
               </div>
               <SelectDropdown label="Категория" required value={category} options={dict.categoryOptions} onChange={(value) => setCategory(value as Category)} ariaLabel="Категория объявления" leadingIcon={<PackageSearch size={16} />} invalid={attemptedSubmit && !isCategoryValid} />
               {isEquipment && (
@@ -745,16 +749,16 @@ export default function AnnouncementUpdatePageComponent() {
               {isEquipment && (
                 <SelectDropdown label="Подкатегория оборудования" required value={equipmentType} options={dict.equipmentOptions} onChange={(value) => setEquipmentType(value as EquipmentType)} ariaLabel="Подкатегория оборудования" leadingIcon={<Layers3 size={16} />} invalid={attemptedSubmit && !isEquipmentTypeValid} />
               )}
-              
+
               {/* Equipment-specific filters */}
               {isEquipment && equipmentType === "ball" && (
                 <>
                   <SelectDropdown label="Диаметр шаров" value={ballDiameter} options={dict.ballDiameterOptions} onChange={setBallDiameter} ariaLabel="Диаметр шаров" leadingIcon={<CircleDot size={16} />} />
                   <SelectDropdown label="Материал шаров" value={ballMaterial} options={dict.ballMaterialOptions} onChange={setBallMaterial} ariaLabel="Материал шаров" leadingIcon={<Gem size={16} />} />
-                  <SelectDropdown label="Нумерация" value={ballNumbering} options={[{value: "true", label: "С нумерацией"}, {value: "false", label: "Без нумерации"}]} onChange={setBallNumbering} ariaLabel="Нумерация шаров" leadingIcon={<Type size={16} />} />
+                  <SelectDropdown label="Нумерация" value={ballNumbering} options={[{ value: "true", label: "С нумерацией" }, { value: "false", label: "Без нумерации" }]} onChange={setBallNumbering} ariaLabel="Нумерация шаров" leadingIcon={<Type size={16} />} />
                 </>
               )}
-              
+
               {isEquipment && equipmentType === "table" && (
                 <>
                   <SelectDropdown label="Размер стола" value={tableSize} options={dict.tableSizeOptions} onChange={setTableSize} ariaLabel="Размер стола" leadingIcon={<Ruler size={16} />} />
@@ -762,11 +766,11 @@ export default function AnnouncementUpdatePageComponent() {
                   <SelectDropdown label="Толщина плиты" value={tableSlabThickness} options={dict.tableSlabOptions} onChange={setTableSlabThickness} ariaLabel="Толщина плиты" leadingIcon={<Sofa size={16} />} />
                 </>
               )}
-              
+
               {isEquipment && equipmentType === "furniture" && (
                 <SelectDropdown label="Тип мебели" value={furnitureType} options={dict.furnitureOptions} onChange={setFurnitureType} ariaLabel="Тип мебели" leadingIcon={<Sofa size={16} />} />
               )}
-              
+
               {isEquipment && equipmentType === "cue" && (
                 <>
                   <SelectDropdown label="Вид кия" value={cueView} options={dict.cueViewOptions} onChange={setCueView} ariaLabel="Вид кия" leadingIcon={<Eye size={16} />} />
@@ -775,16 +779,32 @@ export default function AnnouncementUpdatePageComponent() {
                   <SelectDropdown label="Состав кия" value={cueComposition} options={dict.cueCompositionOptions} onChange={setCueComposition} ariaLabel="Состав кия" leadingIcon={<Layers3 size={16} />} />
                 </>
               )}
-              
+
               {isEquipment && equipmentType === "accessory" && (
                 <SelectDropdown label="Тип аксессуара" value={accessoryType} options={dict.accessoryOptions} onChange={setAccessoryType} ariaLabel="Тип аксессуара" leadingIcon={<Package size={16} />} />
               )}
               {isCoach && (
-                <SelectDropdown label="Уровень обучения" required value={equipmentType} options={dict.coachSubcategoryOptions} onChange={(value) => setEquipmentType(value as any)} ariaLabel="Уровень обучения" leadingIcon={<GraduationCap size={16} />} invalid={attemptedSubmit && !isEquipmentTypeValid} />
-              )}
+                <SelectDropdown
+                  label="Уровень обучения"
+                  required
+                  value={equipmentType}
+                  options={dict.coachSubcategoryOptions}
+                  onChange={(value) => setEquipmentType(value as EquipmentType)}
+                  ariaLabel="Уровень обучения"
+                  leadingIcon={<GraduationCap size={16} />}
+                  invalid={attemptedSubmit && !isEquipmentTypeValid}
+                />)}
               {isMaster && (
-                <SelectDropdown label="Тип работ" required value={equipmentType} options={dict.masterSubcategoryOptions} onChange={(value) => setEquipmentType(value as any)} ariaLabel="Тип работ" leadingIcon={<Wrench size={16} />} invalid={attemptedSubmit && !isEquipmentTypeValid} />
-              )}
+                <SelectDropdown
+                  label="Тип работ"
+                  required
+                  value={equipmentType}
+                  options={dict.masterSubcategoryOptions}
+                  onChange={(value) => setEquipmentType(value as EquipmentType)}
+                  ariaLabel="Тип работ"
+                  leadingIcon={<Wrench size={16} />}
+                  invalid={attemptedSubmit && !isEquipmentTypeValid}
+                />)}
               {isCoach || isMaster ? <Input label="Опыт специалиста" value={experience} onChange={setExperience} placeholder="Например: 7 лет" leadingIcon={<UserCog size={16} />} /> : null}
               {isCoach ? <Input label="Квалификация / звание" value={qualification} onChange={setQualification} placeholder="Например: КМС, сертифицированный тренер" leadingIcon={<Award size={16} />} /> : null}
               {isMaster ? <SelectDropdown label="Тип услуги" required value={masterActionType} options={dict.masterActionOptions} onChange={setMasterActionType} ariaLabel="Тип услуги мастера" leadingIcon={<Wrench size={16} />} invalid={attemptedSubmit && !isMasterActionValid} /> : null}
