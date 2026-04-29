@@ -71,11 +71,6 @@ export default function HomePartnersSection() {
                   <h3 className="partner-card__name">{partner.name}</h3>
                   <p className="partner-card__description">{partner.description}</p>
                 </div>
-                <div className="partner-card__status">
-                  <span className={`partner-status partner-status--${partner.status}`}>
-                    {partner.status === 'active' ? 'Активен' : 'Неактивен'}
-                  </span>
-                </div>
               </motion.div>
             );
           })}

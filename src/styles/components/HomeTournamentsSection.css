@@ -1,6 +1,5 @@
 .home-section__content_tournaments {
-  display: grid;
-  grid-template-columns: 300px 1fr;
+  display: flex;
   gap: 20px;
 }
 
@@ -9,9 +8,22 @@
   white-space: wrap;
 }
 
-@media (max-width: 1390px) {
+@media (max-width: 1290px) {
   .home-section__content_tournaments .tournaments-page__card {
     flex-direction: column;
+  }
+
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-body {
+    width: 100%;
+  }
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-media {
+    width: 100%;
+    overflow: hidden;
+    background-color: hsl(var(--background));
   }
 }
 
@@ -20,7 +32,78 @@
   flex-direction: column;
   padding: 16px;
   gap: 12px;
-  height: 100%;
+  height: 550px;
+  width: 25%;
+}
+
+.home-section__tournaments {
+  width: 75%;
+}
+
+@media (max-width: 1380px) {
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-media
+    .tournament-image-wrapper {
+    margin-top: 20%;
+  }
+  .home-section__support {
+    width: 35%;
+  }
+  .home-section__tournaments {
+    width: 65%;
+  }
+}
+
+@media (max-width: 1096px) {
+  .home-section__content_tournaments {
+    flex-direction: column-reverse;
+  }
+  .home-section__support {
+    width: 100%;
+  }
+  .home-section__tournaments {
+    width: 100%;
+  }
+  .home-section__content_tournaments .tournaments-page__card {
+    flex-direction: row;
+  }
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-body {
+    width: 70%;
+  }
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-media {
+    width: 30%;
+    overflow: visible;
+  }
+
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-media
+    .tournament-image-wrapper {
+    margin-top: 20%;
+  }
+}
+
+@media (max-width: 970px) {
+  .home-section__content_tournaments .tournaments-page__card {
+    flex-direction: column;
+  }
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-body {
+    width: 100%;
+  }
+  .home-section__content_tournaments
+    .tournaments-page__card
+    .tournaments-page__card-media {
+    width: 100%;
+    overflow: hidden;
+    background-color: hsl(var(--background));
+  }
 }
 
 .home-section__support .home-section__cta {
@@ -63,7 +146,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 120px;
+  max-width: 56%;
   flex-shrink: 1;
 }
 
@@ -75,21 +158,12 @@
 }
 
 @media (max-width: 1440px) {
-  .home-section__content_tournaments {
-    gap: 18px;
-  }
-
   .home-section__support {
     padding: 14px;
   }
 
-  .support-info {
-    padding: 7px 10px;
-  }
-
   .support-name {
     font-size: 13px;
-    max-width: 110px;
   }
 
   .support-amount {
@@ -106,13 +180,8 @@
     padding: 14px;
   }
 
-  .support-info {
-    padding: 7px 10px;
-  }
-
   .support-name {
     font-size: 13px;
-    max-width: 110px;
   }
 
   .support-amount {
