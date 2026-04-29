@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion, spring } from "motion/react";
+import { motion } from "motion/react";
 import "./login.css";
 import Input from "@/components/form/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
+  // const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
@@ -33,11 +33,11 @@ export default function LoginPage() {
 
   const { login } = useUserAuth();
 
-  const transition = {
-    duration: 0.8,
-    delay: 0.5,
-    ease: [0, 0.71, 0.2, 1.01],
-  };
+  // const transition = {
+  //   duration: 0.8,
+  //   delay: 0.5,
+  //   ease: [0, 0.71, 0.2, 1.01],
+  // };
 
   const fieldOk = useMemo(
     () => ({
@@ -72,7 +72,7 @@ export default function LoginPage() {
         message: "Добро пожаловать!",
       });
       router.push("/profile");
-    } catch (e: any) {
+    } catch (e: unknown) { // 4. Заменяем any на unknown
       const message = getUserErrorMessage(
         e,
         "Не удалось войти. Проверьте email и пароль.",
