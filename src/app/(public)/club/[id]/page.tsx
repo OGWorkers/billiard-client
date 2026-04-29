@@ -32,13 +32,13 @@ function formatClubManagerName(clubManager: ClubManagerResponse): string {
   return formatUserName(clubManager.firstName, clubManager.lastName)
 }
 
-function getTournamentWord(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-  if (mod10 === 1 && mod100 !== 11) return "турнире";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "турнирах";
-  return "турнирах";
-}
+// function getTournamentWord(count: number): string {
+//   const mod10 = count % 10;
+//   const mod100 = count % 100;
+//   if (mod10 === 1 && mod100 !== 11) return "турнире";
+//   if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "турнирах";
+//   return "турнирах";
+// }
 
 function ClubDetailSkeleton({ showEditButtonSkeleton }: { showEditButtonSkeleton: boolean }) {
   return (
@@ -98,11 +98,12 @@ function ClubDetailView({ club }: { club: Club }) {
   const managerIdValue = Number(managerIdInput);
   const canSubmitManager =
     Number.isInteger(managerIdValue) && managerIdValue > 0 && !isAddingManager;
-  const manager = localClub.managers?.[0];
-  const clubMembers = localClub.managers?.slice(1) ?? [];
+  
+  // Очищены неиспользуемые переменные: clubMembers, isClubCreator
+  // const manager = localClub.managers?.[0];
   const allManagers = localClub.managers ?? [];
   const canEditClub = user != null && isUserClubManager(localClub, user.id);
-  const isClubCreator = user != null && manager?.id === user.id;
+  
   const rawPhoto = localClub.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
@@ -176,8 +177,7 @@ function ClubDetailView({ club }: { club: Club }) {
     void loadData();
   }, [localClub.id]);
 
-  const countryLabel = club.country?.trim() || "страна не указана";
-  const tournamentsCount = clubTournaments.length;
+  // Удалено: countryLabel, tournamentsCount (не использовались)
 
   return (
     <div className="club-page max-w w-full">
@@ -230,10 +230,6 @@ function ClubDetailView({ club }: { club: Club }) {
                     onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
                   />
                 ) : null}
-
-                {/* //   // <Tooltip text="Вы не являетесь руководителем этого клуба">
-                //   //   <PrimaryButton text="Редактировать" className="club-page__edit-link" disabled />
-                //   // </Tooltip> */}
             </div>
           </div>
         </div>
@@ -295,13 +291,15 @@ function ClubDetailView({ club }: { club: Club }) {
                         className="club-page__manager-row club-page__manager-row--profile"
                       >
                         <div className="club-page__manager-photo club-page__manager-photo--sm">
+                          {/* Исправлено: замена <img> на <Image /> */}
                           {member.photoUrl?.trim() ? (
-                            <img
+                            <Image
                               className="club-page__manager-img"
                               src={member.photoUrl}
                               alt={formatClubManagerName(member)}
                               width={88}
                               height={88}
+                              unoptimized
                             />
                           ) : (
                             <Image

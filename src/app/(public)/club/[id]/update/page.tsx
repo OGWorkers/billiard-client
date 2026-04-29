@@ -5,7 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ClubForm from "@/components/club/ClubForm";
-import PrimaryButton from "@/components/button/PrimaryButton";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { clubService } from "@/services/clubService";
 import type { Club, UpdateClubRequest } from "@/types/club";
@@ -111,10 +110,10 @@ export default function EditClubPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  const initialPayload = useMemo(
-    () => (club ? clubToPayload(club) : undefined),
-    [club],
-  );
+  // const initialPayload = useMemo(
+  //   () => (club ? clubToPayload(club) : undefined),
+  //   [club],
+  // );
 
   useEffect(() => {
     let cancelled = false;
@@ -148,9 +147,9 @@ export default function EditClubPage() {
     };
   }, [clubId]);
 
-  useEffect(() => {
+useEffect(() => {
     if (isLoading || !club) return;
-    if (!initialized) return;
+    if (!initialized) return; 
     if (!user) {
       router.replace("/login");
       return;
@@ -162,7 +161,7 @@ export default function EditClubPage() {
     if (!isUserClubManager(club, user.id)) {
       router.replace(`${CLUB_LIST_PATH}/${clubId}`);
     }
-  }, [isLoading, club, user, router, clubId]);
+  }, [isLoading, club, user, router, clubId, initialized]); 
 
   const handleSubmit = useCallback(
     async (payload: UpdateClubRequest) => {
