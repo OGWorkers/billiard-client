@@ -14,20 +14,34 @@ export default function HeroSection() {
   const [statsData, setStatsData] = useState<StatsResponse>();
   const router = useRouter();
 
+  // Интервал смены дисциплин
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentDisc((prev) => (prev + 1) % DISCIPLINES?.length);
+      setCurrentDisc((prev) => (prev + 1) % DISCIPLINES.length);
     }, 4000);
     return () => clearInterval(interval);
   }, []);
 
-  async function loadData() {
-    const data = await statsService.getStats();
-    setStatsData(data);
-  }
-
+  // Загрузка статистики
   useEffect(() => {
-    loadData()
+    let isMounted = true;
+
+    async function fetchData() {
+      try {
+        const data = await statsService.getStats();
+        if (isMounted) {
+          setStatsData(data);
+        }
+      } catch (error) {
+        console.error("Failed to load hero stats:", error);
+      }
+    }
+
+    fetchData();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const stats = [
@@ -57,7 +71,7 @@ export default function HeroSection() {
               key={`disc-${currentDisc}`}
               className="hero-section__discipline-value"
             >
-              {DISCIPLINES?.[currentDisc]}
+              {DISCIPLINES[currentDisc]}
             </span>
           </div>
           <p className="hero-section__description">
@@ -82,13 +96,13 @@ export default function HeroSection() {
           </div>
 
           <div className="hero-section__stats">
-            {stats?.map((stat) => (
+            {stats.map((stat) => (
               <div
-                key={`hero-stat-${stat?.label?.replace(/\s+/g, "-")?.toLowerCase()}`}
+                key={`hero-stat-${stat.label?.replace(/\s+/g, "-")?.toLowerCase()}`}
                 className="hero-section__stat"
               >
-                <div className="hero-section__stat-value">{stat?.value}</div>
-                <div className="hero-section__stat-label">{stat?.label}</div>
+                <div className="hero-section__stat-value">{stat.value}</div>
+                <div className="hero-section__stat-label">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -112,13 +126,13 @@ export default function HeroSection() {
             { top: "82%", left: "50%" },
             { top: "82%", left: "78%" },
             { top: "82%", left: "100%" },
-          ]?.map((pos, i) => (
+          ].map((pos, i) => (
             <div
               key={`rack-dot-${i}`}
               className="hero-section__rack-dot"
               style={{
-                top: pos?.top,
-                left: pos?.left,
+                top: pos.top,
+                left: pos.left,
                 background:
                   i === 0
                     ? "#f59e0b"

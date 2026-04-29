@@ -298,7 +298,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-md);
-  padding: clamp(16px, 2.4vw, 24px);
+  padding-block: clamp(16px, 2.4vw, 24px);
   border: 1px solid color-mix(in srgb, var(--color-neutral-700) 45%, transparent);
   background:
     linear-gradient(
