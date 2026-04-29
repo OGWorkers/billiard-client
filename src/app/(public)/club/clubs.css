@@ -928,7 +928,6 @@
   flex-direction: column;
   gap: var(--space-sm);
   justify-content: flex-end;
-  align-items: flex-end;
   max-width: 100%;
 }
 
@@ -944,7 +943,22 @@
   display: flex;
   gap: var(--space-sm);
   justify-content: flex-end;
-  align-items: center;
+  align-items: stretch;
+}
+
+.club-page__manager-add-form > div {
+  flex: 1;
+}
+
+.club-page__manager-confirm-btn {
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .club-page__manager-add-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .club-page__manager-add-form .app-input__field {
@@ -1606,3 +1620,5 @@
     font-size: var(--fs-sm);
   }
 }
+
+

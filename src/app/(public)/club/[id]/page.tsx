@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import "@/styles/buttons/PrimaryButton.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
@@ -14,13 +14,14 @@ import "../clubs.css";
 import "../../tournaments/tournaments.css";
 import { tournamentService } from "@/services/tournamentsService";
 import TournamentListTable from "@/components/list/TournamentListTable";
-import PrimaryButton from "@/components/button/PrimaryButton";
+import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import SelectDropdown from "@/components/form/SelectDropdown";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
 import { isUserClubManager } from "@/utils/clubManager";
-import { Building2, Info, MapPin, Pen, Phone, Trophy } from "lucide-react";
+import { Building2, Info, MapPin, Pen, Phone, Plus, Trophy } from "lucide-react";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -91,19 +92,18 @@ function ClubDetailView({ club }: { club: Club }) {
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
   const [isAddingManager, setIsAddingManager] = useState(false);
-  const [isAddManagerFormVisible, setIsAddManagerFormVisible] = useState(false);
-  const [managerIdInput, setManagerIdInput] = useState("");
+  const [availableLegalEntities, setAvailableLegalEntities] = useState<{ id: number; firstName: string; lastName: string }[]>([]);
+  const [selectedLegalEntity, setSelectedLegalEntity] = useState<string>("");
+  const [isLoadingLegalEntities, setIsLoadingLegalEntities] = useState(false);
   const [addManagerError, setAddManagerError] = useState<string | null>(null);
   const [localClub, setLocalClub] = useState(club);
-  const managerIdValue = Number(managerIdInput);
+  const selectedLegalEntityId = Number(selectedLegalEntity);
   const canSubmitManager =
-    Number.isInteger(managerIdValue) && managerIdValue > 0 && !isAddingManager;
-  
-  // Очищены неиспользуемые переменные: clubMembers, isClubCreator
-  // const manager = localClub.managers?.[0];
-  const allManagers = localClub.managers ?? [];
+    Number.isInteger(selectedLegalEntityId) && selectedLegalEntityId > 0 && !isAddingManager && !isLoadingLegalEntities;
+
+  const allManagers = useMemo(() => localClub.managers ?? [], [localClub.managers]);
   const canEditClub = user != null && isUserClubManager(localClub, user.id);
-  
+
   const rawPhoto = localClub.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
@@ -114,27 +114,44 @@ function ClubDetailView({ club }: { club: Club }) {
     setLocalClub(club);
   }, [club]);
 
-  function handleAddManager() {
-    if (!user) {
-      router.push("/login");
-      return;
+  // Обернуто в useCallback для решения проблемы с зависимостями useEffect
+  const loadAvailableLegalEntities = useCallback(async () => {
+    setIsLoadingLegalEntities(true);
+    try {
+      const allUsers = await userService.getAll();
+      const legalEntities = allUsers.filter(user => user.type === "juridical");
+      const currentManagerIds = new Set(allManagers.map(manager => manager.id));
+      const availableEntities = legalEntities.filter(entity => !currentManagerIds.has(entity.id));
+      setAvailableLegalEntities(availableEntities);
+    } catch (error) {
+      console.error("Failed to load legal entities:", error);
+      setAddManagerError("");
+    } finally {
+      setIsLoadingLegalEntities(false);
     }
-    if (!canEditClub) return;
-    setIsAddManagerFormVisible((prev) => !prev);
-  }
+  }, [allManagers]);
+
+  // 2. ДОБАВЬТЕ ЭТОТ БЛОК (он вызывает функцию и устраняет warning)
+  useEffect(() => {
+    if (canEditClub) {
+      loadAvailableLegalEntities();
+    }
+  }, [canEditClub, loadAvailableLegalEntities]); // Теперь loadAvailableLegalEntities в зависимостях
+
+  // Удалена неиспользуемая функция handleAddManager
 
   async function handleSubmitAddManager() {
     if (!canSubmitManager) {
-      setAddManagerError("Укажите корректный ID пользователя.");
+      setAddManagerError("Выберите юридическое лицо из списка.");
       return;
     }
 
     setAddManagerError(null);
     setIsAddingManager(true);
     try {
-      const targetUser = await userService.getById(managerIdValue);
+      const targetUser = await userService.getById(selectedLegalEntityId);
       if (!targetUser) {
-        setAddManagerError("Пользователь с таким ID не найден.");
+        setAddManagerError("Пользователь не найден.");
         return;
       }
 
@@ -145,13 +162,12 @@ function ClubDetailView({ club }: { club: Club }) {
         return;
       }
 
-      await clubService.addManager(localClub.id, managerIdValue);
+      await clubService.addManager(localClub.id, selectedLegalEntityId);
       const refreshedClub = await clubService.getById(localClub.id);
       if (refreshedClub) {
         setLocalClub(refreshedClub);
       }
-      setManagerIdInput("");
-      setIsAddManagerFormVisible(false);
+      setSelectedLegalEntity("");
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Не удалось добавить руководителя.";
@@ -223,13 +239,13 @@ function ClubDetailView({ club }: { club: Club }) {
 
             <div className="club-profile__actions">
               {user && canEditClub ? (
-                  <SecondaryIconButton
-                    text="Редактировать"
-                    icon={Pen}
-                    className="club-page__edit-link"
-                    onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
-                  />
-                ) : null}
+                <SecondaryIconButton
+                  text="Редактировать"
+                  icon={Pen}
+                  className="club-page__edit-link"
+                  onClick={() => router.push(`${CLUB_LIST_PATH}/${club.id}/update`)}
+                />
+              ) : null}
             </div>
           </div>
         </div>
@@ -239,7 +255,7 @@ function ClubDetailView({ club }: { club: Club }) {
         <div className="club-profile__main-col">
           <section className="club-profile__card" aria-labelledby="club-about-heading">
             <div className="club-profile__section-head">
-                  <h3 id="club-about-heading" className="card__title">
+              <h3 id="club-about-heading" className="card__title">
                 <Info size={14} className="card__icon" aria-hidden />
                 О клубе
               </h3>
@@ -252,7 +268,7 @@ function ClubDetailView({ club }: { club: Club }) {
           </section>
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
-              <div className="club-page__tournaments-board-main">
+            <div className="club-page__tournaments-board-main">
               {isTournamentsLoading ? (
                 <LoadingSkeleton lines={4} />
               ) : clubTournaments.length === 0 ? (
@@ -328,32 +344,34 @@ function ClubDetailView({ club }: { club: Club }) {
 
               {canEditClub ? (
                 <div className="club-page__manager-add-wrap">
-                  <PrimaryButton
-                    text={canEditClub ? "Добавить" : "Добавить руководителя"}
-                    className="club-page__manager-add-btn"
-                    onClick={handleAddManager}
-                  />
-                  {isAddManagerFormVisible ? (
+                  {/* Выпадающее меню - всегда видимо */}
+                  <div className="club-page__manager-dropdown">
                     <div className="club-page__manager-add-form">
-                      <input
-                        className="app-input__field"
-                        type="number"
-                        min={1}
-                        value={managerIdInput}
-                        onChange={(event) => setManagerIdInput(event.target.value)}
-                        placeholder="ID пользователя"
-                      />
-                      <PrimaryButton
-                        text={isAddingManager ? "Добавление..." : "Подтвердить"}
-                        className="club-page__manager-add-btn"
-                        onClick={handleSubmitAddManager}
-                        disabled={!canSubmitManager}
-                      />
+                      <div>
+                        <SelectDropdown
+                          value={selectedLegalEntity}
+                          options={availableLegalEntities.map((entity) => ({
+                            value: entity.id.toString(),
+                            label: `${entity.lastName} ${entity.firstName}`,
+                          }))}
+                          onChange={setSelectedLegalEntity}
+                          ariaLabel="Выберите руководителя"
+                        />
+                      </div>
+                      <div>
+                        <PrimaryIconButton
+                          text={isAddingManager ? "..." : "Добавить"}
+                          className="club-page__manager-confirm-btn"
+                          onClick={handleSubmitAddManager}
+                          disabled={!canSubmitManager}
+                          icon={Plus}
+                        />
+                      </div>
                     </div>
-                  ) : null}
-                  {addManagerError ? (
-                    <p className="profile-page__status profile-page__status--error">{addManagerError}</p>
-                  ) : null}
+                    {addManagerError && (
+                      <p className="club-page__dropdown-error">{addManagerError}</p>
+                    )}
+                  </div>
                 </div>
               ) : null}
             </div>
