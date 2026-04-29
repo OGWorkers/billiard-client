@@ -26,6 +26,7 @@ export const useTournament = (id: number | null) => {
 
   useEffect(() => {
     void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   return { tournament, setTournament, error, reload: load };

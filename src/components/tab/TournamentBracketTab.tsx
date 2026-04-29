@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { DialogContent } from "../ui/dialog";
+import DoubleEliminationBracket from "../tournament/DoubleEliminationBracket";
 
 type Props = {
   tournament: Tournament;
@@ -30,7 +31,7 @@ function formatCellText(p: TournamentPlayer | null): string {
   return p ? `${p.lastName} ${p.firstName}` : "";
 }
 
-function getRoundLabel(roundIndex: number, totalRounds: number): string {
+export function getRoundLabel(roundIndex: number, totalRounds: number): string {
   if (roundIndex === totalRounds - 1) return "ФИНАЛ";
   if (roundIndex === totalRounds - 2) return "ПОЛУФИНАЛ";
   return `Раунд ${roundIndex + 1}`;
@@ -73,7 +74,7 @@ type MatchActionsProps = {
   setBracket: Dispatch<SetStateAction<Bracket | null>>;
 };
 
-function MatchActions({
+export function MatchActions({
   canEdit,
   match,
   player1,
@@ -302,6 +303,17 @@ export default function TournamentBracketTab({
   };
 
   let displayMatchNumber = 1;
+
+  if (bracket?.type === 'double_elimination') {
+        return (
+            <DoubleEliminationBracket
+                tournament={tournament}
+                bracket={bracket}
+                setBracket={setBracket}
+                canEdit={canEdit}
+            />
+        )
+    }
 
   return (
     <div className="bracket">

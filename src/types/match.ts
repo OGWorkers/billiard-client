@@ -12,6 +12,7 @@ export type Match = {
     score1: number;
     score2: number;
     type: string;
-    nextMatchId: number;
+    nextMatchId: number; // куда идёт победитель
+    nextLoserMatchId: number | null   // куда идёт проигравший (только для winners bracket)
     status: string;
 }

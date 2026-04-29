@@ -27,6 +27,11 @@ export type Bracket = {
 
   rounds: Round[]
   thirdPlace: Round
+
+    // double elimination
+    winnersRounds: Round[]
+    losersRounds: Round[]
+    grandFinal: Match | null
 }
 
 export type Round = {
