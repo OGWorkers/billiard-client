@@ -25,7 +25,7 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
-import { Flag, Info, Pen, Trophy, Play } from "lucide-react";
+import { Flag, Info, Pen, Trophy, Play, Scale } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 import TournamentParticipationRequestCard from "@/components/application/TournamentParticipationRequestCard";
@@ -412,7 +412,7 @@ export default function TournamentDetailsPage() {
               </div>
 
               <div className="card">
-                <h3 className="card__title">Формат проведения</h3>
+                <h3 className="card__title"><Scale size={14} className="card__icon" />Формат проведения</h3>
                 <div className="card__badge">{bracketTypeLabel} · {matchesRuleLabel}</div>
 
                 <p className="card__text">
@@ -458,7 +458,7 @@ export default function TournamentDetailsPage() {
               )}
 
               <div className="card">
-                <h3 className="card__title">Детали</h3>
+                <h3 className="card__title"><Info size={14} className="card__icon" /> Детали</h3>
 
                 <div className="details">
                   {[

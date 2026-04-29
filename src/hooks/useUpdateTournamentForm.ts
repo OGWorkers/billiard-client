@@ -219,27 +219,14 @@ export function useUpdateTournamentForm() {
     setAttemptedSubmit(true);
     setSaveError(null);
     setValidationError(null);
-    const isTitleValid = form.title.trim().length > 0;
-    const isDescriptionValid = form.description.trim().length > 0;
-    const isClubValid = Number.isFinite(Number(form.clubId)) && Number(form.clubId) > 0;
-    const isStartDateValid = form.startDate.trim().length > 0;
-    const isMatchesRuleValid = form.matchesRule === "best_of" || form.matchesRule === "race_to";
-    const isBracketTypeValid = form.bracketType.trim().length > 0;
     const isTargetValid =
-      form.matchesRule === "best_of"
-        ? ["3", "5", "7"].includes(form.targetValue)
-        : form.matchesRule === "race_to"
-          ? Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10
-          : false;
+      form.matchesRule === "race_to"
+        ? Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10
+        : true;
 
-    let nextValidationError: string | null = null;
-    if (!isTitleValid) nextValidationError = "Укажите название турнира.";
-    else if (!isDescriptionValid) nextValidationError = "Добавьте описание турнира.";
-    else if (!isClubValid) nextValidationError = "Выберите клуб.";
-    else if (!isStartDateValid) nextValidationError = "Укажите дату начала турнира.";
-    else if (!isMatchesRuleValid) nextValidationError = "Выберите формат матча.";
-    else if (!isTargetValid) nextValidationError = "Укажите корректный target value для выбранного формата.";
-    else if (!isBracketTypeValid) nextValidationError = "Выберите тип сетки.";
+    const nextValidationError: string | null = !isTargetValid
+      ? "Укажите корректный target value для выбранного формата."
+      : null;
 
     if (nextValidationError) {
       setValidationError(nextValidationError);

@@ -4,7 +4,7 @@ import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
 import { useEffect, useState } from "react";
-import { Building2, Plus, Text, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Plus, Text, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -19,11 +19,23 @@ import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { useToast } from "@/components/toast/ToastProvider";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { getUserErrorMessage } from "@/utils/userError";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  BRACKET_TYPE_OPTIONS,
+  MATCH_RULE_OPTIONS,
+  TARGET_VALUE_BEST_OF_OPTIONS,
+  sanitizeRaceToInput,
+} from "@/hooks/useUpdateTournamentForm";
 
 export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [clubId, setClubId] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [matchesRule, setMatchesRule] = useState("");
+  const [targetValue, setTargetValue] = useState("");
+  const [bracketType, setBracketType] = useState("");
+  const [hasThirdPlace, setHasThirdPlace] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const router = useRouter();
@@ -49,23 +61,55 @@ export default function CreateTournamentPage() {
     })),
   ];
 
+  function handleMatchesRuleChange(value: string) {
+    setMatchesRule(value);
+    if (value === "best_of") {
+      setTargetValue((prev) =>
+        ["3", "5", "7"].includes(prev) ? prev : "3",
+      );
+    } else if (value === "race_to") {
+      setTargetValue((prev) => {
+        const n = Number(prev);
+        return Number.isFinite(n) && n >= 1 ? String(Math.min(10, Math.trunc(n))) : "1";
+      });
+    } else {
+      setTargetValue("");
+    }
+  }
+
   function handleCancel() {
     router.push("/tournaments");
     setTitle("");
     setDescription("");
     setClubId("");
+    setStartDate("");
+    setMatchesRule("");
+    setTargetValue("");
+    setBracketType("");
+    setHasThirdPlace(false);
     setValidationError(null);
     setAttemptedSubmit(false);
   }
 
   const isTitleValid = title.trim().length > 0;
-  const isDescriptionValid = description.trim().length > 0;
   const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
+  const isStartDateValid = startDate.trim().length > 0;
+  const isMatchesRuleValid = matchesRule === "best_of" || matchesRule === "race_to";
+  const isBracketTypeValid = bracketType.trim().length > 0;
+  const isTargetValid =
+    matchesRule === "best_of"
+      ? ["3", "5", "7"].includes(targetValue)
+      : matchesRule === "race_to"
+        ? Number(targetValue) >= 1 && Number(targetValue) <= 10
+        : false;
 
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите название турнира.";
-    if (!isDescriptionValid) return "Добавьте описание турнира.";
     if (!isClubValid) return "Выберите клуб организатора.";
+    if (!isStartDateValid) return "Укажите дату начала турнира.";
+    if (!isMatchesRuleValid) return "Выберите формат матча.";
+    if (!isTargetValid) return "Укажите корректный target value для выбранного формата.";
+    if (!isBracketTypeValid) return "Выберите тип сетки.";
     return "Проверьте заполнение формы.";
   }
 
@@ -130,7 +174,7 @@ export default function CreateTournamentPage() {
                       className={[
                         "app-input__field",
                         "tournament-create-form__textarea",
-                        attemptedSubmit && !isDescriptionValid ? "app-input__field--invalid" : "",
+                        attemptedSubmit ? "app-input__field--invalid" : "",
                       ]
                         .filter(Boolean)
                         .join(" ")}
@@ -155,6 +199,77 @@ export default function CreateTournamentPage() {
                   leadingIcon={<Building2 size={14} />}
                 />
               </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <Input
+                  type="date"
+                  label="Дата начала турнира"
+                  required
+                  value={startDate}
+                  onChange={setStartDate}
+                  invalid={attemptedSubmit && !isStartDateValid}
+                  leadingIcon={<Calendar size={14} />}
+                />
+              </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <SelectDropdown
+                  label="Формат матча"
+                  value={matchesRule}
+                  options={MATCH_RULE_OPTIONS}
+                  onChange={handleMatchesRuleChange}
+                  ariaLabel="Формат матча"
+                  invalid={attemptedSubmit && !isMatchesRuleValid}
+                />
+              </div>
+
+              {matchesRule === "best_of" ? (
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <SelectDropdown
+                    label="Target value"
+                    value={targetValue}
+                    options={TARGET_VALUE_BEST_OF_OPTIONS}
+                    onChange={setTargetValue}
+                    ariaLabel="Target value"
+                    invalid={attemptedSubmit && !["3", "5", "7"].includes(targetValue)}
+                  />
+                </div>
+              ) : null}
+
+              {matchesRule === "race_to" ? (
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <Input
+                    type="number"
+                    label="Target value"
+                    placeholder="Введите число от 1 до 10"
+                    value={targetValue}
+                    onChange={(value) => setTargetValue(sanitizeRaceToInput(value))}
+                    invalid={attemptedSubmit && !(Number(targetValue) >= 1 && Number(targetValue) <= 10)}
+                  />
+                </div>
+              ) : null}
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <SelectDropdown
+                  label="Тип сетки"
+                  value={bracketType}
+                  options={BRACKET_TYPE_OPTIONS}
+                  onChange={setBracketType}
+                  ariaLabel="Тип сетки"
+                  invalid={attemptedSubmit && !isBracketTypeValid}
+                />
+              </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <label className="flex items-center gap-3 text-sm">
+                  <Checkbox
+                    checked={hasThirdPlace}
+                    onCheckedChange={(checked) => setHasThirdPlace(checked === true)}
+                    aria-label="Матч за третье место"
+                  />
+                  <span>Матч за третье место</span>
+                </label>
+              </div>
             </div>
             {error ? (
               <div className="tournament-create-form__alerts">
@@ -178,7 +293,13 @@ export default function CreateTournamentPage() {
                 text={loading ? "Создаем..." : "Создать турнир"}
                 onClick={async () => {
                   setAttemptedSubmit(true);
-                  const hasInvalid = !isTitleValid || !isDescriptionValid || !isClubValid;
+                  const hasInvalid =
+                    !isTitleValid ||
+                    !isClubValid ||
+                    !isStartDateValid ||
+                    !isMatchesRuleValid ||
+                    !isTargetValid ||
+                    !isBracketTypeValid;
                   if (hasInvalid) {
                     const message = getValidationMessage();
                     setValidationError(message);
@@ -195,6 +316,13 @@ export default function CreateTournamentPage() {
                       title,
                       description,
                       clubId: Number(clubId),
+                      startDate: startDate ? new Date(startDate).toISOString() : undefined,
+                      bracket: {
+                        type: bracketType,
+                        matchesRule,
+                        targetValue: Number(targetValue),
+                        hasThirdPlace,
+                      },
                     });
                     showToast({
                       variant: "success",

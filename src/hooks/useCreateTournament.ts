@@ -32,6 +32,13 @@ export function useCreateTournament(userId?: number) {
     title: string;
     description: string;
     clubId: number;
+    startDate?: string;
+    bracket: {
+      type: string;
+      matchesRule: string;
+      targetValue: number;
+      hasThirdPlace: boolean;
+    };
   }) {
     setLoading(true);
     setError(null);

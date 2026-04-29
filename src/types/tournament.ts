@@ -91,22 +91,26 @@ export type CreateTournamentApplicationRequest = {
 
 export type CreateTournamentRequest = {
   title: string;
-  description: string;
+  description?: string;
 
   managerId?: number;
-
-  clubId: number;
-};
-
-export type UpdateTournamentRequest = {
-  title: string;
-  description: string;
 
   clubId: number;
 
   startDate?: string;
 
   bracket: UpdateBracketRequest;
+};
+
+export type UpdateTournamentRequest = {
+  title: string;
+  description?: string;
+
+  clubId: number;
+
+  startDate?: string;
+
+  bracket?: UpdateBracketRequest;
 }
 
 export type UpdateBracketRequest = {

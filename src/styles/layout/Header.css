@@ -1,7 +1,7 @@
 .header {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: 1500;
   border-bottom: 1px solid var(--alpha-white-10);
   background: var(--color-header-bg);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-white) 4%, transparent);
