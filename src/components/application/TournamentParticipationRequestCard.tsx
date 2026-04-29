@@ -32,8 +32,6 @@ export default function TournamentParticipationRequestCard({
   // const handleReject = () => {
   //   setStatus('rejected');
   // };
-  const detailedDescription =
-    "Я занимаюсь бильярдом несколько лет и регулярно выступаю на локальных турнирах. Хочу принять участие в этом турнире, чтобы получить больше соревновательной практики. К каждой игре подхожу ответственно и заранее готовлюсь к матчам. Для меня важно соблюдать правила, регламент и спортивную этику на площадке. Также я стремлюсь показать стабильный уровень игры в течение всего турнира. При необходимости готов оперативно предоставить дополнительные данные для подтверждения заявки. Буду благодарен за возможность участвовать и представить себя достойно.";
   const avatarFallback =
     applicantName
       .split(/\s+/)
@@ -133,7 +131,7 @@ export default function TournamentParticipationRequestCard({
         <section className="application-card__section">
           <h4 className="application-card__section-title">Описание</h4>
           <div className="application-card__description-box">
-            <p className="application-card__description">{detailedDescription}</p>
+            <p className="application-card__description">{formData.description}</p>
           </div>
         </section>
 

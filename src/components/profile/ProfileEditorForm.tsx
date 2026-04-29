@@ -76,7 +76,7 @@ function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
     country: source.country ?? "",
     city: source.city ?? "",
     // Обязательно передаем, даже если не меняем в этой форме
-    photoUrl: source.photoUrl ?? "", 
+    photoUrl: source.photoUrl ?? "",
   };
 }
 
@@ -178,9 +178,9 @@ export default function ProfileEditorForm({
       firstName: form.firstName.trim().length > 0,
       lastName: form.lastName.trim().length > 0,
       // Отчество теперь может быть пустым
-      middleName: true, 
-      birthDate: (form.birthDate ?? "").trim().length > 0,
-      email: isValidEmail(form.email),
+      middleName: true,
+      birthDate: true,
+      email: form.email.trim().length === 0 ? true : isValidEmail(form.email),
       phone: isValidContactPhone(form.phone),
       country: form.country.trim().length > 0,
       city: form.city.trim().length > 0,
@@ -194,8 +194,6 @@ export default function ProfileEditorForm({
   function getValidationMessage(): string {
     if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.lastName) return "Введите фамилию.";
-    if (!fieldOk.birthDate) return "Укажите дату рождения.";
-    if (!fieldOk.email) return "Введите корректный email.";
     if (!fieldOk.phone) return "Введите корректный номер телефона.";
     if (!fieldOk.country) return "Выберите страну.";
     if (!fieldOk.city) return "Выберите город.";
@@ -253,7 +251,6 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field">
           <Input
             label="Дата рождения"
-            required
             type="date"
             value={form.birthDate}
             onChange={(value) => setField("birthDate", value)}
@@ -281,7 +278,6 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
           <Input
             label="Электронная почта"
-            required
             type="email"
             value={form.email}
             onChange={(value) => setField("email", value)}

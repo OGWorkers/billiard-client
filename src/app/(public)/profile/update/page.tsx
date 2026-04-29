@@ -254,7 +254,7 @@ export default function ProfileUpdatePage() {
   const canSubmitLegalStatusRequest =
     legalStatusForm.firstName.trim().length > 0 &&
     legalStatusForm.lastName.trim().length > 0 &&
-    isValidEmail(legalStatusForm.email) &&
+    (legalStatusForm.email.trim() === "" || isValidEmail(legalStatusForm.email)) && 
     isValidContactPhone(legalStatusForm.phone) &&
     (legalStatusForm.gender === "male" || legalStatusForm.gender === "female") &&
     legalStatusForm.country.trim().length > 0 &&
@@ -521,7 +521,7 @@ export default function ProfileUpdatePage() {
                 </label>
                 <label className="profile-editor-form__field register-field">
                   <Input
-                    label="Дата рождения"
+                    label="Дата рождения (необязательно)"
                     type="date"
                     value={legalStatusForm.birthDate}
                     onChange={(value) =>
@@ -543,8 +543,7 @@ export default function ProfileUpdatePage() {
                 </label>
                 <label className="profile-editor-form__field profile-editor-form__field--full register-field">
                   <Input
-                    label="Электронная почта"
-                    required
+                    label="Электронная почта (необязательно)"
                     type="email"
                     value={legalStatusForm.email}
                     onChange={(value) =>
