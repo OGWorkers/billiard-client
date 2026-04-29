@@ -23,7 +23,7 @@ class ClubService {
     return normalizeClubPayload(data);
   }
 
-  async delete(id: number): Promise<any> {
+  async delete(id: number): Promise<void> {
     const { data } = await api.delete(`/clubs/${id}`);
     return data;
   }

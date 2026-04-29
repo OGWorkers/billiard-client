@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Trophy, Building2, Users, FileText } from "lucide-react";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -11,10 +11,6 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    setMobileSidebarOpen(false);
-  }, [pathname]);
 
   // тут потом подключишь реальную авторизацию
   const user = {

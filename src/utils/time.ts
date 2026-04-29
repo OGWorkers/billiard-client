@@ -1,5 +1,5 @@
 
-function toRfc3339Time(birthDate?: string): string | undefined {
+export function toRfc3339Time(birthDate?: string): string | undefined {
   const value = birthDate?.trim();
   if (!value) return undefined;
 

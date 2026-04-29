@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bracket, TournamentPlayer, Match, Tournament } from "@/types/tournament";
+import { Bracket, TournamentPlayer, Tournament } from "@/types/tournament";
+import { Match } from "@/types/match";
 
 type Props = {
   bracket: Bracket;
@@ -93,7 +94,7 @@ export default function TournamentBracket({
     setLocalBracket((prev) => {
       const updated = structuredClone(prev);
   
-      let targetMatch: any = null;
+      let targetMatch: Match | null = null;
       let targetRoundIndex = -1;
       let targetMatchIndex = -1;
   

@@ -46,8 +46,8 @@ export const useAuth = create<AuthState>((set) => ({
     try {
       const user = await authService.me();
       set({ user, loading: false, initialized: true });
-    } catch (error: any) {
-      if (error?.response?.status === 401) {
+    } catch (error: unknown) {
+      if ((error as { response?: { status?: number } })?.response?.status === 401) {
         set({ user: null });
       }
       set({ loading: false, initialized: true });

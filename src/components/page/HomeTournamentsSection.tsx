@@ -7,7 +7,6 @@ import TournamentListCard from "@/components/card/TournamentListCard";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import "@/styles/components/HomeTournamentsSection.css";
 import type { TournamentListItem } from "@/types/tournament";
-import PrimaryIconButton from "../button/PrimaryIconButton";
 
 type HomeTournamentsSectionProps = {
   tournaments: TournamentListItem[];

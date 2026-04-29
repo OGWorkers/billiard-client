@@ -101,7 +101,7 @@ export type RequestStatus =
     | "cancelled" // отменена пользователем
     | "processed" // обработана, но не имеет статуса, например для поддержки.
 
-export type Request<TData = any> = {
+export type Request<TData = unknown> = {
     id: number;
     type: RequestType;
     status: RequestStatus;

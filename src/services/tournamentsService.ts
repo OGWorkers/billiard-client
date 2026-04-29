@@ -14,29 +14,24 @@ class TournamentService {
     return data;
   }
 
-  async delete(id: number): Promise<any> {
-    const { data } = await api.delete(`/tournaments/${id}`);
-    return data;
+  async delete(id: number): Promise<void> {
+    await api.delete(`/tournaments/${id}`);
   }
 
-  async start(id: number): Promise<any> {
-    const { data } = await api.post(`/tournaments/${id}/start`);
-    return data;
+  async start(id: number): Promise<void> {
+    await api.post(`/tournaments/${id}/start`);
   }
 
-  async finish(id: number): Promise<any> {
-    const { data } = await api.post(`/tournaments/${id}/finish`);
-    return data;
+  async finish(id: number): Promise<void> {
+    await api.post(`/tournaments/${id}/finish`);
   }
 
-  async registerUser(tournamentId: number): Promise<any> {
-    const { data } = await api.post(`/tournaments/${tournamentId}/players`);
-    return data;
+  async registerUser(tournamentId: number): Promise<void> {
+    await api.post(`/tournaments/${tournamentId}/players`);
   }
 
-  async unRegisterUser(tournamentId: number): Promise<any> {
-    const { data } = await api.delete(`/tournaments/${tournamentId}/players`);
-    return data;
+  async unRegisterUser(tournamentId: number): Promise<void> {
+    await api.delete(`/tournaments/${tournamentId}/players`);
   }
 
   async getApplications(tournamentId: number): Promise<TournamentApplication[]> {
@@ -53,7 +48,7 @@ class TournamentService {
     await api.patch(`/tournaments/applications/${applicationId}/status`, { status })
   }
 
-  async createApplication(requestData: CreateTournamentApplicationRequest): Promise<any> {
+  async createApplication(requestData: CreateTournamentApplicationRequest): Promise<unknown> {
     const { data } = await api.post(`/tournaments/applications`, requestData);
     return data;
   }

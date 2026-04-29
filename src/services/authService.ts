@@ -41,7 +41,7 @@ export const authService = {
     return res.user;
   },
 
-  async changePass(data: ChangePasswordRequest): Promise<any> {
+  async changePass(data: ChangePasswordRequest): Promise<unknown> {
     const { data: res } = await api.patch("/auth/password", data);
     return res;
   },

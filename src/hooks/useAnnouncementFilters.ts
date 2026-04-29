@@ -110,7 +110,7 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   // Загрузка городов при изменении страны
   useEffect(() => {
     if (!countryCode) {
-      setCities([]);
+      void Promise.resolve().then(() => setCities([]));
       return;
     }
 
@@ -131,11 +131,10 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     void loadCities();
   }, [countryCode]);
 
-  const defaultOptions: FilterOptions = {
-    countries: countries,
-    cities: cities,
+  const options = useMemo(() => ({
+    countries,
+    cities,
     types: [],
-
     sortOptions: [
       {value: "", label: "Сортировать"},
       { value: "date", label: "По дате (новые)" },
@@ -145,10 +144,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
       { value: "name", label: "По названию (А-Я)" },
       { value: "name_desc", label: "По названию (Я-А)" },
     ],
-  };
-
-  const options = useMemo(() => ({
-    ...defaultOptions,
     ...initialOptions,
   }), [initialOptions, countries, cities]);
 

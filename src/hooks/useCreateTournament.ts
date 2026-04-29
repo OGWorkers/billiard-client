@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
@@ -13,7 +13,7 @@ export function useCreateTournament(userId?: number) {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  async function loadClubs() {
+  const loadClubs = useCallback(async () => {
     if (!userId) return;
 
     try {
@@ -22,11 +22,11 @@ export function useCreateTournament(userId?: number) {
     } catch (e) {
       setError(getUserErrorMessage(e, "Не удалось загрузить список клубов."));
     }
-  }
+  }, [userId]);
 
   useEffect(() => {
     void loadClubs();
-  }, [userId]);
+  }, [loadClubs]);
 
   async function createTournament(payload: {
     title: string;

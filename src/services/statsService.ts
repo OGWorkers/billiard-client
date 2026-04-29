@@ -1,7 +1,5 @@
 import { api } from "@/lib/api";
-import { AdminStatsResponse, StatsResponse } from "@/types/stats";
-
-const API = "/api/stats"
+import { StatsResponse } from "@/types/stats";
 
 class StatsService {
     async getStats(): Promise<StatsResponse> {

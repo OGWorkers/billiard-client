@@ -15,7 +15,7 @@ export const useTournamentPlayers = (tournament: Tournament | null | undefined) 
     try {
       const list = tournament.players ?? [];
       setPlayers(list);
-    } catch (e) {
+    } catch {
       setError("Ошибка загрузки игроков");
       setPlayers([]);
     } finally {

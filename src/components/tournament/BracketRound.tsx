@@ -11,7 +11,6 @@ type Props = {
 
 export default function BracketRound({
   round,
-  tournament,
   canEdit,
 }: Props) {
   return (

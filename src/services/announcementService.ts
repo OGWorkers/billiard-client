@@ -1,5 +1,5 @@
 import { api } from '@/lib/api'
-import { Announcement, AnnouncementStatus, CreateAnnouncementRequest, GetAnnouncementsParams, PaginatedResponse, UpdateAnnouncementRequest } from '@/types/announcement'
+import { Announcement, AnnouncementStatus, CreateAnnouncementRequest, UpdateAnnouncementRequest } from '@/types/announcement'
 
 class AnnouncementService {
     async create(requestData: CreateAnnouncementRequest): Promise<Announcement> {
@@ -12,7 +12,7 @@ class AnnouncementService {
         return data;
     }
 
-    async delete(id: number): Promise<any> {
+    async delete(id: number): Promise<unknown> {
         const { data } = await api.delete(`/announcements/${id}`);
         return data;
     }

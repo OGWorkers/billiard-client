@@ -1,6 +1,6 @@
 "use client";
 
-import type { Match } from "@/types/tournament";
+import { Match } from "@/types/match";
 import { Play, Pause, Pencil, Check } from "lucide-react";
 import { useState } from "react";
 
@@ -14,8 +14,8 @@ export default function BracketMatchCard({ match }: Props) {
   const [isRunning, setIsRunning] = useState(false);
   const [editMode, setEditMode] = useState(false);
 
-  const [score1, setScore1] = useState(match.score1 ?? 0);
-  const [score2, setScore2] = useState(match.score2 ?? 0);
+  const [score1] = useState(match.score1 ?? 0);
+  const [score2] = useState(match.score2 ?? 0);
 
   return (
     <div className="bracket-match-card">

@@ -1,98 +1,78 @@
 "use client";
 
 import JuridicalRegisterRequestCard from "@/components/admin/dashbord/JuridicalRegisterRequestCard";
-import { adminService } from "@/services/admin/adminService";
-import { GetRequestsResponse } from "@/types/user";
-import { useState, useEffect } from "react";
+import { Request } from "@/types/request";
+import { JuridicalRegisterRequestData } from "@/types/request";
+import { useState } from "react";
+
+const MOCK_REQUESTS: { requests: Request<JuridicalRegisterRequestData>[]; total: number; page: number; limit: number } = {
+  requests: [
+    {
+      id: 1,
+      type: "register_juridical",
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      userId: 60,
+      data: {
+        firstName: "Иван",
+        lastName: "Иванов",
+        middleName: "Иванович",
+        organizationName: "ИП Ромашка",
+        businessIdNumber: "",
+        individualIdNumber: "987654321",
+        phone: "+7 123 456 7890",
+        email: "ivan.ivanov@example.com",
+      },
+      comment: "",
+    },
+    {
+      id: 2,
+      type: "register_juridical",
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      userId: 61,
+      data: {
+        firstName: "Иван",
+        lastName: "Иванов",
+        middleName: "Иванович",
+        organizationName: "ИП Ромашка",
+        businessIdNumber: "",
+        individualIdNumber: "987654321",
+        phone: "+7 123 456 7890",
+        email: "ivan.ivanov@example.com",
+      },
+      comment: "",
+    },
+    {
+      id: 3,
+      type: "register_juridical",
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      userId: 62,
+      data: {
+        firstName: "Иван",
+        lastName: "Иванов",
+        middleName: "Иванович",
+        organizationName: "ИП Ромашка",
+        businessIdNumber: "",
+        individualIdNumber: "987654321",
+        phone: "+7 123 456 7890",
+        email: "ivan.ivanov@example.com",
+      },
+      comment: "",
+    },
+  ],
+  total: 0,
+  page: 1,
+  limit: 5,
+};
 
 export default function DashboardRequestsSection() {
-  const [juridicalRegisterRequests, setJuridicalRegisterRequests] =
-    useState<GetRequestsResponse | null>(null);
-
-  useEffect(() => {
-    setJuridicalRegisterRequests({
-      requests: [
-        {
-          id: 1,
-          type: "register_juridical",
-          status: "pending",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          userId: 60,
-          data: {
-            firstName: "Иван",
-            lastName: "Иванов",
-            middleName: "Иванович",
-            organizationName: "ИП Ромашка",
-            businessIdNumber: "",
-            individualIdNumber: "987654321",
-            phone: "+7 123 456 7890",
-            email: "ivan.ivanov@example.com",
-          },
-          comment: "",
-        },
-        {
-          id: 2,
-          type: "register_juridical",
-          status: "pending",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          userId: 61,
-          data: {
-            firstName: "Иван",
-            lastName: "Иванов",
-            middleName: "Иванович",
-            organizationName: "ИП Ромашка",
-            businessIdNumber: "",
-            individualIdNumber: "987654321",
-            phone: "+7 123 456 7890",
-            email: "ivan.ivanov@example.com",
-          },
-          comment: "",
-        },
-        {
-          id: 3,
-          type: "register_juridical",
-          status: "pending",
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          userId: 62,
-          data: {
-            firstName: "Иван",
-            lastName: "Иванов",
-            middleName: "Иванович",
-            organizationName: "ИП Ромашка",
-            businessIdNumber: "",
-            individualIdNumber: "987654321",
-            phone: "+7 123 456 7890",
-            email: "ivan.ivanov@example.com",
-          },
-          comment: "",
-        },
-      ],
-      total: 0,
-      page: 1,
-      limit: 5,
-    });
-  }, []);
-
-  // useEffect(() => {
-  //   const loadRequests = async () => {
-  //     try {
-  //       const data = await adminService.getJuridicalRequests(
-  //         "register_juridical",
-  //         "pending",
-  //         1,
-  //         5,
-  //       );
-  //       setJuridicalRegisterRequests(data);
-  //     } catch (error) {
-  //       console.error("Ошибка при загрузке заявок:", error);
-  //     }
-  //   };
-
-  //   loadRequests();
-  // }, []);
+  const [juridicalRegisterRequests] =
+    useState<{ requests: Request<JuridicalRegisterRequestData>[]; total: number; page: number; limit: number } | null>(MOCK_REQUESTS);
 
   return (
     <section className="dashboard-notifications">

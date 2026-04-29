@@ -1,4 +1,4 @@
-import { LoginRequest, LoginResponse, RegisterRequest, User } from "@/types/user";
+import { User } from "@/types/user";
 
 const API_URL = "/api/ratings";
 

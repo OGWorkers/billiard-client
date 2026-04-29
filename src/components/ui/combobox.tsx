@@ -11,7 +11,7 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import { ChevronDownIcon, XIcon, CheckIcon, ChevronDown } from "lucide-react";
+import { XIcon, CheckIcon, ChevronDown } from "lucide-react";
 
 const Combobox = ComboboxPrimitive.Root;
 

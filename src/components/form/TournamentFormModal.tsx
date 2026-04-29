@@ -53,19 +53,23 @@ export default function TournamentFormModal({
   useEffect(() => {
     if (!isOpen) return;
 
-    if (initialValues) {
-      setForm({
-        title: initialValues.title ?? "",
-        description: initialValues.description ?? "",
-        clubId: String(initialValues.clubId ?? ""),
-      });
-    } else {
-      setForm({
-        title: "",
-        description: "",
-        clubId: "",
-      });
-    }
+    const reset = async () => {
+      if (initialValues) {
+        setForm({
+          title: initialValues.title ?? "",
+          description: initialValues.description ?? "",
+          clubId: String(initialValues.clubId ?? ""),
+        });
+      } else {
+        setForm({
+          title: "",
+          description: "",
+          clubId: "",
+        });
+      }
+    };
+
+    void reset();
   }, [isOpen, initialValues]);
 
   const venueOptions: SelectOption[] = [

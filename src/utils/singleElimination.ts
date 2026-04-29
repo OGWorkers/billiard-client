@@ -1,4 +1,3 @@
-import type { User } from "@/types/user";
 import {
   SINGLE_ELIMINATION_MAX_PARTICIPANTS,
   type BracketMatch,
