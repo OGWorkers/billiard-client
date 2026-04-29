@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
@@ -97,10 +98,10 @@ export default function ProfileUpdatePage() {
   const { user, initialized, isAuthorized } = useRequireAuth();
   const { setUser } = useUserAuth();
   const { showToast } = useToast();
-  
+
   const [status, setStatus] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false); 
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLegalStatusRequestMode, setIsLegalStatusRequestMode] = useState(false);
   const [uploadedPhotoDataUrl, setUploadedPhotoDataUrl] = useState<string | null>(null);
   const [passwordForm, setPasswordForm] = useState({
@@ -161,7 +162,7 @@ export default function ProfileUpdatePage() {
 
     setStatus(null);
     setSaveError(null);
-    setIsSubmitting(true); 
+    setIsSubmitting(true);
 
     try {
       const savePayload: UserUpdateRequest = {
@@ -194,7 +195,7 @@ export default function ProfileUpdatePage() {
         message,
       });
     } finally {
-      setIsSubmitting(false); 
+      setIsSubmitting(false);
     }
   };
 
@@ -364,17 +365,23 @@ export default function ProfileUpdatePage() {
 
                 <div className="profile-update-page__avatar-row">
                   <div className="profile-update-page__avatar-preview-wrap">
-                    {(uploadedPhotoDataUrl || user?.photoUrl?.trim()) ? (
-                      <img
+                    {uploadedPhotoDataUrl || user?.photoUrl?.trim() ? (
+                      <Image
                         className="profile-update-page__avatar-preview"
-                        src={uploadedPhotoDataUrl || user?.photoUrl?.trim()}
+                        src={uploadedPhotoDataUrl || user?.photoUrl?.trim() || ""}
                         alt="Фото профиля"
+                        width={200}
+                        height={200}
+                        unoptimized // Важно для работы с Data URL (Base64)
                       />
                     ) : (
-                      <img
+                      <Image
                         className="profile-update-page__avatar-preview"
                         src={`https://picsum.photos/seed/avatar-${(user?.id ?? 0) + 1}/200/200`}
                         alt="Фото профиля"
+                        width={200}
+                        height={200}
+                        unoptimized
                       />
                     )}
                   </div>

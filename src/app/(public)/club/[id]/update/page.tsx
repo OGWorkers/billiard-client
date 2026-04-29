@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react"; // Removed useMemo
 import { useParams, useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
@@ -80,20 +80,7 @@ function EditClubPageSkeleton() {
   );
 }
 
-function clubToPayload(club: Club): UpdateClubRequest {
-  return {
-    name: club.name,
-    description: club.description,
-    photoUrl: club.photoUrl ?? "",
-    country: club.country,
-    city: club.city,
-    address: club.address,
-    latitude: club.latitude,
-    longitude: club.longitude,
-    tablesCount: club.tablesCount,
-    contactPhone: club.contactPhone ?? "",
-  };
-}
+// Removed clubToPayload function as it was unused
 
 export default function EditClubPage() {
   const params = useParams<{ id: string }>();
@@ -109,11 +96,6 @@ export default function EditClubPage() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  // const initialPayload = useMemo(
-  //   () => (club ? clubToPayload(club) : undefined),
-  //   [club],
-  // );
 
   useEffect(() => {
     let cancelled = false;
@@ -147,7 +129,7 @@ export default function EditClubPage() {
     };
   }, [clubId]);
 
-useEffect(() => {
+  useEffect(() => {
     if (isLoading || !club) return;
     if (!initialized) return; 
     if (!user) {

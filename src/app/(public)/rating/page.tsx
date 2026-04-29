@@ -45,7 +45,7 @@ export default function RatingPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [hasLoadedOnce, setHasLoadedOnce] = useState(false);
+  // Удалено: hasLoadedOnce
 
   const pageSize = 30;
 
@@ -58,7 +58,6 @@ export default function RatingPage() {
       console.log("[rating] getTop response:", data);
       setPlayers(data);
       setPage(1);
-      setHasLoadedOnce(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Ошибка загрузки");
     } finally {
@@ -104,7 +103,7 @@ export default function RatingPage() {
   }, [page, totalPages]);
 
   const playerCount = players.length;
-  const playerPhrases = ruPlayerPhrases(playerCount);
+  // Удалено: playerPhrases
 
   return (
     <main className="page-shell">

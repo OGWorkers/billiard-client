@@ -55,10 +55,14 @@ export default function ProfileHeaderBlock({
         <div className="profile-header-block__avatar-wrap">
           {userPhotoSrc ? (
             // Произвольный URL с бэка — без привязки к remotePatterns в next.config
-            <img
+            <Image
               className="profile-header-block__avatar profile-header-block__avatar--user"
               src={userPhotoSrc}
               alt={fullName}
+              fill
+              sizes="(max-width: 960px) 100vw, min(240px, 100vw)"
+              priority
+              unoptimized // Позволяет использовать любые внешние URL без настройки next.config.js
             />
           ) : (
             <Image
