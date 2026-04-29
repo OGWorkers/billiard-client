@@ -13,10 +13,10 @@ export type Club = {
   address: string;
   latitude: number;
   longitude: number;
-
+  
   tablesCount: number;
 
-  contactPhone: string | null;
+  contactPhone: string;
 };
 
 export type InvitationStatus = 'pending' | 'accepted' | 'rejected'
