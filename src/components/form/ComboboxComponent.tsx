@@ -15,6 +15,7 @@ type ComboboxProps<T> = {
   label?: string;
   value?: string;
   invalid?: boolean;
+  required?: boolean;
   placeholder?: string;
   emptyText?: string;
   getKey: (item: T) => string;
@@ -29,6 +30,7 @@ export default function ComboboxComponent<T>({
   label,
   value,
   invalid = false,
+  required = false,
   placeholder,
   emptyText = "Не найдено",
   getKey,
@@ -45,9 +47,11 @@ export default function ComboboxComponent<T>({
       {label && (
         <span className="app-combobox__label">
           {label}
-          <span className="app-input__label-star" aria-hidden="true">
-            {" *"}
-          </span>
+          {required && (
+            <span className="app-input__label-star" aria-hidden="true">
+              {" *"}
+            </span>
+          )}
         </span>
       )}
 

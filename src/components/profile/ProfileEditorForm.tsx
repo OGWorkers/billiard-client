@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, ImageIcon, Mail, MapPin, Phone, Save, User, X } from "lucide-react";
+import { Mail, MapPin, Phone, Save, User, X } from "lucide-react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
@@ -69,7 +69,6 @@ function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
     firstName: source.firstName ?? "",
     lastName: source.lastName ?? "",
     middleName: source.middleName ?? "",
-    birthDate: source.birthDate ?? "",
     email: source.email ?? "",
     phone: source.phone ?? "",
     gender: source.gender ?? "",
@@ -82,6 +81,7 @@ function normalizeForm(source: Partial<UserUpdateRequest>): UserUpdateRequest {
 
 type ProfileEditorFormProps = {
   initialData: Partial<UserUpdateRequest>;
+  userType: "physical" | "juridical";
   submitText: string;
   onSubmit: (form: UserUpdateRequest) => Promise<void> | void;
   externalError?: string | null;
@@ -95,6 +95,7 @@ type ProfileEditorFormProps = {
 
 export default function ProfileEditorForm({
   initialData,
+  userType,
   submitText,
   onSubmit,
   externalError = null,
@@ -179,7 +180,6 @@ export default function ProfileEditorForm({
       lastName: form.lastName.trim().length > 0,
       // Отчество теперь может быть пустым
       middleName: true,
-      birthDate: true,
       email: form.email.trim().length === 0 ? true : isValidEmail(form.email),
       phone: isValidContactPhone(form.phone),
       country: form.country.trim().length > 0,
@@ -248,21 +248,16 @@ export default function ProfileEditorForm({
           <span className="error-text"></span>
         </label>
 
-        <label className="profile-editor-form__field register-field">
-          <Input
-            label="Дата рождения"
-            type="date"
-            value={form.birthDate}
-            onChange={(value) => setField("birthDate", value)}
-            invalid={attemptedSubmit && !fieldOk.birthDate}
-            leadingIcon={<Calendar size={14} />}
-          />
-          <span className="error-text"></span>
-        </label>
+        
 
         <label className="profile-editor-form__field register-field">
           <Input
-            label="Отчество (необязательно)"
+            label={
+              userType === "juridical"
+                ? "Отчество"
+                : "Отчество (необязательное)"
+            }
+            required={userType === "juridical"}
             value={form.middleName}
             onChange={(value) => setField("middleName", value)}
             placeholder="Введите отчество"
@@ -271,13 +266,27 @@ export default function ProfileEditorForm({
           <span className="error-text"></span>
         </label>
 
+        <label className="profile-editor-form__field register-field"> {/* Новое поле */}
+          <Input
+            label="Тип аккаунта"
+            value={userType === "physical" ? "Физическое лицо" : "Юридическое лицо"}
+            readOnly // Делает поле неизменяемым
+            leadingIcon={<User size={14} />}
+          />
+        </label>
+
         <div className="profile-editor-form__section-heading profile-editor-form__field--full">
           <h4>Контакты</h4>
         </div>
 
         <label className="profile-editor-form__field profile-editor-form__field--full register-field">
           <Input
-            label="Электронная почта"
+            label={
+              userType === "juridical"
+                ? "Электронная почта"
+                : "Электронная почта (необязательная)"
+            }
+            required={userType === "juridical"}
             type="email"
             value={form.email}
             onChange={(value) => setField("email", value)}
@@ -305,7 +314,8 @@ export default function ProfileEditorForm({
         <div className="profile-editor-form__field register-field">
           <ComboboxComponent
             items={countries}
-            label="Выберите страну"
+            label="Страна"
+            required={userType !== "juridical"}
             value={form.country}
             placeholder="Страна"
             invalid={attemptedSubmit && !fieldOk.country}
@@ -328,7 +338,7 @@ export default function ProfileEditorForm({
         <div className="profile-editor-form__field register-field">
           <SelectDropdown
             label="Пол"
-            required
+            required={userType !== "juridical"}
             value={form.gender}
             options={genderOptions}
             onChange={(value) => setField("gender", value)}
@@ -342,7 +352,8 @@ export default function ProfileEditorForm({
         <div className="profile-editor-form__field register-field">
           <ComboboxComponent
             items={cities}
-            label="Выберите город"
+            label="Город"
+            required={userType !== "juridical"}
             value={form.city}
             placeholder="Город"
             invalid={attemptedSubmit && !fieldOk.city}
@@ -354,7 +365,7 @@ export default function ProfileEditorForm({
           <span className="error-text"></span>
         </div>
 
-        <div className="profile-editor-form__section-heading profile-editor-form__field--full">
+        {/* <div className="profile-editor-form__section-heading profile-editor-form__field--full">
           <h4>Данные профиля</h4>
         </div>
 
@@ -369,7 +380,7 @@ export default function ProfileEditorForm({
             leadingIcon={<ImageIcon size={14} />}
           />
           <span className="error-text"></span>
-        </label>
+        </label> */}
       </div>
 
       {visibleError ? (

@@ -16,6 +16,8 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { isValidEmail } from "@/utils/email";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { getUserErrorMessage } from "@/utils/userError";
+import { clubService } from "@/services/clubService";
+import type { Club } from "@/types/club";
 import {
   ArrowLeft,
   ArrowRight,
@@ -106,6 +108,9 @@ export default function RegisterPage() {
     { value: "female", label: "Женский" },
   ];
 
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const [selectedClubId, setSelectedClubId] = useState<string>("");
+
   const [countries, setCountries] = useState<
     { value: string; label: string }[]
   >([]);
@@ -151,6 +156,18 @@ export default function RegisterPage() {
     loadCities();
   }, [form.countryCode]);
 
+  useEffect(() => {
+    const loadClubs = async () => {
+      try {
+        const data = await clubService.getAll(); // Метод для получения всех клубов
+        setClubs(data);
+      } catch (error) {
+        console.error("Failed to load clubs", error);
+      }
+    };
+    loadClubs();
+  }, []);
+
   const fieldOk = useMemo(
     () => ({
       firstName: form.firstName.trim().length > 0,
@@ -175,7 +192,7 @@ export default function RegisterPage() {
         userType === "juridical"
           ? juridicalKind === "too" || juridicalKind === "ip"
           : true,
-      email: isValidEmail(form.email),
+      email: userType === "juridical" ? isValidEmail(form.email) : true,
       gender:
         userType === "juridical"
           ? true
@@ -213,6 +230,15 @@ export default function RegisterPage() {
     if (!fieldOk.agreeTerms) return "Нужно принять условия использования.";
     return "Проверьте заполнение формы.";
   }
+
+  const clubItems = [
+    { value: "none", label: "Не являюсь руководителем клуба" },
+    { value: "not_found", label: "Моего клуба нет в списке" },
+    ...clubs.map((club) => ({
+      value: club.id.toString(),
+      label: club.name,
+    })),
+  ];
 
   const handleRegisterOld = async () => {
     try {
@@ -253,17 +279,17 @@ export default function RegisterPage() {
   const userTypeCapabilities =
     userType === "physical"
       ? [
-          "Просмотр национального рейтинга",
-          "Регистрация на турниры",
-          "Личная статистика игрока",
-          "Связь с клубами и тренерами",
-        ]
+        "Просмотр национального рейтинга",
+        "Регистрация на турниры",
+        "Личная статистика игрока",
+        "Связь с клубами и тренерами",
+      ]
       : [
-          "Управление клубом/организацией",
-          "Публикация и ведение турниров",
-          "Управление составами и заявками",
-          "Доступ к инструментам платформы",
-        ];
+        "Управление клубом/организацией",
+        "Публикация и ведение турниров",
+        "Управление составами и заявками",
+        "Доступ к инструментам платформы",
+      ];
 
   const handleUserTypeChange = (type: "physical" | "juridical") => {
     setUserType(type);
@@ -378,9 +404,8 @@ export default function RegisterPage() {
                 <div className="register-user-type-grid">
                   <button
                     type="button"
-                    className={`register-user-type-card ${
-                      userType === "physical" ? "is-active" : ""
-                    }`}
+                    className={`register-user-type-card ${userType === "physical" ? "is-active" : ""
+                      }`}
                     onClick={() => handleUserTypeChange("physical")}
                   >
                     <div className="register-user-type-card__icon">
@@ -398,9 +423,8 @@ export default function RegisterPage() {
 
                   <button
                     type="button"
-                    className={`register-user-type-card ${
-                      userType === "juridical" ? "is-active" : ""
-                    }`}
+                    className={`register-user-type-card ${userType === "juridical" ? "is-active" : ""
+                      }`}
                     onClick={() => handleUserTypeChange("juridical")}
                   >
                     <div className="register-user-type-card__icon">
@@ -609,12 +633,28 @@ export default function RegisterPage() {
                           leadingIcon={<Building2 size={14} />}
                         />
                       </label>
+                      <label className="register-field register-field--full">
+                        <ComboboxComponent
+                          items={clubItems}
+                          label="Выберите клуб руководителем которого вы являетесь (при его наличии)"
+                          value={selectedClubId}
+                          placeholder="Клуб"
+                          getKey={(item) => item.value}
+                          getValue={(item) => item.label}
+                          onChange={(key, value) => setSelectedClubId(value)} // Сохраняем ID
+                          leadingIcon={<MapPin size={14} />}
+                        />
+                      </label>
                     </>
                   ) : null}
                   <label className="register-field register-field--full">
                     <Input
-                      label="Электронная почта"
-                      required
+                      label={
+                        userType === "juridical"
+                          ? "Электронная почта"
+                          : "Электронная почта (необязательная)"
+                      }
+                      required={userType === "juridical"}
                       type="email"
                       value={form.email}
                       onChange={(value) =>
@@ -660,6 +700,7 @@ export default function RegisterPage() {
                       items={countries}
                       label="Выберите страну"
                       placeholder="Страна"
+                      required
                       invalid={attemptedSubmit && !fieldOk.countryCode}
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}
@@ -678,6 +719,7 @@ export default function RegisterPage() {
                       items={cities}
                       label="Выберите город"
                       placeholder="Город"
+                      required
                       invalid={attemptedSubmit && !fieldOk.city}
                       getKey={(item) => item.value}
                       getValue={(item) => item.label}

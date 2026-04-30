@@ -9,28 +9,31 @@ import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
 import { authService } from "@/services/authService";
-import { Building2, Calendar, ImageIcon, KeyRound, PencilLine, SendHorizontal, User, X } from "lucide-react";
+import { Building2, KeyRound, PencilLine, SendHorizontal, User, X, MapPin } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isValidEmail } from "@/utils/email";
 import { isValidContactPhone } from "@/utils/contactPhone";
+import { clubService } from "@/services/clubService";
+import type { Club } from "@/types/club";
 import "../profile.css";
 import "./profile-update.css";
 
-function toInputDate(value?: string): string {
-  if (!value) return "";
-  const isoPart = value.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
-  if (isoPart) return isoPart;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toISOString().slice(0, 10);
-}
+// function toInputDate(value?: string): string {
+//   if (!value) return "";
+//   const isoPart = value.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+//   if (isoPart) return isoPart;
+//   const parsed = new Date(value);
+//   if (Number.isNaN(parsed.getTime())) return "";
+//   return parsed.toISOString().slice(0, 10);
+// }
 
 function ProfileUpdateSkeleton() {
   return (
@@ -115,7 +118,6 @@ export default function ProfileUpdatePage() {
     firstName: "",
     lastName: "",
     middleName: "",
-    birthDate: "",
     email: "",
     phone: "",
     gender: "",
@@ -133,11 +135,26 @@ export default function ProfileUpdatePage() {
     { value: "female", label: "Женский" },
   ];
 
+  const [clubs, setClubs] = useState<Club[]>([]);
+  const [selectedClubId, setSelectedClubId] = useState<string>("");
+
   // Лог при загрузке данных пользователя из хука
   useEffect(() => {
     if (initialized && user) {
     }
   }, [user, initialized]);
+
+  useEffect(() => {
+    const loadClubs = async () => {
+      try {
+        const data = await clubService.getAll(); // Метод для получения всех клубов
+        setClubs(data);
+      } catch (error) {
+        console.error("Failed to load clubs", error);
+      }
+    };
+    loadClubs();
+  }, []);
 
   const initialData = useMemo<UserUpdateRequest>(
     () => {
@@ -145,7 +162,6 @@ export default function ProfileUpdatePage() {
         firstName: user?.firstName ?? "",
         lastName: user?.lastName ?? "",
         middleName: user?.middleName ?? "",
-        birthDate: toInputDate(user?.birthDate),
         email: user?.email ?? "",
         phone: user?.phone ?? "",
         gender: user?.gender ?? "",
@@ -158,6 +174,14 @@ export default function ProfileUpdatePage() {
     [user],
   );
 
+  const clubItems = [
+    { value: "none", label: "Не являюсь руководителем клуба" },
+    { value: "not_found", label: "Моего клуба нет в списке" },
+    ...clubs.map((club) => ({
+      value: club.id.toString(),
+      label: club.name,
+    })),
+  ];
   const handleSave = async (payload: UserUpdateRequest) => {
 
     setStatus(null);
@@ -254,7 +278,7 @@ export default function ProfileUpdatePage() {
   const canSubmitLegalStatusRequest =
     legalStatusForm.firstName.trim().length > 0 &&
     legalStatusForm.lastName.trim().length > 0 &&
-    (legalStatusForm.email.trim() === "" || isValidEmail(legalStatusForm.email)) && 
+    (legalStatusForm.email.trim() === "" || isValidEmail(legalStatusForm.email)) &&
     isValidContactPhone(legalStatusForm.phone) &&
     (legalStatusForm.gender === "male" || legalStatusForm.gender === "female") &&
     legalStatusForm.country.trim().length > 0 &&
@@ -271,7 +295,6 @@ export default function ProfileUpdatePage() {
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       middleName: user.middleName ?? "",
-      birthDate: toInputDate(user.birthDate),
       email: user.email ?? "",
       phone: user.phone ?? "",
       gender: user.gender ?? "",
@@ -406,6 +429,7 @@ export default function ProfileUpdatePage() {
 
                 <ProfileEditorForm
                   initialData={initialData}
+                  userType={user?.type ?? "physical"}
                   key={user?.id ?? "guest"}
                   // formKey={user?.id ?? "guest"}
                   submitText={isSubmitting ? "Сохранение..." : "Сохранить изменения"}
@@ -521,18 +545,8 @@ export default function ProfileUpdatePage() {
                 </label>
                 <label className="profile-editor-form__field register-field">
                   <Input
-                    label="Дата рождения (необязательно)"
-                    type="date"
-                    value={legalStatusForm.birthDate}
-                    onChange={(value) =>
-                      setLegalStatusForm((prev) => ({ ...prev, birthDate: value }))
-                    }
-                    leadingIcon={<Calendar size={14} />}
-                  />
-                </label>
-                <label className="profile-editor-form__field register-field">
-                  <Input
-                    label="Отчество (необязательно)"
+                    label="Отчество"
+                    required
                     value={legalStatusForm.middleName}
                     onChange={(value) =>
                       setLegalStatusForm((prev) => ({ ...prev, middleName: value }))
@@ -541,9 +555,10 @@ export default function ProfileUpdatePage() {
                     leadingIcon={<User size={14} />}
                   />
                 </label>
-                <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+                <label className="profile-editor-form__field register-field">
                   <Input
-                    label="Электронная почта (необязательно)"
+                    label="Электронная почта"
+                    required
                     type="email"
                     value={legalStatusForm.email}
                     onChange={(value) =>
@@ -603,29 +618,6 @@ export default function ProfileUpdatePage() {
                     leadingIcon={<User size={14} />}
                   />
                 </label>
-                <label className="profile-editor-form__field profile-editor-form__field--full register-field">
-                  <Input
-                    label="URL фотографии (необязательно)"
-                    value={legalStatusForm.photoUrl}
-                    onChange={(value) =>
-                      setLegalStatusForm((prev) => ({ ...prev, photoUrl: value }))
-                    }
-                    placeholder="https://..."
-                    leadingIcon={<ImageIcon size={14} />}
-                  />
-                </label>
-                <label className="profile-editor-form__field profile-editor-form__field--full register-field">
-                  <Input
-                    label="Название организации / Название ИП"
-                    required
-                    value={legalStatusForm.organizationName}
-                    onChange={(value) =>
-                      setLegalStatusForm((prev) => ({ ...prev, organizationName: value }))
-                    }
-                    placeholder="ООО «Пример» или ИП Пример П.П."
-                    leadingIcon={<Building2 size={14} />}
-                  />
-                </label>
                 <div className="profile-editor-form__field profile-editor-form__field--full register-field">
                   <SelectDropdown
                     label="Тип организации"
@@ -682,6 +674,34 @@ export default function ProfileUpdatePage() {
                     />
                   </label>
                 ) : null}
+                <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+                  <Input
+                    label="Название организации / Название ИП"
+                    required
+                    value={legalStatusForm.organizationName}
+                    onChange={(value) =>
+                      setLegalStatusForm((prev) => ({ ...prev, organizationName: value }))
+                    }
+                    placeholder="ООО «Пример» или ИП Пример П.П."
+                    leadingIcon={<Building2 size={14} />}
+                  />
+                </label>
+                <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+                  <ComboboxComponent
+                    items={clubItems}
+                    label="Выберите клуб руководителем которого вы являетесь (при его наличии)"
+                    value={selectedClubId}
+                    placeholder="Клуб"
+                    getKey={(item) => item.value}
+                    getValue={(item) => item.label}
+                    onChange={(key, value) => setSelectedClubId(value)} // Сохраняем текст
+                    leadingIcon={<MapPin size={14} />}
+                  />
+                </label>
+
+
+
+
               </div>
               <div className="profile-editor-form__actions">
                 <PrimaryIconButton

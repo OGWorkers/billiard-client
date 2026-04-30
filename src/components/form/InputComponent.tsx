@@ -9,6 +9,7 @@ type InputBase = {
   label?: string;
   /** Показать красную звёздочку (обязательное поле) */
   required?: boolean;
+  readOnly?: boolean;
   /** Красное подчёркивание (ошибка валидации) */
   invalid?: boolean;
   placeholder?: string;

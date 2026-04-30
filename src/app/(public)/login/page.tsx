@@ -18,9 +18,11 @@ import {
   Lock,
   Mail,
   CheckCircle2,
+  // Phone,
 } from "lucide-react";
 
 export default function LoginPage() {
+  // const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -39,8 +41,44 @@ export default function LoginPage() {
   //   ease: [0, 0.71, 0.2, 1.01],
   // };
 
+  // const formatPhoneNumber = (value: string): string => {
+  //   const digits = value.replace(/\D/g, "");
+  //   if (!digits) return "";
+
+  //   let normalized = digits;
+  //   if (normalized[0] === "8") {
+  //     normalized = `7${normalized.slice(1)}`;
+  //   } else if (normalized[0] !== "7") {
+  //     normalized = `7${normalized}`;
+  //   }
+
+  //   const phoneDigits = normalized.slice(1, 11);
+  //   const part1 = phoneDigits.slice(0, 3);
+  //   const part2 = phoneDigits.slice(3, 6);
+  //   const part3 = phoneDigits.slice(6, 8);
+  //   const part4 = phoneDigits.slice(8, 10);
+
+  //   let result = "+7";
+
+  //   if (part1) {
+  //     result += ` ${part1}`;
+  //   }
+  //   if (part2) {
+  //     result += ` ${part2}`;
+  //   }
+  //   if (part3) {
+  //     result += `-${part3}`;
+  //   }
+  //   if (part4) {
+  //     result += `-${part4}`;
+  //   }
+
+  //   return result;
+  // };
+
   const fieldOk = useMemo(
     () => ({
+      // phone: phone.length > 0,
       email: isValidEmail(email),
       password: password.length > 0,
     }),
@@ -181,6 +219,19 @@ export default function LoginPage() {
                 leadingIcon={<Mail size={15} />}
               />
             </label>
+
+            {/* <label className="auth-field">
+              <Input
+                label="Телефон"
+                required
+                type="tel"
+                placeholder="+7 XXX XXX-XX-XX"
+                value={phone}
+                onChange={(value) => setPhone(formatPhoneNumber(value))}
+                invalid={attemptedSubmit && !fieldOk.phone}
+                leadingIcon={<Phone size={15} />}
+              />
+            </label> */}
 
             <label className="auth-field">
               <Input
