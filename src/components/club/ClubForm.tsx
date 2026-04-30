@@ -5,6 +5,7 @@ import { ReactNode, useEffect, useMemo, useState } from "react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
+import Image from "next/image";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { geoService } from "@/services/geoService";
@@ -115,7 +116,7 @@ export default function ClubForm({
   showPhotoUrlField = true,
   onValidationError,
 }: ClubFormProps) {
-   const isCreateMode = !initialData;
+  const isCreateMode = !initialData;
   const initial = initialData ? stateFromInitial(initialData) : emptyFormState();
 
   const [name, setName] = useState(initial.name);
@@ -431,10 +432,14 @@ export default function ClubForm({
           <div className="club-form-fresh__photo-upload club-form-fresh__field--full">
             <div className="club-form-fresh__photo-preview">
               {uploadedPhoto ? (
-                <img
+                <Image
                   src={uploadedPhoto}
                   alt="Фото клуба"
                   className="club-form-fresh__photo-img"
+                  width={400} // Укажите примерную ширину или используйте fill
+                  height={300} // Укажите примерную высоту
+                  unoptimized // Обязательно для Base64/Data URL
+                  style={{ objectFit: 'cover' }} // Чтобы фото не искажалось в контейнере
                 />
               ) : (
                 <div className="club-form-fresh__photo-placeholder">

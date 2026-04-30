@@ -5,6 +5,8 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
+import { User } from "@/types/user";
+import { userService } from "@/services/userService";
 import {
   ChevronLeft,
   ChevronRight,
@@ -36,6 +38,7 @@ import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
 import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
+import type { AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 
 type ListingSpec = { label: string; value: string };
 
@@ -80,91 +83,75 @@ function valueOrDash(value?: string): string {
   return normalized ? normalized : "—";
 }
 
+function translateCategory(category: string): string {
+  const translations: Record<string, string> = {
+    "equipment": "Оборудование",
+    "coach": "Услуги",
+    "master": "Услуги",
+    "cues": "Кии",
+    "cue": "Кии",
+    "ball": "Шары",
+    "table": "Столы",
+    "furniture": "Мебель",
+    "accessory": "Аксессуары",
+    "training": "Тренировки",
+    "repair": "Ремонт"
+  };
+  return translations[category.toLowerCase()] || category;
+}
+
+function translatePriceType(priceType: string): string {
+  const translations: Record<string, string> = {
+    "fixed": "Фиксированная",
+    "negotiable": "Переговорная",
+    "hourly": "Почасовая"
+  };
+  return translations[priceType.toLowerCase()] || priceType;
+}
+
 function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
   const specs: ListingSpec[] = [];
+  // Приводим к нижнему регистру для безопасного сравнения
   const category = listing.category.toLowerCase();
-  const equipmentType = (listing.equipmentType || listing.subcategory).toLowerCase();
+  const sub = (listing.equipmentType || listing.subcategory || "").toLowerCase();
 
-  specs.push({ label: "Категория", value: valueOrDash(listing.category) });
-  specs.push({
-    label: "Тип цены",
-    value: valueOrDash(listing.priceType),
-  });
+  specs.push({ label: "Категория", value: translateCategory(listing.category) });
+  specs.push({ label: "Тип цены", value: translatePriceType(listing.priceType || "") });
 
-  if (category === "equipment") {
-    specs.push({
-      label: "Подкатегория оборудования",
-      value: valueOrDash(listing.equipmentType || listing.subcategory),
-    });
+  // Проверяем как английский слаг, так и русское название
+  const isEquipment = category === "equipment" || category === "оборудование";
+  const isCoach = category === "coach" || category === "услуги" || category === "тренер";
+  const isMaster = category === "master" || category === "мастер";
+
+  if (isEquipment) {
     specs.push({ label: "Состояние товара", value: valueOrDash(listing.condition) });
+    specs.push({ label: "Подкатегория", value: translateCategory(listing.equipmentType || listing.subcategory || "") });
 
-    if (equipmentType === "ball") {
+    // Проверка подкатегорий (с учетом разных вариантов написания)
+    if (sub.includes("шар") || sub.includes("ball")) {
       specs.push({ label: "Диаметр шара", value: valueOrDash(listing.ballDiameter) });
       specs.push({ label: "Материал шара", value: valueOrDash(listing.ballMaterial) });
-      specs.push({
-        label: "Нумерация шаров",
-        value: valueOrDash(listing.ballNumbering),
-      });
-      specs.push({
-        label: "Цвет битка",
-        value: valueOrDash(listing.cueBallColor),
-      });
-      specs.push({
-        label: "Диаметр битка",
-        value: valueOrDash(listing.cueBallDiameter),
-      });
-    } else if (equipmentType === "table") {
-      specs.push({
-        label: "Производитель стола",
-        value: valueOrDash(listing.tableManufacturer),
-      });
+      specs.push({ label: "Нумерация шаров", value: valueOrDash(listing.ballNumbering) });
+      specs.push({ label: "Цвет битка", value: valueOrDash(listing.cueBallColor) });
+    } else if (sub.includes("стол") || sub.includes("table")) {
+      specs.push({ label: "Производитель", value: valueOrDash(listing.tableManufacturer) });
       specs.push({ label: "Размер стола", value: valueOrDash(listing.tableSize) });
-      specs.push({
-        label: "Материал стола",
-        value: valueOrDash(listing.tableMaterial),
-      });
-      specs.push({
-        label: "Толщина плиты",
-        value: valueOrDash(listing.tableSlabThickness),
-      });
-    } else if (equipmentType === "furniture") {
-      specs.push({
-        label: "Тип мебели",
-        value: valueOrDash(listing.furnitureType),
-      });
-    } else if (equipmentType === "cue") {
+      specs.push({ label: "Материал", value: valueOrDash(listing.tableMaterial) });
+      specs.push({ label: "Толщина плиты", value: valueOrDash(listing.tableSlabThickness) });
+    } else if (sub.includes("кий") || sub.includes("cue")) {
       specs.push({ label: "Вид кия", value: valueOrDash(listing.cueView) });
       specs.push({ label: "Оплетка", value: valueOrDash(listing.cueTrimming) });
       specs.push({ label: "Материал", value: valueOrDash(listing.cueMaterial) });
-      specs.push({
-        label: "Состав кия",
-        value: valueOrDash(listing.cueComposition),
-      });
-      specs.push({
-        label: "Производитель кия",
-        value: valueOrDash(listing.cueManufacturer),
-      });
-    } else if (equipmentType === "accessory") {
-      specs.push({
-        label: "Тип аксессуара",
-        value: valueOrDash(listing.accessoryType),
-      });
+      specs.push({ label: "Состав", value: valueOrDash(listing.cueComposition) });
+      specs.push({ label: "Производитель", value: valueOrDash(listing.cueManufacturer) });
+    } else if (sub.includes("аксессуар") || sub.includes("accessory")) {
+      specs.push({ label: "Тип", value: valueOrDash(listing.accessoryType) });
+      specs.push({ label: "Производитель", value: valueOrDash(listing.cueManufacturer) });
     }
-  } else if (category === "coach") {
-    specs.push({
-      label: "Опыт специалиста",
-      value: valueOrDash(listing.experience),
-    });
-    specs.push({
-      label: "Квалификация / звание",
-      value: valueOrDash(listing.qualification),
-    });
-  } else if (category === "master") {
-    specs.push({
-      label: "Опыт специалиста",
-      value: valueOrDash(listing.experience),
-    });
-    specs.push({ label: "Тип услуги", value: valueOrDash(listing.actionType) });
+  } else if (isCoach || isMaster) {
+    specs.push({ label: "Опыт специалиста", value: valueOrDash(listing.experience) });
+    if (isCoach) specs.push({ label: "Квалификация", value: valueOrDash(listing.qualification) });
+    if (isMaster) specs.push({ label: "Тип услуги", value: valueOrDash(listing.actionType) });
   }
 
   return specs;
@@ -317,140 +304,90 @@ export default function AnnouncementDetailPageComponent() {
     let cancelled = false;
     async function bootstrapDetail() {
       try {
-        const response = await fetch(`/api/announcements/${id}`, {
-          method: "GET",
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          // Если API не отвечает, используем данные из announcementSeed.ts
-          const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id);
-          if (seedItem && !cancelled) {
-            setListing({
-              id: String(seedItem.id),
-              title: seedItem.title,
-              category: seedItem.categoryLabel.split(' / ')[0] || "Оборудование",
-              subcategory: seedItem.categoryLabel.split(' / ')[1] || "Кий",
-              condition: seedItem.condition === "used" ? "Б/у" : "Новое",
-              price: seedItem.priceLabel,
-              priceType: "fixed",
-              city: seedItem.city,
-              publishedAt: seedItem.publishedAt,
-              description: seedItem.description,
-              contactName: "Контактное лицо",
-              phone: "+7 777 123 45 67",
-              photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
-              equipmentType: seedItem.categoryLabel.split(' / ')[1] || "Кий",
-              experience: "",
-              qualification: "",
-              actionType: "",
-              ballDiameter: "",
-              ballMaterial: "",
-              ballNumbering: "",
-              cueBallColor: "",
-              cueBallDiameter: "",
-              tableManufacturer: "",
-              tableSize: "",
-              tableMaterial: "",
-              tableSlabThickness: "",
-              furnitureType: "",
-              cueView: "",
-              cueTrimming: "",
-              cueMaterial: "",
-              cueComposition: "",
-              cueManufacturer: "",
-              accessoryType: "",
-            });
-          }
-          return;
+        // Указываем тип User | null вместо any
+        let userData: User | null = null; 
+        try {
+          // Предполагаем, что сервис возвращает тип User
+          userData = await userService.getById(84);
+        } catch (error) {
+          console.error('Failed to load user data:', error);
         }
-        const payload = await response.json();
-        const row = payload?.item ?? payload;
-        if (!row || cancelled) return;
+
+        // Ищем объявление в seed данных
+        const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id) as AnnouncementItem & {
+          phone?: string;
+          experience?: string;
+          qualification?: string;
+          action_type?: string;
+          diameter?: string;
+          material?: string;
+          numbering?: boolean;
+          cue_ball_color?: string;
+          cue_ball_diameter?: string;
+          manufacturer?: string;
+          size?: string;
+          slab_thickness?: string;
+          view?: string;
+          trimming?: string;
+          composition?: string;
+          furniture_type?: string;
+          accessory_type?: string;
+        };
+
+        if (!seedItem || cancelled) return;
+
+        // Format price from seed data
+        const formattedPrice = seedItem.price_type === "negotiable" || !seedItem.price
+          ? "Договорная"
+          : seedItem.price_type === "hourly"
+            ? `${seedItem.price?.toLocaleString()} KZT / ч`
+            : `${seedItem.price?.toLocaleString()} KZT`;
+
+        // Format date from seed data
+        const formattedDate = seedItem.publishedAt || (
+          seedItem.created_at
+            ? new Date(seedItem.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+            : "Недавно"
+        );
+
         setListing({
-          id: String(row.id ?? id),
-          title: String(row.title ?? listingFallback.title),
-          category: String(row.category ?? listingFallback.category),
-          subcategory: String(
-            row.subcategory ?? row.equipment_type ?? listingFallback.subcategory,
-          ),
-          condition: String(row.condition ?? listingFallback.condition),
-          price: String(row.priceLabel ?? row.price ?? listingFallback.price),
-          priceType: String(row.price_type ?? row.priceType ?? listingFallback.priceType),
-          city: String(row.city ?? listingFallback.city),
-          publishedAt: String(row.publishedAt ?? row.published_at ?? listingFallback.publishedAt),
-          description: String(row.description ?? listingFallback.description),
-          contactName: String(row.contactName ?? row.contact_name ?? listingFallback.contactName),
-          phone: String(row.phone ?? listingFallback.phone),
-          photos: Array.isArray(row.photos) && row.photos.length > 0 ? row.photos : listingFallback.photos,
-          equipmentType: String(
-            row.equipment_type ?? row.equipmentType ?? listingFallback.equipmentType,
-          ),
-          experience: String(row.experience ?? ""),
-          qualification: String(row.qualification ?? ""),
-          actionType: String(row.action_type ?? row.actionType ?? ""),
-          ballDiameter: String(row.ball_diameter ?? row.ballDiameter ?? ""),
-          ballMaterial: String(row.ball_material ?? row.ballMaterial ?? ""),
-          ballNumbering: String(row.ball_numbering ?? row.ballNumbering ?? ""),
-          cueBallColor: String(row.cue_ball_color ?? row.cueBallColor ?? ""),
-          cueBallDiameter: String(row.cue_ball_diameter ?? row.cueBallDiameter ?? ""),
-          tableManufacturer: String(
-            row.table_manufacturer ?? row.tableManufacturer ?? "",
-          ),
-          tableSize: String(row.table_size ?? row.tableSize ?? ""),
-          tableMaterial: String(row.table_material ?? row.tableMaterial ?? ""),
-          tableSlabThickness: String(
-            row.table_slab_thickness ?? row.tableSlabThickness ?? "",
-          ),
-          furnitureType: String(row.furniture_type ?? row.furnitureType ?? ""),
-          cueView: String(row.cue_view ?? row.cueView ?? ""),
-          cueTrimming: String(row.cue_trimming ?? row.cueTrimming ?? ""),
-          cueMaterial: String(row.cue_material ?? row.cueMaterial ?? ""),
-          cueComposition: String(row.cue_composition ?? row.cueComposition ?? ""),
-          cueManufacturer: String(
-            row.cue_manufacturer ?? row.cueManufacturer ?? "",
-          ),
-          accessoryType: String(row.accessory_type ?? row.accessoryType ?? ""),
+          id: String(seedItem.id),
+          title: seedItem.title,
+          category: seedItem.category || "equipment", // Сохраняем слаг для логики
+          subcategory: seedItem.subcategory || "",
+          condition: seedItem.condition === "used" ? "Б/у" : "Новое",
+          price: formattedPrice,
+          priceType: seedItem.price_type || "fixed",
+          city: userData?.city || seedItem.city,
+          publishedAt: formattedDate,
+          description: seedItem.description,
+          contactName: userData ? `${userData.lastName} ${userData.firstName}` : "Контактное лицо",
+          phone: userData?.phone || seedItem.phone || "+7 777 123 45 67",
+          photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
+          equipmentType: seedItem.subcategory || "", // Используем слаг
+          experience: seedItem.experience || "",
+          qualification: seedItem.qualification || "",
+          actionType: seedItem.action_type || "",
+          ballDiameter: seedItem.diameter || "",
+          ballMaterial: seedItem.material || "",
+          ballNumbering: seedItem.numbering ? "Да" : "",
+          cueBallColor: seedItem.cue_ball_color || "",
+          cueBallDiameter: seedItem.cue_ball_diameter || "",
+          tableManufacturer: seedItem.manufacturer || "",
+          tableSize: seedItem.size || "",
+          tableMaterial: seedItem.material || "",
+          tableSlabThickness: seedItem.slab_thickness || "",
+          furnitureType: seedItem.furniture_type || "",
+          cueView: seedItem.view || "",
+          cueTrimming: seedItem.trimming || "",
+          cueMaterial: seedItem.material || "",
+          cueComposition: seedItem.composition || "",
+          cueManufacturer: seedItem.manufacturer || "",
+          accessoryType: seedItem.accessory_type || "",
         });
-      } catch {
-        // Если произошла ошибка, также используем данные из announcementSeed.ts
-        const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id);
-        if (seedItem && !cancelled) {
-          setListing({
-            id: String(seedItem.id),
-            title: seedItem.title,
-            category: seedItem.categoryLabel.split(' / ')[0] || "Оборудование",
-            subcategory: seedItem.categoryLabel.split(' / ')[1] || "Кий",
-            condition: seedItem.condition === "used" ? "Б/у" : "Новое",
-            price: seedItem.priceLabel,
-            priceType: "fixed",
-            city: seedItem.city,
-            publishedAt: seedItem.publishedAt,
-            description: seedItem.description,
-            contactName: "Контактное лицо",
-            phone: "+7 777 123 45 67",
-            photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
-            equipmentType: seedItem.categoryLabel.split(' / ')[1] || "Кий",
-            experience: "",
-            qualification: "",
-            actionType: "",
-            ballDiameter: "",
-            ballMaterial: "",
-            ballNumbering: "",
-            cueBallColor: "",
-            cueBallDiameter: "",
-            tableManufacturer: "",
-            tableSize: "",
-            tableMaterial: "",
-            tableSlabThickness: "",
-            furnitureType: "",
-            cueView: "",
-            cueTrimming: "",
-            cueMaterial: "",
-            cueComposition: "",
-            cueManufacturer: "",
-            accessoryType: "",
-          });
-        }
+      } catch (error) {
+        console.error('Failed to load announcement data:', error);
+        // Ошибка уже обработана в основном блоке try
       }
     }
     void bootstrapDetail();
@@ -577,9 +514,11 @@ export default function AnnouncementDetailPageComponent() {
                     ) : null}
                   </div>
                   <div className="announcement-detail__chips">
-                    <span>{listing.category}</span>
-                    <span>{listing.subcategory}</span>
-                    <span>{listing.condition}</span>
+                    <span>{translateCategory(listing.category)}</span>
+                    <span>{translateCategory(listing.equipmentType || listing.subcategory || "")}</span>
+                    {listing.category !== "coach" && listing.category !== "master" && (
+                      <span>{listing.condition}</span>
+                    )}
                   </div>
                   <h2 className="announcement-detail__title">{listing.title}</h2>
                   <p className="announcement-detail__price">{listing.price}</p>

@@ -8,12 +8,39 @@ export type AnnouncementItem = {
   id: number;
   title: string;
   description: string;
-  categoryLabel: string;
   city: string;
-  priceLabel: string;
-  publishedAt: string;
+  categoryLabel?: string; 
+  priceLabel?: string;    
+  publishedAt?: string;   
   imageUrl?: string;
   condition?: "new" | "used";
+  category?: "equipment" | "coach" | "master";
+  subcategory?: string;
+  price_type?: "fixed" | "negotiable" | "hourly";
+  price?: number;
+  created_at?: string;
+  phone?: string;
+  // Equipment specific fields
+  experience?: string;
+  qualification?: string;
+  action_type?: string;
+  // Ball specific fields
+  diameter?: string;
+  material?: string;
+  numbering?: boolean;
+  cue_ball_color?: string;
+  cue_ball_diameter?: string;
+  // Table specific fields
+  manufacturer?: string;
+  size?: string;
+  slab_thickness?: string;
+  // Cue specific fields
+  view?: string;
+  trimming?: string;
+  composition?: string;
+  // Additional fields
+  furniture_type?: string;
+  accessory_type?: string;
 };
 
 type AnnouncementListCardProps = {
@@ -22,35 +49,75 @@ type AnnouncementListCardProps = {
   onToggleFavorite?: (id: number) => void;
 };
 
+function translateCategory(category: string): string {
+  const translations: Record<string, string> = {
+    "equipment": "Оборудование",
+    "coach": "Тренеры",
+    "master": "Мастера",
+    "cues": "Кири",
+    "cue": "Кири",
+    "ball": "Шары",
+    "table": "Столы",
+    "furniture": "Мебель",
+    "accessory": "Аксессуары",
+    "training": "Тренировки",
+    "repair": "Ремонт"
+  };
+  return translations[category.toLowerCase()] || category;
+}
+
 export default function AnnouncementListCard({
   item,
   isFavorite = false,
   onToggleFavorite,
 }: AnnouncementListCardProps) {
+  
+  // 1. Логика отображения КАТЕГОРИИ
+  // Если нет готового Label, склеиваем категорию и подкатегорию
+  const displayCategory = item.categoryLabel || (
+    item.category 
+      ? `${translateCategory(item.category)}${item.subcategory ? ` / ${translateCategory(item.subcategory)}` : ''}`
+      : "Без категории"
+  );
+
+  // 2. Логика отображения ЦЕНЫ
+  const displayPrice = item.priceLabel || (
+    item.price_type === "negotiable" || !item.price
+      ? "Договорная"
+      : item.price_type === "hourly"
+        ? `${item.price.toLocaleString()} KZT / ч`
+        : `${item.price.toLocaleString()} KZT`
+  );
+
+  // 3. Логика отображения ДАТЫ
+  const displayDate = item.publishedAt || (
+    item.created_at 
+      ? new Date(item.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
+      : "Недавно"
+  );
+
   return (
     <article className="announcement-list-card">
-      {/* 🏷 STATUS */}
-      {item.condition && (
-        <div className="announcement-list-card__condition">
+      {/* 🏷 STATUS - Не показываем для тренеров и мастеров */}
+      {item.condition && item.category !== "coach" && item.category !== "master" && (
+        <div className={`announcement-list-card__condition ${item.condition}`}>
           {item.condition === "used" ? "Б/У" : "Новое"}
         </div>
       )}
+
       <button
         type="button"
         className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
         aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
-        aria-pressed={isFavorite}
-        onMouseDown={(event) => {
-          event.preventDefault();
-        }}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
           onToggleFavorite?.(item.id);
         }}
       >
-        <Heart size={18} />
+        <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
       </button>
+
       <Link href={`/announcement/${item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">
           <Image
@@ -59,7 +126,6 @@ export default function AnnouncementListCard({
             alt={item.title}
             width={800}
             height={500}
-            sizes="(max-width: 900px) 100vw, (max-width: 1200px) 50vw, 420px"
             unoptimized
           />
         </div>
@@ -71,7 +137,7 @@ export default function AnnouncementListCard({
           <div className="announcement-list-card__meta">
             <div className="announcement-list-card__meta-line">
               <Tag size={15} />
-              <span>{item.categoryLabel}</span>
+              <span>{displayCategory}</span>
             </div>
             <div className="announcement-list-card__meta-line">
               <MapPin size={15} />
@@ -79,12 +145,12 @@ export default function AnnouncementListCard({
             </div>
             <div className="announcement-list-card__meta-line">
               <Clock3 size={15} />
-              <span>{item.publishedAt}</span>
+              <span>{displayDate}</span>
             </div>
           </div>
 
           <div className="announcement-list-card__footer">
-            <span className="announcement-list-card__price">{item.priceLabel}</span>
+            <span className="announcement-list-card__price">{displayPrice}</span>
             <span className="announcement-list-card__footer-link">Подробнее →</span>
           </div>
         </div>
