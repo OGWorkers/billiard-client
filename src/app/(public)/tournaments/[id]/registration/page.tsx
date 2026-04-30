@@ -18,7 +18,6 @@ export default function TournamentRegistrationWaitingPage() {
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
-    birthDate: "",
     middleName: "",
     email: "",
     phone: "",
@@ -78,14 +77,6 @@ export default function TournamentRegistrationWaitingPage() {
     loadCities();
   }, [countryCode]);
 
-  const handleBirthDateChange = (value: string) => {
-    const [rawYear = "", rawMonth = "", rawDay = ""] = value.split("-");
-    const year = rawYear.slice(0, 4);
-    const month = rawMonth.slice(0, 2);
-    const day = rawDay.slice(0, 2);
-    const normalized = [year, month, day].filter(Boolean).join("-");
-    setField("birthDate", normalized);
-  };
 
   const handlePhoneChange = (value: string) => {
     const digits = value.replace(/\D/g, "");
@@ -115,7 +106,6 @@ export default function TournamentRegistrationWaitingPage() {
     setForm({
       firstName: "",
       lastName: "",
-      birthDate: "",
       middleName: "",
       email: "",
       phone: "",
@@ -177,26 +167,17 @@ export default function TournamentRegistrationWaitingPage() {
                 leadingIcon={<User size={14} />}
               />
             </label>
+
             <label className="profile-editor-form__field register-field">
               <Input
-                label="Дата рождения"
-                required
-                type="date"
-                value={form.birthDate}
-                onChange={handleBirthDateChange}
-                leadingIcon={<Calendar size={14} />}
-              />
-            </label>
-            <label className="profile-editor-form__field register-field">
-              <Input
-                label="Отчество"
+                label="Отчество (необязательно)"
                 value={form.middleName}
                 onChange={(value) => setField("middleName", value)}
                 placeholder="Введите отчество"
                 leadingIcon={<User size={14} />}
               />
             </label>
-            <label className="profile-editor-form__field profile-editor-form__field--full register-field">
+            <label className="profile-editor-form__field  register-field">
               <Input
                 label="Электронная почта (необязательная)"
                 type="email"
@@ -221,6 +202,7 @@ export default function TournamentRegistrationWaitingPage() {
               <ComboboxComponent
                 items={countries}
                 label="Выберите страну"
+                required
                 value={form.country}
                 placeholder="Страна"
                 getKey={(item) => item.value}
@@ -248,6 +230,7 @@ export default function TournamentRegistrationWaitingPage() {
               <ComboboxComponent
                 items={cities}
                 label="Выберите город"
+                required
                 value={form.city}
                 placeholder="Город"
                 getKey={(item) => item.value}

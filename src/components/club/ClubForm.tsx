@@ -127,7 +127,7 @@ export default function ClubForm({
   const [longitude, setLongitude] = useState(initial.longitude);
   const [tablesCount, setTablesCount] = useState(initial.tablesCount);
   const [contactPhone, setContactPhone] = useState(initial.contactPhone);
-  const [photoUrl, setPhotoUrl] = useState(initial.photoUrl);
+  const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(initial.photoUrl || null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [countryCode, setCountryCode] = useState("");
@@ -205,7 +205,7 @@ export default function ClubForm({
     const lonN = Number(longitude.replace(",", "."));
     const tablesN = Number(tablesCount);
     const phone = contactPhone.trim();
-    const photo = photoUrl.trim();
+    const photo = uploadedPhoto?.trim() || "";
 
     let photoInvalid = false;
     if (photo) {
@@ -247,7 +247,7 @@ export default function ClubForm({
     longitude,
     tablesCount,
     contactPhone,
-    photoUrl,
+    uploadedPhoto,
   ]);
 
   const show = submitAttempted;
@@ -262,7 +262,7 @@ export default function ClubForm({
     if (invalid.longitude) return "Долгота должна быть числом от -180 до 180.";
     if (invalid.tablesCount) return "Количество столов должно быть больше 0.";
     if (invalid.contactPhone) return "Введите корректный контактный телефон.";
-    if (invalid.photoUrl) return "URL фото должен начинаться с http:// или https://.";
+    if (invalid.photoUrl) return "Фото должно быть валидным изображением.";
     return "Проверьте заполнение формы.";
   }
 
@@ -297,7 +297,7 @@ export default function ClubForm({
 
     await onSubmit({
       ...basePayload,
-      ...(showPhotoUrlField ? { photoUrl: photoUrl.trim() } : {}),
+      ...(showPhotoUrlField ? { photoUrl: uploadedPhoto?.trim() || "" } : {}),
     });
   }
 
@@ -428,16 +428,49 @@ export default function ClubForm({
         </label>
 
         {showPhotoUrlField ? (
-          <label className="club-form-fresh__field club-form-fresh__field--full">
-            <Input
-              label="URL фото"
-              value={photoUrl}
-              onChange={setPhotoUrl}
-              placeholder="https://... (необязательно)"
-              invalid={show && invalid.photoUrl}
-              leadingIcon={<ImageIcon size={14} />}
-            />
-          </label>
+          <div className="club-form-fresh__photo-upload club-form-fresh__field--full">
+            <div className="club-form-fresh__photo-preview">
+              {uploadedPhoto ? (
+                <img
+                  src={uploadedPhoto}
+                  alt="Фото клуба"
+                  className="club-form-fresh__photo-img"
+                />
+              ) : (
+                <div className="club-form-fresh__photo-placeholder">
+                  <ImageIcon size={24} />
+                  <span>Фото клуба</span>
+                </div>
+              )}
+            </div>
+            <label className="club-form-fresh__upload-field">
+              {uploadedPhoto ? "Заменить фото" : "Выбрать фото"}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  const reader = new FileReader();
+                  reader.onload = () => {
+                    const result = typeof reader.result === "string" ? reader.result : null;
+                    setUploadedPhoto(result);
+                  };
+                  reader.readAsDataURL(file);
+                }}
+              />
+            </label>
+            {uploadedPhoto ? (
+              <button
+                type="button"
+                className="club-form-fresh__remove-photo"
+                onClick={() => setUploadedPhoto(null)}
+                aria-label="Удалить фото"
+              >
+                <X size={16} />
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
 
