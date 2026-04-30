@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export type ButtonClickHandler = () => void | Promise<void>;
+export type ButtonClickHandler = (e?: React.MouseEvent<HTMLButtonElement>) => void | Promise<void>;
 
 type ButtonBaseProps = {
   children: ReactNode;
@@ -45,10 +45,10 @@ export default function ButtonBase({
     };
   }, []);
 
-  const handleClick = useCallback(() => {
+  const handleClick = useCallback((e: MouseEvent<HTMLButtonElement>) => {
     if (!onClick || disabled || busyRef.current) return;
 
-    const result = onClick();
+    const result = onClick(e);
 
     if (isPromiseLike(result)) {
       busyRef.current = true;

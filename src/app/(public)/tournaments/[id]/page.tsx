@@ -18,7 +18,7 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
 import { formatDateTime } from "@/utils/formatDate";
 
-import { Bracket } from "@/types/tournament";
+import { Bracket, TournamentApplication } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
@@ -86,6 +86,9 @@ export default function TournamentDetailsPage() {
   const searchParams = useSearchParams();
 
   const [tourBracket, setTourBracket] = useState<Bracket | null>(null);
+  const [applications, setApplications] = useState<TournamentApplication[]>([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [hasUserApplied, setHasUserApplied] = useState(false);
   const parsedId = useMemo(() => {
     const n = Number(params?.id);
     return Number.isInteger(n) && n > 0 ? n : null;
@@ -137,6 +140,39 @@ export default function TournamentDetailsPage() {
       cancelled = true;
     };
   }, [tournament]);
+
+  useEffect(() => {
+    if (!user || !parsedId || canEditTournament) return;
+
+    let cancelled = false;
+
+    tournamentService.getApplicationsByUser().then((data) => {
+      if (!cancelled) setHasUserApplied(data.some((a) => a.tournamentId === parsedId));
+    }).catch(() => {});
+
+    return () => { cancelled = true; };
+  }, [user, parsedId, canEditTournament]);
+
+  useEffect(() => {
+    if (activeTab !== "applications" || !canEditTournament || !parsedId) return;
+
+    let cancelled = false;
+
+    async function loadApplications() {
+      setApplicationsLoading(true);
+      try {
+        const data = await tournamentService.getApplications(parsedId!);
+        if (!cancelled) setApplications(data);
+      } catch {
+        if (!cancelled) setApplications([]);
+      } finally {
+        if (!cancelled) setApplicationsLoading(false);
+      }
+    }
+
+    void loadApplications();
+    return () => { cancelled = true; };
+  }, [activeTab, canEditTournament, parsedId]);
 
   const finalWinnerId = useMemo(() => {
     const finalRound = tourBracket?.rounds.at(-1);
@@ -312,7 +348,7 @@ export default function TournamentDetailsPage() {
             <h1 className="tournament-hero__title">{tournament.title}</h1>
           </div>
         </div>
-        {tournament.status === "upcoming" && user && (
+        {tournament.status === "upcoming" && user && !canEditTournament && (
           <div className="registration-cta">
             <div className="registration-cta__info">
               <p className="registration-cta__title">Регистрация открыта</p>
@@ -320,10 +356,11 @@ export default function TournamentDetailsPage() {
 
             {!isUserRegistered ? (
               <PrimaryArrowButton
-                text="Зарегистрироваться"
+                text={hasUserApplied ? "Вы уже отправляли заявку" : "Зарегистрироваться"}
                 onClick={handleRegisterTournament}
                 className="registration-cta__button"
                 arrow={MoveRight}
+                disabled={hasUserApplied}
               />
             ) : (
               <PrimaryButton
@@ -523,20 +560,23 @@ export default function TournamentDetailsPage() {
         )}
         {activeTab === "applications" && canEditTournament && (
           <div className="profile-applications-list">
-            <TournamentParticipationRequestCard
-              applicantName="Дурнин Кирилл"
-              tournamentName={tournament.title}
-              formData={{
-                birthDate: "1992-03-11",
-                email: "kirill@example.com",
-                phone: "+7 777 123-45-67",
-                country: "Казахстан",
-                city: "Алматы",
-                gender: "Мужской",
-                description:
-                  "Играю в русский бильярд 4 года, участвовал в городских турнирах.",
-              }}
-            />
+            {applicationsLoading ? (
+              <LoadingSkeleton lines={4} />
+            ) : applications.length === 0 ? (
+              <p className="profile-page__status">Заявок пока нет.</p>
+            ) : (
+              applications.map((app) => (
+                <TournamentParticipationRequestCard
+                  key={app.id}
+                  application={app}
+                  onStatusChange={(id, status) =>
+                    setApplications((prev) =>
+                      prev.map((a) => (a.id === id ? { ...a, status } : a))
+                    )
+                  }
+                />
+              ))
+            )}
           </div>
         )}
       </div>

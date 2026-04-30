@@ -56,7 +56,8 @@ export const TARGET_VALUE_BEST_OF_OPTIONS = [
 
 export const BRACKET_TYPE_OPTIONS = [
   { value: "", label: "Тип сетки" },
-  { value: "single_elimination", label: "Одиночная" },
+  { value: "single_elimination", label: "Одиночная (Single Elimination)" },
+  { value: "double_elimination", label: "Двойная (Double Elimination)" },
 ];
 
 function clampRaceToValue(value: string): string {
@@ -77,7 +78,7 @@ function normalizeTargetValueForRule(matchesRule: string, targetValue: string): 
   return "";
 }
 
-function getBracketTargetValue(matchesRule: string, targetValue: string): number {
+export function getBracketTargetValue(matchesRule: string, targetValue: string): number {
   return matchesRule === "best_of"
     ? Number(normalizeTargetValueForRule(matchesRule, targetValue))
     : Number(clampRaceToValue(targetValue || "1"));

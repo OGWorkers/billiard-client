@@ -25,6 +25,7 @@ import {
   MATCH_RULE_OPTIONS,
   TARGET_VALUE_BEST_OF_OPTIONS,
   sanitizeRaceToInput,
+  getBracketTargetValue,
 } from "@/hooks/useUpdateTournamentForm";
 
 export default function CreateTournamentPage() {
@@ -94,15 +95,21 @@ export default function CreateTournamentPage() {
   const isTitleValid = title.trim().length > 0;
   const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
   const isStartDateValid = startDate.trim().length > 0;
+  const isBracketTypeValid = bracketType.length > 0;
+  const isMatchesRuleValid = matchesRule.length > 0;
   const isTargetValid =
     matchesRule === "race_to"
       ? Number(targetValue) >= 1 && Number(targetValue) <= 10
+      : matchesRule === "best_of"
+      ? ["3", "5", "7"].includes(targetValue)
       : true;
 
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите название турнира.";
     if (!isClubValid) return "Выберите клуб организатора.";
     if (!isStartDateValid) return "Укажите дату начала турнира.";
+    if (!isBracketTypeValid) return "Выберите тип сетки.";
+    if (!isMatchesRuleValid) return "Выберите формат матча.";
     if (!isTargetValid) return "Укажите корректный target value для выбранного формата.";
     return "Проверьте заполнение формы.";
   }
@@ -207,11 +214,25 @@ export default function CreateTournamentPage() {
 
               <div className="tournament-create-form__field tournament-create-form__field--full">
                 <SelectDropdown
+                  label="Тип сетки"
+                  required
+                  value={bracketType}
+                  options={BRACKET_TYPE_OPTIONS}
+                  onChange={setBracketType}
+                  ariaLabel="Тип сетки"
+                  invalid={attemptedSubmit && !isBracketTypeValid}
+                />
+              </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <SelectDropdown
                   label="Формат матча"
+                  required
                   value={matchesRule}
                   options={MATCH_RULE_OPTIONS}
                   onChange={handleMatchesRuleChange}
                   ariaLabel="Формат матча"
+                  invalid={attemptedSubmit && !isMatchesRuleValid}
                 />
               </div>
 
@@ -219,10 +240,12 @@ export default function CreateTournamentPage() {
                 <div className="tournament-create-form__field tournament-create-form__field--full">
                   <SelectDropdown
                     label="Target value"
+                    required
                     value={targetValue}
                     options={TARGET_VALUE_BEST_OF_OPTIONS}
                     onChange={setTargetValue}
                     ariaLabel="Target value"
+                    invalid={attemptedSubmit && !isTargetValid}
                   />
                 </div>
               ) : null}
@@ -232,23 +255,14 @@ export default function CreateTournamentPage() {
                   <Input
                     type="number"
                     label="Target value"
+                    required
                     placeholder="Введите число от 1 до 10"
                     value={targetValue}
                     onChange={(value) => setTargetValue(sanitizeRaceToInput(value))}
-                    invalid={attemptedSubmit && !(Number(targetValue) >= 1 && Number(targetValue) <= 10)}
+                    invalid={attemptedSubmit && !isTargetValid}
                   />
                 </div>
               ) : null}
-
-              <div className="tournament-create-form__field tournament-create-form__field--full">
-                <SelectDropdown
-                  label="Тип сетки"
-                  value={bracketType}
-                  options={BRACKET_TYPE_OPTIONS}
-                  onChange={setBracketType}
-                  ariaLabel="Тип сетки"
-                />
-              </div>
 
               <div className="tournament-create-form__field tournament-create-form__field--full">
                 <label className="flex items-center gap-3 text-sm">
@@ -287,6 +301,8 @@ export default function CreateTournamentPage() {
                     !isTitleValid ||
                     !isClubValid ||
                     !isStartDateValid ||
+                    !isBracketTypeValid ||
+                    !isMatchesRuleValid ||
                     !isTargetValid;
                   if (hasInvalid) {
                     const message = getValidationMessage();
@@ -308,7 +324,7 @@ export default function CreateTournamentPage() {
                       bracket: {
                         type: bracketType,
                         matchesRule,
-                        targetValue: Number(targetValue),
+                        targetValue: getBracketTargetValue(matchesRule, targetValue),
                         hasThirdPlace,
                       },
                     });

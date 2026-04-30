@@ -1,37 +1,33 @@
+"use client";
+
 import { useState } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { Check, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { tournamentService } from "@/services/tournamentsService";
+import { toast } from "sonner";
+import type { TournamentApplication } from "@/types/tournament";
 import "@/styles/application/cards.css";
 
-type TournamentParticipationRequestCardProps = {
-  applicantName: string;
-  tournamentName: string;
-  formData: {
-    birthDate: string;
-    email: string;
-    phone: string;
-    country: string;
-    city: string;
-    gender: string;
-    description: string;
-  };
+type Props = {
+  application: TournamentApplication;
+  onStatusChange?: (id: number, status: "approved" | "rejected") => void;
 };
 
-export default function TournamentParticipationRequestCard({
-  applicantName,
-  formData,
-}: TournamentParticipationRequestCardProps) {
+const genderLabel: Record<string, string> = {
+  male: "Мужской",
+  female: "Женский",
+};
+
+export default function TournamentParticipationRequestCard({ application, onStatusChange }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [status, setStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [status, setStatus] = useState<TournamentApplication["status"]>(application.status);
+  const [loading, setLoading] = useState(false);
 
-  // const handleApprove = () => {
-  //   setStatus('approved');
-  // };
+  const applicantName = [application.lastName, application.firstName, application.middleName]
+    .filter(Boolean)
+    .join(" ");
 
-  // const handleReject = () => {
-  //   setStatus('rejected');
-  // };
   const avatarFallback =
     applicantName
       .split(/\s+/)
@@ -39,6 +35,19 @@ export default function TournamentParticipationRequestCard({
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join("") || "U";
+
+  const handleToggle = async (nextStatus: "approved" | "rejected") => {
+    setLoading(true);
+    try {
+      await tournamentService.toggleApplicationStatus(application.id, nextStatus);
+      setStatus(nextStatus);
+      onStatusChange?.(application.id, nextStatus);
+    } catch {
+      toast.error("Не удалось изменить статус заявки");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <article className="application-card">
@@ -60,18 +69,18 @@ export default function TournamentParticipationRequestCard({
         <div className="application-card__right-section">
           <span
             className={`application-card__status-chip ${
-              status === 'approved'
-                ? 'application-card__status-chip--approved'
-                : status === 'rejected'
-                ? 'application-card__status-chip--rejected'
-                : 'application-card__status-chip--pending'
+              status === "approved"
+                ? "application-card__status-chip--approved"
+                : status === "rejected"
+                ? "application-card__status-chip--rejected"
+                : "application-card__status-chip--pending"
             }`}
           >
-            {status === 'approved' ? 'Одобрено' : status === 'rejected' ? 'Отказано' : 'Ожидание'}
+            {status === "approved" ? "Одобрено" : status === "rejected" ? "Отказано" : "Ожидание"}
           </span>
           <ChevronDown
             size={18}
-            className={`application-card__toggle-icon ${expanded ? 'is-open' : ''}`}
+            className={`application-card__toggle-icon ${expanded ? "is-open" : ""}`}
           />
         </div>
       </button>
@@ -82,11 +91,15 @@ export default function TournamentParticipationRequestCard({
           <div className="application-card__grid">
             <div className="application-card__row">
               <span className="application-card__label">Дата рождения</span>
-              <span className="application-card__value">{formData.birthDate}</span>
+              <span className="application-card__value">
+                {application.birthDate ? application.birthDate.split("T")[0] : "—"}
+              </span>
             </div>
             <div className="application-card__row">
               <span className="application-card__label">Пол</span>
-              <span className="application-card__value">{formData.gender}</span>
+              <span className="application-card__value">
+                {genderLabel[application.gender] ?? application.gender}
+              </span>
             </div>
           </div>
         </section>
@@ -99,14 +112,14 @@ export default function TournamentParticipationRequestCard({
                 <Mail size={14} aria-hidden="true" />
                 Почта
               </span>
-              <span className="application-card__value">{formData.email}</span>
+              <span className="application-card__value">{application.email || "—"}</span>
             </div>
             <div className="application-card__row">
               <span className="application-card__label">
                 <Phone size={14} aria-hidden="true" />
                 Телефон
               </span>
-              <span className="application-card__value">{formData.phone}</span>
+              <span className="application-card__value">{application.phone}</span>
             </div>
           </div>
         </section>
@@ -116,14 +129,14 @@ export default function TournamentParticipationRequestCard({
           <div className="application-card__grid">
             <div className="application-card__row">
               <span className="application-card__label">Страна</span>
-              <span className="application-card__value">{formData.country}</span>
+              <span className="application-card__value">{application.countryCode || "—"}</span>
             </div>
             <div className="application-card__row">
               <span className="application-card__label">
                 <MapPin size={14} aria-hidden="true" />
                 Город
               </span>
-              <span className="application-card__value">{formData.city}</span>
+              <span className="application-card__value">{application.city || "—"}</span>
             </div>
           </div>
         </section>
@@ -131,39 +144,41 @@ export default function TournamentParticipationRequestCard({
         <section className="application-card__section">
           <h4 className="application-card__section-title">Описание</h4>
           <div className="application-card__description-box">
-            <p className="application-card__description">{formData.description}</p>
+            <p className="application-card__description">{application.bio}</p>
           </div>
         </section>
 
         <div className="application-card__status">
-          {status === 'pending' && (
+          {status === "pending" && (
             <span className="application-card__status-text application-card__status-text--pending">
               Ожидает рассмотрения
             </span>
           )}
-          {status === 'approved' && (
+          {status === "approved" && (
             <span className="application-card__status-text application-card__status-text--approved">
               Одобрено
             </span>
           )}
-          {status === 'rejected' && (
+          {status === "rejected" && (
             <span className="application-card__status-text application-card__status-text--rejected">
               Отказано
             </span>
           )}
         </div>
-        
+
         <div className="application-card__actions">
           <PrimaryButton
             text="Отказать"
             className="application-card__button application-card__button--decline"
-            onClick={() => setStatus('rejected')}
+            onClick={() => handleToggle("rejected")}
+            disabled={loading || status === "rejected"}
           />
           <PrimaryIconButton
             text="Подтвердить"
             icon={Check}
             className="application-card__button application-card__button--approve"
-            onClick={() => setStatus('approved')}
+            onClick={() => handleToggle("approved")}
+            disabled={loading || status === "approved"}
           />
         </div>
       </div>

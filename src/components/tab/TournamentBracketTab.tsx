@@ -11,6 +11,7 @@ import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
 import Input from "../form/InputComponent";
 import { matchService } from "@/services/matchService";
+import { toast } from "sonner";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
 import React, {
@@ -196,6 +197,8 @@ export function MatchActions({
       });
       await refreshBracket();
       setIsScoreModalOpen(false);
+    } catch {
+      toast.error("Не удалось сохранить счёт. Если счёт равен 0 — это ограничение на сервере, обратитесь к разработчику.");
     } finally {
       setIsSavingScore(false);
     }

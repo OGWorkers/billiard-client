@@ -1,12 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import { geoService } from "@/services/geoService";
+import { tournamentService } from "@/services/tournamentsService";
+import { toast } from "sonner";
 import { Calendar, Edit, Mail, MapPin, PencilLine, Phone, SendHorizontal, User, X } from "lucide-react";
 import "@/styles/layout/AppSectionBand.css";
 import "@/styles/forms/ProfileEditorForm.css";
@@ -15,9 +19,18 @@ import "@/app/(public)/profile/update/profile-update.css";
 import "@/app/(public)/contact/contact.css";
 
 export default function TournamentRegistrationWaitingPage() {
+  const params = useParams<{ id: string }>();
+  const router = useRouter();
+  const tournamentId = Number(params?.id);
+  const { user } = useUserAuth();
+  const filledFromUserRef = useRef(false);
+
+  const [submitting, setSubmitting] = useState(false);
+
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
+    birthDate: "",
     middleName: "",
     email: "",
     phone: "",
@@ -30,6 +43,32 @@ export default function TournamentRegistrationWaitingPage() {
   const [countryCode, setCountryCode] = useState("");
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
+
+  // Автозаполнение из профиля — один раз при загрузке пользователя
+  useEffect(() => {
+    if (!user || filledFromUserRef.current) return;
+    filledFromUserRef.current = true;
+
+    setForm((prev) => ({
+      ...prev,
+      firstName: user.firstName || prev.firstName,
+      lastName: user.lastName || prev.lastName,
+      middleName: user.middleName || prev.middleName,
+      birthDate: user.birthDate ? user.birthDate.split("T")[0] : prev.birthDate,
+      email: user.email || prev.email,
+      phone: user.phone || prev.phone,
+      gender: user.gender || prev.gender,
+      country: user.country || prev.country,
+      city: user.city || prev.city,
+    }));
+  }, [user]);
+
+  // Подбор countryCode по названию страны после загрузки списка стран
+  useEffect(() => {
+    if (!countries.length || !form.country || countryCode) return;
+    const match = countries.find((c) => c.label === form.country);
+    if (match) setCountryCode(match.value);
+  }, [countries, form.country, countryCode]);
 
   const genderOptions = [
     { value: "", label: "Выберите" },
@@ -77,6 +116,14 @@ export default function TournamentRegistrationWaitingPage() {
     loadCities();
   }, [countryCode]);
 
+  const handleBirthDateChange = (value: string) => {
+    const [rawYear = "", rawMonth = "", rawDay = ""] = value.split("-");
+    const year = rawYear.slice(0, 4);
+    const month = rawMonth.slice(0, 2);
+    const day = rawDay.slice(0, 2);
+    const normalized = [year, month, day].filter(Boolean).join("-");
+    setField("birthDate", normalized);
+  };
 
   const handlePhoneChange = (value: string) => {
     const digits = value.replace(/\D/g, "");
@@ -103,21 +150,41 @@ export default function TournamentRegistrationWaitingPage() {
   };
 
   const handleCancel = () => {
-    setForm({
-      firstName: "",
-      lastName: "",
-      middleName: "",
-      email: "",
-      phone: "",
-      country: "",
-      gender: "",
-      city: "",
-      description: "",
-    });
+    router.push(`/tournaments/${tournamentId}`);
   };
 
-  const handleSubmitStub = () => {
-    // Заглушка: отправка пока не реализована.
+  const handleSubmit = async () => {
+    if (!form.firstName || !form.lastName || !form.birthDate || !form.phone || !form.gender) {
+      toast.error("Заполните все обязательные поля");
+      return;
+    }
+    if (form.description.trim().length < 10) {
+      toast.error("Описание должно содержать минимум 10 символов");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await tournamentService.createApplication({
+        tournamentId,
+        firstName: form.firstName,
+        lastName: form.lastName,
+        middleName: form.middleName,
+        birthDate: form.birthDate ? `${form.birthDate}T00:00:00Z` : "",
+        email: form.email,
+        phone: form.phone,
+        gender: form.gender,
+        countryCode,
+        city: form.city,
+        bio: form.description,
+      });
+      toast.success("Заявка отправлена");
+      router.push(`/tournaments/${tournamentId}`);
+    } catch {
+      toast.error("Не удалось отправить заявку");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -167,17 +234,26 @@ export default function TournamentRegistrationWaitingPage() {
                 leadingIcon={<User size={14} />}
               />
             </label>
-
             <label className="profile-editor-form__field register-field">
               <Input
-                label="Отчество (необязательно)"
+                label="Дата рождения"
+                required
+                type="date"
+                value={form.birthDate}
+                onChange={handleBirthDateChange}
+                leadingIcon={<Calendar size={14} />}
+              />
+            </label>
+            <label className="profile-editor-form__field register-field">
+              <Input
+                label="Отчество"
                 value={form.middleName}
                 onChange={(value) => setField("middleName", value)}
                 placeholder="Введите отчество"
                 leadingIcon={<User size={14} />}
               />
             </label>
-            <label className="profile-editor-form__field  register-field">
+            <label className="profile-editor-form__field profile-editor-form__field--full register-field">
               <Input
                 label="Электронная почта (необязательная)"
                 type="email"
@@ -202,7 +278,6 @@ export default function TournamentRegistrationWaitingPage() {
               <ComboboxComponent
                 items={countries}
                 label="Выберите страну"
-                required
                 value={form.country}
                 placeholder="Страна"
                 getKey={(item) => item.value}
@@ -230,7 +305,6 @@ export default function TournamentRegistrationWaitingPage() {
               <ComboboxComponent
                 items={cities}
                 label="Выберите город"
-                required
                 value={form.city}
                 placeholder="Город"
                 getKey={(item) => item.value}
@@ -261,9 +335,6 @@ export default function TournamentRegistrationWaitingPage() {
               </div>
             </label>
           </div>
-          <p className="profile-update-page__status" role="status">
-            Демо-форма: данные можно вводить и выбирать, но они никуда не отправляются.
-          </p>
           <div className="profile-editor-form__actions">
             <PrimaryIconButton
               text="Отмена"
@@ -272,10 +343,11 @@ export default function TournamentRegistrationWaitingPage() {
               className="profile-editor-form__button"
             />
             <PrimaryIconButton
-              text="Отправить"
+              text={submitting ? "Отправка..." : "Отправить"}
               icon={SendHorizontal}
-              onClick={handleSubmitStub}
+              onClick={handleSubmit}
               className="profile-editor-form__button"
+              disabled={submitting}
             />
           </div>
         </section>

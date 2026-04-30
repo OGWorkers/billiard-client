@@ -16,12 +16,10 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import AnnouncementListCard, {
   type AnnouncementItem,
 } from "@/components/announcement/AnnouncementListCard";
-import ClubManagerInviteCard from "@/components/application/ClubManagerInviteCard";
-import ClubApplicationResultCard from "@/components/application/ClubApplicationResultCard";
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
-import type { Tournament } from "@/types/tournament";
+import type { Tournament, TournamentApplication } from "@/types/tournament";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
@@ -156,6 +154,9 @@ export default function ProfileBody({
   const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
   const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>([]);
   const [announcementCatalog, setAnnouncementCatalog] = useState<ProfileAnnouncementItem[]>([]);
+  const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(false);
+  const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>({});
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
     setFavoriteAnnouncementIds(readAnnouncementFavoriteIds());
@@ -280,6 +281,37 @@ export default function ProfileBody({
       cancelled = true;
     };
   }, [activeTournamentTab, player.id]);
+
+  useEffect(() => {
+    if (activePageTab !== "applications" || !showApplicationsTab) return;
+
+    let cancelled = false;
+
+    async function loadApplications() {
+      setApplicationsLoading(true);
+      try {
+        const data = await tournamentService.getApplicationsByUser();
+        if (cancelled) return;
+        setMyApplications(data);
+
+        const uniqueIds = [...new Set(data.map((a) => a.tournamentId))];
+        const results = await Promise.all(uniqueIds.map((id) => tournamentService.getById(id)));
+        if (cancelled) return;
+        const nameMap: Record<number, string> = {};
+        uniqueIds.forEach((id, i) => {
+          if (results[i]?.title) nameMap[id] = results[i]!.title;
+        });
+        setApplicationTournamentNames(nameMap);
+      } catch {
+        if (!cancelled) setMyApplications([]);
+      } finally {
+        if (!cancelled) setApplicationsLoading(false);
+      }
+    }
+
+    void loadApplications();
+    return () => { cancelled = true; };
+  }, [activePageTab, showApplicationsTab]);
 
   useEffect(() => {
     if (activePageTab === "favorites" && !showFavoritesTab) {
@@ -571,19 +603,20 @@ export default function ProfileBody({
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
           <div className="profile-applications-list">
-            <ClubManagerInviteCard
-              managerName="Серых Константин"
-              clubName="Billiards Master Club"
-            />
-            <TournamentApplicationResultCard
-              tournamentName="Кубок Алматы 2026"
-              organizerName="Almaty Snooker League"
-              decision="approved"
-            />
-            <ClubApplicationResultCard
-              clubName="Billiards Master Club"
-              decision="approved"
-            />
+            {applicationsLoading ? (
+              <LoadingSkeleton lines={4} />
+            ) : myApplications.length === 0 ? (
+              <p className="profile-page__status">Заявок пока нет.</p>
+            ) : (
+              myApplications.map((app) => (
+                <TournamentApplicationResultCard
+                  key={app.id}
+                  tournamentId={app.tournamentId}
+                  tournamentName={applicationTournamentNames[app.tournamentId]}
+                  status={app.status}
+                />
+              ))
+            )}
           </div>
         </div>
       ) : activePageTab === "announcements" ? (
