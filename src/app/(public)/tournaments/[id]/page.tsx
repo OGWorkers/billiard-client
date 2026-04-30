@@ -5,7 +5,7 @@ import "./tournamentsDetail.css";
 import "@/styles/application/cards.css";
 
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams, useRouter } from "next/navigation"; 
+import { useParams, useSearchParams, useRouter } from "next/navigation";
 import AppImage from "@/components/media/AppImage";
 
 import BackLink from "@/components/layout/BackLink";
@@ -16,10 +16,9 @@ import Tooltip from "@/components/tooltip/Tooltip";
 import { useTournament } from "@/hooks/useTournament";
 import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
-// buildTournamentInfo удален из импорта, так как не используется
 import { formatDateTime } from "@/utils/formatDate";
 
-import { Bracket } from "@/types/tournament"; 
+import { Bracket } from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
@@ -38,7 +37,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog"; 
+} from "@/components/ui/dialog";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 
 function TournamentDetailsSkeleton() {
@@ -87,7 +86,6 @@ export default function TournamentDetailsPage() {
   const searchParams = useSearchParams();
 
   const [tourBracket, setTourBracket] = useState<Bracket | null>(null);
-
   const parsedId = useMemo(() => {
     const n = Number(params?.id);
     return Number.isInteger(n) && n > 0 ? n : null;
@@ -101,21 +99,22 @@ export default function TournamentDetailsPage() {
   } = useTournament(parsedId);
 
   const { players } = useTournamentPlayers(tournament);
-  
-  const canEditTournament = useMemo(() => 
-    user != null &&
-    tournament != null &&
-    (user.clubs?.some((managedClub) => managedClub.id === tournament.clubId) ?? false),
-    [user, tournament]
+
+  const canEditTournament = useMemo(
+    () =>
+      user != null &&
+      tournament != null &&
+      (user.clubs?.some(
+        (managedClub) => managedClub.id === tournament.clubId,
+      ) ??
+        false),
+    [user, tournament],
   );
 
-  /**
-   * Вычисляем активную вкладку напрямую из URL.
-   * Это предотвращает "каскадные рендеры" и ошибки lint.
-   */
   const activeTab = useMemo<Tab>(() => {
     const tabParam = searchParams.get("tab");
-    if (tabParam === "bracket" || tabParam === "players") return tabParam as Tab;
+    if (tabParam === "bracket" || tabParam === "players")
+      return tabParam as Tab;
     if (tabParam === "applications" && canEditTournament) return "applications";
     return "info";
   }, [searchParams, canEditTournament]);
@@ -158,17 +157,20 @@ export default function TournamentDetailsPage() {
   }, [tourBracket]);
 
   const matchesRuleLabel = useMemo(() => {
-    if (!tourBracket?.matchesRule || !tourBracket.targetValue) return "Правило не указано";
-    if (tourBracket.matchesRule === "best_of") return `BO${tourBracket.targetValue}`;
-    if (tourBracket.matchesRule === "race_to") return `Race to ${tourBracket.targetValue}`;
+    if (!tourBracket?.matchesRule || !tourBracket.targetValue)
+      return "Правило не указано";
+    if (tourBracket.matchesRule === "best_of")
+      return `BO${tourBracket.targetValue}`;
+    if (tourBracket.matchesRule === "race_to")
+      return `Race to ${tourBracket.targetValue}`;
     return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
   }, [tourBracket]);
 
-      // const handleRegisterTournament = async () => {
-      //   if (!tournament) return;
-      //   await tournamentService.registerUser(tournament.id);
-      //   setTournament(await tournamentService.getById(tournament.id));
-      // };
+  // const handleRegisterTournament = async () => {
+  //   if (!tournament) return;
+  //   await tournamentService.registerUser(tournament.id);
+  //   setTournament(await tournamentService.getById(tournament.id));
+  // };
 
   const handleRegisterTournament = () => {
     if (!parsedId) return;
@@ -244,8 +246,8 @@ export default function TournamentDetailsPage() {
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
     if (nextTab === "applications" && !canEditTournament) return;
-    
-    // setActiveTab здесь больше не нужен, так как изменение URL 
+
+    // setActiveTab здесь больше не нужен, так как изменение URL
     // автоматически обновит значение activeTab через useMemo выше.
 
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -292,10 +294,13 @@ export default function TournamentDetailsPage() {
           <div className="tournament-hero__overlay tournament-hero__overlay--top" />
 
           <div className="tournament-hero__content">
-            <AppBreadcrumbs items={[]} className="tournament-hero__breadcrumbs"/>
+            <AppBreadcrumbs
+              items={[]}
+              className="tournament-hero__breadcrumbs"
+            />
 
             <div className="tournament-hero__badges">
-              <span className={`badge badge--status ${tournament.status}`}> 
+              <span className={`badge badge--status ${tournament.status}`}>
                 {tournamentStatusLabel(tournament.status)}
               </span>
 
@@ -349,10 +354,7 @@ export default function TournamentDetailsPage() {
                 (canStartTournament ? (
                   <Dialog open={open} onOpenChange={setOpen}>
                     <DialogTrigger asChild>
-                      <SecondaryIconButton
-                        text="Начать турнир"
-                        icon={Play}
-                      />
+                      <SecondaryIconButton text="Начать турнир" icon={Play} />
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
@@ -414,14 +416,30 @@ export default function TournamentDetailsPage() {
               </div>
 
               <div className="card">
-                <h3 className="card__title"><Scale size={14} className="card__icon" />Формат проведения</h3>
-                <div className="card__badge">{bracketTypeLabel} · {matchesRuleLabel}</div>
-
-                <p className="card__text">
-                  Single Elimination - это турнирная система, при которой
-                  участник или команда выбывает из соревнований сразу после
-                  первого поражения.
-                </p>
+                <h3 className="card__title">
+                  <Scale size={14} className="card__icon" />
+                  Формат проведения
+                </h3>
+                <div className="card__badge">
+                  {bracketTypeLabel} · {matchesRuleLabel}
+                </div>
+                {bracketTypeLabel === "Single Elimination" ? (
+                  <p className="card__text">
+                    Single Elimination - это турнирная система, при которой
+                    участник или команда выбывает из соревнований сразу после
+                    первого поражения.
+                  </p>
+                ) : bracketTypeLabel === "Double Elimination" ? (
+                  <p className="card__text">
+                    Double Elimination - это турнирная система, при которой
+                    участник или команда выбывает из соревнований только после
+                    второго поражения.
+                  </p>
+                ) : (
+                  <p className="card__text">
+                    Формат проведения еще не описан.
+                  </p>
+                )}
               </div>
             </div>
 
@@ -460,7 +478,9 @@ export default function TournamentDetailsPage() {
               )}
 
               <div className="card">
-                <h3 className="card__title"><Info size={14} className="card__icon" /> Детали</h3>
+                <h3 className="card__title">
+                  <Info size={14} className="card__icon" /> Детали
+                </h3>
 
                 <div className="details">
                   {[
@@ -513,7 +533,8 @@ export default function TournamentDetailsPage() {
                 country: "Казахстан",
                 city: "Алматы",
                 gender: "Мужской",
-                description: "Играю в русский бильярд 4 года, участвовал в городских турнирах.",
+                description:
+                  "Играю в русский бильярд 4 года, участвовал в городских турнирах.",
               }}
             />
           </div>

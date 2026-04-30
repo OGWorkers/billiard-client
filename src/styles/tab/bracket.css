@@ -247,3 +247,29 @@
   margin-bottom: 10px;
   text-align: right;
 }
+
+.bracket--column {
+  flex-direction: column;
+  gap: 0;
+}
+
+.bracket-section-divider {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 0 16px;
+  align-items: center;
+}
+
+.bracket-section-divider__line {
+  border: none;
+  border-top: 1px solid var(--color-zinc-500);
+  margin: 0;
+}
+
+.bracket-section-divider__label {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}

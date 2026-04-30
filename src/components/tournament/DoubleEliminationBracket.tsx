@@ -1,7 +1,12 @@
 import { Match } from "@/types/match";
 import { Bracket, Tournament } from "@/types/tournament";
 import { Dispatch, SetStateAction } from "react";
-import { BracketRow, getRoundLabel, MatchActions } from "../tab/TournamentBracketTab";
+import {
+  BracketRow,
+  BracketMatchWrapper,
+  getRoundLabel,
+  MatchActions,
+} from "../tab/TournamentBracketTab";
 
 type Props = {
   tournament: Tournament;
@@ -41,14 +46,17 @@ export default function DoubleEliminationBracket({
     match: Match,
     matchIndex: number,
     hasNextRound: boolean,
+    gap: number = BASE_MATCH_GAP,
   ) => {
     const p1 = getPlayer(match.player1Id);
     const p2 = getPlayer(match.player2Id);
 
     return (
-      <div
+      <BracketMatchWrapper
         key={match.id}
-        className={`bracket-match-wrapper ${hasNextRound ? "bracket-match-wrapper--connect" : ""} ${matchIndex % 2 === 0 ? "bracket-match-wrapper--top" : "bracket-match-wrapper--bottom"}`}
+        hasNextRound={hasNextRound}
+        matchIndex={matchIndex}
+        gap={gap}
       >
         <span className="bracket-match-number">{displayMatchNumber++}</span>
         <div
@@ -77,14 +85,18 @@ export default function DoubleEliminationBracket({
             />
           </div>
         </div>
-      </div>
+      </BracketMatchWrapper>
     );
   };
 
   return (
-    <div className="bracket">
+    <div className="bracket bracket--column">
       {/* Winners bracket */}
-      <div className="bracket-section-title">Winners Bracket</div>
+      <div className="bracket-section-divider">
+        <span className="bracket-section-divider__label text-zinc-500">
+          Верхняя сетка
+        </span>
+      </div>
       <div className="bracket-main">
         {winnersRounds.map((round, roundIndex) => (
           <div
@@ -106,6 +118,8 @@ export default function DoubleEliminationBracket({
                   match,
                   matchIndex,
                   roundIndex < winnersRounds.length - 1 && !!match.nextMatchId,
+                  (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                    BASE_MATCH_HEIGHT,
                 ),
               )}
             </div>
@@ -114,34 +128,45 @@ export default function DoubleEliminationBracket({
       </div>
 
       {/* Losers bracket */}
-      <div className="bracket-section-title">Losers Bracket</div>
-      <div className="bracket-main">
-        {losersRounds.map((round, roundIndex) => (
-          <div
-            key={round.round}
-            className="bracket-round"
-            style={{
-              ["--round-match-gap" as string]: `${(BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT}px`,
-              ["--round-offset" as string]: `${((BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT) / 2}px`,
-            }}
-          >
-            <div className="mb-3 text-center">
-              <span className="text-xs font-semibold uppercase text-zinc-500">
-                Losers {getRoundLabel(roundIndex, losersRounds.length)}
-              </span>
-            </div>
-            <div className="bracket-round__matches">
-              {round.matches.map((match, matchIndex) =>
-                renderMatch(
-                  match,
-                  matchIndex,
-                  roundIndex < losersRounds.length - 1 && !!match.nextMatchId,
-                ),
-              )}
-            </div>
+      {losersRounds.length > 0 && (
+        <>
+          <div className="bracket-section-divider">
+            <span className="bracket-section-divider__label text-zinc-500">
+              Нижняя сетка
+            </span>
           </div>
-        ))}
-      </div>
+          <div className="bracket-main">
+            {losersRounds.map((round, roundIndex) => (
+              <div
+                key={round.round}
+                className="bracket-round"
+                style={{
+                  ["--round-match-gap" as string]: `${(BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT}px`,
+                  ["--round-offset" as string]: `${((BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT) / 2}px`,
+                }}
+              >
+                <div className="mb-3 text-center">
+                  <span className="text-xs font-semibold uppercase text-zinc-500">
+                    {getRoundLabel(roundIndex, losersRounds.length)}
+                  </span>
+                </div>
+                <div className="bracket-round__matches">
+                  {round.matches.map((match, matchIndex) =>
+                    renderMatch(
+                      match,
+                      matchIndex,
+                      roundIndex < losersRounds.length - 1 &&
+                        !!match.nextMatchId,
+                      (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                        BASE_MATCH_HEIGHT,
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Grand Final */}
       {grandFinal && (

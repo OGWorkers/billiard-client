@@ -28,10 +28,10 @@ export type Bracket = {
   rounds: Round[]
   thirdPlace: Round
 
-    // double elimination
-    winnersRounds: Round[]
-    losersRounds: Round[]
-    grandFinal: Match | null
+  // double elimination
+  winnersRounds: Round[]
+  losersRounds: Round[]
+  grandFinal: Match | null
 }
 
 export type Round = {
@@ -63,35 +63,35 @@ export type TournamentListItem = {
 };
 
 export type TournamentApplication = {
-    id: number
-    tournamentId: number
-    userId: number
-    firstName: string
-    lastName: string
-    middleName: string
-    birthDate: string
-    email: string
-    phone: string
-    gender: string
-    countryCode: string
-    city: string
-    bio: string
-    status: "pending" | "approved" | "rejected"
-    createdAt: string
+  id: number
+  tournamentId: number
+  userId: number
+  firstName: string
+  lastName: string
+  middleName: string
+  birthDate: string
+  email: string
+  phone: string
+  gender: string
+  countryCode: string
+  city: string
+  bio: string
+  status: "pending" | "approved" | "rejected"
+  createdAt: string
 }
 
 export type CreateTournamentApplicationRequest = {
-    tournamentId: number
-    firstName: string
-    lastName: string
-    middleName: string
-    birthDate: string
-    email: string
-    phone: string
-    gender: string
-    countryCode: string
-    city: string
-    bio: string
+  tournamentId: number
+  firstName: string
+  lastName: string
+  middleName: string
+  birthDate: string
+  email: string
+  phone: string
+  gender: string
+  countryCode: string
+  city: string
+  bio: string
 }
 
 export type CreateTournamentRequest = {

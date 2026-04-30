@@ -1,7 +1,11 @@
 "use client";
 
 import "../../styles/tab/bracket.css";
-import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
+import type {
+  Bracket,
+  Tournament,
+  TournamentPlayer,
+} from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
@@ -9,7 +13,13 @@ import Input from "../form/InputComponent";
 import { matchService } from "@/services/matchService";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
-import { Dispatch, SetStateAction, useRef, useState } from "react";
+import React, {
+  Dispatch,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Dialog,
   DialogDescription,
@@ -35,6 +45,63 @@ export function getRoundLabel(roundIndex: number, totalRounds: number): string {
   if (roundIndex === totalRounds - 1) return "ФИНАЛ";
   if (roundIndex === totalRounds - 2) return "ПОЛУФИНАЛ";
   return `Раунд ${roundIndex + 1}`;
+}
+
+type BracketMatchWrapperProps = {
+  hasNextRound: boolean;
+  matchIndex: number;
+  gap: number;
+  children: React.ReactNode;
+};
+
+export function BracketMatchWrapper({
+  hasNextRound,
+  matchIndex,
+  gap,
+  children,
+}: BracketMatchWrapperProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+
+    const matchEl = wrapper.querySelector<HTMLElement>(".bracket-match");
+    if (!matchEl) return;
+
+    const update = () => {
+      const h = matchEl.getBoundingClientRect().height;
+      if (h > 0) {
+        wrapper.style.setProperty(
+          "--connector-half-vertical",
+          `${(h + gap) / 2}px`,
+        );
+      }
+    };
+
+    const ro = new ResizeObserver(update);
+    ro.observe(matchEl);
+    update();
+
+    return () => ro.disconnect();
+  }, [gap]);
+
+  const isTop = matchIndex % 2 === 0;
+
+  return (
+    <div
+      ref={wrapperRef}
+      className={[
+        "bracket-match-wrapper",
+        hasNextRound ? "bracket-match-wrapper--connect" : "",
+        isTop ? "bracket-match-wrapper--top" : "bracket-match-wrapper--bottom",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+    >
+      {children}
+    </div>
+  );
 }
 
 type BracketRowProps = {
@@ -232,6 +299,17 @@ export default function TournamentBracketTab({
   const rounds = bracket?.rounds ?? [];
   const thirdPlaceMatches = bracket?.thirdPlace?.matches ?? [];
 
+  if (bracket?.type === "double_elimination") {
+    return (
+      <DoubleEliminationBracket
+        tournament={tournament}
+        bracket={bracket}
+        setBracket={setBracket}
+        canEdit={canEdit}
+      />
+    );
+  }
+
   const players = tournament.players ?? [];
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
@@ -243,7 +321,9 @@ export default function TournamentBracketTab({
     );
   };
 
-  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (
+    event,
+  ) => {
     if (event.button !== 0) return;
     if (isInteractiveTarget(event.target)) return;
 
@@ -262,7 +342,9 @@ export default function TournamentBracketTab({
     event.preventDefault();
   };
 
-  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (
+    event,
+  ) => {
     if (!isPanningRef.current) return;
     const container = bracketContainerRef.current;
     if (!container) return;
@@ -278,7 +360,11 @@ export default function TournamentBracketTab({
     if (!isPanningRef.current) return;
 
     const container = bracketContainerRef.current;
-    if (container && pointerIdRef.current !== null && container.hasPointerCapture(pointerIdRef.current)) {
+    if (
+      container &&
+      pointerIdRef.current !== null &&
+      container.hasPointerCapture(pointerIdRef.current)
+    ) {
       container.releasePointerCapture(pointerIdRef.current);
     }
 
@@ -303,17 +389,6 @@ export default function TournamentBracketTab({
   };
 
   let displayMatchNumber = 1;
-
-  if (bracket?.type === 'double_elimination') {
-        return (
-            <DoubleEliminationBracket
-                tournament={tournament}
-                bracket={bracket}
-                setBracket={setBracket}
-                canEdit={canEdit}
-            />
-        )
-    }
 
   return (
     <div className="bracket">
@@ -349,9 +424,14 @@ export default function TournamentBracketTab({
                     roundIndex < rounds.length - 1 && !!match.nextMatchId;
 
                   return (
-                    <div
+                    <BracketMatchWrapper
                       key={match.id}
-                      className={`bracket-match-wrapper ${hasNextRound ? "bracket-match-wrapper--connect" : ""} ${matchIndex % 2 === 0 ? "bracket-match-wrapper--top" : "bracket-match-wrapper--bottom"}`}
+                      hasNextRound={hasNextRound}
+                      matchIndex={matchIndex}
+                      gap={
+                        (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                        BASE_MATCH_HEIGHT
+                      }
                     >
                       <span className="bracket-match-number">
                         {displayMatchNumber++}
@@ -383,7 +463,7 @@ export default function TournamentBracketTab({
                           />
                         </div>
                       </div>
-                    </div>
+                    </BracketMatchWrapper>
                   );
                 })}
               </div>
