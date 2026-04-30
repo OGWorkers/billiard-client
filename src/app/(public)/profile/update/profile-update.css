@@ -114,17 +114,38 @@
   color: var(--color-text);
   font-size: var(--fs-sm);
   font-weight: 600;
+  width: 100%;
 }
-
 .profile-update-page__upload-field input[type="file"] {
+  width: 100%;
+  height: 45px;
+
+  display: flex;
+  align-items: center;
+
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-neutral-900);
   color: var(--color-text);
-  padding: 8px 10px;
+
+  padding: 0 10px;
   cursor: pointer;
+
+  line-height: 45px;
+  font-size: 14px;
 }
 
+/* кнопка выбора файла */
+.profile-update-page__upload-field input[type="file"]::file-selector-button {
+  height: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  margin-right: 10px;
+}
+
+/* hover/focus */
 .profile-update-page__upload-field input[type="file"]:hover {
   border-color: var(--alpha-primary-60);
 }
@@ -133,6 +154,20 @@
   outline: none;
   border-color: var(--alpha-primary-60);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--alpha-primary-60) 40%, transparent);
+}
+@media (max-width: 768px) {
+  .profile-update-page__upload-field input[type="file"] {
+    height: 42px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-update-page__upload-field input[type="file"] {
+    height: 40px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
 }
 
 .profile-update-page__settings-card .app-input__field:hover {

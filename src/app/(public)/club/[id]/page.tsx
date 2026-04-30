@@ -17,9 +17,10 @@ import TournamentListTable from "@/components/list/TournamentListTable";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
-import SelectDropdown from "@/components/form/SelectDropdown";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
+import ComboboxComponent from "@/components/form/ComboboxComponent";
+import type { User } from "@/types/user";
 import { isUserClubManager } from "@/utils/clubManager";
 import { Building2, Info, MapPin, Pen, Phone, Plus, Trophy } from "lucide-react";
 
@@ -89,6 +90,8 @@ function ClubDetailSkeleton({ showEditButtonSkeleton }: { showEditButtonSkeleton
 function ClubDetailView({ club }: { club: Club }) {
   const router = useRouter();
   const { user } = useUserAuth();
+  const [users, setUsers] = useState<User[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
   const [isAddingManager, setIsAddingManager] = useState(false);
@@ -114,6 +117,24 @@ function ClubDetailView({ club }: { club: Club }) {
     setLocalClub(club);
   }, [club]);
 
+  // Загрузка всех пользователей
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        const data = await userService.getAll(); // Метод для получения всех пользователей
+        setUsers(data);
+      } catch (error) {
+        console.error("Failed to load users", error);
+      }
+    };
+    loadUsers();
+  }, []);
+
+  const userItems = users.map((user) => ({
+    
+    value: user.id.toString(), // ID как строка
+    label: `${user.firstName} ${user.lastName}`, // Имя и фамилия
+  }));
   // Обернуто в useCallback для решения проблемы с зависимостями useEffect
   const loadAvailableLegalEntities = useCallback(async () => {
     setIsLoadingLegalEntities(true);
@@ -348,14 +369,13 @@ function ClubDetailView({ club }: { club: Club }) {
                   <div className="club-page__manager-dropdown">
                     <div className="club-page__manager-add-form">
                       <div>
-                        <SelectDropdown
-                          value={selectedLegalEntity}
-                          options={availableLegalEntities.map((entity) => ({
-                            value: entity.id.toString(),
-                            label: `${entity.lastName} ${entity.firstName}`,
-                          }))}
-                          onChange={setSelectedLegalEntity}
-                          ariaLabel="Выберите руководителя"
+                        <ComboboxComponent
+                          items={userItems}
+                          value={selectedUserId}
+                          placeholder="Руководитель"
+                          getKey={(item) => item.value}
+                          getValue={(item) => item.label}
+                          onChange={(key, value) => setSelectedUserId(value)} // Сохраняем ID
                         />
                       </div>
                       <div>

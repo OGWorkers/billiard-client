@@ -19,7 +19,7 @@
 /* input / trigger */
 .app-combobox__trigger {
   width: 100%;
-  min-height: 42px;
+  min-height: 45px;
   padding: 0 8px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--color-border-strong);

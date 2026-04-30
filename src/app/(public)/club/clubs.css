@@ -939,6 +939,7 @@
 }
 
 .club-page__manager-add-form {
+  margin-top: 8px;
   width: 100%;
   display: flex;
   gap: var(--space-sm);
@@ -961,9 +962,7 @@
   }
 }
 
-.club-page__manager-add-form .app-input__field {
-  max-width: 220px;
-}
+
 
 .club-page__manager-row {
   display: flex;

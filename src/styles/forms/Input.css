@@ -86,7 +86,7 @@ textarea.app-input__field {
 .app-input__field[type="date"],
 .app-input__field[type="datetime-local"] {
   padding-left: 14px;
-  min-height: 42px;
+  min-height: 45px;
   color-scheme: dark;
   color: var(--color-white);
 }
