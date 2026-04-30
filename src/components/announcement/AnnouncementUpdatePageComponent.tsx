@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Image from "next/image";
 import {
   Award,
   ArrowDown,
@@ -247,7 +248,8 @@ export default function AnnouncementUpdatePageComponent() {
   const [cueMaterial, setCueMaterial] = useState("");
   const [cueComposition, setCueComposition] = useState("");
   const [accessoryType, setAccessoryType] = useState("");
-  const [photoUrls, setPhotoUrls] = useState<string[]>([""]);
+  const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
   const [dictionaries, setDictionaries] = useState<AnnouncementDictionaries | null>(null);
   const [isDictionariesLoading, setIsDictionariesLoading] = useState(true);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
@@ -388,7 +390,7 @@ export default function AnnouncementUpdatePageComponent() {
   const isEquipment = category === "equipment";
   const isCoach = category === "coach";
   const isMaster = category === "master";
-  const photoCountLabel = useMemo(() => `${photoUrls.filter((url) => url.trim().length > 0).length}/${PHOTO_LIMIT}`, [photoUrls]);
+  const photoCountLabel = useMemo(() => `${uploadedPhotos.filter((photo) => photo.trim().length > 0).length}/${PHOTO_LIMIT}`, [uploadedPhotos]);
   const isTitleValid = title.trim().length > 0;
   const isCategoryValid = category.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
@@ -432,15 +434,69 @@ export default function AnnouncementUpdatePageComponent() {
     }
   }, [initialized, router, user?.type]);
 
-  function updatePhoto(index: number, value: string) {
-    setPhotoUrls((prev) => prev.map((item, idx) => (idx === index ? value : item)));
+  function updatePhoto(index: number, dataUrl: string) {
+    setUploadedPhotos((prev) => prev.map((item, idx) => (idx === index ? dataUrl : item)));
+  }
+
+  function addMultiplePhotos(files: FileList) {
+    const remainingSlots = PHOTO_LIMIT - uploadedPhotos.length;
+    const filesToProcess = Math.min(files.length, remainingSlots);
+
+    for (let i = 0; i < filesToProcess; i++) {
+      const file = files[i];
+      if (file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = typeof reader.result === "string" ? reader.result : null;
+          if (result) {
+            setUploadedPhotos(prev => {
+              const updated = [...prev];
+              const emptyIndex = updated.findIndex(photo => photo === "");
+              if (emptyIndex !== -1) {
+                updated[emptyIndex] = result;
+              } else if (updated.length < PHOTO_LIMIT) {
+                updated.push(result);
+              }
+              return updated;
+            });
+          }
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+  }
+
+  function handleDragOver(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(true);
+  }
+
+  function handleDragLeave(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(false);
+  }
+
+  function handleDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setIsDragging(false);
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      addMultiplePhotos(files);
+    }
+  }
+
+  function handleMultipleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (files && files.length > 0) {
+      addMultiplePhotos(files);
+    }
   }
 
   function addPhotoField() {
-    setPhotoUrls((prev) => (prev.length >= PHOTO_LIMIT ? prev : [...prev, ""]));
+    setUploadedPhotos((prev) => (prev.length >= PHOTO_LIMIT ? prev : [...prev, ""]));
   }
   function removePhotoField(index: number) {
-    setPhotoUrls((prev) => (prev.length === 1 ? [""] : prev.filter((_, idx) => idx !== index)));
+    setUploadedPhotos((prev) => (prev.length === 0 ? [] : prev.filter((_, idx) => idx !== index)));
   }
   function handleSubmit() {
     setAttemptedSubmit(true);
@@ -485,8 +541,8 @@ export default function AnnouncementUpdatePageComponent() {
       qualification: isCoach ? qualification : undefined,
       action_type: isMaster ? masterActionType : undefined,
       equipment_type: (isEquipment || isCoach || isMaster) ? equipmentType : undefined,
-      images: photoUrls
-        .map((url, index) => ({ image_url: url.trim(), order_index: index }))
+      images: uploadedPhotos
+        .map((photo, index) => ({ image_url: photo.trim(), order_index: index }))
         .filter((item) => item.image_url !== ""),
     };
 
@@ -588,7 +644,7 @@ export default function AnnouncementUpdatePageComponent() {
         setEquipmentType((row.equipment_type as EquipmentType) ?? "ball");
 
         if (Array.isArray(row.images) && row.images.length > 0) {
-          setPhotoUrls(
+          setUploadedPhotos(
             row.images
               .map((item: { image_url?: string; url?: string }) =>
                 String(item.image_url ?? item.url ?? "")
@@ -841,10 +897,69 @@ export default function AnnouncementUpdatePageComponent() {
                 <h3 className="announcement-form__subtitle"><Images size={16} /><span>Фото ({photoCountLabel})</span></h3>
                 <span className="announcement-form__hint">Лимит: {PHOTO_LIMIT} изображений</span>
               </div>
+              
+              {/* Drag and Drop Zone */}
+              <div 
+                className={`announcement-form__drop-zone ${isDragging ? 'announcement-form__drop-zone--dragging' : ''}`}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+              >
+                <div className="announcement-form__drop-zone-content">
+                  <Images size={32} />
+                  <div>
+                    <p>Перетащите фото сюда или <label className="announcement-form__drop-zone-link">выберите файлы
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleMultipleFileSelect}
+                        className="announcement-form__drop-zone-input"
+                      />
+                    </label></p>
+                    <small>Можно выбрать несколько файлов одновременно</small>
+                  </div>
+                </div>
+              </div>
+
               <div className="announcement-form__photos">
-                {photoUrls.map((url, index) => (
+                {uploadedPhotos.map((photoDataUrl, index) => (
                   <div key={`photo-${index}`} className="announcement-form__photo-row">
-                    <Input label={`Фото #${index + 1}`} value={url} onChange={(value) => updatePhoto(index, value)} placeholder="https://..." />
+                    <div className="announcement-form__photo-preview">
+                      {photoDataUrl ? (
+                        <Image
+                          src={photoDataUrl}
+                          alt={`Фото #${index + 1}`}
+                          className="announcement-form__photo-img"
+                          width={120}      
+                          height={120}     
+                          unoptimized      
+                          style={{ objectFit: 'cover' }}
+                        />
+                      ) : (
+                        <div className="announcement-form__photo-placeholder">
+                          <Images size={24} />
+                          <span>Фото #${index + 1}</span>
+                        </div>
+                      )}
+                    </div>
+                    <label className="announcement-form__upload-field">
+                      {photoDataUrl ? "Заменить фото" : "Выбрать фото"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            const result = typeof reader.result === "string" ? reader.result : null;
+                            if (result) updatePhoto(index, result);
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
                     <button type="button" className="announcement-form__remove-photo" onClick={() => removePhotoField(index)} aria-label={`Удалить фото ${index + 1}`}>
                       <X size={16} />
                     </button>
@@ -852,7 +967,7 @@ export default function AnnouncementUpdatePageComponent() {
                 ))}
               </div>
               <div className="announcement-form__actions announcement-form__actions--media">
-                <PrimaryIconButton text="Добавить фото" icon={Plus} onClick={addPhotoField} disabled={photoUrls.length >= PHOTO_LIMIT} />
+                <PrimaryIconButton text="Добавить фото" icon={Plus} onClick={addPhotoField} disabled={uploadedPhotos.length >= PHOTO_LIMIT} />
               </div>
             </div>
             {saveError ? (
