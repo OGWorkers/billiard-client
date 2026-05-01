@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Award,
-  ArrowDown,
-  ArrowUp,
   CircleDot,
   Clock,
   Edit,
@@ -52,7 +50,7 @@ import "@/styles/announcement/form.css";
 import "@/app/(public)/contact/contact.css";
 
 type Category = "equipment" | "coach" | "master" | "";
-type PriceType = "fixed" | "negotiable" | "hourly" | "range" | "";
+type PriceType = "fixed" | "negotiable" | "hourly" | "";
 type ConditionType = "new" | "used";
 type CurrencyType = "KZT" | "USD" | "RUB";
 type EquipmentType =
@@ -103,7 +101,6 @@ const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
     { value: "fixed", label: "Фиксированная" },
     { value: "negotiable", label: "Договорная" },
     { value: "hourly", label: "Почасовая" },
-    { value: "range", label: "Диапазон" },
   ],
   conditionOptions: [
     { value: "new", label: "Новое" },
@@ -250,6 +247,11 @@ function getBackendPriceType(priceType: PriceType): "fixed" | "negotiable" | "ho
   return null;
 }
 
+function nonEmpty(value: string): string | undefined {
+  const normalized = value.trim();
+  return normalized.length > 0 ? normalized : undefined;
+}
+
 export default function AnnouncementCreatePageComponent() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -260,8 +262,6 @@ export default function AnnouncementCreatePageComponent() {
   const [currency, setCurrency] = useState<CurrencyType>(DEFAULT_CURRENCY);
   const [priceType, setPriceType] = useState<PriceType>("");
   const [price, setPrice] = useState("");
-  const [priceMin, setPriceMin] = useState("");
-  const [priceMax, setPriceMax] = useState("");
   const [priceHourly, setPriceHourly] = useState("");
   const [country, setCountry] = useState("");
   const [city, setCity] = useState("");
@@ -357,7 +357,7 @@ export default function AnnouncementCreatePageComponent() {
   const photoCountLabel = useMemo(() => `${uploadedPhotos.filter((photo) => photo.trim().length > 0).length}/${PHOTO_LIMIT}`, [uploadedPhotos]);
   const isTitleValid = title.trim().length > 0;
   const isCategoryValid = category.trim().length > 0;
-  const isCurrencyValid = currency.trim().length > 0;
+  const isCurrencyValid = priceType === "negotiable" || currency.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
   const isDescriptionValid = description.trim().length > 0;
   const isCountryValid = country.trim().length > 0;
@@ -376,8 +376,7 @@ export default function AnnouncementCreatePageComponent() {
   const isPriceValid = priceType === "negotiable" || (
     priceType === "fixed" ? (Number(price) > 0 && Number.isFinite(Number(price))) :
       priceType === "hourly" ? (Number(priceHourly) > 0 && Number.isFinite(Number(priceHourly))) :
-        priceType === "range" ? (Number(priceMin) > 0 && Number.isFinite(Number(priceMin)) && Number(priceMax) > 0 && Number.isFinite(Number(priceMax)) && Number(priceMax) >= Number(priceMin)) :
-          false
+        false
   );
   const isEquipmentTypeValid = !isEquipment || equipmentType.trim().length > 0;
   const isMasterActionValid = !isMaster || masterActionType.trim().length > 0;
@@ -388,7 +387,6 @@ export default function AnnouncementCreatePageComponent() {
     if (!isCategoryValid) return "Выберите категорию объявления.";
     if (!isCurrencyValid) return "Выберите валюту.";
     if (!isPriceTypeValid) return "Выберите тип цены.";
-    if (!isBackendPriceTypeValid) return "Тип цены 'Диапазон' пока не поддерживается.";
     if (!isDescriptionValid) return "Добавьте описание объявления.";
     if (!isCountryValid) return "Выберите страну.";
     if (!isCityValid) return "Выберите город.";
@@ -397,7 +395,6 @@ export default function AnnouncementCreatePageComponent() {
     if (!isPriceValid) {
       if (priceType === "fixed") return "Введите корректную фиксированную цену.";
       if (priceType === "hourly") return "Введите корректную почасовую цену.";
-      if (priceType === "range") return "Введите корректный диапазон цен (минимальная цена должна быть меньше или равна максимальной).";
       return "Проверьте цену.";
     }
     if (!isEquipmentTypeValid) return "Выберите подкатегорию оборудования.";
@@ -574,6 +571,44 @@ export default function AnnouncementCreatePageComponent() {
           uploadedPhotos,
         );
 
+        const characteristics: CreateAnnouncementRequest["characteristics"] = {
+          ...(isCoach || isMaster ? { experience: nonEmpty(experience) } : {}),
+          ...(isCoach ? { qualification: nonEmpty(qualification) } : {}),
+          ...(isMaster ? { actionType: nonEmpty(masterActionType) } : {}),
+          ...(isEquipment && equipmentType === "ball"
+            ? {
+                ballDiameter: nonEmpty(ballDiameter),
+                ballMaterial: nonEmpty(ballMaterial),
+                ballNumbering: nonEmpty(ballNumbering),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "table"
+            ? {
+                tableSize: nonEmpty(tableSize),
+                tableMaterial: nonEmpty(tableMaterial),
+                tableSlabThickness: nonEmpty(tableSlabThickness),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "furniture"
+            ? { furnitureType: nonEmpty(furnitureType) }
+            : {}),
+          ...(isEquipment && equipmentType === "cue"
+            ? {
+                cueView: nonEmpty(cueView),
+                cueTrimming: nonEmpty(cueTrimming),
+                cueMaterial: nonEmpty(cueMaterial),
+                cueComposition: nonEmpty(cueComposition),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "accessory"
+            ? { accessoryType: nonEmpty(accessoryType) }
+            : {}),
+        };
+
+        const hasCharacteristics = Object.values(characteristics).some(
+          (value) => typeof value === "string" && value.length > 0,
+        );
+
         const payload: CreateAnnouncementRequest = {
           title: title.trim(),
           description: description.trim(),
@@ -581,18 +616,19 @@ export default function AnnouncementCreatePageComponent() {
           subcategory: backendSubcategory,
           condition: isEquipment ? condition : "new",
           priceType: backendPriceType,
-          currency,
+          currency: backendPriceType === "negotiable" ? DEFAULT_CURRENCY : currency,
           price:
             backendPriceType === "fixed"
               ? Number(price || 0)
               : backendPriceType === "hourly"
                 ? Number(priceHourly || 0)
-                : 0,
+                : 1,
           countryCode,
           city,
           phone: phoneCall,
           whatsAppPhone: phoneWhatsApp.trim() || undefined,
           images: uploadedImageUrls,
+          characteristics: hasCharacteristics ? characteristics : undefined,
         };
 
         await announcementService.create(payload);
@@ -631,16 +667,6 @@ export default function AnnouncementCreatePageComponent() {
             {isDictionariesLoading ? <p className="announcement-card__text">Загрузка справочников...</p> : null}
             <div className="announcement-form__grid">
               <Input label="Заголовок" required value={title} onChange={setTitle} placeholder="Например: Кий ручной работы" leadingIcon={<FileText size={16} />} invalid={attemptedSubmit && !isTitleValid} />
-              <SelectDropdown
-                label="Валюта"
-                required
-                value={currency}
-                options={CURRENCY_OPTIONS}
-                onChange={(value) => setCurrency(value as CurrencyType)}
-                ariaLabel="Валюта"
-                leadingIcon={<ReceiptText size={16} />}
-                invalid={attemptedSubmit && !isCurrencyValid}
-              />
               <SelectDropdown label="Тип цены" required value={priceType} options={dict.priceTypeOptions} onChange={(value) => setPriceType(value as PriceType)} ariaLabel="Тип цены" leadingIcon={<ReceiptText size={16} />} invalid={attemptedSubmit && !isPriceTypeValid} />
               {priceType && (
                 <>
@@ -666,27 +692,17 @@ export default function AnnouncementCreatePageComponent() {
                       invalid={attemptedSubmit && !isPriceValid}
                     />
                   )}
-                  {priceType === "range" && (
-                    <>
-                      <Input
-                        label="Минимальная цена"
-                        type="number"
-                        value={priceMin}
-                        onChange={setPriceMin}
-                        placeholder="Минимальная сумма"
-                        leadingIcon={<ArrowDown size={16} />}
-                        invalid={attemptedSubmit && !isPriceValid}
-                      />
-                      <Input
-                        label="Максимальная цена"
-                        type="number"
-                        value={priceMax}
-                        onChange={setPriceMax}
-                        placeholder="Максимальная сумма"
-                        leadingIcon={<ArrowUp size={16} />}
-                        invalid={attemptedSubmit && !isPriceValid}
-                      />
-                    </>
+                  {priceType !== "negotiable" && (
+                    <SelectDropdown
+                      label="Валюта"
+                      required
+                      value={currency}
+                      options={CURRENCY_OPTIONS}
+                      onChange={(value) => setCurrency(value as CurrencyType)}
+                      ariaLabel="Валюта"
+                      leadingIcon={<ReceiptText size={16} />}
+                      invalid={attemptedSubmit && !isCurrencyValid}
+                    />
                   )}
                 </>
               )}

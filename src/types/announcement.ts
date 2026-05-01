@@ -40,11 +40,34 @@ export type AnnouncementSellerDTO = {
     photoUrl: string | null
 }
 
+export type AnnouncementCharacteristics = {
+    experience?: string
+    qualification?: string
+    actionType?: string
+    ballDiameter?: string
+    ballMaterial?: string
+    ballNumbering?: string
+    cueBallColor?: string
+    cueBallDiameter?: string
+    tableManufacturer?: string
+    tableSize?: string
+    tableMaterial?: string
+    tableSlabThickness?: string
+    furnitureType?: string
+    cueView?: string
+    cueTrimming?: string
+    cueMaterial?: string
+    cueComposition?: string
+    cueManufacturer?: string
+    accessoryType?: string
+}
+
 export interface Announcement extends AnnouncementListItem {
     images: string[]
     seller: AnnouncementSellerDTO
     phone: string
     whatsAppPhone?: string
+    characteristics?: AnnouncementCharacteristics
 }
 
 export interface GetAnnouncementsParams {
@@ -84,7 +107,7 @@ export type CreateAnnouncementRequest = {
     description: string
     price: number
     priceType: PriceType
-    currency: string
+    currency?: string
     category: AnnouncementCategoryType
     subcategory: string
     countryCode: string;
@@ -93,6 +116,7 @@ export type CreateAnnouncementRequest = {
     whatsAppPhone?: string
     condition: 'new' | 'used'
     images: string[]
+    characteristics?: AnnouncementCharacteristics
 }
 
 export type UpdateAnnouncementRequest = Partial<CreateAnnouncementRequest>

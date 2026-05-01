@@ -24,8 +24,23 @@ import type {
   AnnouncementListItem as AnnouncementListItemDto,
 } from "@/types/announcement";
 
+const EQUIPMENT_SUBCATEGORIES = new Set(['balls', 'tables', 'cues', 'accessories', 'chalk', 'cases', 'gloves']);
+
+function resolveCategoryStr(raw: AnnouncementListItemDto['category']): string {
+  if (!raw) return '';
+  if (typeof raw === 'string') return raw as string;
+  if (typeof raw === 'object' && 'category' in (raw as object)) {
+    return (raw as { category: string }).category;
+  }
+  return '';
+}
+
+function isEquipmentItem(item: AnnouncementListItemDto): boolean {
+  return resolveCategoryStr(item.category) === 'equipment' || EQUIPMENT_SUBCATEGORIES.has(item.subcategory);
+}
+
 function formatCategoryLabel(item: AnnouncementListItemDto): string {
-  if (item.category.category === "equipment") {
+  if (isEquipmentItem(item)) {
     return `Оборудование / ${item.subcategory}`;
   }
 
@@ -46,7 +61,7 @@ function formatPriceLabel(item: AnnouncementListItemDto): string {
 function getCardCategory(
   item: AnnouncementListItemDto,
 ): AnnouncementItem["category"] {
-  if (item.category.category === "equipment") return "equipment";
+  if (isEquipmentItem(item)) return "equipment";
   if (item.subcategory === "coach") return "coach";
   if (item.subcategory === "master") return "master";
   return undefined;
@@ -176,7 +191,7 @@ export default function AnnouncementPage() {
       try {
         const response = await announcementService.getAll({
           page,
-          limit: 12,
+          limit: 10,
           search: filters.search.trim() || undefined,
           city: filters.city || undefined,
           category: getBackendCategory(filters),

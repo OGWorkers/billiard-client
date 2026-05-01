@@ -22,7 +22,10 @@ import { clubService } from "@/services/clubService";
 import { announcementService } from "@/services/announcementService";
 import { api } from "@/lib/api";
 import type { Tournament, TournamentApplication } from "@/types/tournament";
-import type { AnnouncementListItem as AnnouncementListItemDto } from "@/types/announcement";
+import type {
+  Announcement,
+  AnnouncementListItem as AnnouncementListItemDto,
+} from "@/types/announcement";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
@@ -118,10 +121,30 @@ function normalizeAnnouncementListItem(raw: RawAnnouncementData): ProfileAnnounc
   };
 }
 
+/** Resolves category string from both flat-string and nested-object backend formats */
+function resolveCategoryStr(raw: AnnouncementListItemDto['category']): string {
+  if (!raw) return '';
+  if (typeof raw === 'string') return raw as string;
+  if (typeof raw === 'object' && 'category' in (raw as object)) {
+    return (raw as { category: string }).category;
+  }
+  return '';
+}
+
+const EQUIPMENT_SUBCATEGORIES = new Set(['balls', 'tables', 'cues', 'accessories', 'chalk', 'cases', 'gloves']);
+
+function resolveProfileCategory(dto: AnnouncementListItemDto): 'equipment' | 'coach' | 'master' {
+  const catStr = resolveCategoryStr(dto.category);
+  if (catStr === 'equipment' || EQUIPMENT_SUBCATEGORIES.has(dto.subcategory)) return 'equipment';
+  if (dto.subcategory === 'coach') return 'coach';
+  return 'master';
+}
+
 function normalizeFromDto(dto: AnnouncementListItemDto, status: 'active' | 'inactive'): ProfileAnnouncementItem {
   const createdAt = new Date(dto.createdAt);
+  const resolvedCategory = resolveProfileCategory(dto);
   const categoryLabel =
-    dto.category.category === 'equipment'
+    resolvedCategory === 'equipment'
       ? `Оборудование / ${dto.subcategory}`
       : dto.subcategory === 'coach'
         ? 'Услуги / Тренер'
@@ -144,13 +167,55 @@ function normalizeFromDto(dto: AnnouncementListItemDto, status: 'active' | 'inac
       : createdAt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
     imageUrl: dto.previewImage ?? undefined,
     condition: dto.condition,
-    category: dto.category.category === 'equipment' ? 'equipment' : dto.subcategory === 'coach' ? 'coach' : 'master',
+    category: resolvedCategory,
     subcategory: dto.subcategory,
     price_type: dto.priceType,
     price: dto.price,
     created_at: Number.isNaN(createdAt.getTime()) ? undefined : createdAt.toISOString(),
     isActive: status === 'active',
     ownerId: null,
+  };
+}
+
+function normalizeFromDetail(dto: Announcement): ProfileAnnouncementItem {
+  const createdAt = new Date(dto.createdAt);
+  const categoryLabel =
+    dto.category.category === "equipment"
+      ? `Оборудование / ${dto.subcategory}`
+      : dto.subcategory === "coach"
+        ? "Услуги / Тренер"
+        : "Услуги / Мастер";
+  const priceLabel =
+    dto.priceType === "negotiable" || !dto.price
+      ? "Договорная"
+      : dto.priceType === "hourly"
+        ? `${dto.price.toLocaleString()} ${dto.currency} / ч`
+        : `${dto.price.toLocaleString()} ${dto.currency}`;
+
+  return {
+    id: dto.id,
+    title: dto.title,
+    description: dto.description,
+    city: dto.city,
+    categoryLabel,
+    priceLabel,
+    publishedAt: Number.isNaN(createdAt.getTime())
+      ? "Только что"
+      : createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+    imageUrl: dto.images[0] ?? undefined,
+    condition: dto.condition,
+    category:
+      dto.category.category === "equipment"
+        ? "equipment"
+        : dto.subcategory === "coach"
+          ? "coach"
+          : "master",
+    subcategory: dto.subcategory,
+    price_type: dto.priceType,
+    price: dto.price,
+    created_at: Number.isNaN(createdAt.getTime()) ? undefined : createdAt.toISOString(),
+    isActive: dto.status === "active",
+    ownerId: dto.seller?.id ?? null,
   };
 }
 
@@ -211,6 +276,7 @@ export default function ProfileBody({
   const [myActiveAnnouncements, setMyActiveAnnouncements] = useState<ProfileAnnouncementItem[]>([]);
   const [myInactiveAnnouncements, setMyInactiveAnnouncements] = useState<ProfileAnnouncementItem[]>([]);
   const [myAnnouncementsLoading, setMyAnnouncementsLoading] = useState(false);
+  const [favoritesLoading, setFavoritesLoading] = useState(false);
   const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>({});
@@ -430,6 +496,56 @@ export default function ProfileBody({
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, [refreshFavoriteAnnouncementIds]);
+
+  useEffect(() => {
+    if (activePageTab !== "favorites" || !showFavoritesTab) return;
+
+    let cancelled = false;
+
+    async function loadFavoriteAnnouncements() {
+      const uniqueIds = Array.from(new Set(favoriteAnnouncementIds)).filter((id) => id > 0);
+
+      if (uniqueIds.length === 0) {
+        setAnnouncementCatalog([]);
+        return;
+      }
+
+      setFavoritesLoading(true);
+      try {
+        const results = await Promise.allSettled(
+          uniqueIds.map((id) => announcementService.getById(id)),
+        );
+
+        if (cancelled) return;
+
+        const byId = new Map<number, ProfileAnnouncementItem>();
+        results.forEach((result) => {
+          if (result.status !== "fulfilled") return;
+          const normalized = normalizeFromDetail(result.value);
+          if (normalized.id > 0) {
+            byId.set(normalized.id, normalized);
+          }
+        });
+
+        const ordered = uniqueIds
+          .map((id) => byId.get(id))
+          .filter((item): item is ProfileAnnouncementItem => Boolean(item));
+
+        setAnnouncementCatalog(ordered);
+      } catch {
+        if (!cancelled) {
+          setAnnouncementCatalog([]);
+        }
+      } finally {
+        if (!cancelled) setFavoritesLoading(false);
+      }
+    }
+
+    void loadFavoriteAnnouncements();
+    return () => {
+      cancelled = true;
+    };
+  }, [activePageTab, showFavoritesTab, favoriteAnnouncementIds]);
 
   useEffect(() => {
     if (activePageTab !== "announcements" || !showAnnouncementsTab) return;
@@ -767,7 +883,9 @@ export default function ProfileBody({
         </div>
       ) : activePageTab === "favorites" ? (
         <div className="player-profile__favorites">
-          {favoriteAnnouncements.length > 0 ? (
+          {favoritesLoading ? (
+            <LoadingSkeleton lines={4} />
+          ) : favoriteAnnouncements.length > 0 ? (
             <div className="announcement-page__list">
               {favoriteAnnouncements.map((item) => (
                 <AnnouncementListCard

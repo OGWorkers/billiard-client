@@ -236,6 +236,11 @@ function getBackendPriceType(priceType: PriceType): ApiPriceType | null {
   return null;
 }
 
+function nonEmpty(value: string): string | undefined {
+  const normalized = value.trim();
+  return normalized.length > 0 ? normalized : undefined;
+}
+
 export default function AnnouncementUpdatePageComponent() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -341,6 +346,13 @@ export default function AnnouncementUpdatePageComponent() {
 
     loadCities();
   }, [countryCode]);
+
+  // Sync country display name when countries list or countryCode changes
+  useEffect(() => {
+    if (!countryCode || countries.length === 0) return;
+    const found = countries.find((c) => c.value === countryCode);
+    if (found) setCountry(found.label);
+  }, [countryCode, countries]);
 
   // Phone formatting functions
   function formatPhoneNumber(value: string): string {
@@ -567,6 +579,44 @@ export default function AnnouncementUpdatePageComponent() {
           throw new Error("Не удалось подготовить данные для отправки.");
         }
 
+        const characteristics: UpdateAnnouncementRequest["characteristics"] = {
+          ...(isCoach || isMaster ? { experience: nonEmpty(experience) } : {}),
+          ...(isCoach ? { qualification: nonEmpty(qualification) } : {}),
+          ...(isMaster ? { actionType: nonEmpty(masterActionType) } : {}),
+          ...(isEquipment && equipmentType === "ball"
+            ? {
+                ballDiameter: nonEmpty(ballDiameter),
+                ballMaterial: nonEmpty(ballMaterial),
+                ballNumbering: nonEmpty(ballNumbering),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "table"
+            ? {
+                tableSize: nonEmpty(tableSize),
+                tableMaterial: nonEmpty(tableMaterial),
+                tableSlabThickness: nonEmpty(tableSlabThickness),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "furniture"
+            ? { furnitureType: nonEmpty(furnitureType) }
+            : {}),
+          ...(isEquipment && equipmentType === "cue"
+            ? {
+                cueView: nonEmpty(cueView),
+                cueTrimming: nonEmpty(cueTrimming),
+                cueMaterial: nonEmpty(cueMaterial),
+                cueComposition: nonEmpty(cueComposition),
+              }
+            : {}),
+          ...(isEquipment && equipmentType === "accessory"
+            ? { accessoryType: nonEmpty(accessoryType) }
+            : {}),
+        };
+
+        const hasCharacteristics = Object.values(characteristics).some(
+          (value) => typeof value === "string" && value.length > 0,
+        );
+
         const payload: UpdateAnnouncementRequest = {
           title: title.trim(),
           description: description.trim(),
@@ -586,6 +636,7 @@ export default function AnnouncementUpdatePageComponent() {
           phone: phoneCall,
           whatsAppPhone: phoneWhatsApp.trim() || undefined,
           images: uploadedImageUrls,
+          characteristics: hasCharacteristics ? characteristics : undefined,
         };
 
         await announcementService.update(Number(announcementId), payload);
@@ -646,10 +697,20 @@ export default function AnnouncementUpdatePageComponent() {
       try {
         const data = await announcementService.getById(Number(announcementId));
         if (cancelled) return;
+        const characteristics = data.characteristics ?? {};
 
-        const categoryCategory = data.category?.category;
+        // Backend may return category as plain string OR as {category: string} object
+        const rawCat = data.category as unknown;
+        const categoryCategory: string =
+          typeof rawCat === "string"
+            ? rawCat
+            : rawCat && typeof rawCat === "object" && "category" in (rawCat as object)
+              ? String((rawCat as { category: unknown }).category ?? "")
+              : "";
+
+        const EQUIPMENT_SUBCATEGORIES = new Set(["balls", "tables", "cues", "accessories", "chalk", "cases", "gloves"]);
         const categorySlug: Category =
-          categoryCategory === "equipment"
+          categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(data.subcategory)
             ? "equipment"
             : data.subcategory === "coach"
               ? "coach"
@@ -672,10 +733,26 @@ export default function AnnouncementUpdatePageComponent() {
         setCondition((data.condition as ConditionType) ?? "used");
         setPriceType((data.priceType as PriceType) ?? "fixed");
         setPrice(String(data.price ?? ""));
+        setCountryCode(String(data.countryCode ?? ""));
         setCity(String(data.city ?? ""));
         setPhoneCall(String(data.phone ?? ""));
         setPhoneWhatsApp(String(data.whatsAppPhone ?? ""));
         setEquipmentType(equipmentTypeSlug);
+        setExperience(String(characteristics.experience ?? ""));
+        setQualification(String(characteristics.qualification ?? ""));
+        setMasterActionType(String(characteristics.actionType ?? ""));
+        setBallDiameter(String(characteristics.ballDiameter ?? ""));
+        setBallMaterial(String(characteristics.ballMaterial ?? ""));
+        setBallNumbering(String(characteristics.ballNumbering ?? "true"));
+        setTableSize(String(characteristics.tableSize ?? ""));
+        setTableMaterial(String(characteristics.tableMaterial ?? ""));
+        setTableSlabThickness(String(characteristics.tableSlabThickness ?? ""));
+        setFurnitureType(String(characteristics.furnitureType ?? ""));
+        setCueView(String(characteristics.cueView ?? ""));
+        setCueTrimming(String(characteristics.cueTrimming ?? ""));
+        setCueMaterial(String(characteristics.cueMaterial ?? ""));
+        setCueComposition(String(characteristics.cueComposition ?? ""));
+        setAccessoryType(String(characteristics.accessoryType ?? ""));
 
         if (Array.isArray(data.images) && data.images.length > 0) {
           setUploadedPhotos(

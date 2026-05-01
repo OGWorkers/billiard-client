@@ -17,6 +17,7 @@ import {
   MessageCircle,
   MoreHorizontal,
   Pause,
+  Play,
   Pencil,
   Phone,
   Ruler,
@@ -42,6 +43,7 @@ type ListingSpec = { label: string; value: string };
 
 type ListingDetailModel = {
   id: string;
+  status: "active" | "inactive";
   title: string;
   category: string;
   subcategory: string;
@@ -163,6 +165,7 @@ export default function AnnouncementDetailPageComponent() {
   const listingFallback = useMemo(
     (): ListingDetailModel => ({
       id,
+      status: "active",
       title: "Загрузка...",
       category: "",
       subcategory: "",
@@ -267,23 +270,38 @@ export default function AnnouncementDetailPageComponent() {
     })();
   }
 
-  function handleDeactivateClick() {
+  function handleToggleStatusClick() {
     setIsActionsOpen(false);
+    const nextStatus = listing.status === "active" ? "inactive" : "active";
+
     void (async () => {
       try {
-        await announcementService.toggleStatus(Number(listing.id), 'inactive');
+        await announcementService.toggleStatus(Number(listing.id), nextStatus);
+
+        setListing((current) => ({
+          ...current,
+          status: nextStatus,
+        }));
+
         showToast({
           variant: "success",
-          title: "Объявление деактивировано",
-          message: "Объявление перемещено в неактивные.",
+          title: nextStatus === "inactive" ? "Объявление деактивировано" : "Объявление активировано",
+          message:
+            nextStatus === "inactive"
+              ? "Объявление перемещено в неактивные."
+              : "Объявление перемещено в активные.",
         });
-        // Перенаправляем в профиль на вкладку неактивных объявлений
-        window.location.href = "/profile?tab=announcements&announcementTab=inactive";
       } catch (error) {
-        const message = getUserErrorMessage(error, "Не удалось деактивировать объявление.");
+        const message = getUserErrorMessage(
+          error,
+          listing.status === "active"
+            ? "Не удалось деактивировать объявление."
+            : "Не удалось активировать объявление.",
+        );
+
         showToast({
           variant: "error",
-          title: "Ошибка деактивации объявления",
+          title: listing.status === "active" ? "Ошибка деактивации объявления" : "Ошибка активации объявления",
           message,
         });
       }
@@ -300,10 +318,19 @@ export default function AnnouncementDetailPageComponent() {
       try {
         const data: Announcement = await announcementService.getById(Number(id));
         if (cancelled) return;
+        const characteristics = data.characteristics ?? {};
 
-        const categoryCategory = data.category?.category;
+        const rawCat = data.category as unknown;
+        const categoryCategory: string =
+          typeof rawCat === "string"
+            ? rawCat
+            : rawCat && typeof rawCat === "object" && "category" in (rawCat as object)
+              ? String((rawCat as { category: unknown }).category ?? "")
+              : "";
+
+        const EQUIPMENT_SUBCATEGORIES = new Set(["balls", "tables", "cues", "accessories", "chalk", "cases", "gloves"]);
         const categorySlug =
-          categoryCategory === "equipment"
+          categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(data.subcategory)
             ? "equipment"
             : data.subcategory === "coach"
               ? "coach"
@@ -337,6 +364,7 @@ export default function AnnouncementDetailPageComponent() {
 
         setListing({
           id: String(data.id),
+          status: data.status,
           title: data.title,
           category: categorySlug,
           subcategory: data.subcategory ?? "",
@@ -352,25 +380,25 @@ export default function AnnouncementDetailPageComponent() {
           photos: Array.isArray(data.images)
             ? data.images.map((url) => toApiAssetUrl(url) ?? url).filter(Boolean)
             : [],
-          experience: "",
-          qualification: "",
-          actionType: "",
-          ballDiameter: "",
-          ballMaterial: "",
-          ballNumbering: "",
-          cueBallColor: "",
-          cueBallDiameter: "",
-          tableManufacturer: "",
-          tableSize: "",
-          tableMaterial: "",
-          tableSlabThickness: "",
-          furnitureType: "",
-          cueView: "",
-          cueTrimming: "",
-          cueMaterial: "",
-          cueComposition: "",
-          cueManufacturer: "",
-          accessoryType: "",
+          experience: String(characteristics.experience ?? ""),
+          qualification: String(characteristics.qualification ?? ""),
+          actionType: String(characteristics.actionType ?? ""),
+          ballDiameter: String(characteristics.ballDiameter ?? ""),
+          ballMaterial: String(characteristics.ballMaterial ?? ""),
+          ballNumbering: String(characteristics.ballNumbering ?? ""),
+          cueBallColor: String(characteristics.cueBallColor ?? ""),
+          cueBallDiameter: String(characteristics.cueBallDiameter ?? ""),
+          tableManufacturer: String(characteristics.tableManufacturer ?? ""),
+          tableSize: String(characteristics.tableSize ?? ""),
+          tableMaterial: String(characteristics.tableMaterial ?? ""),
+          tableSlabThickness: String(characteristics.tableSlabThickness ?? ""),
+          furnitureType: String(characteristics.furnitureType ?? ""),
+          cueView: String(characteristics.cueView ?? ""),
+          cueTrimming: String(characteristics.cueTrimming ?? ""),
+          cueMaterial: String(characteristics.cueMaterial ?? ""),
+          cueComposition: String(characteristics.cueComposition ?? ""),
+          cueManufacturer: String(characteristics.cueManufacturer ?? ""),
+          accessoryType: String(characteristics.accessoryType ?? ""),
         });
       } catch (error) {
         console.error("Failed to load announcement data:", error);
@@ -486,9 +514,9 @@ export default function AnnouncementDetailPageComponent() {
                               <Pencil size={14} />
                               <span>Редактировать</span>
                             </Link>
-                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--warning" role="menuitem" onClick={handleDeactivateClick}>
-                              <Pause size={14} />
-                              <span>Деактивировать</span>
+                            <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--warning" role="menuitem" onClick={handleToggleStatusClick}>
+                              {listing.status === "active" ? <Pause size={14} /> : <Play size={14} />}
+                              <span>{listing.status === "active" ? "Деактивировать" : "Активировать"}</span>
                             </button>
                             <button type="button" className="announcement-detail__actions-item announcement-detail__actions-item--danger" role="menuitem" onClick={handleDeleteClick}>
                               <Trash2 size={14} />
