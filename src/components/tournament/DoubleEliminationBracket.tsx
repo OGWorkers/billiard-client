@@ -1,13 +1,17 @@
 import { Match } from "@/types/match";
 import { Bracket, Tournament } from "@/types/tournament";
-import { Dispatch, SetStateAction } from "react";
+import React, { Dispatch, SetStateAction, useRef, useState } from "react";
 import {
   BracketRow,
   BracketMatchWrapper,
   MatchActions,
 } from "../tab/TournamentBracketTab";
 
-function getRoundTitle(index: number, totalRounds: number, matchCount: number): string {
+function getRoundTitle(
+  index: number,
+  totalRounds: number,
+  matchCount: number,
+): string {
   if (index === totalRounds - 1) return "Финал";
   if (index === totalRounds - 2) return "Полуфинал";
   if (matchCount === 1) return "Финал";
@@ -18,8 +22,13 @@ function getRoundTitle(index: number, totalRounds: number, matchCount: number): 
   return `Раунд ${index + 1}`;
 }
 
-function getWinnersRoundTitle(index: number, totalRounds: number, matchCount: number): string {
-  if (index === totalRounds - 2) return "Полуфинал";
+function getWinnersRoundTitle(
+  index: number,
+  totalRounds: number,
+  matchCount: number,
+): string {
+  if (index === totalRounds - 2) return "Первый тур";
+  if (index === totalRounds - 1) return "Полуфинал";
   if (matchCount === 2) return "Полуфинал";
   if (matchCount === 4) return "1/4 финала";
   if (matchCount === 8) return "1/8 финала";
@@ -44,10 +53,84 @@ export default function DoubleEliminationBracket({
   const BASE_MATCH_GAP = 18;
   const canManageMatches = canEdit && tournament.status === "ongoing";
 
+  const bracketContainerRef = useRef<HTMLDivElement | null>(null);
+  const pointerIdRef = useRef<number | null>(null);
+  const isPanningRef = useRef(false);
+  const startXRef = useRef(0);
+  const startYRef = useRef(0);
+  const scrollLeftRef = useRef(0);
+  const scrollTopRef = useRef(0);
+  const [isPanning, setIsPanning] = useState(false);
+
+  const isInteractiveTarget = (target: EventTarget | null): boolean => {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(
+      target.closest(
+        "button, input, textarea, select, a, label, [role='button'], [data-no-pan='true']",
+      ),
+    );
+  };
+
+  const handlePointerDown: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (event.button !== 0) return;
+    if (isInteractiveTarget(event.target)) return;
+    const container = bracketContainerRef.current;
+    if (!container) return;
+    isPanningRef.current = true;
+    pointerIdRef.current = event.pointerId;
+    startXRef.current = event.clientX;
+    startYRef.current = event.clientY;
+    scrollLeftRef.current = container.scrollLeft;
+    scrollTopRef.current = container.scrollTop;
+    setIsPanning(true);
+    container.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+
+  const handlePointerMove: React.PointerEventHandler<HTMLDivElement> = (event) => {
+    if (!isPanningRef.current) return;
+    const container = bracketContainerRef.current;
+    if (!container) return;
+    container.scrollLeft = scrollLeftRef.current - (event.clientX - startXRef.current);
+    container.scrollTop = scrollTopRef.current - (event.clientY - startYRef.current);
+  };
+
+  const stopPanning = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!isPanningRef.current) return;
+    const container = bracketContainerRef.current;
+    if (container && pointerIdRef.current !== null && container.hasPointerCapture(pointerIdRef.current)) {
+      container.releasePointerCapture(pointerIdRef.current);
+    }
+    isPanningRef.current = false;
+    pointerIdRef.current = null;
+    setIsPanning(false);
+    event.preventDefault();
+  };
+
   const players = tournament.players ?? [];
+
+  if (players.length < 4) {
+    return <div className="bracket-empty">Мало участников для сетки. Минимум 4 игрока.</div>;
+  }
+
   const winnersRounds = bracket?.winnersRounds ?? [];
   const losersRounds = bracket?.losersRounds ?? [];
   const final = bracket?.final ?? null;
+  const finalRoundIndex = winnersRounds.length;
+  const lastNonSingleRoundIndex = winnersRounds
+    .map((round) => round.matches.length)
+    .reduce((lastIndex, matchCount, index) => {
+      if (matchCount > 1) return index;
+      return lastIndex;
+    }, -1);
+  const finalGapIndex =
+    lastNonSingleRoundIndex === -1
+      ? finalRoundIndex
+      : lastNonSingleRoundIndex + 1;
+  const finalMatchGap =
+    (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** finalGapIndex -
+    BASE_MATCH_HEIGHT;
+  const finalRoundOffset = finalMatchGap / 2;
 
   let displayMatchNumber = 1;
 
@@ -110,6 +193,14 @@ export default function DoubleEliminationBracket({
 
   return (
     <div className="bracket bracket--column">
+      <div
+        ref={bracketContainerRef}
+        className={`bracket-container ${isPanning ? "bracket-container--panning" : ""}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={stopPanning}
+        onPointerCancel={stopPanning}
+      >
       {/* Winners bracket */}
       <div className="bracket-section-divider">
         <span className="bracket-section-divider__label text-zinc-500">
@@ -118,45 +209,64 @@ export default function DoubleEliminationBracket({
       </div>
       <div className="bracket-main">
         {winnersRounds.map((round, roundIndex) => {
-          const prevSingle = winnersRounds[roundIndex - 1]?.matches.length === 1;
-          const matchGap = prevSingle ? BASE_MATCH_GAP : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT;
+          const prevSingle =
+            winnersRounds[roundIndex - 1]?.matches.length === 1;
+          const matchGap = prevSingle
+            ? BASE_MATCH_GAP
+            : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+              BASE_MATCH_HEIGHT;
           const roundOffset = prevSingle ? 10 : matchGap / 2;
           return (
-          <div
-            key={round.round}
-            className="bracket-round"
-            style={{
-              ["--round-match-gap" as string]: `${matchGap}px`,
-              ["--round-offset" as string]: `${roundOffset}px`,
-            }}
-          >
-            <div className="mb-3 text-center">
-              <span className="text-xs font-semibold uppercase text-zinc-500">
-                {getWinnersRoundTitle(roundIndex, winnersRounds.length, round.matches.length)}
-              </span>
+            <div
+              key={round.round}
+              className="bracket-round"
+              style={{
+                ["--round-match-gap" as string]: `${matchGap}px`,
+                ["--round-offset" as string]: `${roundOffset}px`,
+              }}
+            >
+              <div className="mb-3 text-center">
+                <span className="text-xs font-semibold uppercase text-zinc-500">
+                  {getWinnersRoundTitle(
+                    roundIndex,
+                    winnersRounds.length,
+                    round.matches.length,
+                  )}
+                </span>
+              </div>
+              <div className="bracket-round__matches">
+                {round.matches.map((match, matchIndex) =>
+                  renderMatch(
+                    match,
+                    matchIndex,
+                    roundIndex < winnersRounds.length - 1 &&
+                      !!match.nextMatchId &&
+                      round.matches.length > 1,
+                    (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                      BASE_MATCH_HEIGHT,
+                  ),
+                )}
+              </div>
             </div>
-            <div className="bracket-round__matches">
-              {round.matches.map((match, matchIndex) =>
-                renderMatch(
-                  match,
-                  matchIndex,
-                  roundIndex < winnersRounds.length - 1 &&
-                    !!match.nextMatchId &&
-                    round.matches.length > 1,
-                  (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-                    BASE_MATCH_HEIGHT,
-                ),
-              )}
-            </div>
-          </div>
           );
         })}
         {/* Final */}
         {final && (
-          <div className="bracket-third-place-wrap">
-            <div className="bracket-third-place">
-              <div className="bracket-third-place__title">Финал</div>
-              {renderMatch(final, 0, false)}
+          <div
+            key={final.id}
+            className="bracket-round"
+            style={{
+              ["--round-match-gap" as string]: `${finalMatchGap}px`,
+              ["--round-offset" as string]: `${finalRoundOffset}px`,
+            }}
+          >
+            <div className="mb-3 text-center">
+              <span className="text-xs font-semibold uppercase text-zinc-500">
+                {getRoundTitle(finalRoundIndex, winnersRounds.length + 1, 1)}
+              </span>
+            </div>
+            <div className="bracket-round__matches">
+              {renderMatch(final, 0, false, finalMatchGap)}
             </div>
           </div>
         )}
@@ -172,42 +282,51 @@ export default function DoubleEliminationBracket({
           </div>
           <div className="bracket-main">
             {losersRounds.map((round, roundIndex) => {
-              const prevSingle = losersRounds[roundIndex - 1]?.matches.length === 1;
-              const matchGap = prevSingle ? BASE_MATCH_GAP : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex - BASE_MATCH_HEIGHT;
+              const prevSingle =
+                losersRounds[roundIndex - 1]?.matches.length === 1;
+              const matchGap = prevSingle
+                ? BASE_MATCH_GAP
+                : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                  BASE_MATCH_HEIGHT;
               const roundOffset = prevSingle ? 10 : matchGap / 2;
               return (
-              <div
-                key={round.round}
-                className="bracket-round"
-                style={{
-                  ["--round-match-gap" as string]: `${matchGap}px`,
-                  ["--round-offset" as string]: `${roundOffset}px`,
-                }}
-              >
-                <div className="mb-3 text-center">
-                  <span className="text-xs font-semibold uppercase text-zinc-500">
-                    {getRoundTitle(roundIndex, losersRounds.length, round.matches.length)}
-                  </span>
+                <div
+                  key={round.round}
+                  className="bracket-round"
+                  style={{
+                    ["--round-match-gap" as string]: `${matchGap}px`,
+                    ["--round-offset" as string]: `${roundOffset}px`,
+                  }}
+                >
+                  <div className="mb-3 text-center">
+                    <span className="text-xs font-semibold uppercase text-zinc-500">
+                      {getRoundTitle(
+                        roundIndex,
+                        losersRounds.length,
+                        round.matches.length,
+                      )}
+                    </span>
+                  </div>
+                  <div className="bracket-round__matches">
+                    {round.matches.map((match, matchIndex) =>
+                      renderMatch(
+                        match,
+                        matchIndex,
+                        roundIndex < losersRounds.length - 1 &&
+                          !!match.nextMatchId &&
+                          round.matches.length > 1,
+                        (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
+                          BASE_MATCH_HEIGHT,
+                      ),
+                    )}
+                  </div>
                 </div>
-                <div className="bracket-round__matches">
-                  {round.matches.map((match, matchIndex) =>
-                    renderMatch(
-                      match,
-                      matchIndex,
-                      roundIndex < losersRounds.length - 1 &&
-                        !!match.nextMatchId &&
-                        round.matches.length > 1,
-                      (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-                        BASE_MATCH_HEIGHT,
-                    ),
-                  )}
-                </div>
-              </div>
               );
             })}
           </div>
         </>
       )}
+      </div>
     </div>
   );
 }

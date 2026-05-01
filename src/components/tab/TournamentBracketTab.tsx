@@ -381,7 +381,7 @@ export default function TournamentBracketTab({
   }
 
   if (rounds.length === 0) {
-    return <div className="bracket-empty">Нет данных для сетки</div>;
+    return <div className="bracket-empty">Мало участников для сетки</div>;
   }
 
   const isLoser = (match: Match, playerId: number | null) => {

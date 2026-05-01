@@ -246,7 +246,6 @@
 .bracket-third-place__title {
   font-size: var(--fs-sm);
   text-transform: uppercase;
-  color: var(--color-text-bracket-third);
   margin-bottom: 10px;
   text-align: right;
 }
