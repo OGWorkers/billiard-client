@@ -87,6 +87,7 @@
   font-size: var(--fs-md);
   line-height: 1.4;
   padding: 7px 0;
+  width: 100%;
 }
 
 .bracket-row {
@@ -231,13 +232,15 @@
 
 .bracket-third-place-wrap {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
+  align-items: center;
   min-width: max-content;
-  margin-top: 28px;
 }
 
 .bracket-third-place {
-  width: 282px;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
 }
 
 .bracket-third-place__title {

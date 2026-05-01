@@ -48,7 +48,7 @@ export const MATCH_RULE_OPTIONS = [
 ];
 
 export const TARGET_VALUE_BEST_OF_OPTIONS = [
-  { value: "", label: "Target value" },
+  { value: "", label: "Выберите до скольки игра" },
   { value: "3", label: "3" },
   { value: "5", label: "5" },
   { value: "7", label: "7" },

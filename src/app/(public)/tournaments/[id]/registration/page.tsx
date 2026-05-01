@@ -44,7 +44,6 @@ export default function TournamentRegistrationWaitingPage() {
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
-  // Автозаполнение из профиля — один раз при загрузке пользователя
   useEffect(() => {
     if (!user || filledFromUserRef.current) return;
     filledFromUserRef.current = true;
@@ -63,7 +62,6 @@ export default function TournamentRegistrationWaitingPage() {
     }));
   }, [user]);
 
-  // Подбор countryCode по названию страны после загрузки списка стран
   useEffect(() => {
     if (!countries.length || !form.country || countryCode) return;
     const match = countries.find((c) => c.label === form.country);

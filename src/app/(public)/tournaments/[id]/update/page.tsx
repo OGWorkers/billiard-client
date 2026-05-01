@@ -167,11 +167,11 @@ export default function UpdateTournamentPage() {
                 {form.matchesRule === "best_of" ? (
                   <div className="tournament-create-form__field tournament-create-form__field--full">
                     <SelectDropdown
-                      label="Target value"
+                      label="Целевое значение для формата Best Of"
                       value={form.targetValue}
                       options={TARGET_VALUE_BEST_OF_OPTIONS}
                       onChange={(value) => updateField("targetValue", value)}
-                      ariaLabel="Target value"
+                      ariaLabel="Целевое значение для формата Best Of"
                     />
                   </div>
                 ) : null}
@@ -180,7 +180,7 @@ export default function UpdateTournamentPage() {
                   <div className="tournament-create-form__field tournament-create-form__field--full">
                     <Input
                       type="number"
-                      label="Target value"
+                      label="Целевое значение для формата Race To"
                       placeholder="Введите число от 1 до 10"
                       value={form.targetValue}
                       onChange={(value) => {

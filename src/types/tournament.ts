@@ -31,7 +31,7 @@ export type Bracket = {
   // double elimination
   winnersRounds: Round[]
   losersRounds: Round[]
-  grandFinal: Match | null
+  final: Match | null
 }
 
 export type Round = {

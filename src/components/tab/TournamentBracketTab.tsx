@@ -1,11 +1,7 @@
 "use client";
 
 import "../../styles/tab/bracket.css";
-import type {
-  Bracket,
-  Tournament,
-  TournamentPlayer,
-} from "@/types/tournament";
+import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
@@ -198,7 +194,9 @@ export function MatchActions({
       await refreshBracket();
       setIsScoreModalOpen(false);
     } catch {
-      toast.error("Не удалось сохранить счёт. Если счёт равен 0 — это ограничение на сервере, обратитесь к разработчику.");
+      toast.error(
+        "Не удалось сохранить счёт. Если счёт равен 0 — это ограничение на сервере, обратитесь к разработчику.",
+      );
     } finally {
       setIsSavingScore(false);
     }
@@ -302,17 +300,6 @@ export default function TournamentBracketTab({
   const rounds = bracket?.rounds ?? [];
   const thirdPlaceMatches = bracket?.thirdPlace?.matches ?? [];
 
-  if (bracket?.type === "double_elimination") {
-    return (
-      <DoubleEliminationBracket
-        tournament={tournament}
-        bracket={bracket}
-        setBracket={setBracket}
-        canEdit={canEdit}
-      />
-    );
-  }
-
   const players = tournament.players ?? [];
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
@@ -382,6 +369,17 @@ export default function TournamentBracketTab({
     return players.find((p) => p.userId === id) ?? null;
   };
 
+  if (bracket?.type === "double_elimination") {
+    return (
+      <DoubleEliminationBracket
+        tournament={tournament}
+        bracket={bracket}
+        setBracket={setBracket}
+        canEdit={canEdit}
+      />
+    );
+  }
+
   if (rounds.length === 0) {
     return <div className="bracket-empty">Нет данных для сетки</div>;
   }
@@ -424,7 +422,9 @@ export default function TournamentBracketTab({
                   const p1 = getPlayer(match.player1Id);
                   const p2 = getPlayer(match.player2Id);
                   const hasNextRound =
-                    roundIndex < rounds.length - 1 && !!match.nextMatchId;
+                    roundIndex < rounds.length - 1 &&
+                    !!match.nextMatchId &&
+                    round.matches.length > 1;
 
                   return (
                     <BracketMatchWrapper

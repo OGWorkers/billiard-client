@@ -175,9 +175,12 @@ export default function TournamentDetailsPage() {
   }, [activeTab, canEditTournament, parsedId]);
 
   const finalWinnerId = useMemo(() => {
-    const finalRound = tourBracket?.rounds.at(-1);
-    const finalMatch = finalRound?.matches.at(0);
-    return finalMatch?.winnerId ?? null;
+    if (!tourBracket) return null;
+    if (tourBracket.type === "double_elimination") {
+      return tourBracket.final?.winnerId ?? null;
+    }
+    const finalRound = tourBracket.rounds?.at(-1);
+    return finalRound?.matches.at(0)?.winnerId ?? null;
   }, [tourBracket]);
 
   const winnerPlayer = useMemo(
@@ -201,12 +204,6 @@ export default function TournamentDetailsPage() {
       return `Race to ${tourBracket.targetValue}`;
     return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
   }, [tourBracket]);
-
-  // const handleRegisterTournament = async () => {
-  //   if (!tournament) return;
-  //   await tournamentService.registerUser(tournament.id);
-  //   setTournament(await tournamentService.getById(tournament.id));
-  // };
 
   const handleRegisterTournament = () => {
     if (!parsedId) return;
@@ -283,9 +280,6 @@ export default function TournamentDetailsPage() {
     if (parsedId == null) return;
     if (nextTab === "applications" && !canEditTournament) return;
 
-    // setActiveTab здесь больше не нужен, так как изменение URL
-    // автоматически обновит значение activeTab через useMemo выше.
-
     const nextParams = new URLSearchParams(searchParams.toString());
     if (nextTab === "info") {
       nextParams.delete("tab");
@@ -351,7 +345,7 @@ export default function TournamentDetailsPage() {
         {tournament.status === "upcoming" && user && !canEditTournament && (
           <div className="registration-cta">
             <div className="registration-cta__info">
-              <p className="registration-cta__title">Регистрация открыта</p>
+              <p className="registration-cta__title">Регистрация на турнир открыта</p>
             </div>
 
             {!isUserRegistered ? (
