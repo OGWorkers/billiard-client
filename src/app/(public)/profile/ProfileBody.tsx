@@ -19,6 +19,7 @@ import AnnouncementListCard, {
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
+import { api } from "@/lib/api";
 import type { Tournament, TournamentApplication } from "@/types/tournament";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
@@ -47,6 +48,15 @@ type ProfileAnnouncementItem = AnnouncementItem & {
 };
 
 type AnnouncementTab = "active" | "inactive";
+type LegalStatusDecision = "approved" | "rejected" | "pending";
+
+type ProfileNotificationItem = {
+  id: number;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+};
 
 interface RawAnnouncementData {
   id?: number | string;
@@ -127,6 +137,29 @@ function formatFullName(u: User): string {
   return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
 }
 
+function normalizeNotification(raw: Record<string, unknown>): ProfileNotificationItem {
+  const idRaw = Number(raw.id ?? raw.ID ?? 0);
+  return {
+    id: Number.isFinite(idRaw) ? idRaw : 0,
+    title: String(raw.title ?? raw.Title ?? ""),
+    message: String(raw.message ?? raw.Message ?? ""),
+    isRead: Boolean(raw.isRead ?? raw.IsRead ?? false),
+    createdAt: String(raw.createdAt ?? raw.CreatedAt ?? ""),
+  };
+}
+
+function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
+  const title = notification.title.toLowerCase();
+  if (title.includes("одобрена")) return "approved";
+  if (title.includes("отклонена")) return "rejected";
+  return "pending";
+}
+
+function isLegalStatusNotification(notification: ProfileNotificationItem): boolean {
+  const title = notification.title.toLowerCase();
+  return title.includes("заявка одобрена") || title.includes("заявка отклонена");
+}
+
 const ratingColumns: Array<TableColumn<RatingRow>> = [
   { key: "system", header: "Система", render: (row) => row.system },
   { key: "points", header: "Рейтинг", render: (row) => row.points, className: "player-profile__rating-col--number" },
@@ -157,6 +190,7 @@ export default function ProfileBody({
   const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>({});
+  const [legalStatusNotifications, setLegalStatusNotifications] = useState<ProfileNotificationItem[]>([]);
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
     setFavoriteAnnouncementIds(readAnnouncementFavoriteIds());
@@ -290,7 +324,10 @@ export default function ProfileBody({
     async function loadApplications() {
       setApplicationsLoading(true);
       try {
-        const data = await tournamentService.getApplicationsByUser();
+        const [data, notificationsRes] = await Promise.all([
+          tournamentService.getApplicationsByUser(),
+          api.get<Record<string, unknown> | Record<string, unknown>[]>("/notifications"),
+        ]);
         if (cancelled) return;
         setMyApplications(data);
 
@@ -302,8 +339,29 @@ export default function ProfileBody({
           if (results[i]?.title) nameMap[id] = results[i]!.title;
         });
         setApplicationTournamentNames(nameMap);
+
+        const notificationsPayload = notificationsRes.data;
+        const rows = (Array.isArray(notificationsPayload)
+          ? notificationsPayload
+          : Array.isArray(notificationsPayload?.items)
+            ? notificationsPayload.items
+            : []) as Record<string, unknown>[];
+
+        const legalItems = rows
+          .map(normalizeNotification)
+          .filter((item) => item.id > 0)
+          .filter(isLegalStatusNotification)
+          .sort(
+            (a, b) =>
+              new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
+          );
+
+        setLegalStatusNotifications(legalItems);
       } catch {
-        if (!cancelled) setMyApplications([]);
+        if (!cancelled) {
+          setMyApplications([]);
+          setLegalStatusNotifications([]);
+        }
       } finally {
         if (!cancelled) setApplicationsLoading(false);
       }
@@ -605,17 +663,48 @@ export default function ProfileBody({
           <div className="profile-applications-list">
             {applicationsLoading ? (
               <LoadingSkeleton lines={4} />
-            ) : myApplications.length === 0 ? (
+            ) : myApplications.length === 0 && legalStatusNotifications.length === 0 ? (
               <p className="profile-page__status">Заявок пока нет.</p>
             ) : (
-              myApplications.map((app) => (
-                <TournamentApplicationResultCard
-                  key={app.id}
-                  tournamentId={app.tournamentId}
-                  tournamentName={applicationTournamentNames[app.tournamentId]}
-                  status={app.status}
-                />
-              ))
+              <>
+                {legalStatusNotifications.map((notification) => {
+                  const decision = resolveLegalDecision(notification);
+                  const statusChipClass =
+                    decision === "approved"
+                      ? "application-card__status-chip--approved"
+                      : decision === "rejected"
+                        ? "application-card__status-chip--rejected"
+                        : "application-card__status-chip--pending";
+                  const statusText =
+                    decision === "approved"
+                      ? "Одобрено"
+                      : decision === "rejected"
+                        ? "Отказано"
+                        : "Ожидание";
+                  return (
+                    <article key={`legal-status-${notification.id}`} className="application-card">
+                      <div className="application-card__result-head">
+                        <h3 className="application-card__title">Смена статуса на юридическое лицо</h3>
+                        <span className={`application-card__status-chip ${statusChipClass}`}>
+                          {statusText}
+                        </span>
+                      </div>
+                      <p className="application-card__text">
+                        Сообщение от администрации проекта: <br /> {notification.message || "Заявка обработана администратором."}
+                      </p>
+                    </article>
+                  );
+                })}
+
+                {myApplications.map((app) => (
+                  <TournamentApplicationResultCard
+                    key={app.id}
+                    tournamentId={app.tournamentId}
+                    tournamentName={applicationTournamentNames[app.tournamentId]}
+                    status={app.status}
+                  />
+                ))}
+              </>
             )}
           </div>
         </div>
