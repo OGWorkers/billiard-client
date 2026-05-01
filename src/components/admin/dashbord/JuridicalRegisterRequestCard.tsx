@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -16,6 +16,7 @@ type JuridicalRegisterRequestCardProps = {
   data?: Partial<JuridicalRegisterRequestData>;
   status?: string;
   initialAdminMessage?: string;
+  onSuccess?: () => void;
 };
 
 export default function JuridicalRegisterRequestCard({
@@ -24,18 +25,25 @@ export default function JuridicalRegisterRequestCard({
   data,
   status,
   initialAdminMessage = "",
+  onSuccess,
 }: JuridicalRegisterRequestCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const [adminMessage, setAdminMessage] = useState(initialAdminMessage);
+  const [adminMessage, setAdminMessage] = useState(initialAdminMessage ?? "");
+  const isPending = status === "pending";
+
+  useEffect(() => {
+    setAdminMessage(initialAdminMessage ?? "");
+  }, [initialAdminMessage]);
 
   const handleApprove = async () => {
     try {
-      if (requestId !== undefined) {
-        await adminService.updateRequestStatus(
+      if (requestId !== undefined && isPending) {
+        await adminService.updateJuridicalRequestStatus(
           requestId,
           "approved",
           adminMessage.trim(),
         );
+        onSuccess?.();
       }
     } catch (error) {
       console.error("Error approving request:", error);
@@ -44,17 +52,27 @@ export default function JuridicalRegisterRequestCard({
 
   const handleReject = async () => {
     try {
-      if (requestId !== undefined) {
-        await adminService.updateRequestStatus(
+      if (requestId !== undefined && isPending) {
+        await adminService.updateJuridicalRequestStatus(
           requestId,
           "rejected",
           adminMessage.trim(),
         );
+        onSuccess?.();
       }
     } catch (error) {
       console.error("Error rejecting request:", error);
     }
   };
+
+  const statusLabel =
+    status === "pending"
+      ? "В ожидании"
+      : status === "approved"
+        ? "Одобрено"
+        : status === "rejected"
+          ? "Отклонено"
+          : "Статус неизвестен";
 
   return (
     <article className="application-card">
@@ -78,13 +96,9 @@ export default function JuridicalRegisterRequestCard({
         </div>
         <div className="application-card__status">
           <span
-            className={`application-card__status-chip application-card__status-chip--${status || "rejected"}`}
+            className={`application-card__status-chip application-card__status-chip--${status || "pending"}`}
           >
-            {status === "pending"
-              ? "В ожидании"
-              : status === "approved"
-                ? "Одобрено"
-                : "Статус неизвестен"}
+            {statusLabel}
           </span>
           <ChevronDown
             size={18}
@@ -175,13 +189,15 @@ export default function JuridicalRegisterRequestCard({
             text="Отклонить"
             className="application-card__button application-card__button--decline"
             onClick={handleReject}
+            disabled={!isPending}
           />
 
           <PrimaryIconButton
-            text="Одобрить"
+            text="Подтвердить"
             icon={Check}
             className="application-card__button application-card__button--approve"
             onClick={handleApprove}
+            disabled={!isPending}
           />
         </div>
       </div>

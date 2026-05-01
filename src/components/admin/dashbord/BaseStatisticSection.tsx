@@ -80,7 +80,7 @@ export default function BaseStatisticSection() {
             accent: "ongoing",
           },
           {
-            label: "Заверешены",
+            label: "Завершены",
             value: stats?.tournaments.finished || 0,
             accent: "finished",
           },

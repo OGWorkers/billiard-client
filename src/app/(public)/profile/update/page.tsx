@@ -15,6 +15,7 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { userService } from "@/services/userService";
 import { authService } from "@/services/authService";
+import { api } from "@/lib/api";
 import { Building2, KeyRound, PencilLine, SendHorizontal, User, X, MapPin } from "lucide-react";
 import type { UserUpdateRequest } from "@/types/user";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -317,11 +318,38 @@ export default function ProfileUpdatePage() {
         setSaveError("Заполните поля формы для юридического лица корректно.");
         return;
       }
+      const organizationCode =
+        legalStatusForm.organizationType === "too"
+          ? legalStatusForm.bin.trim()
+          : legalStatusForm.iin.trim();
+
+      await api.post("/users/me/application", {
+        organizationName: legalStatusForm.organizationName.trim(),
+        organizationType: legalStatusForm.organizationType,
+        organizationCode,
+        clubId:
+          selectedClubId && selectedClubId !== "none" && selectedClubId !== "not_found"
+            ? Number(selectedClubId)
+            : undefined,
+      });
+
       setStatus("Заявка на изменение статуса отправлена на проверку.");
       showToast({
         variant: "success",
         title: "Заявка отправлена",
         message: "Заявка на смену статуса на юридическое лицо передана на проверку.",
+      });
+      setIsLegalStatusRequestMode(false);
+    } catch (err: unknown) {
+      const message = getUserErrorMessage(
+        err,
+        "Не удалось отправить заявку на смену статуса.",
+      );
+      setSaveError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка отправки заявки",
+        message,
       });
     } finally {
       setIsSubmitting(false);

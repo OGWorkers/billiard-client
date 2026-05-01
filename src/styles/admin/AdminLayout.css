@@ -5,6 +5,16 @@
   color: hsl(var(--foreground));
 }
 
+.admin-layout__auth-pending {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: hsl(var(--background));
+  color: var(--color-neutral-400);
+  font-size: var(--fs-body);
+}
+
 .admin-layout__sidebar {
   width: 16rem;
   border-right: 1px solid hsl(var(--border));

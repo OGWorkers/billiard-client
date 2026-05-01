@@ -1,28 +1,50 @@
 "use client";
 
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Trophy, Building2, Users, FileText } from "lucide-react";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminSidebar from "@/components/admin/AdminSidebar";
+import { tokenService } from "@/lib/tokenService";
+import { adminService } from "@/services/admin/adminService";
 import "@/styles/admin/AdminLayout.css";
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
 
-  // тут потом подключишь реальную авторизацию
-  const user = {
-    role: "admin", // или "organizer"
-    name: "Admin",
-  };
+  const isLogin = pathname === "/admin/login";
 
-  // защита
-  if (!user) {
-    router.push("/");
-    return null;
+  useEffect(() => {
+    if (isLogin) {
+      setAuthReady(true);
+      return;
+    }
+    if (!tokenService.get()) {
+      router.replace("/admin/login");
+      return;
+    }
+    setAuthReady(true);
+  }, [isLogin, router]);
+
+  if (isLogin) {
+    return <>{children}</>;
   }
+
+  if (!authReady) {
+    return (
+      <div className="admin-layout__auth-pending" role="status" aria-live="polite">
+        Проверка доступа…
+      </div>
+    );
+  }
+
+  const user = {
+    role: "admin" as const,
+    name: "Админ",
+  };
 
   const navItems = [
     { label: "Дашборд", href: "/admin", roles: ["admin", "organizer"], icon: LayoutDashboard },
@@ -62,7 +84,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           userName={user.name}
           onSidebarToggle={() => setMobileSidebarOpen((prev) => !prev)}
           onLogout={() => {
-            // TODO logout
+            adminService.logout();
+            router.push("/admin/login");
           }}
         />
 
