@@ -127,18 +127,18 @@ export default function JuridicalRegisterRequestCard({
               </span>
             </div>
 
-            {data?.businessIdNumber ? (
+            {data?.organizationCode ? (
               <div className="application-card__row">
                 <span className="application-card__label">БИН</span>
                 <span className="application-card__value">
-                  {data?.businessIdNumber || "Данные не получены"}
+                  {data?.organizationCode || "Данные не получены"}
                 </span>
               </div>
             ) : (
               <div className="application-card__row">
                 <span className="application-card__label">ИИН</span>
                 <span className="application-card__value">
-                  {data?.individualIdNumber || "Данные не получены"}
+                  {data?.organizationType || "Данные не получены"}
                 </span>
               </div>
             )}

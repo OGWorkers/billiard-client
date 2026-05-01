@@ -22,6 +22,16 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
 
 
   class UserService {
+    async getByType(type: "physical" | "juridical") {
+      const res = await fetch(
+        `${API_URL}/users?type=${type}`
+      );
+
+      if (!res.ok) throw new Error("Ошибка загрузки");
+
+      return res.json();
+    }
+
     async getAll(): Promise<User[]> {
       const res = await fetch(`${API_URL}`);
 

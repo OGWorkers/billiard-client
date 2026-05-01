@@ -8,7 +8,7 @@ type AuthState = {
   loading: boolean;
   initialized: boolean;
 
-  login: (email: string, password: string) => Promise<void>;
+  login: (phone: string, password: string) => Promise<void>;
   logout: () => void;
   init: () => Promise<void>;
 };
@@ -18,10 +18,10 @@ export const useAuth = create<AuthState>((set) => ({
   loading: false,
   initialized: false,
 
-  login: async (email, password) => {
+  login: async (phone, password) => {
     set({ loading: true });
 
-    const loginUser = await authService.login({ email, password });
+    const loginUser = await authService.login({ phone, password });
     try {
       const fullUser = await authService.me();
       set({ user: fullUser, loading: false });

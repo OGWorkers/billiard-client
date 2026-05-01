@@ -54,19 +54,25 @@ export type RegisterRequest = {
     middleName?: string;
 
     birthDate?: string;
-    userType: "physical";
+    userType: "physical" | "juridical";
+    
+    // Поля только для юридического лица
     organizationName?: string;
-    businessIdNumber?: string;
-    individualIdNumber?: string;
-
+    organizationCode?: string; // БИН/ИИН (12 цифр)
+    organizationType?: "too" | "ip"; // Тип организации
+    
     email: string;
     phone: string;
 
-    gender?: string;
+    // Gender обязателен для всех типов пользователей
+    gender: string;
     city: string;
     countryCode: string;
 
     password: string;
+    
+    // Опционально - если пользователь выбрал клуб
+    clubId?: number;
 };
 
 export type UserUpdateRequest = {
@@ -84,6 +90,13 @@ export type UserUpdateRequest = {
     gender: string;
     country: string;
     city: string;
+};
+
+export type UserShort = {
+  id: number;
+  firstName: string;
+  lastName: string;
+  photoUrl?: string | null;
 };
 
 // Тип заявки
@@ -133,15 +146,15 @@ export type JuridicalRegisterRequestData = {
     middleName: string;
 
     organizationName: string;
-    businessIdNumber?: string;
-    individualIdNumber?: string;
+    organizationCode?: string;
+    organizationType?: string;
 
     phone: string;
     email?: string;
 };
 
 export type LoginRequest = {
-    email: string;
+    phone: string;
     password: string;
 };
 

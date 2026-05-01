@@ -45,8 +45,8 @@ export type JuridicalRegisterRequestData = {
     middleName: string;
 
     organizationName: string;
-    businessIdNumber?: string;
-    individualIdNumber?: string;
+    organizationCode?: string;
+    organizationType?: string;
 
     phone: string;
     email?: string;

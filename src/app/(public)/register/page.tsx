@@ -90,8 +90,8 @@ export default function RegisterPage() {
     middleName: "",
     userType: "physical",
     organizationName: "",
-    businessIdNumber: "",
-    individualIdNumber: "",
+    organizationCode: "",
+    organizationType: undefined,
     birthDate: "",
     email: "",
     phone: "",
@@ -180,32 +180,29 @@ export default function RegisterPage() {
         userType === "juridical"
           ? (form.organizationName ?? "").trim().length > 0
           : true,
-      businessIdNumber:
-        userType === "juridical" && juridicalKind === "too"
-          ? /^\d{12}$/.test((form.businessIdNumber ?? "").trim())
+      organizationCode:
+        userType === "juridical"
+          ? /^\d{12}$/.test((form.organizationCode ?? "").trim())
           : true,
-      individualIdNumber:
-        userType === "juridical" && juridicalKind === "ip"
-          ? /^\d{12}$/.test((form.individualIdNumber ?? "").trim())
+      organizationType:
+        userType === "juridical"
+          ? form.organizationType === "too" || form.organizationType === "ip"
           : true,
       juridicalKind:
         userType === "juridical"
           ? juridicalKind === "too" || juridicalKind === "ip"
           : true,
-      email: userType === "juridical" ? isValidEmail(form.email) : true,
-      gender:
-        userType === "juridical"
-          ? true
-          : form.gender === "male" || form.gender === "female",
+      email: userType === "juridical" ? isValidEmail(form.email) : isValidEmail(form.email) || !form.email,
+      gender: form.gender === "male" || form.gender === "female",
       phone: isValidContactPhone(form.phone),
       countryCode: form.countryCode.trim().length > 0,
       city: form.city.trim().length > 0,
-      password: userType === "juridical" ? true : form.password.length >= 6,
+      password: userType === "physical" ? form.password.length >= 6 : true,
       confirmPassword:
-        userType === "juridical"
-          ? true
-          : confirmPassword.length > 0 && form.password === confirmPassword,
-      agreeTerms: userType === "juridical" ? true : agreeTerms,
+        userType === "physical"
+          ? confirmPassword.length > 0 && form.password === confirmPassword
+          : true,
+      agreeTerms: userType === "physical" ? agreeTerms : true,
     }),
     [form, confirmPassword, agreeTerms, userType, juridicalKind],
   );
@@ -218,8 +215,8 @@ export default function RegisterPage() {
     if (!fieldOk.organizationName)
       return "Укажите название организации или ИП.";
     if (!fieldOk.juridicalKind) return "Выберите тип организации.";
-    if (!fieldOk.businessIdNumber) return "БИН должен содержать 12 цифр.";
-    if (!fieldOk.individualIdNumber) return "ИИН должен содержать 12 цифр.";
+    if (!fieldOk.organizationCode) return "БИН/ИИН должен содержать 12 цифр.";
+    if (!fieldOk.organizationType) return "Выберите тип организации (ТОО или ИП).";
     if (!fieldOk.email) return "Введите корректный email.";
     if (!fieldOk.gender) return "Выберите пол.";
     if (!fieldOk.phone) return "Введите корректный номер телефона.";
@@ -240,10 +237,12 @@ export default function RegisterPage() {
     })),
   ];
 
-  const handleRegisterOld = async () => {
+  const handleRegister = async () => {
     try {
       setAttemptedSubmit(true);
       setError(null);
+
+      // Валидация формы
       if (Object.values(fieldOk).some((value) => !value)) {
         const message = getRegisterValidationMessage();
         setError(message);
@@ -254,17 +253,53 @@ export default function RegisterPage() {
         });
         return;
       }
-      const payload =
-        userType === "juridical"
-          ? { ...form, gender: "male" }
-          : form;
-      await authService.register(payload);
-      await login(form.email, form.password);
+
+      // Формирование payload в зависимости от типа пользователя
+      const payload: RegisterRequest = {
+        firstName: form.firstName,
+        lastName: form.lastName,
+        middleName: form.middleName || undefined,
+        birthDate: form.birthDate || undefined,
+        userType: form.userType,
+        email: form.email,
+        phone: form.phone,
+        city: form.city,
+        countryCode: form.countryCode,
+        password: form.password,
+        gender: form.gender, // Gender обязателен для всех типов пользователей
+        // Добавляем clubId только если выбран клуб (не "none" и не "not_found")
+        clubId: selectedClubId && selectedClubId !== "none" && selectedClubId !== "not_found"
+          ? Number(selectedClubId)
+          : undefined,
+      };
+
+      // Добавляем поля только для юридического лица
+      if (userType === "juridical") {
+        payload.organizationName = form.organizationName;
+        payload.organizationCode = form.organizationCode;
+        payload.organizationType = form.organizationType;
+      }
+      
+      // Gender обязателен для всех типов пользователей
+      payload.gender = form.gender;
+
+      console.log("Register payload:", payload);
+
+      // Вызов API
+      const user = await authService.register(payload);
+
+      // Автоматический логин после успешной регистрации
+      await login(form.phone, form.password);
+
       showToast({
         variant: "success",
-        title: "Аккаунт создан",
-        message: "Регистрация выполнена успешно.",
+        title: userType === "juridical" ? "Заявка отправлена" : "Аккаунт создан",
+        message: userType === "juridical"
+          ? "Ваша заявка на регистрацию отправлена и будет рассмотрена администратором."
+          : "Регистрация выполнена успешно.",
       });
+
+      // Перенаправление в профиль
       router.replace("/profile");
     } catch (e: unknown) {
       const message = getUserErrorMessage(
@@ -297,10 +332,11 @@ export default function RegisterPage() {
 
     setForm((prev) => ({
       ...prev,
-      userType: type as "physical",
+      userType: type,
       organizationName: "",
-      businessIdNumber: "",
-      individualIdNumber: "",
+      organizationCode: "",
+      organizationType: undefined,
+      gender: prev.gender,
     }));
   };
 
@@ -579,18 +615,19 @@ export default function RegisterPage() {
                           <Input
                             label="БИН"
                             required
-                            value={form.businessIdNumber ?? ""}
+                            value={form.organizationCode ?? ""}
                             onChange={(value) =>
                               setForm((prev) => ({
                                 ...prev,
-                                businessIdNumber: value
+                                organizationCode: value
                                   .replace(/\D/g, "")
                                   .slice(0, 12),
+                                organizationType: "too",
                               }))
                             }
                             placeholder="123456789012"
                             invalid={
-                              attemptedSubmit && !fieldOk.businessIdNumber
+                              attemptedSubmit && !fieldOk.organizationCode
                             }
                             leadingIcon={<Building2 size={14} />}
                           />
@@ -600,18 +637,19 @@ export default function RegisterPage() {
                           <Input
                             label="ИИН"
                             required
-                            value={form.individualIdNumber ?? ""}
+                            value={form.organizationCode ?? ""}
                             onChange={(value) =>
                               setForm((prev) => ({
                                 ...prev,
-                                individualIdNumber: value
+                                organizationCode: value
                                   .replace(/\D/g, "")
                                   .slice(0, 12),
+                                organizationType: "ip",
                               }))
                             }
                             placeholder="987654321098"
                             invalid={
-                              attemptedSubmit && !fieldOk.individualIdNumber
+                              attemptedSubmit && !fieldOk.organizationCode
                             }
                             leadingIcon={<User size={14} />}
                           />
@@ -677,23 +715,20 @@ export default function RegisterPage() {
                       leadingIcon={<Calendar size={14} />}
                     />
                   </label> */}
-                  {/* DEV: для юрлица поле пола не нужно */}
-                  {userType === "physical" ? (
-                    <div className="register-field">
-                      <SelectDropdown
-                        label="Пол"
-                        required
-                        value={form.gender ?? ""}
-                        options={genderOptions}
-                        onChange={(value) =>
-                          setForm((prev) => ({ ...prev, gender: value }))
-                        }
-                        ariaLabel="Пол"
-                        invalid={attemptedSubmit}
-                        leadingIcon={<User size={14} />}
-                      />
-                    </div>
-                  ) : null}
+                  <div className="register-field">
+                    <SelectDropdown
+                      label="Пол"
+                      required
+                      value={form.gender}
+                      options={genderOptions}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, gender: value }))
+                      }
+                      ariaLabel="Пол"
+                      invalid={attemptedSubmit && !fieldOk.gender}
+                      leadingIcon={<User size={14} />}
+                    />
+                  </div>
 
                   <div className="register-field">
                     <ComboboxComponent
@@ -823,7 +858,7 @@ export default function RegisterPage() {
                       ? "Отправить заявку"
                       : "Создать аккаунт"
                   }
-                  onClick={handleRegisterOld}
+                  onClick={handleRegister}
                   className="register-submit"
                   arrow={ArrowRight}
                   width="100%"
