@@ -117,20 +117,36 @@ export default function DoubleEliminationBracket({
   const losersRounds = bracket?.losersRounds ?? [];
   const final = bracket?.final ?? null;
   const finalRoundIndex = winnersRounds.length;
-  const lastNonSingleRoundIndex = winnersRounds
-    .map((round) => round.matches.length)
-    .reduce((lastIndex, matchCount, index) => {
-      if (matchCount > 1) return index;
-      return lastIndex;
-    }, -1);
-  const finalGapIndex =
-    lastNonSingleRoundIndex === -1
-      ? finalRoundIndex
-      : lastNonSingleRoundIndex + 1;
-  const finalMatchGap =
-    (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** finalGapIndex -
-    BASE_MATCH_HEIGHT;
-  const finalRoundOffset = finalMatchGap / 2;
+  const getRoundSpacing = (
+    rounds: Array<{ matches: Match[] }>,
+    roundIndex: number,
+  ) => {
+    const lastNonSingleRoundIndex = rounds
+      .slice(0, roundIndex)
+      .reduce((lastIndex, round, index) => {
+        if (round.matches.length > 1) return index;
+        return lastIndex;
+      }, -1);
+
+    const gapIndex =
+      lastNonSingleRoundIndex === -1
+        ? roundIndex
+        : lastNonSingleRoundIndex + 1;
+
+    const matchGap =
+      (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** gapIndex -
+      BASE_MATCH_HEIGHT;
+
+    return {
+      matchGap,
+      roundOffset: matchGap / 2,
+    };
+  };
+
+  const {
+    matchGap: finalMatchGap,
+    roundOffset: finalRoundOffset,
+  } = getRoundSpacing(winnersRounds, finalRoundIndex);
 
   let displayMatchNumber = 1;
 
@@ -209,13 +225,10 @@ export default function DoubleEliminationBracket({
       </div>
       <div className="bracket-main">
         {winnersRounds.map((round, roundIndex) => {
-          const prevSingle =
-            winnersRounds[roundIndex - 1]?.matches.length === 1;
-          const matchGap = prevSingle
-            ? BASE_MATCH_GAP
-            : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-              BASE_MATCH_HEIGHT;
-          const roundOffset = prevSingle ? 10 : matchGap / 2;
+          const { matchGap, roundOffset } = getRoundSpacing(
+            winnersRounds,
+            roundIndex,
+          );
           return (
             <div
               key={round.round}
@@ -242,8 +255,7 @@ export default function DoubleEliminationBracket({
                     roundIndex < winnersRounds.length - 1 &&
                       !!match.nextMatchId &&
                       round.matches.length > 1,
-                    (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-                      BASE_MATCH_HEIGHT,
+                    matchGap,
                   ),
                 )}
               </div>
@@ -282,13 +294,10 @@ export default function DoubleEliminationBracket({
           </div>
           <div className="bracket-main">
             {losersRounds.map((round, roundIndex) => {
-              const prevSingle =
-                losersRounds[roundIndex - 1]?.matches.length === 1;
-              const matchGap = prevSingle
-                ? BASE_MATCH_GAP
-                : (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-                  BASE_MATCH_HEIGHT;
-              const roundOffset = prevSingle ? 10 : matchGap / 2;
+              const { matchGap, roundOffset } = getRoundSpacing(
+                losersRounds,
+                roundIndex,
+              );
               return (
                 <div
                   key={round.round}
@@ -315,8 +324,7 @@ export default function DoubleEliminationBracket({
                         roundIndex < losersRounds.length - 1 &&
                           !!match.nextMatchId &&
                           round.matches.length > 1,
-                        (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** roundIndex -
-                          BASE_MATCH_HEIGHT,
+                        matchGap,
                       ),
                     )}
                   </div>
