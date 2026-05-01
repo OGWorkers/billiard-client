@@ -96,6 +96,24 @@
   gap: var(--space-md);
 }
 
+.dashboard-requests-list--top {
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.dashboard-requests-list__loading {
+  width: 100%;
+  align-self: stretch;
+}
+
+.dashboard-requests-list__skeleton {
+  width: 100%;
+}
+
+.dashboard-empty-state--error {
+  color: var(--color-danger, #f87171);
+}
+
 /* ===== Tournaments list section (reserved for future) ===== */
 
 .dashboard-tournaments-list {

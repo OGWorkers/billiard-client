@@ -5,34 +5,37 @@ export type StatsResponse = {
     tournaments: number; 
 }
 
-export type AdminStatsResponse = {
-    users: UsersStats;
-    clubs: ClubsStats; 
-    tournaments: TournamentsStats; 
-    announcments: AnnouncmentsStats;
-}
-
-type UsersStats = {
+/** GET /public stats — структура публичного API */
+export type UsersStats = {
     total: number;
     individual: number;
     juridical: number;
 };
 
-type ClubsStats = {
+export type ClubsStats = {
     total: number;
     active: number;
     inactive: number;
 };
 
-type TournamentsStats = {
+export type TournamentsStats = {
     total: number;
     upcoming: number;
     ongoing: number;
     finished: number;
 };
 
-type AnnouncmentsStats = {
+/** Опечатка в контракте бэка (announcments) — сохраняем для совпадения с JSON */
+export type AnnouncmentsStats = {
     total: number;
     active: number;
     inactive: number;
+};
+
+/** Ответ GET /api/admin/stats — только данные с бэка, без локальных заглушек */
+export type AdminStatsResponse = {
+    users: UsersStats;
+    clubs: ClubsStats;
+    tournaments: TournamentsStats;
+    announcments: AnnouncmentsStats;
 };

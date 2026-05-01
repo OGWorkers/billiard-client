@@ -1,92 +1,74 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import JuridicalRegisterRequestCard from "@/components/admin/dashbord/JuridicalRegisterRequestCard";
-import { Request } from "@/types/request";
-import { JuridicalRegisterRequestData } from "@/types/request";
-import { useState } from "react";
-
-const MOCK_REQUESTS: { requests: Request<JuridicalRegisterRequestData>[]; total: number; page: number; limit: number } = {
-  requests: [
-    {
-      id: 1,
-      type: "register_juridical",
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      userId: 60,
-      data: {
-        firstName: "Иван",
-        lastName: "Иванов",
-        middleName: "Иванович",
-        organizationName: "ИП Ромашка",
-        organizationCode: "",
-        organizationType: "987654321",
-        phone: "+7 123 456 7890",
-        email: "ivan.ivanov@example.com",
-      },
-      comment: "",
-    },
-    {
-      id: 2,
-      type: "register_juridical",
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      userId: 61,
-      data: {
-        firstName: "Иван",
-        lastName: "Иванов",
-        middleName: "Иванович",
-        organizationName: "ИП Ромашка",
-        organizationCode: "",
-        organizationType: "987654321",
-        phone: "+7 123 456 7890",
-        email: "ivan.ivanov@example.com",
-      },
-      comment: "",
-    },
-    {
-      id: 3,
-      type: "register_juridical",
-      status: "pending",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      userId: 62,
-      data: {
-        firstName: "Иван",
-        lastName: "Иванов",
-        middleName: "Иванович",
-        organizationName: "ИП Ромашка",
-        organizationCode: "",
-        organizationType: "987654321",
-        phone: "+7 123 456 7890",
-        email: "ivan.ivanov@example.com",
-      },
-      comment: "",
-    },
-  ],
-  total: 0,
-  page: 1,
-  limit: 5,
-};
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import { Request, JuridicalRegisterRequestData } from "@/types/request";
+import { adminService } from "@/services/admin/adminService";
 
 export default function DashboardRequestsSection() {
-  const [juridicalRegisterRequests] =
-    useState<{ requests: Request<JuridicalRegisterRequestData>[]; total: number; page: number; limit: number } | null>(MOCK_REQUESTS);
+  const [requests, setRequests] = useState<Request<JuridicalRegisterRequestData>[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchRequests = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await adminService.getJuridicalRequests("all", 1, 10);
+      const sorted = [...res.requests].sort((a, b) => {
+        const pri = (s: string) => (s === "pending" ? 0 : 1);
+        const p = pri(a.status) - pri(b.status);
+        if (p !== 0) return p;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+      setRequests(sorted as Request<JuridicalRegisterRequestData>[]);
+    } catch (e) {
+      console.error(e);
+      setError("Не удалось загрузить заявки.");
+      setRequests([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchRequests();
+  }, [fetchRequests]);
 
   return (
     <section className="dashboard-notifications">
       <div className="dashboard-section__header">
-        <h2 className="dashboard-section__title">Новые заявки</h2>
+        <h2 className="dashboard-section__title">Заявки на юрлицо</h2>
         <p className="dashboard-section__subtitle">
-          Заявки на регистрацию юридических лиц, ожидающие рассмотрения
+          Заявки пользователей на статус юридического лица (данные с сервера)
         </p>
       </div>
 
-      <div className="dashboard-requests-list">
-        {juridicalRegisterRequests?.requests.map((request) => (
-          <JuridicalRegisterRequestCard key={request.id} data={request.data} createdAt={request.createdAt} status={request.status}/>
-        ))}
+      <div className="dashboard-requests-list dashboard-requests-list--top">
+        {loading ? (
+          <div className="dashboard-requests-list__loading" aria-busy="true" aria-label="Загрузка заявок">
+            <LoadingSkeleton lines={4} className="dashboard-requests-list__skeleton" />
+          </div>
+        ) : error ? (
+          <p className="dashboard-empty-state dashboard-empty-state--error" role="alert">
+            {error}
+          </p>
+        ) : requests.length === 0 ? (
+          <p className="dashboard-empty-state">Заявок пока нет.</p>
+        ) : (
+          requests.map((request, index) => (
+            <JuridicalRegisterRequestCard
+              key={`jur-req-${request.id}-${request.userId}-${request.createdAt}-${index}`}
+              requestId={request.id}
+              data={request.data}
+              createdAt={request.createdAt}
+              status={request.status}
+              initialAdminMessage={request.comment}
+              onSuccess={fetchRequests}
+            />
+          ))
+        )}
       </div>
     </section>
   );
