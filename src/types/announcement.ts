@@ -1,8 +1,7 @@
 
-import { User } from "./user";
-
 export type AnnouncementStatus = 'active' | 'inactive'
 export type PriceType = 'fixed' | 'negotiable' | 'hourly'
+export type AnnouncementCategoryType = 'equipment' | 'service'
 export type AnnouncementCategory =
     | { category: 'equipment'; subcategory: EquipmentSubcategory }
     | { category: 'service'; subcategory: ServiceSubcategory }
@@ -24,7 +23,9 @@ export type AnnouncementListItem = {
     priceType: PriceType
     currency: string
     category: AnnouncementCategory
+    subcategory: AnnouncementCategory['subcategory']
     status: AnnouncementStatus
+    countryCode: string
     city: string
     previewImage: string | null
     condition: 'new' | 'used'
@@ -32,9 +33,18 @@ export type AnnouncementListItem = {
     updatedAt: Date
 }
 
+export type AnnouncementSellerDTO = {
+    id: number
+    firstName: string
+    lastName: string
+    photoUrl: string | null
+}
+
 export interface Announcement extends AnnouncementListItem {
     images: string[]
-    seller: User[]
+    seller: AnnouncementSellerDTO
+    phone: string
+    whatsAppPhone?: string
 }
 
 export interface GetAnnouncementsParams {
@@ -42,9 +52,10 @@ export interface GetAnnouncementsParams {
     limit: number
 
     // Фильтры — опциональны
-    category?: AnnouncementCategory
+    category?: AnnouncementCategoryType
+    subcategory?: string
     status?: AnnouncementStatus
-    cityId?: string
+    city?: string
     priceMin?: number
     priceMax?: number
     condition?: Announcement['condition']
@@ -73,8 +84,9 @@ export type CreateAnnouncementRequest = {
     description: string
     price: number
     priceType: PriceType
-    category: AnnouncementCategory
-    subcategory: AnnouncementCategory['subcategory']
+    currency: string
+    category: AnnouncementCategoryType
+    subcategory: string
     countryCode: string;
     city: string
     phone: string

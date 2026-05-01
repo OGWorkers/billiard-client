@@ -9,6 +9,7 @@ import "@/styles/forms/SelectDropdown.css";
 export type SelectOption = {
   value: string;
   label: string;
+  disabled?: boolean;
 };
 
 type SelectDropdownProps = {
@@ -152,8 +153,17 @@ export default function SelectDropdown({
                 type="button"
                 role="option"
                 aria-selected={value === option.value}
-                className={`app-select__option ${value === option.value ? "app-select__option--active" : ""}`}
+                aria-disabled={option.disabled ? "true" : "false"}
+                disabled={option.disabled}
+                className={[
+                  "app-select__option",
+                  value === option.value ? "app-select__option--active" : "",
+                  option.disabled ? "app-select__option--disabled" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 onClick={() => {
+                  if (option.disabled) return;
                   onChange(option.value);
                   setOpen(false);
                   triggerRef.current?.focus();

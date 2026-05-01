@@ -19,8 +19,10 @@ import AnnouncementListCard, {
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
+import { announcementService } from "@/services/announcementService";
 import { api } from "@/lib/api";
 import type { Tournament, TournamentApplication } from "@/types/tournament";
+import type { AnnouncementListItem as AnnouncementListItemDto } from "@/types/announcement";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
@@ -32,7 +34,7 @@ import {
   toggleAnnouncementFavoriteId,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
-import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
+
 
 type RatingRow = {
   system: string;
@@ -116,21 +118,40 @@ function normalizeAnnouncementListItem(raw: RawAnnouncementData): ProfileAnnounc
   };
 }
 
-/** Добавляет демо-карточки из seed для id в избранном, если их нет в ответе API (иначе вкладка «Избранное» пустая). */
-function mergeSeedFavoritesIntoCatalog(
-  apiItems: ProfileAnnouncementItem[],
-  favoriteIds: number[],
-): ProfileAnnouncementItem[] {
-  const idSet = new Set(apiItems.map((item) => item.id));
-  const merged = [...apiItems];
-  for (const id of favoriteIds) {
-    if (idSet.has(id)) continue;
-    const seedRow = ANNOUNCEMENT_LIST_SEED.find((row) => row.id === id);
-    if (!seedRow) continue;
-    merged.push(normalizeAnnouncementListItem(seedRow as RawAnnouncementData));
-    idSet.add(id);
-  }
-  return merged;
+function normalizeFromDto(dto: AnnouncementListItemDto, status: 'active' | 'inactive'): ProfileAnnouncementItem {
+  const createdAt = new Date(dto.createdAt);
+  const categoryLabel =
+    dto.category.category === 'equipment'
+      ? `Оборудование / ${dto.subcategory}`
+      : dto.subcategory === 'coach'
+        ? 'Услуги / Тренер'
+        : 'Услуги / Мастер';
+  const priceLabel =
+    dto.priceType === 'negotiable' || !dto.price
+      ? 'Договорная'
+      : dto.priceType === 'hourly'
+        ? `${dto.price.toLocaleString()} ${dto.currency} / ч`
+        : `${dto.price.toLocaleString()} ${dto.currency}`;
+  return {
+    id: dto.id,
+    title: dto.title,
+    description: dto.description,
+    city: dto.city,
+    categoryLabel,
+    priceLabel,
+    publishedAt: Number.isNaN(createdAt.getTime())
+      ? 'Только что'
+      : createdAt.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }),
+    imageUrl: dto.previewImage ?? undefined,
+    condition: dto.condition,
+    category: dto.category.category === 'equipment' ? 'equipment' : dto.subcategory === 'coach' ? 'coach' : 'master',
+    subcategory: dto.subcategory,
+    price_type: dto.priceType,
+    price: dto.price,
+    created_at: Number.isNaN(createdAt.getTime()) ? undefined : createdAt.toISOString(),
+    isActive: status === 'active',
+    ownerId: null,
+  };
 }
 
 function formatFullName(u: User): string {
@@ -187,6 +208,9 @@ export default function ProfileBody({
   const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
   const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>([]);
   const [announcementCatalog, setAnnouncementCatalog] = useState<ProfileAnnouncementItem[]>([]);
+  const [myActiveAnnouncements, setMyActiveAnnouncements] = useState<ProfileAnnouncementItem[]>([]);
+  const [myInactiveAnnouncements, setMyInactiveAnnouncements] = useState<ProfileAnnouncementItem[]>([]);
+  const [myAnnouncementsLoading, setMyAnnouncementsLoading] = useState(false);
   const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>({});
@@ -253,6 +277,7 @@ export default function ProfileBody({
   const showApplicationsTab = showEditProfileButton;
   const showCreatedTournamentsTab = isJuridicalProfile;
   const tabParam = searchParams.get("tab");
+  const announcementTabParam = searchParams.get("announcementTab");
 
   useEffect(() => {
     if (tabParam === "favorites" && showFavoritesTab) {
@@ -265,6 +290,8 @@ export default function ProfileBody({
     }
     if (tabParam === "announcements" && showAnnouncementsTab) {
       setActivePageTab("announcements");
+      if (announcementTabParam === "inactive") setActiveAnnouncementTab("inactive");
+      else setActiveAnnouncementTab("active");
       return;
     }
     if (tabParam === "profile") {
@@ -274,7 +301,7 @@ export default function ProfileBody({
     if (!tabParam) {
       setActivePageTab("profile");
     }
-  }, [tabParam, showAnnouncementsTab, showFavoritesTab, showApplicationsTab]);
+  }, [tabParam, announcementTabParam, showAnnouncementsTab, showFavoritesTab, showApplicationsTab]);
 
   useEffect(() => {
     if (activeTournamentTab !== "mine") return;
@@ -405,65 +432,45 @@ export default function ProfileBody({
   }, [refreshFavoriteAnnouncementIds]);
 
   useEffect(() => {
+    if (activePageTab !== "announcements" || !showAnnouncementsTab) return;
     let cancelled = false;
 
-    async function loadAnnouncementCatalog() {
-      const favoriteIds = readAnnouncementFavoriteIds();
-      const seedCatalog = ANNOUNCEMENT_LIST_SEED.map(normalizeAnnouncementListItem).filter(
-        (item: AnnouncementItem) => item.id > 0,
-      );
-
+    async function loadMyAnnouncements() {
+      setMyAnnouncementsLoading(true);
       try {
-        const response = await fetch("/api/announcements", {
-          method: "GET",
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          if (!cancelled) {
-            setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(seedCatalog, favoriteIds));
-          }
-          return;
-        }
-        const payload = await response.json();
-        const rows = (Array.isArray(payload)
-          ? payload
-          : Array.isArray(payload?.items)
-            ? payload.items
-            : []) as RawAnnouncementData[]; // Кастим к нашему интерфейсу
-        const normalized = rows
-          .map(normalizeAnnouncementListItem)
-          .filter((item: AnnouncementItem) => item.id > 0);
-
-        if (!cancelled) {
-          setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(normalized, favoriteIds));
-        }
+        const [activeRes, inactiveRes] = await Promise.all([
+          announcementService.getMy('active'),
+          announcementService.getMy('inactive'),
+        ]);
+        if (cancelled) return;
+        setMyActiveAnnouncements(
+          activeRes.data.filter((d) => d.id > 0).map((d) => normalizeFromDto(d, 'active')),
+        );
+        setMyInactiveAnnouncements(
+          inactiveRes.data.filter((d) => d.id > 0).map((d) => normalizeFromDto(d, 'inactive')),
+        );
       } catch {
         if (!cancelled) {
-          setAnnouncementCatalog(mergeSeedFavoritesIntoCatalog(seedCatalog, favoriteIds));
+          setMyActiveAnnouncements([]);
+          setMyInactiveAnnouncements([]);
         }
+      } finally {
+        if (!cancelled) setMyAnnouncementsLoading(false);
       }
     }
 
-    void loadAnnouncementCatalog();
+    void loadMyAnnouncements();
     return () => {
       cancelled = true;
     };
-  }, []);
-
-  const profileAnnouncements = announcementCatalog.filter(
-    (item) => item.ownerId === null || item.ownerId === player.id,
-  );
-
-  const activeAnnouncements = profileAnnouncements.filter((item) => item.isActive);
-  const inactiveAnnouncements = profileAnnouncements.filter((item) => !item.isActive);
+  }, [activePageTab, showAnnouncementsTab]);
 
   const visibleAnnouncements =
-    activeAnnouncementTab === "active" ? activeAnnouncements : inactiveAnnouncements;
+    activeAnnouncementTab === "active" ? myActiveAnnouncements : myInactiveAnnouncements;
 
-  const favoriteAnnouncements = mergeSeedFavoritesIntoCatalog(
-    announcementCatalog,
-    favoriteAnnouncementIds,
-  ).filter((item) => favoriteAnnouncementIds.includes(item.id));
+  const favoriteAnnouncements = announcementCatalog.filter((item) =>
+    favoriteAnnouncementIds.includes(item.id),
+  );
 
   return (
     <section className="player-profile">
@@ -735,7 +742,9 @@ export default function ProfileBody({
             </button>
           </div>
 
-          {visibleAnnouncements.length > 0 ? (
+          {myAnnouncementsLoading ? (
+            <LoadingSkeleton lines={4} />
+          ) : visibleAnnouncements.length > 0 ? (
             <div className="announcement-page__list">
               {visibleAnnouncements.map((item) => (
                 <AnnouncementListCard

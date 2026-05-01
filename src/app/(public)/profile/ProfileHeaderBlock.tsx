@@ -2,6 +2,7 @@ import Image from "next/image";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import AppSectionBand from "@/components/layout/AppSectionBand";
 import type { User } from "@/types/user";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 type ProfileHeaderBlockProps = {
   player: User;
@@ -27,7 +28,7 @@ export default function ProfileHeaderBlock({
   fullName,
 }: ProfileHeaderBlockProps) {
   const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
-  const userPhotoSrc = player.photoUrl?.trim() || "";
+  const userPhotoSrc = toApiAssetUrl(player.photoUrl);
   const cueFedRatingEntry =
     player.ratings?.find((rating) =>
       rating.category?.toLowerCase().includes("cuefed"),

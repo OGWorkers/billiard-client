@@ -148,6 +148,14 @@
   color: var(--color-white);
 }
 
+.app-select__option--disabled,
+.app-select__option--disabled:hover,
+.app-select__option--disabled:focus-visible {
+  color: var(--color-neutral-500);
+  background: transparent;
+  cursor: not-allowed;
+}
+
 /* Responsive Design */
 @media (max-width: 768px) {
   .app-select__trigger {

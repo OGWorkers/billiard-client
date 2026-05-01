@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Clock3, Heart, MapPin, Tag } from "lucide-react";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 export type AnnouncementItem = {
   id: number;
@@ -71,6 +72,7 @@ export default function AnnouncementListCard({
   isFavorite = false,
   onToggleFavorite,
 }: AnnouncementListCardProps) {
+  const imageSrc = toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/800/500`;
   
   // 1. Логика отображения КАТЕГОРИИ
   // Если нет готового Label, склеиваем категорию и подкатегорию
@@ -122,7 +124,7 @@ export default function AnnouncementListCard({
         <div className="announcement-list-card__media">
           <Image
             className="announcement-list-card__image"
-            src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/800/500`}
+            src={imageSrc}
             alt={item.title}
             width={800}
             height={500}

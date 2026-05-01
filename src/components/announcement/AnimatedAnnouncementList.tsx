@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { Heart, MapPin } from "lucide-react";
 import type { AnnouncementItem } from "./AnnouncementListCard";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 type AnimatedAnnouncementListProps = {
   announcements: AnnouncementItem[];
@@ -41,13 +42,17 @@ export default function AnimatedAnnouncementList({
               : "announcement-card-horizontal"
           }
         >
+            {(() => {
+              const imageSrc = toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/320/220`;
+
+              return (
             {/* Карточка для grid view */}
             {viewMode === "cards" && (
               <div className="announcement-card__content">
                 <div className="announcement-card__image-container">
                   <div className="announcement-card__image-wrapper">
                     <Image
-                      src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
+                      src={imageSrc}
                       alt={item.title}
                       fill
                       className="announcement-card__image"
@@ -89,7 +94,7 @@ export default function AnimatedAnnouncementList({
               >
                 <div className="announcement-card-horizontal__image-container">
                   <Image
-                    src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
+                    src={imageSrc}
                     alt={item.title}
                     fill
                     className="announcement-card-horizontal__image"
@@ -138,6 +143,8 @@ export default function AnimatedAnnouncementList({
                 </button>
               </a>
             )}
+              );
+            })()}
         </div>
       ))}
     </div>

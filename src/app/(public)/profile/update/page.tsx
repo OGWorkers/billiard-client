@@ -23,6 +23,8 @@ import { getUserErrorMessage } from "@/utils/userError";
 import { isValidEmail } from "@/utils/email";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { clubService } from "@/services/clubService";
+import { uploadService } from "@/services/uploadService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Club } from "@/types/club";
 import "../profile.css";
 import "./profile-update.css";
@@ -190,9 +192,13 @@ export default function ProfileUpdatePage() {
     setIsSubmitting(true);
 
     try {
+      const avatarUrl = uploadedPhotoDataUrl
+        ? (await uploadService.resolveImageSourcesToUrls("users", [uploadedPhotoDataUrl]))[0]
+        : payload.photoUrl;
+
       const savePayload: UserUpdateRequest = {
         ...payload,
-        photoUrl: uploadedPhotoDataUrl ?? payload.photoUrl,
+        photoUrl: avatarUrl,
       };
       const updatedUser = await userService.updateMe(savePayload);
 
@@ -419,7 +425,7 @@ export default function ProfileUpdatePage() {
                     {uploadedPhotoDataUrl || user?.photoUrl?.trim() ? (
                       <Image
                         className="profile-update-page__avatar-preview"
-                        src={uploadedPhotoDataUrl || user?.photoUrl?.trim() || ""}
+                        src={toApiAssetUrl(uploadedPhotoDataUrl || user?.photoUrl?.trim() || "")}
                         alt="Фото профиля"
                         width={200}
                         height={200}

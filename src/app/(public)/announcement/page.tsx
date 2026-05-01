@@ -16,55 +16,93 @@ import {
   readAnnouncementFavoriteIds,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
-import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
 import { type FilterState } from "@/hooks/useAnnouncementFilters";
+import { announcementService } from "@/services/announcementService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
+import type {
+  AnnouncementCategoryType,
+  AnnouncementListItem as AnnouncementListItemDto,
+} from "@/types/announcement";
 
-interface RawAnnouncementItem {
-  id?: number | string;
-  title?: string;
-  description?: string;
-  categoryLabel?: string;
-  category_label?: string;
-  city?: string;
-  priceLabel?: string;
-  price_label?: string;
-  publishedAt?: string;
-  published_at?: string;
-  imageUrl?: string;
-  image_url?: string;
-  condition?: "new" | "used";
+function formatCategoryLabel(item: AnnouncementListItemDto): string {
+  if (item.category.category === "equipment") {
+    return `Оборудование / ${item.subcategory}`;
+  }
+
+  if (item.subcategory === "coach") return "Услуги / Тренер";
+  if (item.subcategory === "master") return "Услуги / Мастер";
+  return `Услуги / ${item.subcategory}`;
 }
 
-function normalizeAnnouncementListItem(raw: RawAnnouncementItem): AnnouncementItem {
+function formatPriceLabel(item: AnnouncementListItemDto): string {
+  if (item.priceType === "negotiable" || !item.price) return "Договорная";
+  if (item.priceType === "hourly") {
+    return `${item.price.toLocaleString()} ${item.currency} / ч`;
+  }
+
+  return `${item.price.toLocaleString()} ${item.currency}`;
+}
+
+function getCardCategory(
+  item: AnnouncementListItemDto,
+): AnnouncementItem["category"] {
+  if (item.category.category === "equipment") return "equipment";
+  if (item.subcategory === "coach") return "coach";
+  if (item.subcategory === "master") return "master";
+  return undefined;
+}
+
+function getConditionFilter(
+  condition: FilterState["condition"],
+): "new" | "used" | undefined {
+  if (condition === "new" || condition === "used") return condition;
+  return undefined;
+}
+
+function normalizeAnnouncementListItem(raw: AnnouncementListItemDto): AnnouncementItem {
+  const createdAt = new Date(raw.createdAt);
+
   return {
-    id: Number(raw?.id ?? 0),
-    title: String(raw?.title ?? "Без названия"),
-    description: String(raw?.description ?? ""),
-    categoryLabel: String(raw?.categoryLabel ?? raw?.category_label ?? "Категория не указана"),
-    city: String(raw?.city ?? "Город не указан"),
-    priceLabel: String(raw?.priceLabel ?? raw?.price_label ?? "Договорная"),
-    publishedAt: String(raw?.publishedAt ?? raw?.published_at ?? "Только что"),
-    imageUrl: raw?.imageUrl ?? raw?.image_url ?? undefined,
-    condition: raw?.condition
+    id: raw.id,
+    title: raw.title || "Без названия",
+    description: raw.description || "",
+    city: raw.city || "Город не указан",
+    categoryLabel: formatCategoryLabel(raw),
+    priceLabel: formatPriceLabel(raw),
+    publishedAt: Number.isNaN(createdAt.getTime())
+      ? "Только что"
+      : createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+    imageUrl: raw.previewImage ?? undefined,
+    condition: raw.condition,
+    category: getCardCategory(raw),
+    subcategory: raw.subcategory,
+    price_type: raw.priceType,
+    price: raw.price,
+    created_at: raw.createdAt ? new Date(raw.createdAt).toISOString() : undefined,
   };
 }
 
-async function loadAnnouncements(): Promise<AnnouncementItem[]> {
-  const response = await fetch("/api/announcements", {
-    method: "GET",
-    cache: "no-store",
-  });
-  if (!response.ok) throw new Error("Failed to load announcements");
-  const payload = await response.json();
-  const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.items) ? payload.items : [];
-  return rows.map(normalizeAnnouncementListItem).filter((item: AnnouncementItem) => item.id > 0);
+function getBackendCategory(filters: FilterState): AnnouncementCategoryType | undefined {
+  if (filters.category === "equipment") return "equipment";
+  if (filters.category === "coach" || filters.category === "master") return "service";
+  return undefined;
+}
+
+function getBackendSubcategory(filters: FilterState): string | undefined {
+  if (filters.category === "coach" || filters.category === "master") {
+    return filters.category;
+  }
+
+  return filters.subcategory || undefined;
 }
 
 export default function AnnouncementPage() {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
-  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>(ANNOUNCEMENT_LIST_SEED);
+  const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
   const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
   const [filters, setFilters] = useState<FilterState>({
     search: "",
     country: "",
@@ -98,44 +136,13 @@ export default function AnnouncementPage() {
     actionType: "",
   });
 
-  const filtered = useMemo(() => {
-    let filteredItems = announcements;
+  const sortedAnnouncements = useMemo(() => {
+    const items = [...announcements];
 
-    if (filters.search.trim()) {
-      const query = filters.search.toLowerCase().trim();
-      filteredItems = filteredItems.filter(
-        (item) => item.title.toLowerCase().includes(query) || item.description.toLowerCase().includes(query),
-      );
-    }
-
-    if (filters.country) {
-      filteredItems = filteredItems.filter((item) => 
-        item.categoryLabel.toLowerCase().includes(filters.country.toLowerCase())
-      );
-    }
-
-    if (filters.city) {
-      filteredItems = filteredItems.filter((item) => 
-        item.city.toLowerCase().includes(filters.city.toLowerCase())
-      );
-    }
-
-    if (filters.type) {
-      filteredItems = filteredItems.filter((item) => 
-        item.categoryLabel.toLowerCase().includes(filters.type.toLowerCase())
-      );
-    }
-
-    if (filters.priceMin || filters.priceMax) {
-      filteredItems = filteredItems.filter(() => {
-        return true; 
-      });
-    }
-
-    filteredItems = [...filteredItems].sort((a, b) => {
+    items.sort((a, b) => {
       switch (filters.sortBy) {
         case "date":
-          return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+          return new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime();
         case "name":
           return a.title.localeCompare(b.title);
         case "rating":
@@ -147,13 +154,8 @@ export default function AnnouncementPage() {
       }
     });
 
-    return filteredItems;
+    return items;
   }, [announcements, filters]);
-
-  const itemsPerPage = 12;
-  const total = Math.ceil(filtered.length / itemsPerPage);
-  const startIndex = (page - 1) * itemsPerPage;
-  const paginatedData = filtered.slice(startIndex, startIndex + itemsPerPage);
   
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -170,20 +172,44 @@ export default function AnnouncementPage() {
   useEffect(() => {
     let cancelled = false;
     async function bootstrapAnnouncements() {
+      setIsLoading(true);
       try {
-        const data = await loadAnnouncements();
-        if (!cancelled && data.length > 0) {
-          setAnnouncements(data);
+        const response = await announcementService.getAll({
+          page,
+          limit: 12,
+          search: filters.search.trim() || undefined,
+          city: filters.city || undefined,
+          category: getBackendCategory(filters),
+          subcategory: getBackendSubcategory(filters),
+          condition: getConditionFilter(filters.condition),
+          priceMin: filters.priceMin ? Number(filters.priceMin) : undefined,
+          priceMax: filters.priceMax ? Number(filters.priceMax) : undefined,
+        });
+
+        if (!cancelled) {
+          setAnnouncements(
+            response.data
+              .map(normalizeAnnouncementListItem)
+              .filter((item) => item.id > 0),
+          );
+          setTotalPages(Math.max(response.meta.totalPages, 1));
         }
       } catch {
-        // fallback
+        if (!cancelled) {
+          setAnnouncements([]);
+          setTotalPages(1);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
     void bootstrapAnnouncements();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [page, filters]);
 
   useEffect(() => {
     writeAnnouncementFavoriteIds(favoriteIds);
@@ -230,14 +256,13 @@ export default function AnnouncementPage() {
         />
 
         <section className="announcement-page">
-          {filtered.length === 0 ? (
+          {!isLoading && sortedAnnouncements.length === 0 ? (
             <p className="announcement-page__empty">Объявления не найдены.</p>
           ) : (
             <>
               {viewMode === "cards" ? (
                 <div className="announcement-page__list">
-                  {/* Исправлено: удален неиспользуемый index */}
-                  {paginatedData.map((item) => (
+                  {sortedAnnouncements.map((item) => (
                     <div key={item.id}>
                       <AnnouncementListCard
                         item={item}
@@ -249,13 +274,13 @@ export default function AnnouncementPage() {
                 </div>
               ) : (
                 <div className="announcement-page__list-view">
-                  {paginatedData.map((item) => (
+                  {sortedAnnouncements.map((item) => (
                     <div key={item.id} className="announcement-card-horizontal">
                       <Link href={`/announcement/${item.id}`} className="announcement-card-horizontal__content">
                         <div className="announcement-card-horizontal__image-container">
                           <Image
                             className="announcement-card-horizontal__image"
-                            src={item.imageUrl || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
+                            src={toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
                             alt={item.title}
                             fill
                             sizes="(max-width: 768px) 100vw, 120px"
@@ -309,7 +334,7 @@ export default function AnnouncementPage() {
           )}
           <Pagination
             page={page}
-            totalPages={total}
+            totalPages={totalPages}
             onPageChange={setPage}
             ariaLabel="Страницы объявлений снизу"
           />

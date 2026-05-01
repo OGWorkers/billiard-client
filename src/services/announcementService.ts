@@ -1,5 +1,13 @@
 import { api } from '@/lib/api'
-import { Announcement, AnnouncementStatus, CreateAnnouncementRequest, UpdateAnnouncementRequest } from '@/types/announcement'
+import {
+    Announcement,
+    AnnouncementListItem,
+    AnnouncementStatus,
+    CreateAnnouncementRequest,
+    GetAnnouncementsParams,
+    PaginatedResponse,
+    UpdateAnnouncementRequest,
+} from '@/types/announcement'
 
 class AnnouncementService {
     async create(requestData: CreateAnnouncementRequest): Promise<Announcement> {
@@ -18,17 +26,37 @@ class AnnouncementService {
     }
 
     async toggleStatus(id: number, status: AnnouncementStatus): Promise<void> {
-        return api.patch(`/announcements/${id}/status`, { status })
+        await api.patch(`/announcements/${id}/status`, { status })
     }
 
-    async getAll(userId?: number): Promise<Announcement> {
-        const params = new URLSearchParams();
+    async getAll(params: GetAnnouncementsParams): Promise<PaginatedResponse<AnnouncementListItem>> {
+        const {
+            page,
+            limit,
+            category,
+            subcategory,
+            status,
+            city,
+            priceMin,
+            priceMax,
+            condition,
+            search,
+        } = params;
 
-        if (userId) {
-            params.append('userId', userId.toString());
-        }
+        const queryParams = new URLSearchParams();
 
-        const url = `/announcements${params.toString() ? `?${params.toString()}` : ''}`;
+        queryParams.append('page', page.toString());
+        queryParams.append('limit', limit.toString());
+        if (category) queryParams.append('category', category);
+        if (subcategory) queryParams.append('subcategory', subcategory);
+        if (status) queryParams.append('status', status);
+        if (city) queryParams.append('city', city);
+        if (priceMin !== undefined) queryParams.append('priceMin', priceMin.toString());
+        if (priceMax !== undefined) queryParams.append('priceMax', priceMax.toString());
+        if (condition) queryParams.append('condition', condition);
+        if (search) queryParams.append('search', search);
+
+        const url = `/announcements${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;
 
         const { data } = await api.get(url);
 
@@ -37,6 +65,15 @@ class AnnouncementService {
 
     async getById(id: number): Promise<Announcement> {
         return (await api.get(`/announcements/${id}`)).data
+    }
+
+    async getMy(status?: AnnouncementStatus): Promise<PaginatedResponse<AnnouncementListItem>> {
+        const queryParams = new URLSearchParams();
+        queryParams.append('page', '1');
+        queryParams.append('limit', '100');
+        if (status) queryParams.append('status', status);
+        const { data } = await api.get(`/announcements/my?${queryParams.toString()}`);
+        return data;
     }
 }
 

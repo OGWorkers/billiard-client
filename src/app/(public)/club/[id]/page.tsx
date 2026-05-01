@@ -8,6 +8,7 @@ import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
 import { userService } from "@/services/userService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Club } from "@/types/club";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
@@ -110,7 +111,7 @@ function ClubDetailView({ club }: { club: Club }) {
   const rawPhoto = localClub.photoUrl?.trim() ?? "";
   const coverSrc =
     rawPhoto !== ""
-      ? rawPhoto
+      ? toApiAssetUrl(rawPhoto)
       : `https://picsum.photos/seed/avatar-${localClub.id + 1}/640/640`;
 
   useEffect(() => {
@@ -332,7 +333,7 @@ function ClubDetailView({ club }: { club: Club }) {
                           {member.photoUrl?.trim() ? (
                             <Image
                               className="club-page__manager-img"
-                              src={member.photoUrl}
+                              src={toApiAssetUrl(member.photoUrl)}
                               alt={formatClubManagerName(member)}
                               width={88}
                               height={88}

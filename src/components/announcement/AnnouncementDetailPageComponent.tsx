@@ -5,8 +5,8 @@ import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { User } from "@/types/user";
-import { userService } from "@/services/userService";
+import type { Announcement } from "@/types/announcement";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import {
   ChevronLeft,
   ChevronRight,
@@ -37,8 +37,6 @@ import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
-import { ANNOUNCEMENT_LIST_SEED } from "@/data/announcementSeed";
-import type { AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 
 type ListingSpec = { label: string; value: string };
 
@@ -248,11 +246,7 @@ export default function AnnouncementDetailPageComponent() {
     setIsDeleting(true);
     void (async () => {
       try {
-        const response = await fetch(`/api/announcements/${listing.id}`, { method: "DELETE" });
-        if (!response.ok) {
-          const data = await response.json().catch(() => undefined);
-          throw { response: { status: response.status, data } };
-        }
+        await announcementService.delete(Number(listing.id));
         showToast({
           variant: "success",
           title: "Объявление удалено",
@@ -304,90 +298,82 @@ export default function AnnouncementDetailPageComponent() {
     let cancelled = false;
     async function bootstrapDetail() {
       try {
-        // Указываем тип User | null вместо any
-        let userData: User | null = null; 
-        try {
-          // Предполагаем, что сервис возвращает тип User
-          userData = await userService.getById(84);
-        } catch (error) {
-          console.error('Failed to load user data:', error);
-        }
+        const data: Announcement = await announcementService.getById(Number(id));
+        if (cancelled) return;
 
-        // Ищем объявление в seed данных
-        const seedItem = ANNOUNCEMENT_LIST_SEED.find(item => String(item.id) === id) as AnnouncementItem & {
-          phone?: string;
-          experience?: string;
-          qualification?: string;
-          action_type?: string;
-          diameter?: string;
-          material?: string;
-          numbering?: boolean;
-          cue_ball_color?: string;
-          cue_ball_diameter?: string;
-          manufacturer?: string;
-          size?: string;
-          slab_thickness?: string;
-          view?: string;
-          trimming?: string;
-          composition?: string;
-          furniture_type?: string;
-          accessory_type?: string;
+        const categoryCategory = data.category?.category;
+        const categorySlug =
+          categoryCategory === "equipment"
+            ? "equipment"
+            : data.subcategory === "coach"
+              ? "coach"
+              : "master";
+
+        const equipmentTypeMap: Record<string, string> = {
+          balls: "ball",
+          tables: "table",
+          cues: "cue",
+          accessories: "accessory",
         };
+        const equipmentTypeSlug = equipmentTypeMap[data.subcategory] ?? data.subcategory ?? "";
 
-        if (!seedItem || cancelled) return;
+        const formattedPrice =
+          data.priceType === "negotiable" || !data.price
+            ? "Договорная"
+            : data.priceType === "hourly"
+              ? `${data.price.toLocaleString()} ${data.currency} / ч`
+              : `${data.price.toLocaleString()} ${data.currency}`;
 
-        // Format price from seed data
-        const formattedPrice = seedItem.price_type === "negotiable" || !seedItem.price
-          ? "Договорная"
-          : seedItem.price_type === "hourly"
-            ? `${seedItem.price?.toLocaleString()} KZT / ч`
-            : `${seedItem.price?.toLocaleString()} KZT`;
+        const createdAt = data.createdAt ? new Date(data.createdAt) : null;
+        const formattedDate =
+          createdAt && !Number.isNaN(createdAt.getTime())
+            ? createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" })
+            : "Недавно";
 
-        // Format date from seed data
-        const formattedDate = seedItem.publishedAt || (
-          seedItem.created_at
-            ? new Date(seedItem.created_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-            : "Недавно"
-        );
+        const contactName =
+          data.seller
+            ? `${data.seller.lastName} ${data.seller.firstName}`.trim()
+            : "Контактное лицо";
 
         setListing({
-          id: String(seedItem.id),
-          title: seedItem.title,
-          category: seedItem.category || "equipment", // Сохраняем слаг для логики
-          subcategory: seedItem.subcategory || "",
-          condition: seedItem.condition === "used" ? "Б/у" : "Новое",
+          id: String(data.id),
+          title: data.title,
+          category: categorySlug,
+          subcategory: data.subcategory ?? "",
+          equipmentType: equipmentTypeSlug,
+          condition: data.condition === "used" ? "Б/у" : "Новое",
           price: formattedPrice,
-          priceType: seedItem.price_type || "fixed",
-          city: userData?.city || seedItem.city,
+          priceType: data.priceType,
+          city: data.city,
           publishedAt: formattedDate,
-          description: seedItem.description,
-          contactName: userData ? `${userData.lastName} ${userData.firstName}` : "Контактное лицо",
-          phone: userData?.phone || seedItem.phone || "+7 777 123 45 67",
-          photos: seedItem.imageUrl ? [seedItem.imageUrl] : listingFallback.photos,
-          equipmentType: seedItem.subcategory || "", // Используем слаг
-          experience: seedItem.experience || "",
-          qualification: seedItem.qualification || "",
-          actionType: seedItem.action_type || "",
-          ballDiameter: seedItem.diameter || "",
-          ballMaterial: seedItem.material || "",
-          ballNumbering: seedItem.numbering ? "Да" : "",
-          cueBallColor: seedItem.cue_ball_color || "",
-          cueBallDiameter: seedItem.cue_ball_diameter || "",
-          tableManufacturer: seedItem.manufacturer || "",
-          tableSize: seedItem.size || "",
-          tableMaterial: seedItem.material || "",
-          tableSlabThickness: seedItem.slab_thickness || "",
-          furnitureType: seedItem.furniture_type || "",
-          cueView: seedItem.view || "",
-          cueTrimming: seedItem.trimming || "",
-          cueMaterial: seedItem.material || "",
-          cueComposition: seedItem.composition || "",
-          cueManufacturer: seedItem.manufacturer || "",
-          accessoryType: seedItem.accessory_type || "",
+          description: data.description,
+          contactName,
+          phone: data.phone ?? "",
+          photos: Array.isArray(data.images)
+            ? data.images.map((url) => toApiAssetUrl(url) ?? url).filter(Boolean)
+            : [],
+          experience: "",
+          qualification: "",
+          actionType: "",
+          ballDiameter: "",
+          ballMaterial: "",
+          ballNumbering: "",
+          cueBallColor: "",
+          cueBallDiameter: "",
+          tableManufacturer: "",
+          tableSize: "",
+          tableMaterial: "",
+          tableSlabThickness: "",
+          furnitureType: "",
+          cueView: "",
+          cueTrimming: "",
+          cueMaterial: "",
+          cueComposition: "",
+          cueManufacturer: "",
+          accessoryType: "",
         });
       } catch (error) {
-        console.error('Failed to load announcement data:', error);
-        // Ошибка уже обработана в основном блоке try
+        console.error("Failed to load announcement data:", error);
       }
     }
     void bootstrapDetail();

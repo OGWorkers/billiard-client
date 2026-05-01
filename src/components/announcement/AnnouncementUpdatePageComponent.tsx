@@ -49,6 +49,10 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isValidContactPhone } from "@/utils/contactPhone";
+import { uploadService } from "@/services/uploadService";
+import { announcementService } from "@/services/announcementService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
+import type { UpdateAnnouncementRequest, AnnouncementCategoryType, PriceType as ApiPriceType } from "@/types/announcement";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/form.css";
 import "@/app/(public)/contact/contact.css";
@@ -205,6 +209,31 @@ async function loadAnnouncementDictionaries(): Promise<AnnouncementDictionaries>
   const response = await fetch("/api/announcements/dictionaries", { method: "GET", cache: "no-store" });
   if (!response.ok) throw new Error("Failed to load dictionaries");
   return (await response.json()) as AnnouncementDictionaries;
+}
+
+function getBackendCategory(category: Category): AnnouncementCategoryType | null {
+  if (category === "equipment") return "equipment";
+  if (category === "coach" || category === "master") return "service";
+  return null;
+}
+
+function getBackendSubcategory(category: Category, equipmentType: EquipmentType): string | null {
+  if (category === "coach") return "coach";
+  if (category === "master") return "master";
+  if (category !== "equipment") return null;
+  switch (equipmentType) {
+    case "ball": return "balls";
+    case "table": return "tables";
+    case "cue": return "cues";
+    case "furniture":
+    case "accessory": return "accessories";
+    default: return null;
+  }
+}
+
+function getBackendPriceType(priceType: PriceType): ApiPriceType | null {
+  if (priceType === "fixed" || priceType === "negotiable" || priceType === "hourly") return priceType;
+  return null;
 }
 
 export default function AnnouncementUpdatePageComponent() {
@@ -523,47 +552,49 @@ export default function AnnouncementUpdatePageComponent() {
       return;
     }
 
-    const payload = {
-      id: announcementId,
-      title,
-      description,
-      category,
-      condition: isEquipment ? condition : undefined,
-      price_type: priceType,
-      price: priceType === "fixed" ? Number(price || 0) :
-        priceType === "hourly" ? Number(priceHourly || 0) :
-          priceType === "range" ? Number(priceMin || 0) : null,
-      price_max: priceType === "range" ? Number(priceMax || 0) : undefined,
-      city,
-      phone_call: phoneCall,
-      phone_whatsapp: phoneWhatsApp,
-      experience: isCoach || isMaster ? experience : undefined,
-      qualification: isCoach ? qualification : undefined,
-      action_type: isMaster ? masterActionType : undefined,
-      equipment_type: (isEquipment || isCoach || isMaster) ? equipmentType : undefined,
-      images: uploadedPhotos
-        .map((photo, index) => ({ image_url: photo.trim(), order_index: index }))
-        .filter((item) => item.image_url !== ""),
-    };
-
     void (async () => {
       try {
-        const response = await fetch(`/api/announcements/${announcementId}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (response.ok) {
-          showToast({
-            variant: "success",
-            title: "Объявление обновлено",
-            message: "Изменения сохранены.",
-          });
-          router.push(`/announcement/${announcementId}`);
-          return;
+        const uploadedImageUrls = await uploadService.resolveImageSourcesToUrls(
+          "announcements",
+          uploadedPhotos,
+        );
+
+        const backendCategory = getBackendCategory(category);
+        const backendSubcategory = getBackendSubcategory(category, equipmentType);
+        const backendPriceType = getBackendPriceType(priceType);
+
+        if (!backendCategory || !backendPriceType) {
+          throw new Error("Не удалось подготовить данные для отправки.");
         }
-        const data = await response.json().catch(() => undefined);
-        throw { response: { status: response.status, data } };
+
+        const payload: UpdateAnnouncementRequest = {
+          title: title.trim(),
+          description: description.trim(),
+          category: backendCategory,
+          subcategory: backendSubcategory ?? undefined,
+          condition: isEquipment ? condition : "new",
+          priceType: backendPriceType,
+          currency: "KZT",
+          price:
+            backendPriceType === "fixed"
+              ? Number(price || 0)
+              : backendPriceType === "hourly"
+                ? Number(priceHourly || 0)
+                : 0,
+          countryCode: countryCode || undefined,
+          city,
+          phone: phoneCall,
+          whatsAppPhone: phoneWhatsApp.trim() || undefined,
+          images: uploadedImageUrls,
+        };
+
+        await announcementService.update(Number(announcementId), payload);
+        showToast({
+          variant: "success",
+          title: "Объявление обновлено",
+          message: "Изменения сохранены.",
+        });
+        router.push(`/announcement/${announcementId}`);
       } catch (error) {
         const message = getUserErrorMessage(
           error,
@@ -587,21 +618,14 @@ export default function AnnouncementUpdatePageComponent() {
     setIsDeleting(true);
     void (async () => {
       try {
-        const response = await fetch(`/api/announcements/${announcementId}`, {
-          method: "DELETE",
+        await announcementService.delete(Number(announcementId));
+        showToast({
+          variant: "success",
+          title: "Объявление удалено",
+          message: "Объявление успешно удалено.",
         });
-        if (response.ok) {
-          showToast({
-            variant: "success",
-            title: "Объявление удалено",
-            message: "Объявление успешно удалено.",
-          });
-          setIsDeleteDialogOpen(false);
-          router.push("/announcement");
-          return;
-        }
-        const data = await response.json().catch(() => undefined);
-        throw { response: { status: response.status, data } };
+        setIsDeleteDialogOpen(false);
+        router.push("/announcement");
       } catch (error) {
         const message = getUserErrorMessage(error, "Не удалось удалить объявление.");
         setSaveError(message);
@@ -620,36 +644,42 @@ export default function AnnouncementUpdatePageComponent() {
     let cancelled = false;
     async function bootstrapAnnouncement() {
       try {
-        const response = await fetch(`/api/announcements/${announcementId}`, {
-          method: "GET",
-          cache: "no-store",
-        });
-        if (!response.ok) return;
-        const payload = await response.json();
-        const row = payload?.item ?? payload;
-        if (!row || cancelled) return;
+        const data = await announcementService.getById(Number(announcementId));
+        if (cancelled) return;
 
-        setTitle(String(row.title ?? ""));
-        setDescription(String(row.description ?? ""));
-        setCategory((row.category as Category) ?? "equipment");
-        setCondition((row.condition as ConditionType) ?? "used");
-        setPriceType((row.price_type as PriceType) ?? "fixed");
-        setPrice(String(row.price ?? ""));
-        setCity(String(row.city ?? ""));
-        setPhoneCall(String(row.phone ?? ""));
-        setPhoneWhatsApp(String(row.phone_whatsapp ?? ""));
-        setExperience(String(row.experience ?? ""));
-        setQualification(String(row.qualification ?? ""));
-        setMasterActionType(String(row.action_type ?? ""));
-        setEquipmentType((row.equipment_type as EquipmentType) ?? "ball");
+        const categoryCategory = data.category?.category;
+        const categorySlug: Category =
+          categoryCategory === "equipment"
+            ? "equipment"
+            : data.subcategory === "coach"
+              ? "coach"
+              : "master";
 
-        if (Array.isArray(row.images) && row.images.length > 0) {
+        const equipmentTypeMap: Record<string, EquipmentType> = {
+          balls: "ball",
+          tables: "table",
+          cues: "cue",
+          accessories: "accessory",
+        };
+        const equipmentTypeSlug: EquipmentType =
+          categorySlug === "equipment"
+            ? equipmentTypeMap[data.subcategory] ?? ""
+            : "";
+
+        setTitle(String(data.title ?? ""));
+        setDescription(String(data.description ?? ""));
+        setCategory(categorySlug);
+        setCondition((data.condition as ConditionType) ?? "used");
+        setPriceType((data.priceType as PriceType) ?? "fixed");
+        setPrice(String(data.price ?? ""));
+        setCity(String(data.city ?? ""));
+        setPhoneCall(String(data.phone ?? ""));
+        setPhoneWhatsApp(String(data.whatsAppPhone ?? ""));
+        setEquipmentType(equipmentTypeSlug);
+
+        if (Array.isArray(data.images) && data.images.length > 0) {
           setUploadedPhotos(
-            row.images
-              .map((item: { image_url?: string; url?: string }) =>
-                String(item.image_url ?? item.url ?? "")
-              )
-              .filter(Boolean)
+            data.images.map((url: string) => toApiAssetUrl(url) ?? url).filter(Boolean)
           );
         }
       } catch {
@@ -928,7 +958,7 @@ export default function AnnouncementUpdatePageComponent() {
                     <div className="announcement-form__photo-preview">
                       {photoDataUrl ? (
                         <Image
-                          src={photoDataUrl}
+                          src={toApiAssetUrl(photoDataUrl)}
                           alt={`Фото #${index + 1}`}
                           className="announcement-form__photo-img"
                           width={120}      

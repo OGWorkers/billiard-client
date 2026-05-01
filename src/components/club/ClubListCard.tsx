@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
 import type { Club } from "@/types/club";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 type ClubListCardProps = {
   club: Club;
@@ -28,7 +29,7 @@ function formatTablesCountLabel(count: number): string {
 }
 
 export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) {
-  const photoSrc = club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
+  const photoSrc = toApiAssetUrl(club.photoUrl) || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
 
   return (
     <article className="club-list-card">

@@ -9,6 +9,8 @@ import Image from "next/image";
 import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { geoService } from "@/services/geoService";
+import { uploadService } from "@/services/uploadService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import { Building2, Edit, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, X } from "lucide-react";
 
 import "@/styles/forms/ClubFormFresh.css";
@@ -210,11 +212,15 @@ export default function ClubForm({
 
     let photoInvalid = false;
     if (photo) {
-      try {
-        const parsed = new URL(photo);
-        photoInvalid = parsed.protocol !== "http:" && parsed.protocol !== "https:";
-      } catch {
-        photoInvalid = true;
+      if (photo.startsWith("data:")) {
+        photoInvalid = false;
+      } else {
+        try {
+          const parsed = new URL(photo);
+          photoInvalid = parsed.protocol !== "http:" && parsed.protocol !== "https:";
+        } catch {
+          photoInvalid = true;
+        }
       }
     }
 
@@ -296,9 +302,13 @@ export default function ClubForm({
       contactPhone: contactPhone.trim(),
     };
 
+    const uploadedClubPhotoUrl = showPhotoUrlField && uploadedPhoto?.trim()
+      ? (await uploadService.resolveImageSourcesToUrls("clubs", [uploadedPhoto.trim()]))[0]
+      : "";
+
     await onSubmit({
       ...basePayload,
-      ...(showPhotoUrlField ? { photoUrl: uploadedPhoto?.trim() || "" } : {}),
+      ...(showPhotoUrlField ? { photoUrl: uploadedClubPhotoUrl } : {}),
     });
   }
 
@@ -433,7 +443,7 @@ export default function ClubForm({
             <div className="club-form-fresh__photo-preview">
               {uploadedPhoto ? (
                 <Image
-                  src={uploadedPhoto}
+                  src={toApiAssetUrl(uploadedPhoto)}
                   alt="Фото клуба"
                   className="club-form-fresh__photo-img"
                   width={400} // Укажите примерную ширину или используйте fill

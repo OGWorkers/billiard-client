@@ -44,6 +44,9 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isValidContactPhone } from "@/utils/contactPhone";
+import { announcementService } from "@/services/announcementService";
+import { uploadService } from "@/services/uploadService";
+import type { CreateAnnouncementRequest } from "@/types/announcement";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/form.css";
 import "@/app/(public)/contact/contact.css";
@@ -51,12 +54,19 @@ import "@/app/(public)/contact/contact.css";
 type Category = "equipment" | "coach" | "master" | "";
 type PriceType = "fixed" | "negotiable" | "hourly" | "range" | "";
 type ConditionType = "new" | "used";
+type CurrencyType = "KZT" | "USD" | "RUB";
 type EquipmentType =
   | "ball" | "table" | "furniture" | "cue" | "accessory"
   | "beginner" | "intermediate" | "advanced" | "professional" // для тренеров
   | "repair" | "maintenance" | "installation" | "consultation" // для мастеров
   | "";
 const PHOTO_LIMIT = 5;
+const DEFAULT_CURRENCY = "KZT";
+const CURRENCY_OPTIONS: SelectOption[] = [
+  { value: "KZT", label: "Тенге (KZT)" },
+  { value: "USD", label: "Доллар США (USD)", disabled: true },
+  { value: "RUB", label: "Российский рубль (RUB)", disabled: true },
+];
 
 type AnnouncementDictionaries = {
   cityOptions: SelectOption[];
@@ -202,6 +212,44 @@ async function loadAnnouncementDictionaries(): Promise<AnnouncementDictionaries>
   return (await response.json()) as AnnouncementDictionaries;
 }
 
+function getBackendCategory(category: Category): "equipment" | "service" | null {
+  if (category === "equipment") return "equipment";
+  if (category === "coach" || category === "master") return "service";
+  return null;
+}
+
+function getBackendSubcategory(
+  category: Category,
+  equipmentType: EquipmentType,
+): string | null {
+  if (category === "coach") return "coach";
+  if (category === "master") return "master";
+
+  if (category !== "equipment") return null;
+
+  switch (equipmentType) {
+    case "ball":
+      return "balls";
+    case "table":
+      return "tables";
+    case "cue":
+      return "cues";
+    case "furniture":
+    case "accessory":
+      return "accessories";
+    default:
+      return null;
+  }
+}
+
+function getBackendPriceType(priceType: PriceType): "fixed" | "negotiable" | "hourly" | null {
+  if (priceType === "fixed" || priceType === "negotiable" || priceType === "hourly") {
+    return priceType;
+  }
+
+  return null;
+}
+
 export default function AnnouncementCreatePageComponent() {
   const router = useRouter();
   const { showToast } = useToast();
@@ -209,6 +257,7 @@ export default function AnnouncementCreatePageComponent() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState<Category>("");
   const [condition, setCondition] = useState<ConditionType>("used");
+  const [currency, setCurrency] = useState<CurrencyType>(DEFAULT_CURRENCY);
   const [priceType, setPriceType] = useState<PriceType>("");
   const [price, setPrice] = useState("");
   const [priceMin, setPriceMin] = useState("");
@@ -308,12 +357,22 @@ export default function AnnouncementCreatePageComponent() {
   const photoCountLabel = useMemo(() => `${uploadedPhotos.filter((photo) => photo.trim().length > 0).length}/${PHOTO_LIMIT}`, [uploadedPhotos]);
   const isTitleValid = title.trim().length > 0;
   const isCategoryValid = category.trim().length > 0;
+  const isCurrencyValid = currency.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
   const isDescriptionValid = description.trim().length > 0;
   const isCountryValid = country.trim().length > 0;
   const isCityValid = city.trim().length > 0;
   const isPhoneCallValid = isValidContactPhone(phoneCall);
-  const isPhoneWhatsAppValid = isValidContactPhone(phoneWhatsApp);
+  const isPhoneWhatsAppValid =
+    phoneWhatsApp.trim().length === 0 || isValidContactPhone(phoneWhatsApp);
+  const backendPriceType = getBackendPriceType(priceType);
+  const backendCategory = getBackendCategory(category);
+  const backendSubcategory = getBackendSubcategory(category, equipmentType);
+  const isBackendPriceTypeValid = backendPriceType !== null;
+  const isBackendSubcategoryValid =
+    category === "" || category === "coach" || category === "master"
+      ? true
+      : backendSubcategory !== null;
   const isPriceValid = priceType === "negotiable" || (
     priceType === "fixed" ? (Number(price) > 0 && Number.isFinite(Number(price))) :
       priceType === "hourly" ? (Number(priceHourly) > 0 && Number.isFinite(Number(priceHourly))) :
@@ -327,11 +386,14 @@ export default function AnnouncementCreatePageComponent() {
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите заголовок объявления.";
     if (!isCategoryValid) return "Выберите категорию объявления.";
+    if (!isCurrencyValid) return "Выберите валюту.";
     if (!isPriceTypeValid) return "Выберите тип цены.";
+    if (!isBackendPriceTypeValid) return "Тип цены 'Диапазон' пока не поддерживается.";
     if (!isDescriptionValid) return "Добавьте описание объявления.";
     if (!isCountryValid) return "Выберите страну.";
     if (!isCityValid) return "Выберите город.";
     if (!isPhoneCallValid) return "Укажите корректный номер телефона (формат: +7 XXX XXX XX XX).";
+    if (!isPhoneWhatsAppValid) return "Укажите корректный номер WhatsApp или оставьте поле пустым.";
     if (!isPriceValid) {
       if (priceType === "fixed") return "Введите корректную фиксированную цену.";
       if (priceType === "hourly") return "Введите корректную почасовую цену.";
@@ -339,8 +401,8 @@ export default function AnnouncementCreatePageComponent() {
       return "Проверьте цену.";
     }
     if (!isEquipmentTypeValid) return "Выберите подкатегорию оборудования.";
+    if (!isBackendSubcategoryValid) return "Выбранная подкатегория пока не поддерживается текущим API.";
     if (!isConditionValid) return "Выберите состояние товара.";
-    if (!isMasterActionValid) return "Выберите тип услуги мастера.";
     return "Проверьте заполнение формы.";
   }
 
@@ -471,14 +533,18 @@ export default function AnnouncementCreatePageComponent() {
     const hasInvalid =
       !isTitleValid ||
       !isCategoryValid ||
+      !isCurrencyValid ||
       !isPriceTypeValid ||
+      !isBackendPriceTypeValid ||
       !isDescriptionValid ||
+      !isCountryValid ||
       !isCityValid ||
       !isPhoneCallValid ||
+      !isPhoneWhatsAppValid ||
       !isPriceValid ||
       !isEquipmentTypeValid ||
-      !isConditionValid ||
-      !isMasterActionValid;
+      !isBackendSubcategoryValid ||
+      !isConditionValid;
     if (hasInvalid) {
       const message = getValidationMessage();
       setSaveError(message);
@@ -490,46 +556,52 @@ export default function AnnouncementCreatePageComponent() {
       return;
     }
 
-    const payload = {
-      title,
-      description,
-      category,
-      condition: isEquipment ? condition : undefined,
-      price_type: priceType,
-      price: priceType === "fixed" ? Number(price || 0) :
-        priceType === "hourly" ? Number(priceHourly || 0) :
-          priceType === "range" ? Number(priceMin || 0) : null,
-      price_max: priceType === "range" ? Number(priceMax || 0) : undefined,
-      city,
-      phone_call: phoneCall,
-      phone_whatsapp: phoneWhatsApp,
-      experience: isCoach || isMaster ? experience : undefined,
-      qualification: isCoach ? qualification : undefined,
-      action_type: isMaster ? masterActionType : undefined,
-      equipment_type: (isEquipment || isCoach || isMaster) ? equipmentType : undefined, 
-      images: uploadedPhotos
-        .map((photo, index) => ({ image_url: photo.trim(), order_index: index }))
-        .filter((item) => item.image_url !== ""),
-    };
+    if (!backendCategory || !backendSubcategory || !backendPriceType) {
+      const message = "Не удалось подготовить объявление для отправки. Проверьте выбранные значения.";
+      setSaveError(message);
+      showToast({
+        variant: "error",
+        title: "Ошибка подготовки объявления",
+        message,
+      });
+      return;
+    }
 
     void (async () => {
       try {
-        const response = await fetch("/api/announcements", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
+        const uploadedImageUrls = await uploadService.resolveImageSourcesToUrls(
+          "announcements",
+          uploadedPhotos,
+        );
+
+        const payload: CreateAnnouncementRequest = {
+          title: title.trim(),
+          description: description.trim(),
+          category: backendCategory,
+          subcategory: backendSubcategory,
+          condition: isEquipment ? condition : "new",
+          priceType: backendPriceType,
+          currency,
+          price:
+            backendPriceType === "fixed"
+              ? Number(price || 0)
+              : backendPriceType === "hourly"
+                ? Number(priceHourly || 0)
+                : 0,
+          countryCode,
+          city,
+          phone: phoneCall,
+          whatsAppPhone: phoneWhatsApp.trim() || undefined,
+          images: uploadedImageUrls,
+        };
+
+        await announcementService.create(payload);
+        showToast({
+          variant: "success",
+          title: "Объявление создано",
+          message: "Объявление успешно опубликовано.",
         });
-        if (response.ok) {
-          showToast({
-            variant: "success",
-            title: "Объявление создано",
-            message: "Объявление успешно опубликовано.",
-          });
-          router.push("/announcement");
-          return;
-        }
-        const data = await response.json().catch(() => undefined);
-        throw { response: { status: response.status, data } };
+        router.push("/announcement");
       } catch (error) {
         const message = getUserErrorMessage(
           error,
@@ -559,6 +631,16 @@ export default function AnnouncementCreatePageComponent() {
             {isDictionariesLoading ? <p className="announcement-card__text">Загрузка справочников...</p> : null}
             <div className="announcement-form__grid">
               <Input label="Заголовок" required value={title} onChange={setTitle} placeholder="Например: Кий ручной работы" leadingIcon={<FileText size={16} />} invalid={attemptedSubmit && !isTitleValid} />
+              <SelectDropdown
+                label="Валюта"
+                required
+                value={currency}
+                options={CURRENCY_OPTIONS}
+                onChange={(value) => setCurrency(value as CurrencyType)}
+                ariaLabel="Валюта"
+                leadingIcon={<ReceiptText size={16} />}
+                invalid={attemptedSubmit && !isCurrencyValid}
+              />
               <SelectDropdown label="Тип цены" required value={priceType} options={dict.priceTypeOptions} onChange={(value) => setPriceType(value as PriceType)} ariaLabel="Тип цены" leadingIcon={<ReceiptText size={16} />} invalid={attemptedSubmit && !isPriceTypeValid} />
               {priceType && (
                 <>
@@ -658,13 +740,12 @@ export default function AnnouncementCreatePageComponent() {
               <div>
                 <Input
                   label="WhatsApp"
-                  required
                   type="tel"
                   value={phoneWhatsApp}
                   onChange={handlePhoneWhatsAppChange}
                   placeholder="+7 700 000 00 00"
                   leadingIcon={<Phone size={16} />}
-                  invalid={attemptedSubmit && !isPhoneWhatsAppValid}
+                  invalid={attemptedSubmit && phoneWhatsApp.trim().length > 0 && !isPhoneWhatsAppValid}
                 />
 
               </div>
@@ -736,7 +817,7 @@ export default function AnnouncementCreatePageComponent() {
               )}
               {isCoach || isMaster ? <Input label="Опыт специалиста" value={experience} onChange={setExperience} placeholder="Например: 7 лет" leadingIcon={<UserCog size={16} />} /> : null}
               {isCoach ? <Input label="Квалификация / звание" value={qualification} onChange={setQualification} placeholder="Например: КМС, сертифицированный тренер" leadingIcon={<Award size={16} />} /> : null}
-              {isMaster ? <SelectDropdown label="Тип услуги" required value={masterActionType} options={dict.masterActionOptions} onChange={setMasterActionType} ariaLabel="Тип услуги мастера" leadingIcon={<Wrench size={16} />} invalid={attemptedSubmit && !isMasterActionValid} /> : null}
+              {isMaster ? <SelectDropdown label="Тип услуги" value={masterActionType} options={dict.masterActionOptions} onChange={setMasterActionType} ariaLabel="Тип услуги мастера" leadingIcon={<Wrench size={16} />} /> : null}
             </div>
             <div className="announcement-form__group">
               <h3 className="announcement-form__subtitle"><Edit size={16} /><span>Описание</span></h3>
