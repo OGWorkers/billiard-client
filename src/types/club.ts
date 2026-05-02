@@ -11,8 +11,9 @@ export type Club = {
   country: string;
   city: string;
   address: string;
-  latitude: number;
-  longitude: number;
+  /** Опционально до первого геокодинга или для старых записей */
+  latitude?: number | null;
+  longitude?: number | null;
   
   tablesCount: number;
 
@@ -40,25 +41,32 @@ export type CreateClubRequest = {
   country: string;
   city: string;
   address: string;
+  /** Не передавать — геокодинг на бэке; либо оба числа для ручной точки */
   latitude?: number;
   longitude?: number;
-  
+
   tablesCount: number;
   contactPhone?: string | null;
 };
 
+/** Частичное обновление; пустое тело даёт ошибку nothing to update на бэке */
 export type UpdateClubRequest = {
-  name: string;
-  description: string;
-
+  name?: string;
+  description?: string;
   photoUrl?: string;
-
-  country: string;
-  city: string;
-  address: string;
+  country?: string;
+  city?: string;
+  address?: string;
   latitude?: number;
   longitude?: number;
-  
-  tablesCount: number;
+  tablesCount?: number;
   contactPhone?: string | null;
+};
+
+/** GET /api/clubs/map — только клубы с обеими координатами в БД */
+export type ClubMapMarker = {
+  id: number;
+  name: string;
+  latitude: number;
+  longitude: number;
 };

@@ -243,7 +243,7 @@ export default function EditClubPage() {
                 </span>
                 <h1 className="club-form-fresh-page__title">Редактировать клуб</h1>
                 <p className="club-form-fresh-page__lead">
-                  Обновите описание, адрес, координаты, количество столов и контакты площадки.
+                  Обновите описание, адрес, количество столов и контакты площадки. Координаты на карте обновляются при смене адреса.
                 </p>
               </div>
             </div>

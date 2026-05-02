@@ -52,6 +52,9 @@ function mapByStatus(status: number | null, fallback: string): string {
   if (status === 409) {
     return "Такие данные уже существуют. Проверьте введенные значения.";
   }
+  if (status === 503) {
+    return "Сервис геокодирования временно недоступен. Попробуйте позже.";
+  }
   if (status >= 500) {
     return "Ошибка сервера. Попробуйте повторить позже.";
   }

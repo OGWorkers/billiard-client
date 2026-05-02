@@ -1,5 +1,12 @@
 import { api } from "@/lib/api";
-import type { Club, ClubInvitation, CreateClubRequest, InvitationStatus, UpdateClubRequest } from "@/types/club";
+import type {
+  Club,
+  ClubInvitation,
+  ClubMapMarker,
+  CreateClubRequest,
+  InvitationStatus,
+  UpdateClubRequest,
+} from "@/types/club";
 
 const API_URL = "/api/clubs";
 
@@ -64,6 +71,19 @@ class ClubService {
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("Не удалось загрузить клуб");
     return res.json();
+  }
+
+  /** Публичная карта маркеров (без JWT). */
+  async getMap(): Promise<ClubMapMarker[]> {
+    const res = await fetch(`${API_URL}/map`, { method: "GET" });
+    if (!res.ok) throw new Error("Не удалось загрузить данные карты клубов");
+    return res.json();
+  }
+
+  /** Превью координат по строке адреса (требуется JWT). */
+  async geocode(address: string): Promise<{ lat: number; lng: number }> {
+    const { data } = await api.post<{ lat: number; lng: number }>("/geocode", { address });
+    return data;
   }
 
   // Приглашения

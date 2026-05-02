@@ -107,6 +107,84 @@ function stateFromInitial(initial: CreateClubRequest | UpdateClubRequest) {
   };
 }
 
+function normalizeCoordString(s: string): number | null {
+  const t = s.trim();
+  if (!t) return null;
+  const n = Number(t.replace(",", "."));
+  return Number.isFinite(n) ? n : null;
+}
+
+type FormStringsState = ReturnType<typeof stateFromInitial>;
+
+function buildClubUpdateDiff(
+  baseline: FormStringsState,
+  state: {
+    name: string;
+    description: string;
+    country: string;
+    city: string;
+    address: string;
+    latitude: string;
+    longitude: string;
+    tablesCount: string;
+    contactPhone: string;
+  },
+  nextPhotoUrl: string,
+  showPhotoUrlField: boolean,
+): UpdateClubRequest {
+  const changes: UpdateClubRequest = {};
+
+  if (state.name.trim() !== baseline.name.trim()) changes.name = state.name.trim();
+  if (state.description.trim() !== baseline.description.trim()) {
+    changes.description = state.description.trim();
+  }
+  if (state.country.trim() !== baseline.country.trim()) changes.country = state.country.trim();
+  if (state.city.trim() !== baseline.city.trim()) changes.city = state.city.trim();
+  if (state.address.trim() !== baseline.address.trim()) changes.address = state.address.trim();
+
+  const tablesN = Number(state.tablesCount);
+  const baseTables =
+    baseline.tablesCount.trim() === "" ? NaN : Math.max(1, Math.floor(Number(baseline.tablesCount)));
+  const newTables = Math.max(1, Math.floor(tablesN));
+  if (newTables !== baseTables) changes.tablesCount = newTables;
+
+  if (state.contactPhone.trim() !== baseline.contactPhone.trim()) {
+    changes.contactPhone = state.contactPhone.trim();
+  }
+
+  if (showPhotoUrlField) {
+    const next = nextPhotoUrl.trim();
+    const prev = baseline.photoUrl?.trim() ?? "";
+    if (next !== prev) changes.photoUrl = next || undefined;
+  }
+
+  const addrChanged =
+    changes.country !== undefined || changes.city !== undefined || changes.address !== undefined;
+
+  if (addrChanged) {
+    return changes;
+  }
+
+  const latN = normalizeCoordString(state.latitude);
+  const lonN = normalizeCoordString(state.longitude);
+  const baseLat = normalizeCoordString(baseline.latitude);
+  const baseLon = normalizeCoordString(baseline.longitude);
+
+  const hasCoords = latN !== null && lonN !== null;
+  if (!hasCoords) {
+    return changes;
+  }
+
+  const coordsChanged =
+    baseLat === null || baseLon === null || latN !== baseLat || lonN !== baseLon;
+  if (coordsChanged) {
+    changes.latitude = latN;
+    changes.longitude = lonN;
+  }
+
+  return changes;
+}
+
 export default function ClubForm({
   className,
   initialData,
@@ -120,6 +198,10 @@ export default function ClubForm({
 }: ClubFormProps) {
   const isCreateMode = !initialData;
   const initial = initialData ? stateFromInitial(initialData) : emptyFormState();
+  const baseline = useMemo((): FormStringsState | null => {
+    if (!initialData) return null;
+    return stateFromInitial(initialData);
+  }, [initialData]);
 
   const [name, setName] = useState(initial.name);
   const [description, setDescription] = useState(initial.description);
@@ -203,6 +285,15 @@ export default function ClubForm({
     loadCities();
   }, [countryCode]);
 
+  const addressChangedFromBaseline = useMemo(() => {
+    if (!baseline) return false;
+    return (
+      country.trim() !== baseline.country.trim() ||
+      city.trim() !== baseline.city.trim() ||
+      address.trim() !== baseline.address.trim()
+    );
+  }, [baseline, country, city, address]);
+
   const invalid = useMemo((): FieldInvalid => {
     const latN = Number(latitude.replace(",", "."));
     const lonN = Number(longitude.replace(",", "."));
@@ -224,22 +315,30 @@ export default function ClubForm({
       }
     }
 
+    const enforceCoordRules = isCreateMode || !addressChangedFromBaseline;
+    const latEmpty = !latitude.trim();
+    const lonEmpty = !longitude.trim();
+    let latitudeInvalid = false;
+    let longitudeInvalid = false;
+
+    if (enforceCoordRules) {
+      if (latEmpty !== lonEmpty) {
+        latitudeInvalid = true;
+        longitudeInvalid = true;
+      } else if (!latEmpty && !lonEmpty) {
+        latitudeInvalid = !Number.isFinite(latN) || latN < -90 || latN > 90;
+        longitudeInvalid = !Number.isFinite(lonN) || lonN < -180 || lonN > 180;
+      }
+    }
+
     return {
       name: !name.trim(),
       description: !description.trim(),
       country: !country.trim(),
       city: !city.trim(),
       address: !address.trim(),
-      latitude:
-        !latitude.trim() ||
-        !Number.isFinite(latN) ||
-        latN < -90 ||
-        latN > 90,
-      longitude:
-        !longitude.trim() ||
-        !Number.isFinite(lonN) ||
-        lonN < -180 ||
-        lonN > 180,
+      latitude: latitudeInvalid,
+      longitude: longitudeInvalid,
       tablesCount: tablesCount.trim() === "" || Number.isNaN(tablesN) || tablesN < 1,
       contactPhone: !phone || !isValidContactPhone(phone),
       photoUrl: photoInvalid,
@@ -255,6 +354,8 @@ export default function ClubForm({
     tablesCount,
     contactPhone,
     uploadedPhoto,
+    isCreateMode,
+    addressChangedFromBaseline,
   ]);
 
   const show = submitAttempted;
@@ -265,8 +366,11 @@ export default function ClubForm({
     if (invalid.country) return "Укажите страну.";
     if (invalid.city) return "Укажите город.";
     if (invalid.address) return "Укажите адрес клуба.";
-    if (invalid.latitude) return "Широта должна быть числом от -90 до 90.";
-    if (invalid.longitude) return "Долгота должна быть числом от -180 до 180.";
+    if (invalid.latitude || invalid.longitude) {
+      if (!latitude.trim() && !longitude.trim()) return "Укажите обе координаты для ручной точки или оставьте оба поля пустыми для геокодинга по адресу.";
+      if (!latitude.trim() || !longitude.trim()) return "Укажите и широту, и долготу, либо очистите оба поля.";
+      return "Широта и долгота должны быть числами в допустимых диапазонах.";
+    }
     if (invalid.tablesCount) return "Количество столов должно быть больше 0.";
     if (invalid.contactPhone) return "Введите корректный контактный телефон.";
     if (invalid.photoUrl) return "Фото должно быть валидным изображением.";
@@ -283,33 +387,59 @@ export default function ClubForm({
     }
     setValidationError(null);
 
-    const latN = Number(latitude.replace(",", "."));
-    const lonN = Number(longitude.replace(",", "."));
     const tablesN = Number(tablesCount);
-
-    const basePayload = {
-      name: name.trim(),
-      description: description.trim(),
-
-      country: country.trim(),
-      city: city.trim(),
-      address: address.trim(),
-      latitude: latN,
-      longitude: lonN,
-
-      tablesCount: Math.max(1, Math.floor(tablesN)),
-
-      contactPhone: contactPhone.trim(),
-    };
-
     const uploadedClubPhotoUrl = showPhotoUrlField && uploadedPhoto?.trim()
       ? (await uploadService.resolveImageSourcesToUrls("clubs", [uploadedPhoto.trim()]))[0]
       : "";
 
-    await onSubmit({
-      ...basePayload,
-      ...(showPhotoUrlField ? { photoUrl: uploadedClubPhotoUrl } : {}),
-    });
+    if (isCreateMode) {
+      const latN = normalizeCoordString(latitude);
+      const lonN = normalizeCoordString(longitude);
+      const payload: CreateClubRequest = {
+        name: name.trim(),
+        description: description.trim(),
+        country: country.trim(),
+        city: city.trim(),
+        address: address.trim(),
+        tablesCount: Math.max(1, Math.floor(tablesN)),
+        contactPhone: contactPhone.trim(),
+        ...(showPhotoUrlField ? { photoUrl: uploadedClubPhotoUrl } : {}),
+      };
+      if (latN !== null && lonN !== null) {
+        payload.latitude = latN;
+        payload.longitude = lonN;
+      }
+      await onSubmit(payload);
+      return;
+    }
+
+    if (!baseline) return;
+
+    const diff = buildClubUpdateDiff(
+      baseline,
+      {
+        name,
+        description,
+        country,
+        city,
+        address,
+        latitude,
+        longitude,
+        tablesCount,
+        contactPhone,
+      },
+      uploadedClubPhotoUrl ?? "",
+      showPhotoUrlField,
+    );
+
+    if (Object.keys(diff).length === 0) {
+      const message = "Нет изменений для сохранения.";
+      setValidationError(message);
+      onValidationError?.(message);
+      return;
+    }
+
+    await onSubmit(diff);
   }
 
   return (
@@ -346,6 +476,7 @@ export default function ClubForm({
           <ComboboxComponent
             items={countries}
             label="Выберите страну"
+            required
             value={country}
             placeholder="Страна"
             invalid={show && invalid.country}
@@ -364,6 +495,7 @@ export default function ClubForm({
           <ComboboxComponent
             items={cities}
             label="Выберите город"
+            required
             value={city}
             placeholder="Город"
             invalid={show && invalid.city}
@@ -380,37 +512,17 @@ export default function ClubForm({
             required
             value={address}
             onChange={setAddress}
-            placeholder="Улица, дом"
+            placeholder="ул. Тверская, д. 1"
             invalid={show && invalid.address}
             leadingIcon={<MapPin size={14} />}
           />
         </label>
 
-        <label className="club-form-fresh__field">
-          <Input
-            label="Широта"
-            required
-            type="number"
-            value={latitude}
-            onChange={setLatitude}
-            placeholder="55.7558"
-            invalid={show && invalid.latitude}
-            leadingIcon={<Hash size={14} />}
-          />
-        </label>
-
-        <label className="club-form-fresh__field">
-          <Input
-            label="Долгота"
-            required
-            type="number"
-            value={longitude}
-            onChange={setLongitude}
-            placeholder="37.6173"
-            invalid={show && invalid.longitude}
-            leadingIcon={<Hash size={14} />}
-          />
-        </label>
+        <p className="club-form-fresh__field club-form-fresh__field--full club-form-fresh__coord-hint">
+          {addressChangedFromBaseline && !isCreateMode
+            ? "Адрес изменён — координаты точки пересчитаются по новому адресу при сохранении."
+            : "Координаты на карте подставляет сервер по стране, городу и адресу при сохранении."}
+        </p>
 
         <label className="club-form-fresh__field">
           <Input

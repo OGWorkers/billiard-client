@@ -8,6 +8,8 @@ import ClubForm from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useUserAuth } from "@/hooks/useUserAuth";
+import { authService } from "@/services/authService";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -20,6 +22,7 @@ const CLUB_LIST_PATH = "/club";
 export default function CreateClubPage() {
   const router = useRouter();
   const { user, isAuthorized, initialized } = useRequireAuth();
+  const { setUser } = useUserAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
   const { showToast } = useToast();
 
@@ -35,12 +38,18 @@ export default function CreateClubPage() {
       setSaveError(null);
       try {
         await clubService.create(payload);
+        try {
+          const freshUser = await authService.me();
+          setUser(freshUser);
+        } catch {
+          /* список клубов в профиле обновится после следующего запроса /users/me */
+        }
         showToast({
           variant: "success",
           title: "Заявка отправлена",
           message: "Заявка на создание клуба отправлена в админ-панель на рассмотрение.",
         });
-        router.push("/profile?tab=applications");
+        router.push(CLUB_LIST_PATH);
       } catch (err) {
         const message = getUserErrorMessage(
           err,
@@ -54,7 +63,7 @@ export default function CreateClubPage() {
         });
       }
     },
-    [router, showToast],
+    [router, setUser, showToast],
   );
 
   if (!isAuthorized) {
@@ -90,8 +99,8 @@ export default function CreateClubPage() {
                 </span>
                 <h1 className="club-form-fresh-page__title">Отправить заявку на клуб</h1>
                 <p className="club-form-fresh-page__lead">
-                  Заполните информацию о площадке: адрес, координаты, количество столов и контакты.
-                  После отправки заявка попадет в админскую часть на модерацию.
+                  Заполните форму и отправьте заявку — она поступит в админ-панель на модерацию. Позицию на карте
+                  подставит сервер по адресу.
                 </p>
               </div>
             </div>

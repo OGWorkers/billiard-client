@@ -1,15 +1,22 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import Pagination from "@/components/page/Pagination";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "./clubs.css";
-import { Club } from "@/types/club";
+import type { Club, ClubMapMarker } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import { Building2 } from "lucide-react";
 import ClubListCard from "@/components/club/ClubListCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
-import GeocodeMap from "@/components/map/GeocodeMap";
+
+const GeocodeMap = dynamic(() => import("@/components/map/GeocodeMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="clubs-map-loading card-surface" aria-busy="true" aria-label="Загрузка карты" />
+  ),
+});
 
 export const CLUB_LIST_PATH = "/club";
 
@@ -24,6 +31,8 @@ export default function ClubsListPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState<"list" | "map">("list");
+  const [mapMarkers, setMapMarkers] = useState<ClubMapMarker[]>([]);
+  const [mapLoaded, setMapLoaded] = useState(false);
 
   useEffect(() => {
     async function loadData() {
@@ -41,6 +50,30 @@ export default function ClubsListPage() {
     void loadData();
   }, []);
 
+  useEffect(() => {
+    if (activeTab !== "map" || mapLoaded) return;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const markers = await clubService.getMap();
+        if (!cancelled) {
+          setMapMarkers(markers);
+          setMapLoaded(true);
+        }
+      } catch {
+        if (!cancelled) {
+          setMapMarkers([]);
+          setMapLoaded(true);
+        }
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, mapLoaded]);
+
   const filteredClubs = useMemo(() => {
     const q = searchQuery.toLowerCase();
 
@@ -48,6 +81,30 @@ export default function ClubsListPage() {
       (club) => club.name.toLowerCase().includes(q) || club.city.toLowerCase().includes(q),
     );
   }, [clubs, searchQuery]);
+
+  /** Маркеры с GET /clubs/map + данные из списка для попапа (адрес, телефон). */
+  const mapClubsForView = useMemo(() => {
+    const q = searchQuery.toLowerCase();
+    return mapMarkers
+      .filter((m) => {
+        const full = clubs.find((c) => c.id === m.id);
+        const nameOk = m.name.toLowerCase().includes(q);
+        const cityOk = full?.city?.toLowerCase().includes(q) ?? false;
+        return nameOk || cityOk;
+      })
+      .map((m) => {
+        const full = clubs.find((c) => c.id === m.id);
+        return {
+          id: m.id,
+          name: m.name,
+          latitude: m.latitude,
+          longitude: m.longitude,
+          address: full?.address,
+          city: full?.city,
+          contactPhone: full?.contactPhone,
+        };
+      });
+  }, [mapMarkers, clubs, searchQuery]);
 
   const pageSize = 40;
   const totalPages = Math.max(1, Math.ceil(filteredClubs.length / pageSize));
@@ -130,10 +187,9 @@ export default function ClubsListPage() {
             </>
           ) : (
             <div className="clubs-map-container card-surface">
-              <GeocodeMap 
-                clubs={filteredClubs}
+              <GeocodeMap
+                clubs={mapClubsForView}
                 onClubClick={(club) => {
-                  // Можно добавить переход на страницу клуба
                   window.location.href = `${CLUB_LIST_PATH}/${club.id}`;
                 }}
               />

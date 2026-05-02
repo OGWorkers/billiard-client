@@ -21,6 +21,13 @@
   grid-column: 1 / -1;
 }
 
+.club-form-fresh__coord-hint {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  line-height: 1.45;
+}
+
 .club-form-fresh__field > span {
   color: var(--color-neutral-350);
   font-size: var(--fs-sm);
