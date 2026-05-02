@@ -14,6 +14,7 @@ type ComboboxProps<T> = {
   items: T[];
   label?: string;
   value?: string;
+  disabled?: boolean;
   invalid?: boolean;
   required?: boolean;
   placeholder?: string;
@@ -29,6 +30,7 @@ export default function ComboboxComponent<T>({
   items,
   label,
   value,
+  disabled = false,
   invalid = false,
   required = false,
   placeholder,
@@ -84,6 +86,7 @@ export default function ComboboxComponent<T>({
           ]
             .filter(Boolean)
             .join(" ")}
+          disabled={disabled}
           open={open}
         />
         <ComboboxContent className="app-combobox__menu" anchor={containerRef}>

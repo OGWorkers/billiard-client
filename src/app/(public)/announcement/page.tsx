@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, MapPin, Megaphone } from "lucide-react";
@@ -22,9 +22,27 @@ import { toApiAssetUrl } from "@/lib/apiAsset";
 import type {
   AnnouncementCategoryType,
   AnnouncementListItem as AnnouncementListItemDto,
+  AnnouncementSortField,
+  SortOrder,
 } from "@/types/announcement";
 
 const EQUIPMENT_SUBCATEGORIES = new Set(['balls', 'tables', 'cues', 'accessories', 'chalk', 'cases', 'gloves']);
+
+const SUBCATEGORY_LABELS: Record<string, string> = {
+  balls: "Шары",
+  tables: "Столы",
+  cues: "Кии",
+  accessories: "Аксессуары",
+  chalk: "Мел",
+  cases: "Чехлы",
+  gloves: "Перчатки",
+  coach: "Тренер",
+  master: "Мастер",
+};
+
+function getSubcategoryLabel(subcategory: string): string {
+  return SUBCATEGORY_LABELS[subcategory] ?? subcategory;
+}
 
 function resolveCategoryStr(raw: AnnouncementListItemDto['category']): string {
   if (!raw) return '';
@@ -41,12 +59,12 @@ function isEquipmentItem(item: AnnouncementListItemDto): boolean {
 
 function formatCategoryLabel(item: AnnouncementListItemDto): string {
   if (isEquipmentItem(item)) {
-    return `Оборудование / ${item.subcategory}`;
+    return `Оборудование / ${getSubcategoryLabel(item.subcategory)}`;
   }
 
   if (item.subcategory === "coach") return "Услуги / Тренер";
   if (item.subcategory === "master") return "Услуги / Мастер";
-  return `Услуги / ${item.subcategory}`;
+  return `Услуги / ${getSubcategoryLabel(item.subcategory)}`;
 }
 
 function formatPriceLabel(item: AnnouncementListItemDto): string {
@@ -111,6 +129,35 @@ function getBackendSubcategory(filters: FilterState): string | undefined {
   return filters.subcategory || undefined;
 }
 
+function areFiltersEqual(a: FilterState, b: FilterState): boolean {
+  const keys = Object.keys(a) as Array<keyof FilterState>;
+  return keys.every((key) => a[key] === b[key]);
+}
+
+function parseOptionalNumber(value: string): number | undefined {
+  if (!value) return undefined;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+function getBackendSort(sortBy: FilterState["sortBy"]): {
+  sort: AnnouncementSortField;
+  order: SortOrder;
+} {
+  switch (sortBy) {
+    case "price_asc":
+      return { sort: "price", order: "asc" };
+    case "price_desc":
+      return { sort: "price", order: "desc" };
+    case "date":
+      return { sort: "createdAt", order: "desc" };
+    case "date_desc":
+      return { sort: "createdAt", order: "asc" };
+    default:
+      return { sort: "createdAt", order: "desc" };
+  }
+}
+
 export default function AnnouncementPage() {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
@@ -151,27 +198,6 @@ export default function AnnouncementPage() {
     actionType: "",
   });
 
-  const sortedAnnouncements = useMemo(() => {
-    const items = [...announcements];
-
-    items.sort((a, b) => {
-      switch (filters.sortBy) {
-        case "date":
-          return new Date(b.publishedAt ?? 0).getTime() - new Date(a.publishedAt ?? 0).getTime();
-        case "name":
-          return a.title.localeCompare(b.title);
-        case "rating":
-          return 0;
-        case "price":
-          return 0;
-        default:
-          return 0;
-      }
-    });
-
-    return items;
-  }, [announcements, filters]);
-  
   useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
     function syncMobileMode(event: MediaQueryList | MediaQueryListEvent) {
@@ -197,8 +223,10 @@ export default function AnnouncementPage() {
           category: getBackendCategory(filters),
           subcategory: getBackendSubcategory(filters),
           condition: getConditionFilter(filters.condition),
-          priceMin: filters.priceMin ? Number(filters.priceMin) : undefined,
-          priceMax: filters.priceMax ? Number(filters.priceMax) : undefined,
+          priceType: (filters.priceType as "fixed" | "negotiable" | "hourly") || undefined,
+          priceMin: parseOptionalNumber(filters.priceMin),
+          priceMax: parseOptionalNumber(filters.priceMax),
+          ...getBackendSort(filters.sortBy),
         });
 
         if (!cancelled) {
@@ -230,10 +258,15 @@ export default function AnnouncementPage() {
     writeAnnouncementFavoriteIds(favoriteIds);
   }, [favoriteIds]);
 
-  const handleFiltersChange = (newFilters: FilterState) => {
-    setFilters(newFilters);
-    setPage(1);
-  };
+  const handleFiltersChange = useCallback((newFilters: FilterState) => {
+    setFilters((current) => {
+      if (areFiltersEqual(current, newFilters)) {
+        return current;
+      }
+      setPage(1);
+      return newFilters;
+    });
+  }, []);
 
   function toggleFavorite(id: number) {
     setFavoriteIds((current) =>
@@ -271,13 +304,13 @@ export default function AnnouncementPage() {
         />
 
         <section className="announcement-page">
-          {!isLoading && sortedAnnouncements.length === 0 ? (
+          {!isLoading && announcements.length === 0 ? (
             <p className="announcement-page__empty">Объявления не найдены.</p>
           ) : (
             <>
               {viewMode === "cards" ? (
                 <div className="announcement-page__list">
-                  {sortedAnnouncements.map((item) => (
+                  {announcements.map((item) => (
                     <div key={item.id}>
                       <AnnouncementListCard
                         item={item}
@@ -289,7 +322,7 @@ export default function AnnouncementPage() {
                 </div>
               ) : (
                 <div className="announcement-page__list-view">
-                  {sortedAnnouncements.map((item) => (
+                  {announcements.map((item) => (
                     <div key={item.id} className="announcement-card-horizontal">
                       <Link href={`/announcement/${item.id}`} className="announcement-card-horizontal__content">
                         <div className="announcement-card-horizontal__image-container">

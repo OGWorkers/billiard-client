@@ -54,6 +54,7 @@ type ListingDetailModel = {
   description: string;
   contactName: string;
   phone: string;
+  whatsAppPhone?: string;
   photos: string[];
   priceType?: string;
   equipmentType?: string;
@@ -103,10 +104,77 @@ function translateCategory(category: string): string {
 function translatePriceType(priceType: string): string {
   const translations: Record<string, string> = {
     "fixed": "Фиксированная",
-    "negotiable": "Переговорная",
-    "hourly": "Почасовая"
+    "negotiable": "Договорная",
+    "hourly": "Почасовая",
   };
-  return translations[priceType.toLowerCase()] || priceType;
+  return translations[priceType.toLowerCase()] ?? priceType;
+}
+
+function translateValue(value: string): string {
+  const map: Record<string, string> = {
+    // Состояние
+    "new": "Новое",
+    "used": "Б/У",
+    // Материалы
+    "phenolic": "Фенол",
+    "resin": "Смола",
+    "slate": "Сланец",
+    "wood": "Дерево",
+    "carbon": "Карбон",
+    "maple": "Клён",
+    "ash": "Ясень",
+    "leather": "Кожа",
+    "linen": "Лён",
+    // Размеры столов
+    "7ft": "7 футов",
+    "8ft": "8 футов",
+    "9ft": "9 футов",
+    // Толщина плиты
+    "19mm": "19 мм",
+    "25mm": "25 мм",
+    "30mm": "30 мм",
+    // Диаметр шара
+    "50mm": "50 мм",
+    "57mm": "57 мм",
+    "61mm": "61 мм",
+    // Цвет битка
+    "white": "Белый",
+    "yellow": "Жёлтый",
+    "red": "Красный",
+    "blue": "Синий",
+    // Вид кия
+    "one-piece": "Односоставной",
+    "two-piece": "Двухсоставной",
+    // Тип мебели
+    "chair": "Стулья",
+    "rack": "Стойки",
+    "light": "Светильники",
+    // Аксессуары
+    "chalk": "Мел",
+    "glove": "Перчатки",
+    "bridge": "Мостик",
+    // Нумерация
+    "true": "С нумерацией",
+    "false": "Без нумерации",
+    // Уровни тренера
+    "beginner": "Начинающим",
+    "intermediate": "Средний уровень",
+    "advanced": "Продвинутый",
+    "professional": "Профессионалам",
+    // Тип услуги мастера
+    "repair": "Ремонт",
+    "maintenance": "Обслуживание",
+    "installation": "Установка",
+    "consultation": "Консультация",
+    "custom": "На заказ",
+  };
+  return map[value] ?? map[value.toLowerCase()] ?? value;
+}
+
+function valueOrDashTranslated(value?: string): string {
+  const normalized = value?.trim();
+  if (!normalized) return "—";
+  return translateValue(normalized);
 }
 
 function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
@@ -124,34 +192,31 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
   const isMaster = category === "master" || category === "мастер";
 
   if (isEquipment) {
-    specs.push({ label: "Состояние товара", value: valueOrDash(listing.condition) });
+    specs.push({ label: "Состояние товара", value: valueOrDashTranslated(listing.condition) });
     specs.push({ label: "Подкатегория", value: translateCategory(listing.equipmentType || listing.subcategory || "") });
 
     // Проверка подкатегорий (с учетом разных вариантов написания)
     if (sub.includes("шар") || sub.includes("ball")) {
-      specs.push({ label: "Диаметр шара", value: valueOrDash(listing.ballDiameter) });
-      specs.push({ label: "Материал шара", value: valueOrDash(listing.ballMaterial) });
-      specs.push({ label: "Нумерация шаров", value: valueOrDash(listing.ballNumbering) });
-      specs.push({ label: "Цвет битка", value: valueOrDash(listing.cueBallColor) });
+      specs.push({ label: "Диаметр шара", value: valueOrDashTranslated(listing.ballDiameter) });
+      specs.push({ label: "Материал шара", value: valueOrDashTranslated(listing.ballMaterial) });
+      specs.push({ label: "Нумерация шаров", value: valueOrDashTranslated(listing.ballNumbering) });
+      specs.push({ label: "Цвет битка", value: valueOrDashTranslated(listing.cueBallColor) });
     } else if (sub.includes("стол") || sub.includes("table")) {
-      specs.push({ label: "Производитель", value: valueOrDash(listing.tableManufacturer) });
-      specs.push({ label: "Размер стола", value: valueOrDash(listing.tableSize) });
-      specs.push({ label: "Материал", value: valueOrDash(listing.tableMaterial) });
-      specs.push({ label: "Толщина плиты", value: valueOrDash(listing.tableSlabThickness) });
+      specs.push({ label: "Размер стола", value: valueOrDashTranslated(listing.tableSize) });
+      specs.push({ label: "Материал", value: valueOrDashTranslated(listing.tableMaterial) });
+      specs.push({ label: "Толщина плиты", value: valueOrDashTranslated(listing.tableSlabThickness) });
     } else if (sub.includes("кий") || sub.includes("cue")) {
-      specs.push({ label: "Вид кия", value: valueOrDash(listing.cueView) });
-      specs.push({ label: "Оплетка", value: valueOrDash(listing.cueTrimming) });
-      specs.push({ label: "Материал", value: valueOrDash(listing.cueMaterial) });
-      specs.push({ label: "Состав", value: valueOrDash(listing.cueComposition) });
-      specs.push({ label: "Производитель", value: valueOrDash(listing.cueManufacturer) });
+      specs.push({ label: "Вид кия", value: valueOrDashTranslated(listing.cueView) });
+      specs.push({ label: "Оплетка", value: valueOrDashTranslated(listing.cueTrimming) });
+      specs.push({ label: "Материал", value: valueOrDashTranslated(listing.cueMaterial) });
+      specs.push({ label: "Состав", value: valueOrDashTranslated(listing.cueComposition) });
     } else if (sub.includes("аксессуар") || sub.includes("accessory")) {
-      specs.push({ label: "Тип", value: valueOrDash(listing.accessoryType) });
-      specs.push({ label: "Производитель", value: valueOrDash(listing.cueManufacturer) });
+      specs.push({ label: "Тип", value: valueOrDashTranslated(listing.accessoryType) });
     }
   } else if (isCoach || isMaster) {
     specs.push({ label: "Опыт специалиста", value: valueOrDash(listing.experience) });
     if (isCoach) specs.push({ label: "Квалификация", value: valueOrDash(listing.qualification) });
-    if (isMaster) specs.push({ label: "Тип услуги", value: valueOrDash(listing.actionType) });
+    if (isMaster) specs.push({ label: "Тип услуги", value: valueOrDashTranslated(listing.actionType) });
   }
 
   return specs;
@@ -178,6 +243,7 @@ export default function AnnouncementDetailPageComponent() {
       description: "",
       contactName: "",
       phone: "",
+      whatsAppPhone: "",
       photos: [],
     }),
     [id],
@@ -192,7 +258,7 @@ export default function AnnouncementDetailPageComponent() {
   const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
   const actionsRef = useRef<HTMLDivElement>(null);
 
-  const whatsappDigits = listing.phone.replace(/\D/g, "");
+  const whatsappDigits = (listing.whatsAppPhone ?? "").replace(/\D/g, "");
   const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
     `Здравствуйте! Пишу по объявлению "${listing.title}" (#${listing.id}).`,
   )}`;
@@ -377,6 +443,7 @@ export default function AnnouncementDetailPageComponent() {
           description: data.description,
           contactName,
           phone: data.phone ?? "",
+          whatsAppPhone: data.whatsAppPhone ?? "",
           photos: Array.isArray(data.images)
             ? data.images.map((url) => toApiAssetUrl(url) ?? url).filter(Boolean)
             : [],
@@ -558,14 +625,16 @@ export default function AnnouncementDetailPageComponent() {
                     className="announcement-detail__cta announcement-detail__cta--primary"
                     onClick={() => setIsPhoneVisible((prev) => !prev)}
                   />
-                  <SecondaryIconButton
-                    text="Написать сообщение"
-                    icon={MessageCircle}
-                    className="announcement-detail__cta announcement-detail__cta--ghost"
-                    onClick={() => {
-                      window.open(whatsappHref, "_blank", "noopener,noreferrer");
-                    }}
-                  />
+                  {listing.whatsAppPhone ? (
+                    <SecondaryIconButton
+                      text="WhatsApp"
+                      icon={MessageCircle}
+                      className="announcement-detail__cta announcement-detail__cta--ghost"
+                      onClick={() => {
+                        window.open(whatsappHref, "_blank", "noopener,noreferrer");
+                      }}
+                    />
+                  ) : null}
                 </div>
               </aside>
             </div>

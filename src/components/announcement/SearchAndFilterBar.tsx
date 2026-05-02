@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { LayoutGrid, List, ChevronDown, MapPin } from "lucide-react";
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { LayoutGrid, List, ChevronDown, MapPin, ArrowDownNarrowWide, ArrowDownWideNarrow, CalendarArrowDown, CalendarArrowUp } from "lucide-react";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -22,9 +22,9 @@ export default function SearchAndFilterBar({
   onFiltersChange,
 }: SearchAndFilterBarProps) {
   const [searchValue, setSearchValue] = useState("");
-  const [isClosing, setIsClosing] = useState(false);
   const {
     filters,
+    appliedFilters,
     options,
     isFiltersOpen,
     hasActiveFilters,
@@ -47,33 +47,10 @@ export default function SearchAndFilterBar({
     return () => clearTimeout(timer);
   }, [searchValue, updateFilter]);
 
-  // Notify parent of filter changes
+  // Notify parent: immediately for search/sort, on Apply for everything else
   useEffect(() => {
-    onFiltersChange?.(filters);
-  }, [filters, onFiltersChange]);
-
-  // Handle smooth closing animation
-  useEffect(() => {
-    if (!isFiltersOpen && isClosing) {
-      const timer = setTimeout(() => {
-        setIsClosing(false);
-      }, 400); // Match the CSS transition duration
-      return () => clearTimeout(timer);
-    }
-  }, [isFiltersOpen, isClosing]);
-
-  // Start closing animation when filters are being closed
-  const handleToggleFilters = useCallback(() => {
-    if (isFiltersOpen) {
-      setIsClosing(true);
-      // Delay the actual closing to allow animation to start
-      setTimeout(() => {
-        toggleFilters();
-      }, 50);
-    } else {
-      toggleFilters();
-    }
-  }, [isFiltersOpen, toggleFilters]);
+    onFiltersChange?.({ ...appliedFilters, search: filters.search, sortBy: filters.sortBy });
+  }, [appliedFilters, filters.search, filters.sortBy, onFiltersChange]);
 
   const handleCategoryChange = useCallback((value: string) => {
     // Reset specific filters when category changes
@@ -116,6 +93,14 @@ export default function SearchAndFilterBar({
     setSearchValue("");
   }, [resetFilters]);
 
+  const sortOptions = useMemo(() => [
+    { value: "", label: "Сортировать" },
+    { value: "date", label: <span className="sort-option-label"><span>По дате</span><CalendarArrowDown size={20} /></span> },
+    { value: "date_desc", label: <span className="sort-option-label"><span>По дате</span><CalendarArrowUp size={20} /></span> },
+    { value: "price_asc", label: <span className="sort-option-label"><span>По цене</span><ArrowDownNarrowWide size={20} /></span> },
+    { value: "price_desc", label: <span className="sort-option-label"><span>По цене</span><ArrowDownWideNarrow size={20} /></span> },
+  ], []);
+
   // Filter cities based on selected country (simplified logic)
   // const filteredCities = options.cities; // In real app, this would be filtered by country
 
@@ -148,27 +133,30 @@ export default function SearchAndFilterBar({
           <ComboboxComponent
             items={options.cities}
             value={filters.city}
-            placeholder="Город"
+            placeholder={filters.country ? "Город" : "Сначала выберите страну"}
             getKey={(item) => item.value}
             getValue={(item) => item.label}
             onChange={(_, value) => updateFilter("city", value)}
             leadingIcon={<MapPin size={14} />}
+            disabled={!filters.country}
           />
         </div>
 
         <div className="search-filter-bar__sort">
           <SelectDropdown
             value={filters.sortBy}
-            options={options.sortOptions}
+            options={sortOptions}
             onChange={handleSortChange}
             ariaLabel="Сортировка"
+            className="search-filter-bar__sort-select"
+            menuClassName="search-filter-bar__sort-menu"
           />
         </div>
 
         <div className="search-filter-bar__filter-btn">
           <SecondaryButton
             text="Фильтры"
-            onClick={handleToggleFilters}
+            onClick={toggleFilters}
             className={hasActiveFilters ? "has-active-filters" : ""}
             trailingIcon={<ChevronDown size={16} className={`chevron-icon ${isFiltersOpen ? 'rotated' : ''}`} />}
           />
@@ -197,7 +185,7 @@ export default function SearchAndFilterBar({
         </div>
       </div>
 
-      <div className={`advanced-filters-inline ${isFiltersOpen ? 'open' : ''} ${isClosing ? 'closing' : ''}`}>
+      <div className={`advanced-filters-inline ${isFiltersOpen ? 'open' : ''}`}>
         <div className="advanced-filters">
           <div className="advanced-filters__content">
             {/* Основные фильтры */}
@@ -230,7 +218,6 @@ export default function SearchAndFilterBar({
                     { value: "fixed", label: "Фиксированная" },
                     { value: "negotiable", label: "Договорная" },
                     { value: "hourly", label: "Почасовая" },
-                    { value: "range", label: "Диапазон" },
                   ]}
                   onChange={handlePriceTypeChange}
                   ariaLabel="Выбор типа цены"
@@ -267,27 +254,6 @@ export default function SearchAndFilterBar({
               </div>
             )}
 
-            {filters.priceType === "range" && (
-              <div className="advanced-filters__row">
-                <div className="advanced-filters__field">
-                  <Input
-                    placeholder="Минимальная цена"
-                    value={filters.priceMin}
-                    onChange={(value) => updateFilter("priceMin", value)}
-                    type="number"
-                  />
-                </div>
-                <div className="advanced-filters__field">
-                  <Input
-                    placeholder="Максимальная цена"
-                    value={filters.priceMax}
-                    onChange={(value) => updateFilter("priceMax", value)}
-                    type="number"
-                  />
-                </div>
-              </div>
-            )}
-
             {filters.priceType === "hourly" && (
               <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
@@ -314,10 +280,9 @@ export default function SearchAndFilterBar({
                     value={filters.subcategory}
                     options={[
                       { value: "", label: "Подкатегория" },
-                      { value: "ball", label: "Шары" },
-                      { value: "table", label: "Столы" },
-                      { value: "furniture", label: "Мебель" },
-                      { value: "cue", label: "Кии" },
+                      { value: "balls", label: "Шары" },
+                      { value: "tables", label: "Столы" },
+                      { value: "cues", label: "Кии" },
                       { value: "accessories", label: "Аксессуары" },
                     ]}
                     onChange={handleSubcategoryChange}
@@ -327,7 +292,7 @@ export default function SearchAndFilterBar({
               </div>
 
               {/* Фильтры для шаров */}
-              {filters.subcategory === "ball" && (
+                {filters.subcategory === "balls" && (
                 <>
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
@@ -376,7 +341,7 @@ export default function SearchAndFilterBar({
               )}
 
               {/* Фильтры для столов */}
-              {filters.subcategory === "table" && (
+              {filters.subcategory === "tables" && (
                 <>
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
@@ -425,27 +390,8 @@ export default function SearchAndFilterBar({
                 </>
               )}
 
-              {/* Фильтры для мебели */}
-              {filters.subcategory === "furniture" && (
-                <div className="advanced-filters__row">
-                  <div className="advanced-filters__field">
-                    <SelectDropdown
-                      value={filters.furnitureType}
-                      options={[
-                        { value: "", label: "Тип мебели" },
-                        { value: "chair", label: "Стулья" },
-                        { value: "rack", label: "Стойки" },
-                        { value: "light", label: "Светильники" },
-                      ]}
-                      onChange={(value) => updateFilter("furnitureType", value)}
-                      ariaLabel="Выбор типа мебели"
-                    />
-                  </div>
-                </div>
-              )}
-
               {/* Фильтры для киев */}
-              {filters.subcategory === "cue" && (
+              {filters.subcategory === "cues" && (
                 <>
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">

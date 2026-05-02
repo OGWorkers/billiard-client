@@ -41,6 +41,9 @@ class AnnouncementService {
             priceMax,
             condition,
             search,
+            priceType,
+            sort,
+            order,
         } = params;
 
         const queryParams = new URLSearchParams();
@@ -54,6 +57,9 @@ class AnnouncementService {
         if (priceMin !== undefined) queryParams.append('priceMin', priceMin.toString());
         if (priceMax !== undefined) queryParams.append('priceMax', priceMax.toString());
         if (condition) queryParams.append('condition', condition);
+        if (priceType) queryParams.append('priceType', priceType);
+        if (sort) queryParams.append('sort', sort);
+        if (order) queryParams.append('order', order);
         if (search) queryParams.append('search', search);
 
         const url = `/announcements${queryParams.toString() ? `?${queryParams.toString()}` : ''}`;

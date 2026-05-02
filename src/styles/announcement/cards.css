@@ -136,9 +136,13 @@
   font-size: var(--fs-base);
   line-height: 1.45;
   display: -webkit-box;
+  line-clamp: 3;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-height: calc(1.45em * 3);
 }
 
 .announcement-list-card__meta {

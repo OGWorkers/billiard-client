@@ -1,6 +1,8 @@
 
 export type AnnouncementStatus = 'active' | 'inactive'
 export type PriceType = 'fixed' | 'negotiable' | 'hourly'
+export type AnnouncementSortField = 'createdAt' | 'price'
+export type SortOrder = 'asc' | 'desc'
 export type AnnouncementCategoryType = 'equipment' | 'service'
 export type AnnouncementCategory =
     | { category: 'equipment'; subcategory: EquipmentSubcategory }
@@ -83,10 +85,11 @@ export interface GetAnnouncementsParams {
     priceMax?: number
     condition?: Announcement['condition']
     search?: string
+    priceType?: PriceType
 
     // Сортировка
-    // sortBy?: SortField
-    // sortOrder?: SortOrder
+    sort?: AnnouncementSortField
+    order?: SortOrder
 }
 
 // Ответ с метаданными пагинации

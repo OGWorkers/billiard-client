@@ -106,13 +106,21 @@
   z-index: 1500;
   max-height: 220px;
   overflow-y: auto;
-  /* Hide scrollbar */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE and Edge */
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .app-select__menu::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, Opera */
+  width: 8px;
+}
+
+.app-select__menu::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+.app-select__menu::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: var(--radius-pill);
 }
 
 .app-select__option {

@@ -84,6 +84,7 @@ const initialState: FilterState = {
 
 export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) {
   const [filters, setFilters] = useState<FilterState>(initialState);
+  const [appliedFilters, setAppliedFilters] = useState<FilterState>(initialState);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const [countries, setCountries] = useState<Array<{ value: string; label: string }>>([]);
   const [cities, setCities] = useState<Array<{ value: string; label: string }>>([]);
@@ -141,8 +142,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
       { value: "date_desc", label: "По дате (старые)" },
       { value: "price_asc", label: "По цене (сначала дешевые)" },
       { value: "price_desc", label: "По цене (сначала дорогие)" },
-      { value: "name", label: "По названию (А-Я)" },
-      { value: "name_desc", label: "По названию (Я-А)" },
     ],
     ...initialOptions,
   }), [initialOptions, countries, cities]);
@@ -169,21 +168,14 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   }, []);
 
   const handlePriceTypeChange = useCallback((value: string) => {
-    if (value === "negotiable") {
-      // Apply negotiable price filter immediately
-      updateMultipleFilters({
-        priceType: "negotiable",
-        priceMin: "negotiable",
-        priceMax: "",
-      });
-    } else {
-      // Clear price fields for other types
-      updateMultipleFilters({
-        priceType: value,
-        priceMin: "",
-        priceMax: "",
-      });
-    }
+    // Price type should not write sentinel values into numeric fields.
+    updateMultipleFilters({
+      priceType: value,
+      priceMin: "",
+      priceMax: "",
+      price: "",
+      priceHourly: "",
+    });
   }, [updateMultipleFilters]);
 
   const handlePriceChange = useCallback((field: "priceMin" | "priceMax", value: string) => {
@@ -204,6 +196,7 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
 
   const resetFilters = useCallback(() => {
     setFilters(initialState);
+    setAppliedFilters(initialState);
   }, []);
 
   const hasActiveFilters = useMemo(() => {
@@ -229,11 +222,13 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   }, []);
 
   const applyFilters = useCallback(() => {
+    setAppliedFilters(filters);
     closeFilters();
-  }, [closeFilters]);
+  }, [filters, closeFilters]);
 
   return {
     filters,
+    appliedFilters,
     options,
     isFiltersOpen,
     hasActiveFilters,

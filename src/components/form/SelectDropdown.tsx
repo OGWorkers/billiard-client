@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import React from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import "@/styles/forms/SelectDropdown.css";
 
 export type SelectOption = {
   value: string;
-  label: string;
+  label: ReactNode;
   disabled?: boolean;
 };
 
@@ -25,6 +26,7 @@ type SelectDropdownProps = {
   ariaLabel: string;
   leadingIcon?: ReactNode;
   className?: string;
+  menuClassName?: string;
 };
 
 export default function SelectDropdown({
@@ -37,6 +39,7 @@ export default function SelectDropdown({
   ariaLabel,
   leadingIcon,
   className,
+  menuClassName,
 }: SelectDropdownProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -139,7 +142,7 @@ export default function SelectDropdown({
             ref={menuRef}
             id={menuId}
             role="listbox"
-            className="app-select__menu"
+            className={["app-select__menu", menuClassName ?? ""].filter(Boolean).join(" ")}
             style={{
               position: "absolute",
               top: `${menuStyle.top}px`,

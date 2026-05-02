@@ -23,7 +23,6 @@ import {
   PackageSearch,
   Palette,
   Phone,
-  Plus,
   ReceiptText,
   Ruler,
   Save,
@@ -66,6 +65,7 @@ type EquipmentType =
   | "repair" | "maintenance" | "installation" | "consultation" // Типы работ мастера
   | "";
 const PHOTO_LIMIT = 5;
+const DESCRIPTION_MAX_LENGTH = 5000;
 
 type AnnouncementDictionaries = {
   cityOptions: SelectOption[];
@@ -453,7 +453,7 @@ export default function AnnouncementUpdatePageComponent() {
     if (!isTitleValid) return "Укажите заголовок объявления.";
     if (!isCategoryValid) return "Выберите категорию объявления.";
     if (!isPriceTypeValid) return "Выберите тип цены.";
-    if (!isDescriptionValid) return "Добавьте описание объявления.";
+
     if (!isCityValid) return "Выберите город.";
     if (!isPhoneCallValid) return "Укажите корректный номер телефона (формат: +7 XXX XXX XX XX).";
     if (!isPriceValid) {
@@ -533,9 +533,6 @@ export default function AnnouncementUpdatePageComponent() {
     }
   }
 
-  function addPhotoField() {
-    setUploadedPhotos((prev) => (prev.length >= PHOTO_LIMIT ? prev : [...prev, ""]));
-  }
   function removePhotoField(index: number) {
     setUploadedPhotos((prev) => (prev.length === 0 ? [] : prev.filter((_, idx) => idx !== index)));
   }
@@ -546,7 +543,6 @@ export default function AnnouncementUpdatePageComponent() {
       !isTitleValid ||
       !isCategoryValid ||
       !isPriceTypeValid ||
-      !isDescriptionValid ||
       !isCityValid ||
       !isPhoneCallValid ||
       !isPriceValid ||
@@ -794,7 +790,6 @@ export default function AnnouncementUpdatePageComponent() {
               <Save size={18} />
               <span>{`Редактирование объявления #${announcementId}`}</span>
             </h2>
-            <p className="announcement-card__text">Поля соответствуют логике категорий и подкатегорий. Значения селектов сейчас заданы как справочники и далее могут подгружаться из БД.</p>
             {isDictionariesLoading ? <p className="announcement-card__text">Загрузка справочников...</p> : null}
             <div className="announcement-form__grid">
               <Input label="Заголовок" required value={title} onChange={setTitle} placeholder="Например: Кий ручной работы" leadingIcon={<FileText size={16} />} invalid={attemptedSubmit && !isTitleValid} />
@@ -918,35 +913,55 @@ export default function AnnouncementUpdatePageComponent() {
               {/* Equipment-specific filters */}
               {isEquipment && equipmentType === "ball" && (
                 <>
-                  <SelectDropdown label="Диаметр шаров" value={ballDiameter} options={dict.ballDiameterOptions} onChange={setBallDiameter} ariaLabel="Диаметр шаров" leadingIcon={<CircleDot size={16} />} />
-                  <SelectDropdown label="Материал шаров" value={ballMaterial} options={dict.ballMaterialOptions} onChange={setBallMaterial} ariaLabel="Материал шаров" leadingIcon={<Gem size={16} />} />
-                  <SelectDropdown label="Нумерация" value={ballNumbering} options={[{ value: "true", label: "С нумерацией" }, { value: "false", label: "Без нумерации" }]} onChange={setBallNumbering} ariaLabel="Нумерация шаров" leadingIcon={<Type size={16} />} />
+                  <Input label="Диаметр шаров" value={ballDiameter} onChange={setBallDiameter} placeholder="Например: 57 мм" leadingIcon={<CircleDot size={16} />} />
+                  <Input label="Материал шаров" value={ballMaterial} onChange={setBallMaterial} placeholder="Например: фенол" leadingIcon={<Gem size={16} />} />
+                  <SelectDropdown
+                    label="Нумерация"
+                    value={ballNumbering}
+                    options={[
+                      { value: "true", label: "Есть" },
+                      { value: "false", label: "Нет" },
+                    ]}
+                    onChange={setBallNumbering}
+                    ariaLabel="Нумерация шаров"
+                    leadingIcon={<Type size={16} />}
+                  />
                 </>
               )}
 
               {isEquipment && equipmentType === "table" && (
                 <>
-                  <SelectDropdown label="Размер стола" value={tableSize} options={dict.tableSizeOptions} onChange={setTableSize} ariaLabel="Размер стола" leadingIcon={<Ruler size={16} />} />
-                  <SelectDropdown label="Материал стола" value={tableMaterial} options={dict.tableMaterialOptions} onChange={setTableMaterial} ariaLabel="Материал стола" leadingIcon={<Factory size={16} />} />
-                  <SelectDropdown label="Толщина плиты" value={tableSlabThickness} options={dict.tableSlabOptions} onChange={setTableSlabThickness} ariaLabel="Толщина плиты" leadingIcon={<Sofa size={16} />} />
+                  <Input label="Размер стола" value={tableSize} onChange={setTableSize} placeholder="Например: 284 x 142 см" leadingIcon={<Ruler size={16} />} />
+                  <Input label="Материал стола" value={tableMaterial} onChange={setTableMaterial} placeholder="Например: сланец" leadingIcon={<Factory size={16} />} />
+                  <Input label="Толщина плиты" value={tableSlabThickness} onChange={setTableSlabThickness} placeholder="Например: 25 мм" leadingIcon={<Sofa size={16} />} />
                 </>
               )}
 
               {isEquipment && equipmentType === "furniture" && (
-                <SelectDropdown label="Тип мебели" value={furnitureType} options={dict.furnitureOptions} onChange={setFurnitureType} ariaLabel="Тип мебели" leadingIcon={<Sofa size={16} />} />
+                <Input label="Тип мебели" value={furnitureType} onChange={setFurnitureType} placeholder="Например: стойка для киев" leadingIcon={<Sofa size={16} />} />
               )}
 
               {isEquipment && equipmentType === "cue" && (
                 <>
-                  <SelectDropdown label="Вид кия" value={cueView} options={dict.cueViewOptions} onChange={setCueView} ariaLabel="Вид кия" leadingIcon={<Eye size={16} />} />
-                  <SelectDropdown label="Отделка кия" value={cueTrimming} options={dict.cueTrimmingOptions} onChange={setCueTrimming} ariaLabel="Отделка кия" leadingIcon={<Palette size={16} />} />
-                  <SelectDropdown label="Материал кия" value={cueMaterial} options={dict.cueMaterialOptions} onChange={setCueMaterial} ariaLabel="Материал кия" leadingIcon={<TreePine size={16} />} />
-                  <SelectDropdown label="Состав кия" value={cueComposition} options={dict.cueCompositionOptions} onChange={setCueComposition} ariaLabel="Состав кия" leadingIcon={<Layers3 size={16} />} />
+                  <SelectDropdown
+                    label="Вид кия"
+                    value={cueView}
+                    options={[
+                      { value: "one-piece", label: "Цельный" },
+                      { value: "two-piece", label: "Сборный" },
+                    ]}
+                    onChange={setCueView}
+                    ariaLabel="Вид кия"
+                    leadingIcon={<Eye size={16} />}
+                  />
+                  <Input label="Отделка кия" value={cueTrimming} onChange={setCueTrimming} placeholder="Например: кожаная оплетка" leadingIcon={<Palette size={16} />} />
+                  <Input label="Материал кия" value={cueMaterial} onChange={setCueMaterial} placeholder="Например: карбон" leadingIcon={<TreePine size={16} />} />
+                  <Input label="Состав кия" value={cueComposition} onChange={setCueComposition} placeholder="Например: клен + карбон" leadingIcon={<Layers3 size={16} />} />
                 </>
               )}
 
               {isEquipment && equipmentType === "accessory" && (
-                <SelectDropdown label="Тип аксессуара" value={accessoryType} options={dict.accessoryOptions} onChange={setAccessoryType} ariaLabel="Тип аксессуара" leadingIcon={<Package size={16} />} />
+                <Input label="Тип аксессуара" value={accessoryType} onChange={setAccessoryType} placeholder="Например: мел, перчатка, мостик" leadingIcon={<Package size={16} />} />
               )}
               {isCoach && (
                 <SelectDropdown
@@ -976,7 +991,7 @@ export default function AnnouncementUpdatePageComponent() {
             </div>
             <div className="announcement-form__group">
               <h3 className="announcement-form__subtitle"><Edit size={16} /><span>Описание</span></h3>
-              <label className={`contact-field contact-field--textarea ${attemptedSubmit && !isDescriptionValid ? "contact-field--invalid" : ""}`}>
+              <label className="contact-field contact-field--textarea">
                 <span className="app-input__label">
                   Текст объявления
                   <span className="app-input__label-star" aria-hidden="true">
@@ -988,14 +1003,15 @@ export default function AnnouncementUpdatePageComponent() {
                   <textarea
                     value={description}
                     placeholder="Описание"
-                    onChange={(event) => setDescription(event.target.value)}
-                    className={attemptedSubmit && !isDescriptionValid ? "contact-field__control--invalid" : ""}
+                    onChange={(event) => setDescription(event.target.value.slice(0, DESCRIPTION_MAX_LENGTH))}
+                    maxLength={DESCRIPTION_MAX_LENGTH}
+                    className=""
                     rows={6}
                   />
                 </div>
                 <div className="contact-field__meta">
-                  <small>Минимум 10 символов</small>
-                  <small>{description.trim().length}/10</small>
+                  <span style={{ fontSize: "var(--fs-md)" }}>Минимум 10 символов</span>
+                  <span style={{ fontSize: "var(--fs-md)" }}>{description.length}/{DESCRIPTION_MAX_LENGTH}</span>
                 </div>
               </label>
             </div>
@@ -1072,9 +1088,6 @@ export default function AnnouncementUpdatePageComponent() {
                     </button>
                   </div>
                 ))}
-              </div>
-              <div className="announcement-form__actions announcement-form__actions--media">
-                <PrimaryIconButton text="Добавить фото" icon={Plus} onClick={addPhotoField} disabled={uploadedPhotos.length >= PHOTO_LIMIT} />
               </div>
             </div>
             {saveError ? (
