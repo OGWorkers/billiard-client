@@ -404,7 +404,7 @@ export default function ClubDetailPage() {
     initialized &&
     user != null &&
     Number.isFinite(clubId) &&
-    user.clubs.some((managedClub) => managedClub.id === clubId);
+    (user.clubs ?? []).some((managedClub) => managedClub.id === clubId);
 
   useEffect(() => {
     let cancelled = false;

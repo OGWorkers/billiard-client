@@ -231,6 +231,8 @@
   align-items: flex-start;
   gap: 4px;
   min-height: 52px;
+  /* Иначе длинный email и др. без пробелов раздувают сетку → горизонтальный скролл */
+  min-width: 0;
 }
 
 .application-card__label {
@@ -247,7 +249,10 @@
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--color-text);
+  max-width: 100%;
+  min-width: 0;
   word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .application-card__section {
@@ -376,9 +381,11 @@
     opacity 0.2s ease;
 }
 
+/* Без ограничения по vh: карточка целиком растягивается и сдвигает контент ниже, кнопки не обрезаются */
 .application-card__expand.is-open {
-  max-height: 960px;
+  max-height: 12000px;
   opacity: 1;
+  overflow: visible;
 }
 
 @media (max-width: 760px) {

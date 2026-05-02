@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import type { Country } from "@/types/geo";
 
 class GeoService {
     async getCountries(): Promise<Country[]> {

@@ -17,13 +17,18 @@ import { userService } from "@/services/userService";
 import { authService } from "@/services/authService";
 import { api } from "@/lib/api";
 import { Building2, KeyRound, PencilLine, SendHorizontal, User, X, MapPin } from "lucide-react";
-import type { UserMeSettings, UserUpdateRequest } from "@/types/user";
+import type {
+  JuridicalApplicationRequest,
+  UserMeSettings,
+  UserUpdateRequest,
+} from "@/types/user";
 import ProfileContactsVisibilityCard from "@/components/profile/ProfileContactsVisibilityCard";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isValidEmail } from "@/utils/email";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { clubService } from "@/services/clubService";
+import { geoService } from "@/services/geoService";
 import { uploadService } from "@/services/uploadService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Club } from "@/types/club";
@@ -125,7 +130,6 @@ export default function ProfileUpdatePage() {
     email: "",
     phone: "",
     gender: "",
-    country: "",
     city: "",
     photoUrl: "",
     organizationName: "",
@@ -141,6 +145,14 @@ export default function ProfileUpdatePage() {
 
   const [clubs, setClubs] = useState<Club[]>([]);
   const [selectedClubId, setSelectedClubId] = useState<string>("");
+
+  const [legalCountryCode, setLegalCountryCode] = useState("");
+  const [legalCountries, setLegalCountries] = useState<
+    { value: string; label: string }[]
+  >([]);
+  const [legalCities, setLegalCities] = useState<{ value: string; label: string }[]>(
+    [],
+  );
 
   const [meSettings, setMeSettings] = useState<UserMeSettings | null>(null);
   const [privacySaving, setPrivacySaving] = useState<
@@ -164,6 +176,59 @@ export default function ProfileUpdatePage() {
     };
     loadClubs();
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await geoService.getCountries();
+        if (!cancelled) {
+          setLegalCountries(
+            data.map((c) => ({ value: c.code, label: c.name })),
+          );
+        }
+      } catch (e) {
+        console.error("Failed to load countries", e);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!legalCountryCode) {
+      setLegalCities([]);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await geoService.getCities(legalCountryCode);
+        if (!cancelled) {
+          setLegalCities(
+            data.map((city) => ({ value: city, label: city })),
+          );
+        }
+      } catch (e) {
+        console.error(e);
+        if (!cancelled) setLegalCities([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [legalCountryCode]);
+
+  useEffect(() => {
+    if (!isLegalStatusRequestMode || !user || legalCountries.length === 0) return;
+    const raw = (user.country ?? "").trim();
+    const lower = raw.toLowerCase();
+    const matched =
+      legalCountries.find((c) => c.label.trim().toLowerCase() === lower) ??
+      legalCountries.find((c) => c.value.trim().toLowerCase() === lower);
+    setLegalCountryCode(matched?.value ?? "");
+  }, [isLegalStatusRequestMode, user, legalCountries]);
 
   useEffect(() => {
     if (!isAuthorized || !user) return;
@@ -356,7 +421,7 @@ export default function ProfileUpdatePage() {
     (legalStatusForm.email.trim() === "" || isValidEmail(legalStatusForm.email)) &&
     isValidContactPhone(legalStatusForm.phone) &&
     (legalStatusForm.gender === "male" || legalStatusForm.gender === "female") &&
-    legalStatusForm.country.trim().length > 0 &&
+    legalCountryCode.trim().length > 0 &&
     legalStatusForm.city.trim().length > 0 &&
     legalStatusForm.organizationName.trim().length > 0 &&
     (legalStatusForm.organizationType === "too" || legalStatusForm.organizationType === "ip") &&
@@ -373,7 +438,6 @@ export default function ProfileUpdatePage() {
       email: meSettings?.email ?? user.email ?? "",
       phone: meSettings?.phone ?? user.phone ?? "",
       gender: user.gender ?? "",
-      country: user.country ?? "",
       city: user.city ?? "",
       photoUrl: user.photoUrl ?? "",
       organizationName: "",
@@ -397,15 +461,30 @@ export default function ProfileUpdatePage() {
           ? legalStatusForm.bin.trim()
           : legalStatusForm.iin.trim();
 
-      await api.post("/users/me/application", {
+      const clubIdParsed =
+        selectedClubId &&
+        selectedClubId !== "none" &&
+        selectedClubId !== "not_found" &&
+        /^\d+$/.test(selectedClubId)
+          ? Number(selectedClubId)
+          : undefined;
+
+      const body: JuridicalApplicationRequest = {
         organizationName: legalStatusForm.organizationName.trim(),
-        organizationType: legalStatusForm.organizationType,
+        organizationType: legalStatusForm.organizationType as "too" | "ip",
         organizationCode,
-        clubId:
-          selectedClubId && selectedClubId !== "none" && selectedClubId !== "not_found"
-            ? Number(selectedClubId)
-            : undefined,
-      });
+        firstName: legalStatusForm.firstName.trim(),
+        lastName: legalStatusForm.lastName.trim(),
+        middleName: legalStatusForm.middleName.trim(),
+        email: legalStatusForm.email.trim(),
+        phone: legalStatusForm.phone.trim(),
+        gender: legalStatusForm.gender,
+        city: legalStatusForm.city.trim(),
+        countryCode: legalCountryCode.trim(),
+        ...(clubIdParsed !== undefined ? { clubId: clubIdParsed } : {}),
+      };
+
+      await api.post("/users/me/application", body);
 
       setStatus("Заявка на изменение статуса отправлена на проверку.");
       showToast({
@@ -703,30 +782,37 @@ export default function ProfileUpdatePage() {
                     leadingIcon={<User size={14} />}
                   />
                 </label>
-                <label className="profile-editor-form__field register-field">
-                  <Input
+                <div className="profile-editor-form__field register-field">
+                  <ComboboxComponent
+                    items={legalCountries}
                     label="Страна"
                     required
-                    value={legalStatusForm.country}
-                    onChange={(value) =>
-                      setLegalStatusForm((prev) => ({ ...prev, country: value }))
-                    }
-                    placeholder="Введите страну"
-                    leadingIcon={<User size={14} />}
+                    value={legalCountryCode}
+                    placeholder="Страна"
+                    getKey={(item) => item.value}
+                    getValue={(item) => item.label}
+                    onChange={(key) => {
+                      setLegalCountryCode(key);
+                      setLegalStatusForm((prev) => ({ ...prev, city: "" }));
+                    }}
+                    leadingIcon={<MapPin size={14} />}
                   />
-                </label>
-                <label className="profile-editor-form__field register-field">
-                  <Input
+                </div>
+                <div className="profile-editor-form__field register-field">
+                  <ComboboxComponent
+                    items={legalCities}
                     label="Город"
                     required
                     value={legalStatusForm.city}
-                    onChange={(value) =>
-                      setLegalStatusForm((prev) => ({ ...prev, city: value }))
+                    placeholder="Город"
+                    getKey={(item) => item.value}
+                    getValue={(item) => item.label}
+                    onChange={(key) =>
+                      setLegalStatusForm((prev) => ({ ...prev, city: key }))
                     }
-                    placeholder="Введите город"
-                    leadingIcon={<User size={14} />}
+                    leadingIcon={<MapPin size={14} />}
                   />
-                </label>
+                </div>
                 <div className="profile-editor-form__field profile-editor-form__field--full register-field">
                   <SelectDropdown
                     label="Тип организации"
@@ -803,7 +889,7 @@ export default function ProfileUpdatePage() {
                     placeholder="Клуб"
                     getKey={(item) => item.value}
                     getValue={(item) => item.label}
-                    onChange={(key, value) => setSelectedClubId(value)} // Сохраняем текст
+                    onChange={(key) => setSelectedClubId(key)}
                     leadingIcon={<MapPin size={14} />}
                   />
                 </label>

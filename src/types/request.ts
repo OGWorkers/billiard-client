@@ -38,18 +38,30 @@ export type GetRequestsResponse = {
   limit: number;
 };
 
-// Заявка на регистрацию юрлица
+// Заявка на регистрацию юрлица / смену физ → юр (данные для админки — snapshot + поля ответа API)
 export type JuridicalRegisterRequestData = {
     firstName: string;
     lastName: string;
     middleName: string;
 
     organizationName: string;
+    /** БИН (ТОО) или ИИН (ИП) — одно поле в ответе API */
     organizationCode?: string;
+    /** Форма: too | ip и т.п. */
     organizationType?: string;
 
     phone: string;
-    email?: string;
+    /** У физлица без почты в регистрации может быть null */
+    email?: string | null;
+
+    gender?: string;
+    country?: string;
+    city?: string;
+
+    /** Клуб, указанный в заявке (если есть) */
+    clubId?: number | null;
+    /** Название клуба при привязке в БД (ответ админки GET /admin/applications) */
+    clubName?: string;
 };
 
 // Заявка на создание клуба

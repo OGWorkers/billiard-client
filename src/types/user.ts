@@ -91,9 +91,14 @@ export type RegisterRequest = {
     countryCode: string;
 
     password: string;
-    
-    // Опционально - если пользователь выбрал клуб
-    clubId?: number;
+
+    /**
+     * Клуб при регистрации как юрлицо / физлицо.
+     * Допустимы оба ключа; если переданы оба, на бэке приоритет у clubId.
+     * Значение — число или строка с числом (например "15").
+     */
+    clubId?: number | string;
+    club?: number | string;
 };
 
 export type UserUpdateRequest = {
@@ -111,6 +116,22 @@ export type UserUpdateRequest = {
     gender: string;
     country: string;
     city: string;
+};
+
+/** POST /users/me/application — снимок данных заявки на юрлицо (физлицо → юрлицо). */
+export type JuridicalApplicationRequest = {
+    organizationName: string;
+    organizationCode: string;
+    organizationType: "too" | "ip";
+    firstName: string;
+    lastName: string;
+    middleName: string;
+    email: string;
+    phone: string;
+    gender: string;
+    city: string;
+    countryCode: string;
+    clubId?: number;
 };
 
 export type UserShort = {

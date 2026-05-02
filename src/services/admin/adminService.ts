@@ -75,13 +75,137 @@ function normalizeUserSlice(user: Record<string, unknown> | undefined): Pick<
       email: undefined,
     };
   }
+  const rawEmail = user.email ?? user.Email ?? user.mail ?? user.Mail;
+  let email: string | undefined | null = undefined;
+  if (rawEmail === null) {
+    email = null;
+  } else if (typeof rawEmail === "string") {
+    email = rawEmail.trim() ? rawEmail : undefined;
+  }
   return {
     firstName: pickStr(user, ["firstName", "FirstName", "first_name"]) ?? "",
     lastName: pickStr(user, ["lastName", "LastName", "last_name"]) ?? "",
     middleName: pickStr(user, ["middleName", "MiddleName", "middle_name"]) ?? "",
-    phone: pickStr(user, ["phone", "Phone"]) ?? "",
-    email: pickStr(user, ["email", "Email"]),
+    phone:
+      pickStr(user, ["phone", "Phone", "phoneNumber", "PhoneNumber", "mobile", "Mobile"]) ?? "",
+    email,
   };
+}
+
+function hasPersonalSlice(
+  p: Pick<
+    JuridicalRegisterRequestData,
+    "firstName" | "lastName" | "middleName" | "phone" | "email"
+  >,
+): boolean {
+  const mail =
+    p.email !== null && p.email !== undefined ? String(p.email).trim() : "";
+  return Boolean(
+    p.firstName?.trim() ||
+      p.lastName?.trim() ||
+      p.middleName?.trim() ||
+      p.phone?.trim() ||
+      mail,
+  );
+}
+
+function isNonEmptyRecord(r: Record<string, unknown> | undefined): boolean {
+  return Boolean(r && Object.keys(r).length > 0);
+}
+
+/**
+ * Данные заявки на момент подачи (immutable snapshot). Не смешивать с live user.
+ * Бэкенд может отдавать одно из имён полей; при отсутствии — используем legacy: вложенный user.
+ */
+function resolveApplicationSnapshot(flat: RawApplicationItem): Record<string, unknown> | undefined {
+  const directCandidates = [
+    asRecord(flat.snapshot),
+    asRecord(flat.snapshotUser),
+    asRecord(flat.snapshotUserData),
+    asRecord(flat.applicationSnapshot),
+    asRecord(flat.submittedData),
+    asRecord(flat.requestPayload),
+    asRecord(flat.payload),
+    asRecord(flat.applicantSnapshot),
+    asRecord(flat.applicantData),
+    asRecord(flat.formSnapshot),
+    asRecord(flat.juridicalSnapshot),
+    asRecord(flat.meta),
+  ];
+  for (const c of directCandidates) {
+    if (isNonEmptyRecord(c)) return c;
+  }
+
+  const dataObj = asRecord(flat.data);
+  if (dataObj) {
+    const nested =
+      asRecord(dataObj.snapshot) ??
+      asRecord(dataObj.snapshotUser) ??
+      asRecord(dataObj.snapshotUserData) ??
+      asRecord(dataObj.applicantSnapshot) ??
+      asRecord(dataObj.formSnapshot);
+    if (isNonEmptyRecord(nested)) return nested;
+
+    if (
+      pickStr(dataObj, ["firstName", "FirstName", "first_name"]) ||
+      pickStr(dataObj, ["organizationName", "OrganizationName", "organization_name"]) ||
+      pickStr(dataObj, ["phone", "Phone", "phoneNumber", "PhoneNumber"])
+    ) {
+      return dataObj;
+    }
+  }
+
+  return undefined;
+}
+
+function pickOrgFromSource(source: Record<string, unknown> | undefined): {
+  organizationName: string;
+  organizationCode?: string;
+  organizationType?: string;
+} {
+  if (!source) {
+    return { organizationName: "" };
+  }
+  const organizationType = pickStr(source, [
+    "organizationType",
+    "OrganizationType",
+    "organization_type",
+  ]);
+  const organizationCode = pickStr(source, [
+    "organizationCode",
+    "OrganizationCode",
+    "organization_code",
+    "bin",
+    "BIN",
+    "iin",
+    "IIN",
+  ]);
+  return {
+    organizationName:
+      pickStr(source, ["organizationName", "OrganizationName", "organization_name"]) ?? "",
+    organizationCode: organizationCode || undefined,
+    organizationType: organizationType || undefined,
+  };
+}
+
+function pickGeoGender(source: Record<string, unknown> | undefined): {
+  gender?: string;
+  country?: string;
+  city?: string;
+} {
+  if (!source) return {};
+  return {
+    gender: pickStr(source, ["gender", "Gender"]),
+    country: pickStr(source, ["country", "Country", "countryCode", "CountryCode"]),
+    city: pickStr(source, ["city", "City"]),
+  };
+}
+
+function firstNonEmptyStr(...values: (string | undefined)[]): string | undefined {
+  for (const v of values) {
+    if (typeof v === "string" && v.trim()) return v.trim();
+  }
+  return undefined;
 }
 
 function normalizeStatus(v: unknown): RequestStatus {
@@ -101,14 +225,102 @@ function normalizeStatus(v: unknown): RequestStatus {
 
 function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalRegisterRequestData> {
   const flat = raw;
+  const snapshot = resolveApplicationSnapshot(flat);
   const userObj = asRecord(flat.user) ?? asRecord(flat.User);
-  const u = normalizeUserSlice(userObj);
+  const dataObj = asRecord(flat.data);
+  const userPersonalPrime = userObj ? normalizeUserSlice(userObj) : null;
+
+  const orgFromSnapshot = snapshot ? pickOrgFromSource(snapshot) : null;
+  const orgFromData = dataObj ? pickOrgFromSource(dataObj) : null;
+  const orgFromFlat = pickOrgFromSource(flat);
+
+  const organizationName =
+    (orgFromSnapshot?.organizationName?.trim()
+      ? orgFromSnapshot.organizationName
+      : undefined) ??
+    (orgFromData?.organizationName?.trim() ? orgFromData.organizationName : undefined) ??
+    orgFromFlat.organizationName ??
+    "";
+
+  const organizationCode =
+    orgFromSnapshot?.organizationCode ??
+    orgFromData?.organizationCode ??
+    orgFromFlat.organizationCode ??
+    undefined;
+  const organizationType =
+    orgFromSnapshot?.organizationType ??
+    orgFromData?.organizationType ??
+    orgFromFlat.organizationType ??
+    undefined;
+
+  /**
+   * GET /admin/applications (camelCase): ФИО и контакты в items[].user.
+   * Legacy: snapshot / data / корень ответа; user — запасной источник.
+   */
+  let personal = normalizeUserSlice(undefined);
+  if (userPersonalPrime && hasPersonalSlice(userPersonalPrime)) {
+    personal = userPersonalPrime;
+  } else {
+    personal = snapshot ? normalizeUserSlice(snapshot) : normalizeUserSlice(undefined);
+    if (!hasPersonalSlice(personal) && dataObj) {
+      const fromData = normalizeUserSlice(dataObj);
+      if (hasPersonalSlice(fromData)) {
+        personal = fromData;
+      } else {
+        const nestedSnap = resolveApplicationSnapshot(dataObj as RawApplicationItem);
+        if (nestedSnap) personal = normalizeUserSlice(nestedSnap);
+      }
+    }
+    if (!hasPersonalSlice(personal)) {
+      const fromFlat = normalizeUserSlice(flat);
+      if (hasPersonalSlice(fromFlat)) personal = fromFlat;
+    }
+    if (!hasPersonalSlice(personal) && userObj) {
+      personal = normalizeUserSlice(userObj);
+    }
+  }
+
+  const ggSnap = pickGeoGender(snapshot);
+  const ggData = pickGeoGender(dataObj);
+  const ggFlat = pickGeoGender(flat);
+  const ggUser = pickGeoGender(userObj);
+
+  const gender = firstNonEmptyStr(
+    ggSnap.gender,
+    ggData.gender,
+    ggFlat.gender,
+    ggUser.gender,
+  );
+  const country = firstNonEmptyStr(
+    ggSnap.country,
+    ggData.country,
+    ggFlat.country,
+    ggUser.country,
+  );
+  const city = firstNonEmptyStr(ggSnap.city, ggData.city, ggFlat.city, ggUser.city);
+
+  const clubIdResolved =
+    coerceId(flat.clubId) ??
+    coerceId(flat.ClubID) ??
+    coerceId(dataObj?.clubId as unknown) ??
+    coerceId(dataObj?.ClubID as unknown) ??
+    coerceId(flat.club) ??
+    coerceId(flat.Club);
+
+  const clubName =
+    pickStr(flat, ["clubName", "ClubName", "club_name"]) ??
+    pickStr(asRecord(dataObj) ?? {}, ["clubName", "ClubName", "club_name"]);
+
   const data: JuridicalRegisterRequestData = {
-    ...u,
-    organizationName:
-      pickStr(flat, ["organizationName", "OrganizationName", "organization_name"]) ?? "",
-    organizationCode: pickStr(flat, ["organizationCode", "OrganizationCode", "organization_code"]),
-    organizationType: pickStr(flat, ["organizationType", "OrganizationType", "organization_type"]),
+    ...personal,
+    organizationName,
+    organizationCode,
+    organizationType,
+    gender,
+    country,
+    city,
+    clubId: clubIdResolved !== undefined ? clubIdResolved : null,
+    ...(clubName ? { clubName } : {}),
   };
 
   const resolvedId =

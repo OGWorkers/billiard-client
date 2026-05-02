@@ -42,6 +42,20 @@ export default function ComboboxComponent<T>({
   const [open, setOpen] = React.useState(false);
   const containerRef = React.useRef<HTMLDivElement>(null);
 
+  /** В инпуте и при поиске показываем подпись (страна, город, клуб), на бэк уходит ключ из `value`. */
+  const itemToStringLabel = React.useCallback(
+    (selected: unknown): string => {
+      if (selected != null && typeof selected === "object") {
+        return getValue(selected as T);
+      }
+      const key = String(selected ?? "");
+      if (!key) return "";
+      const hit = items.find((item) => getKey(item) === key);
+      return hit ? getValue(hit) : key;
+    },
+    [items, getKey, getValue],
+  );
+
   return (
     <div className="app-combobox" ref={containerRef}>
       {label && (
@@ -55,7 +69,13 @@ export default function ComboboxComponent<T>({
         </span>
       )}
 
-      <Combobox items={items} open={open} onOpenChange={setOpen} value={value}>
+      <Combobox
+        items={items}
+        itemToStringLabel={itemToStringLabel}
+        open={open}
+        onOpenChange={setOpen}
+        value={value}
+      >
         <ComboboxInput
           placeholder={placeholder}
           className={[
@@ -75,7 +95,7 @@ export default function ComboboxComponent<T>({
             {(item: T) => (
               <ComboboxItem
                 key={getKey(item)}
-                value={getValue(item)}
+                value={getKey(item)}
                 className="app-combobox__option"
                 onClick={() => {
                   onChange(getKey(item), getValue(item));

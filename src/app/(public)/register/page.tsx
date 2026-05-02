@@ -267,10 +267,11 @@ export default function RegisterPage() {
         countryCode: form.countryCode,
         password: form.password,
         gender: form.gender, // Gender обязателен для всех типов пользователей
-        // Добавляем clubId только если выбран клуб (не "none" и не "not_found")
-        clubId: selectedClubId && selectedClubId !== "none" && selectedClubId !== "not_found"
-          ? Number(selectedClubId)
-          : undefined,
+        // Клуб: на бэке принимаются clubId или club, число или строка с числом
+        clubId:
+          selectedClubId && selectedClubId !== "none" && selectedClubId !== "not_found"
+            ? selectedClubId
+            : undefined,
       };
 
       // Добавляем поля только для юридического лица
@@ -679,7 +680,7 @@ export default function RegisterPage() {
                           placeholder="Клуб"
                           getKey={(item) => item.value}
                           getValue={(item) => item.label}
-                          onChange={(key, value) => setSelectedClubId(value)} // Сохраняем ID
+                          onChange={(key) => setSelectedClubId(key)}
                           leadingIcon={<MapPin size={14} />}
                         />
                       </label>
