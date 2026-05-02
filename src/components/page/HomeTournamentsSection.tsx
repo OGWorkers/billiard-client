@@ -45,10 +45,10 @@ export default function HomeTournamentsSection({
         <div>
           <p className="home-section__eyebrow">Турнирный календарь</p>
           <h2 id="home-tournaments-title" className="home-section__title">
-            Ближайшие турниры
+            Последние турниры
           </h2>
           <p className="home-section__lead">
-            Пять последних созданных турниров, доступных для регистрации и просмотра сетки.
+            Три последних созданных турнира, доступных для регистрации и просмотра сетки.
           </p>
         </div>
         <PrimaryArrowButton

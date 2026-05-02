@@ -205,16 +205,16 @@ class TournamentService {
     return this.collectAllTournaments({ status });
   }
 
-  async getHomePageTournaments(limit = 3): Promise<Tournament[]> {
-    const res = await api.get<Tournament[]>(`/tournaments/`, {
-      params: {
-        homePage: true,
-        limit,
-        sort: "startDate",
-      },
+  async getHomePageTournaments(limit = 3): Promise<TournamentListItem[]> {
+    const response = await this.getAllPaginated({
+      page: 1,
+      limit,
+      sort: "startDate",
+      order: "desc",
+      status: "upcoming",
     });
 
-    return res.data;
+    return response.data;
   }
 
   async getByParticipantId(userId: number): Promise<Tournament[]> {
