@@ -5,6 +5,7 @@ import { ImageIcon, X } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { uploadService } from "@/services/uploadService";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import "@/styles/forms/ClubFormFresh.css";
 import "@/components/tournament/tournamentCover.css";
 
@@ -14,18 +15,21 @@ type Props = {
   coverUrl: string;
   onChange: (nextUrl: string) => void;
   disabled?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
 };
 
 export default function TournamentCoverFormField({
   coverUrl,
   onChange,
   disabled = false,
+  onUploadingChange,
 }: Props) {
   const { showToast } = useToast();
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const trimmed = coverUrl.trim();
+  const previewSrc = toApiAssetUrl(trimmed);
   const showPreviewImage = trimmed.length > 0;
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,6 +39,7 @@ export default function TournamentCoverFormField({
 
     setLocalError(null);
     setUploading(true);
+    onUploadingChange?.(true);
     try {
       const url = await uploadService.uploadImage("tournaments", file);
       onChange(url);
@@ -51,6 +56,7 @@ export default function TournamentCoverFormField({
       });
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 
@@ -67,7 +73,7 @@ export default function TournamentCoverFormField({
         <div className="club-form-fresh__photo-preview">
           {showPreviewImage ? (
             <img
-              src={trimmed}
+              src={previewSrc}
               alt=""
               className="club-form-fresh__photo-img"
             />

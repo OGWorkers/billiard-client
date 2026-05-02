@@ -13,16 +13,18 @@ import {
   BRACKET_TYPE_OPTIONS,
   MATCH_RULE_OPTIONS,
   TARGET_VALUE_BEST_OF_OPTIONS,
+  DEFAULT_TOURNAMENT_START_TIME,
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
 import { Building2, Calendar, Edit, Network, Save, Scale, Trophy, X } from "lucide-react";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function UpdateTournamentPage() {
   const router = useRouter();
+  const [isCoverUploading, setIsCoverUploading] = useState(false);
   const {
     user,
     initialized,
@@ -43,6 +45,7 @@ export default function UpdateTournamentPage() {
     handleMatchesRuleChange,
     handleBracketTypeChange,
   } = useUpdateTournamentForm();
+  const isFormBusy = isSaving || isCoverUploading;
 
   useEffect(() => {
     if (!initialized) return;
@@ -156,6 +159,16 @@ export default function UpdateTournamentPage() {
                   />
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <Input
+                    type="time"
+                    label="Время начала турнира"
+                    required
+                    value={form.startTime || DEFAULT_TOURNAMENT_START_TIME}
+                    onChange={(value) => updateField("startTime", value)}
+                    leadingIcon={<Calendar size={14} />}
+                  />
+                </div>
+                <div className="tournament-create-form__field tournament-create-form__field--full">
                   <SelectDropdown
                     label="Формат матча"
                     value={form.matchesRule}
@@ -220,7 +233,8 @@ export default function UpdateTournamentPage() {
                 <TournamentCoverFormField
                   coverUrl={form.coverUrl}
                   onChange={(next) => updateField("coverUrl", next)}
-                  disabled={isSaving}
+                  disabled={isFormBusy}
+                  onUploadingChange={setIsCoverUploading}
                 />
               </div>
               {validationError ? (
@@ -239,12 +253,18 @@ export default function UpdateTournamentPage() {
               ) : null}
 
               <div className="tournament-create-form__actions">
-                <PrimaryIconButton text="Отмена" onClick={handleCancel} icon={X} />
+                <PrimaryIconButton text="Отмена" onClick={handleCancel} icon={X} disabled={isFormBusy} />
 
                 <PrimaryIconButton
-                  text={isSaving ? "Сохраняем..." : "Сохранить"}
-                  onClick={handleUpdateTournament}
-                  disabled={!isChanged || isSaving}
+                  text={isCoverUploading ? "Загружаем обложку..." : isSaving ? "Сохраняем..." : "Сохранить"}
+                  onClick={() => {
+                    if (isCoverUploading) {
+                      return;
+                    }
+
+                    void handleUpdateTournament();
+                  }}
+                  disabled={!isChanged || isFormBusy}
                   icon={Save}
                 />
               </div>

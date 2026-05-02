@@ -70,6 +70,31 @@ export type TournamentListItem = {
   status: string;
 };
 
+export type GetTournamentsParams = {
+  page: number;
+  limit: number;
+  status?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  clubId?: number;
+  participantId?: number;
+  sort?: "createdAt" | "startDate";
+  order?: "asc" | "desc";
+};
+
+export type PaginatedTournamentResponse<T> = {
+  data: T[];
+  meta: {
+    total: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
+};
+
 export type TournamentApplication = {
   id: number
   tournamentId: number

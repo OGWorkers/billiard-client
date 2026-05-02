@@ -29,6 +29,12 @@ export default function TournamentsPage() {
     error,
   } = useTournamentsClient(searchQuery);
 
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 ||
+    filters.status !== "all" ||
+    filters.dateFrom.trim().length > 0 ||
+    filters.dateTo.trim().length > 0;
+
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
@@ -47,6 +53,20 @@ export default function TournamentsPage() {
             setFilters({
               ...filters,
               status,
+            })
+          }
+          tournamentDateFrom={filters.dateFrom}
+          onTournamentDateFromChange={(dateFrom) =>
+            setFilters({
+              ...filters,
+              dateFrom,
+            })
+          }
+          tournamentDateTo={filters.dateTo}
+          onTournamentDateToChange={(dateTo) =>
+            setFilters({
+              ...filters,
+              dateTo,
             })
           }
         />
@@ -73,13 +93,13 @@ export default function TournamentsPage() {
                   <br />
                   {error}
                 </p>
-              ) : totalCount === 0 ? (
+              ) : totalCount === 0 && !hasActiveFilters ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
                   Создайте первый — кнопка «Создать турнир» справа вверху.
                 </p>
-              ) : filteredCount === 0 ? (
+              ) : filteredCount === 0 || (totalCount === 0 && hasActiveFilters) ? (
                 <p className="tournaments-board__empty">
                   <strong>Ничего не найдено.</strong>
                   <br />

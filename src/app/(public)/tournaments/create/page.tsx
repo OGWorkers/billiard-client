@@ -22,6 +22,8 @@ import { getUserErrorMessage } from "@/utils/userError";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   BRACKET_TYPE_OPTIONS,
+  combineStartDateTimeToIso,
+  DEFAULT_TOURNAMENT_START_TIME,
   MATCH_RULE_OPTIONS,
   TARGET_VALUE_BEST_OF_OPTIONS,
   sanitizeRaceToInput,
@@ -34,8 +36,10 @@ export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
+  const [isCoverUploading, setIsCoverUploading] = useState(false);
   const [clubId, setClubId] = useState("");
   const [startDate, setStartDate] = useState("");
+  const [startTime, setStartTime] = useState(DEFAULT_TOURNAMENT_START_TIME);
   const [matchesRule, setMatchesRule] = useState<MatchRule | "">("");
   const [targetValue, setTargetValue] = useState("");
   const [bracketType, setBracketType] = useState<BracketType | "">("");
@@ -96,6 +100,7 @@ export default function CreateTournamentPage() {
     setDescription("");
     setClubId("");
     setStartDate("");
+    setStartTime(DEFAULT_TOURNAMENT_START_TIME);
     setMatchesRule("");
     setTargetValue("");
     setBracketType("");
@@ -108,6 +113,7 @@ export default function CreateTournamentPage() {
   const isTitleValid = title.trim().length > 0;
   const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
   const isStartDateValid = startDate.trim().length > 0;
+  const isStartTimeValid = startTime.trim().length > 0;
   const isBracketTypeValid = bracketType.length > 0;
   const isMatchesRuleValid = matchesRule.length > 0;
   const isTargetValid =
@@ -116,11 +122,13 @@ export default function CreateTournamentPage() {
       : matchesRule === "best_of"
       ? ["3", "5", "7"].includes(targetValue)
       : true;
+  const isFormBusy = loading || isCoverUploading;
 
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите название турнира.";
     if (!isClubValid) return "Выберите клуб организатора.";
     if (!isStartDateValid) return "Укажите дату начала турнира.";
+    if (!isStartTimeValid) return "Укажите время начала турнира.";
     if (!isBracketTypeValid) return "Выберите тип сетки.";
     if (!isMatchesRuleValid) return "Выберите формат матча.";
     if (!isTargetValid) return "Укажите корректный target value для выбранного формата.";
@@ -226,6 +234,18 @@ export default function CreateTournamentPage() {
               </div>
 
               <div className="tournament-create-form__field tournament-create-form__field--full">
+                <Input
+                  type="time"
+                  label="Время начала турнира"
+                  required
+                  value={startTime}
+                  onChange={setStartTime}
+                  invalid={attemptedSubmit && !isStartTimeValid}
+                  leadingIcon={<Calendar size={14} />}
+                />
+              </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
                 <SelectDropdown
                   label="Тип сетки"
                   required
@@ -291,7 +311,12 @@ export default function CreateTournamentPage() {
                 </label>
               </div>
 
-              <TournamentCoverFormField coverUrl={coverUrl} onChange={setCoverUrl} disabled={loading} />
+              <TournamentCoverFormField
+                coverUrl={coverUrl}
+                onChange={setCoverUrl}
+                disabled={isFormBusy}
+                onUploadingChange={setIsCoverUploading}
+              />
             </div>
             {error ? (
               <div className="tournament-create-form__alerts">
@@ -309,16 +334,27 @@ export default function CreateTournamentPage() {
             ) : null}
 
             <div className="tournament-create-form__actions">
-              <PrimaryIconButton icon={X} text="Отмена" onClick={handleCancel} />
+              <PrimaryIconButton icon={X} text="Отмена" onClick={handleCancel} disabled={isFormBusy} />
               <PrimaryIconButton
                 icon={Plus}
-                text={loading ? "Создаем..." : "Создать турнир"}
+                text={isCoverUploading ? "Загружаем обложку..." : loading ? "Создаем..." : "Создать турнир"}
                 onClick={async () => {
+                  if (isCoverUploading) {
+                    const message = "Дождитесь завершения загрузки обложки перед созданием турнира.";
+                    setValidationError(message);
+                    showToast({
+                      variant: "error",
+                      title: "Обложка еще загружается",
+                      message,
+                    });
+                    return;
+                  }
                   setAttemptedSubmit(true);
                   const hasInvalid =
                     !isTitleValid ||
                     !isClubValid ||
                     !isStartDateValid ||
+                    !isStartTimeValid ||
                     !isBracketTypeValid ||
                     !isMatchesRuleValid ||
                     !isTargetValid;
@@ -341,7 +377,7 @@ export default function CreateTournamentPage() {
                       description,
                       ...(coverUrl.trim() ? { coverUrl: coverUrl.trim() } : {}),
                       clubId: Number(clubId),
-                      startDate: startDate ? new Date(startDate).toISOString() : undefined,
+                      startDate: combineStartDateTimeToIso(startDate, startTime),
                       bracket: {
                         type: normalizedBracketType,
                         matchesRule: normalizedMatchesRule,
@@ -366,7 +402,7 @@ export default function CreateTournamentPage() {
                     });
                   }
                 }}
-                disabled={loading}
+                disabled={isFormBusy}
               />
             </div>
           </div>

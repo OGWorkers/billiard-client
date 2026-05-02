@@ -42,6 +42,10 @@ type AppSectionBandProps = {
   onSearchChange?: (value: string) => void;
   statusValue?: TournamentStatusFilter;
   onStatusChange?: (value: TournamentStatusFilter) => void;
+  tournamentDateFrom?: string;
+  tournamentDateTo?: string;
+  onTournamentDateFromChange?: (value: string) => void;
+  onTournamentDateToChange?: (value: string) => void;
   clubsTab?: "list" | "map";
   onClubsTabChange?: (value: "list" | "map") => void;
   onRatingRefresh?: () => Promise<void>;
@@ -72,6 +76,10 @@ export default function AppSectionBandFresh({
   playersCount,
   statusValue = "all",
   onStatusChange,
+  tournamentDateFrom = "",
+  tournamentDateTo = "",
+  onTournamentDateFromChange,
+  onTournamentDateToChange,
   clubsTab = "list",
   onClubsTabChange,
   onRatingRefresh,
@@ -260,6 +268,20 @@ export default function AppSectionBandFresh({
                   }
                   ariaLabel="Все"
                   leadingIcon={<Filter size={14} />}
+                />
+                <Input
+                  type="date"
+                  value={tournamentDateFrom}
+                  onChange={(value) => onTournamentDateFromChange?.(value)}
+                  placeholder="Дата с"
+                  leadingIcon={<CalendarDays size={14} />}
+                />
+                <Input
+                  type="date"
+                  value={tournamentDateTo}
+                  onChange={(value) => onTournamentDateToChange?.(value)}
+                  placeholder="Дата по"
+                  leadingIcon={<CalendarDays size={14} />}
                 />
               </div>
             </div>

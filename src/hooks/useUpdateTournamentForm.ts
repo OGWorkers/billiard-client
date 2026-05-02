@@ -20,12 +20,15 @@ export type TournamentForm = {
   description: string;
   clubId: string;
   startDate: string;
+  startTime: string;
   coverUrl: string;
   matchesRule: MatchRule | "";
   targetValue: string;
   hasThirdPlace: boolean;
   bracketType: BracketType | "";
 };
+
+export const DEFAULT_TOURNAMENT_START_TIME = "05:00";
 
 type BracketApiResponse = {
   matchesRule?: MatchRule;
@@ -41,6 +44,7 @@ const EMPTY_FORM: TournamentForm = {
   description: "",
   clubId: "",
   startDate: "",
+  startTime: DEFAULT_TOURNAMENT_START_TIME,
   coverUrl: "",
   matchesRule: "",
   targetValue: "",
@@ -91,18 +95,63 @@ export function getBracketTargetValue(matchesRule: MatchRule, targetValue: strin
     : Number(clampRaceToValue(targetValue || "1"));
 }
 
+function padTimePart(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function parseTournamentStartDateTime(value?: string | null): { date: string; time: string } {
+  const trimmed = value?.trim() ?? "";
+  if (!trimmed) {
+    return {
+      date: "",
+      time: DEFAULT_TOURNAMENT_START_TIME,
+    };
+  }
+
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    const date = `${parsed.getFullYear()}-${padTimePart(parsed.getMonth() + 1)}-${padTimePart(parsed.getDate())}`;
+    const time = `${padTimePart(parsed.getHours())}:${padTimePart(parsed.getMinutes())}`;
+    return { date, time };
+  }
+
+  const dateMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
+  const timeMatch = trimmed.match(/T(\d{2}:\d{2})/);
+  return {
+    date: dateMatch?.[1] ?? "",
+    time: timeMatch?.[1] ?? DEFAULT_TOURNAMENT_START_TIME,
+  };
+}
+
+export function combineStartDateTimeToIso(startDate: string, startTime: string): string | undefined {
+  const date = startDate.trim();
+  if (!date) return undefined;
+
+  const normalizedTime = startTime.trim() || DEFAULT_TOURNAMENT_START_TIME;
+  const parsed = new Date(`${date}T${normalizedTime}:00`);
+  if (Number.isNaN(parsed.getTime())) {
+    return undefined;
+  }
+
+  return parsed.toISOString();
+}
+
 function buildFormState(tournamentData: Tournament, bracketData: BracketApiResponse): TournamentForm {
   const loadedTargetValue = bracketData?.targetValue ?? bracketData?.targetScore;
   const loadedHasThirdPlace =
     typeof bracketData?.hasThirdPlace === "boolean"
       ? bracketData.hasThirdPlace
       : Boolean(bracketData?.thirdPlace);
+  const { date: loadedStartDate, time: loadedStartTime } = parseTournamentStartDateTime(
+    tournamentData.startDate,
+  );
 
   return {
     title: tournamentData.title ?? "",
     description: tournamentData.description ?? "",
     clubId: String(tournamentData.clubId ?? ""),
-    startDate: tournamentData.startDate?.slice(0, 10) ?? "",
+    startDate: loadedStartDate,
+    startTime: loadedStartTime,
     coverUrl: typeof tournamentData.coverUrl === "string" ? tournamentData.coverUrl : "",
     matchesRule: bracketData?.matchesRule ?? "",
     targetValue: loadedTargetValue ? String(loadedTargetValue) : "",
@@ -119,6 +168,7 @@ function isFormChanged(form: TournamentForm, initialForm: TournamentForm | null)
     form.description !== initialForm.description ||
     form.clubId !== initialForm.clubId ||
     form.startDate !== initialForm.startDate ||
+    form.startTime !== initialForm.startTime ||
     form.coverUrl !== initialForm.coverUrl ||
     form.matchesRule !== initialForm.matchesRule ||
     form.targetValue !== initialForm.targetValue ||
@@ -240,6 +290,8 @@ export function useUpdateTournamentForm() {
     setAttemptedSubmit(true);
     setSaveError(null);
     setValidationError(null);
+    const isStartDateValid = form.startDate.trim().length > 0;
+    const isStartTimeValid = form.startTime.trim().length > 0;
     const isBracketTypeValid = form.bracketType.length > 0;
     const isMatchesRuleValid = form.matchesRule.length > 0;
     const isTargetValid =
@@ -249,13 +301,17 @@ export function useUpdateTournamentForm() {
           ? ["3", "5", "7"].includes(form.targetValue)
           : false;
 
-    const nextValidationError: string | null = !isBracketTypeValid
-      ? "Выберите тип сетки."
-      : !isMatchesRuleValid
-        ? "Выберите формат матча."
-        : !isTargetValid
-          ? "Укажите корректный target value для выбранного формата."
-          : null;
+    const nextValidationError: string | null = !isStartDateValid
+      ? "Укажите дату начала турнира."
+      : !isStartTimeValid
+        ? "Укажите время начала турнира."
+        : !isBracketTypeValid
+          ? "Выберите тип сетки."
+          : !isMatchesRuleValid
+            ? "Выберите формат матча."
+            : !isTargetValid
+              ? "Укажите корректный target value для выбранного формата."
+              : null;
 
     if (nextValidationError) {
       setValidationError(nextValidationError);
@@ -276,7 +332,7 @@ export function useUpdateTournamentForm() {
         description: form.description,
         coverUrl: form.coverUrl.trim(),
         clubId: Number(form.clubId),
-        startDate: form.startDate ? new Date(form.startDate).toISOString() : undefined,
+        startDate: combineStartDateTimeToIso(form.startDate, form.startTime),
         bracket: {
           type: normalizedBracketType,
           matchesRule: normalizedMatchesRule,

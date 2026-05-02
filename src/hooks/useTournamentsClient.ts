@@ -25,6 +25,7 @@ type UseTournamentsClientResultProps = {
 };
 
 const pageSize = 10;
+const SEARCH_DEBOUNCE_MS = 300;
 
 export function useTournamentsClient(
   searchQuery: string
@@ -32,63 +33,69 @@ export function useTournamentsClient(
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [totalCount, setTotalCount] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   const [filters, setFilters] = useState<TournamentFilterState>(
     defaultTournamentFilterState()
   );
 
   const [page, setPage] = useState(1);
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, SEARCH_DEBOUNCE_MS);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchQuery]);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const data =
-        filters.status === "all"
-          ? await tournamentService.getAll()
-          : await tournamentService.getFiltredByStatus(filters.status);
-      setTournaments(data);
-      setPage(1);
+      const response = await tournamentService.getAllPaginated({
+        page,
+        limit: pageSize,
+        status: filters.status,
+        search: debouncedSearch,
+        dateFrom: filters.dateFrom,
+        dateTo: filters.dateTo,
+      });
+
+      setTournaments(response.data);
+      setTotalCount(response.meta.total);
+      setTotalPages(Math.max(response.meta.totalPages, 1));
+
+      if (response.meta.page > response.meta.totalPages && response.meta.totalPages > 0) {
+        setPage(response.meta.totalPages);
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка загрузки");
+      setTournaments([]);
+      setTotalCount(0);
+      setTotalPages(1);
     } finally {
       setLoading(false);
     }
-  }, [filters.status]);
+  }, [debouncedSearch, filters.dateFrom, filters.dateTo, filters.status, page]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
-  const filtered = useMemo(() => {
-    const q = searchQuery.toLowerCase().trim();
-    if (!q) return tournaments;
-
-    return tournaments.filter((tournament) =>
-      tournament.title.toLowerCase().includes(q) ||
-      tournament.description.toLowerCase().includes(q) ||
-      tournament.club?.name?.toLowerCase().includes(q)
-    );
-  }, [tournaments, searchQuery]);
-
-  const paged = useMemo(() => {
-    return filtered.slice((page - 1) * pageSize, page * pageSize);
-  }, [filtered, page]);
-
-  const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(filtered.length / pageSize)),
-    [filtered.length]
-  );
-
   useEffect(() => {
     setPage(1);
-  }, [searchQuery]);
+  }, [debouncedSearch, filters.dateFrom, filters.dateTo, filters.status]);
+
+  const filteredCount = useMemo(() => totalCount, [totalCount]);
 
   return {
-    data: paged,
-    filteredCount: filtered.length,
-    totalCount: tournaments.length,
+    data: tournaments,
+    filteredCount,
+    totalCount,
     loading,
     error,
 

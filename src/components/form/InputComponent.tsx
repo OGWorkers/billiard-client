@@ -13,7 +13,7 @@ type InputBase = {
   /** Красное подчёркивание (ошибка валидации) */
   invalid?: boolean;
   placeholder?: string;
-  type?: "text" | "email" | "password" | "number" | "date" | "datetime-local" | "tel";
+  type?: "text" | "email" | "password" | "number" | "date" | "time" | "datetime-local" | "tel";
   value?: string;
   onChange?: (value: string) => void;
   disabled?: boolean;

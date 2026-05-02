@@ -1,25 +1,164 @@
 import { api } from "@/lib/api";
+import axios from "axios";
 import type {
   Bracket,
   CreateTournamentApplicationRequest,
   CreateTournamentRequest,
   FinishTournamentResponse,
+  GetTournamentsParams,
+  PaginatedTournamentResponse,
   Tournament,
   TournamentApplication,
+  TournamentListItem,
   UpdateTournamentRequest,
 } from "@/types/tournament";
 
-const API_URL = "/api/tournaments";
+const API_URL = "/api/tournament";
+const LEGACY_API_URL = "/api/tournaments";
 
 class TournamentService {
+  private async getTournamentListResponse(
+    params: GetTournamentsParams,
+  ): Promise<PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]> {
+    const queryParams = new URLSearchParams();
+    queryParams.append("page", String(params.page));
+    queryParams.append("limit", String(params.limit));
+    if (params.status && params.status !== "all") {
+      queryParams.append("status", params.status);
+    }
+    if (params.search?.trim()) {
+      queryParams.append("search", params.search.trim());
+    }
+    if (params.dateFrom?.trim()) {
+      queryParams.append("dateFrom", params.dateFrom.trim());
+    }
+    if (params.dateTo?.trim()) {
+      queryParams.append("dateTo", params.dateTo.trim());
+    }
+    if (typeof params.clubId === "number") {
+      queryParams.append("clubId", String(params.clubId));
+    }
+    if (typeof params.participantId === "number") {
+      queryParams.append("participantId", String(params.participantId));
+    }
+    if (params.sort) {
+      queryParams.append("sort", params.sort);
+    }
+    if (params.order) {
+      queryParams.append("order", params.order);
+    }
+
+    const suffix = queryParams.toString() ? `?${queryParams.toString()}` : "";
+    const singularUrl = `/tournament${suffix}`;
+    const legacyUrl = `/tournaments${suffix}`;
+
+    try {
+      const { data } = await api.get<
+        PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]
+      >(singularUrl);
+      return data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        const { data } = await api.get<
+          PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]
+        >(legacyUrl);
+        return data;
+      }
+      throw error;
+    }
+  }
+
+  private normalizeTournamentListResponse(
+    data: PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[],
+    params: GetTournamentsParams,
+  ): PaginatedTournamentResponse<TournamentListItem> {
+    if (!Array.isArray(data)) {
+      return data;
+    }
+
+    const page = Math.max(1, params.page);
+    const limit = Math.max(1, params.limit);
+    const start = (page - 1) * limit;
+    const paged = data.slice(start, start + limit);
+    const totalPages = Math.max(1, Math.ceil(data.length / limit));
+
+    return {
+      data: paged,
+      meta: {
+        total: data.length,
+        page,
+        limit,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
+      },
+    };
+  }
+
+  private async collectAllTournaments(params: {
+    status?: string;
+    search?: string;
+    clubId?: number;
+    participantId?: number;
+    sort?: "createdAt" | "startDate";
+    order?: "asc" | "desc";
+  }): Promise<Tournament[]> {
+    const limit = 100;
+    let page = 1;
+    let hasNext = true;
+    const result: Tournament[] = [];
+
+    while (hasNext) {
+      const response = await this.getAllPaginated({
+        page,
+        limit,
+        ...params,
+      });
+      result.push(...(response.data as Tournament[]));
+      hasNext = response.meta.hasNextPage;
+      page += 1;
+    }
+
+    return result;
+  }
+
+  private async postTournamentWithFallback<T>(
+    requestData: unknown,
+  ): Promise<T> {
+    try {
+      const { data } = await api.post<T>("/tournaments", requestData);
+      return data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        const { data } = await api.post<T>("/tournament", requestData);
+        return data;
+      }
+      throw error;
+    }
+  }
+
+  private async patchTournamentWithFallback<T>(
+    id: number,
+    requestData: unknown,
+  ): Promise<T> {
+    try {
+      const { data } = await api.patch<T>(`/tournaments/${id}`, requestData);
+      return data;
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) {
+        const { data } = await api.patch<T>(`/tournament/${id}`, requestData);
+        return data;
+      }
+      throw error;
+    }
+  }
+
   async create(requestData: CreateTournamentRequest): Promise<Tournament> {
-    const { data } = await api.post(`/tournaments`, requestData);
-    return data;
+    return this.postTournamentWithFallback<Tournament>(requestData);
   }
 
   async update(id: number, requestData: UpdateTournamentRequest): Promise<Tournament> {
-    const { data } = await api.patch(`/tournaments/${id}`, requestData);
-    return data;
+    return this.patchTournamentWithFallback<Tournament>(id, requestData);
   }
 
   async delete(id: number): Promise<void> {
@@ -63,11 +202,7 @@ class TournamentService {
   }
 
   async getFiltredByStatus(status: string): Promise<Tournament[]> {
-    const res = await api.get<Tournament[]>(`/tournaments/`, {
-      params: { status },
-    });
-
-    return res.data;
+    return this.collectAllTournaments({ status });
   }
 
   async getHomePageTournaments(limit = 3): Promise<Tournament[]> {
@@ -83,19 +218,18 @@ class TournamentService {
   }
 
   async getByParticipantId(userId: number): Promise<Tournament[]> {
-    const res = await api.get("/tournaments", {
-      params: { participantId: userId },
-    });
-
-    return res.data;
+    return this.collectAllTournaments({ participantId: userId });
   };
 
-  async getAll(clubId?: number): Promise<Tournament[]> {
-    const res = await api.get<Tournament[]>(`/tournaments/`, {
-      params: clubId !== undefined ? { clubId } : {},
-    });
+  async getAllPaginated(
+    params: GetTournamentsParams,
+  ): Promise<PaginatedTournamentResponse<TournamentListItem>> {
+    const raw = await this.getTournamentListResponse(params);
+    return this.normalizeTournamentListResponse(raw, params);
+  }
 
-    return res.data;
+  async getAll(clubId?: number): Promise<Tournament[]> {
+    return this.collectAllTournaments({ clubId });
   }
 
   async getById(id: number): Promise<Tournament | null> {
@@ -104,7 +238,20 @@ class TournamentService {
     });
 
     if (res.status === 404) {
-      return null;
+      const legacyRes = await fetch(`${LEGACY_API_URL}/${id}`, {
+        method: "GET",
+      });
+
+      if (legacyRes.status === 404) {
+        return null;
+      }
+
+      if (!legacyRes.ok) {
+        const err = await legacyRes.json().catch(() => ({}));
+        throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить турнир");
+      }
+
+      return legacyRes.json();
     }
 
     if (!res.ok) {
@@ -121,7 +268,20 @@ class TournamentService {
     });
 
     if (res.status === 404) {
-      return null;
+      const legacyRes = await fetch(`${LEGACY_API_URL}/${id}/bracket`, {
+        method: "GET",
+      });
+
+      if (legacyRes.status === 404) {
+        return null;
+      }
+
+      if (!legacyRes.ok) {
+        const err = await legacyRes.json().catch(() => ({}));
+        throw new Error(typeof err.error === "string" ? err.error : "Не удалось загрузить сетку");
+      }
+
+      return legacyRes.json();
     }
 
     if (!res.ok) {

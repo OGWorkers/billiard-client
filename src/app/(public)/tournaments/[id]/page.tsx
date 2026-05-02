@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import AppImage from "@/components/media/AppImage";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 import BackLink, { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
 import Link from "next/link";
@@ -470,7 +471,7 @@ export default function TournamentDetailsPage() {
         <div className="tournament-hero">
           {tournament.coverUrl?.trim() ? (
             <AppImage
-              src={tournament.coverUrl.trim()}
+              src={toApiAssetUrl(tournament.coverUrl)}
               alt=""
               width={1400}
               height={288}
@@ -691,7 +692,7 @@ export default function TournamentDetailsPage() {
                       label: "Страна",
                       value: `${tournament.club.city}, ${tournament.club.country}`,
                     },
-                    { label: "Адрес", value: "—" },
+                    { label: "Адрес", value: tournament.club.address?.trim() || "—" },
                     {
                       label: "Дата начала",
                       value: formatDateTime(tournament.startDate),

@@ -12,6 +12,7 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
 import { tournamentService } from "@/services/tournamentsService";
 import type { TournamentListItem } from "@/types/tournament";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 import { CalendarDays } from "lucide-react";
 
@@ -84,7 +85,7 @@ export default function TournamentCalendarPlanPage() {
         key: "title",
         header: "Название",
         render: (t) => {
-          const src = t.coverUrl?.trim() ?? "";
+          const src = toApiAssetUrl(t.coverUrl);
           return (
             <div className="player-table__user calendar-plan-table__title-row">
               <div className="calendar-plan-table__cover-circle">

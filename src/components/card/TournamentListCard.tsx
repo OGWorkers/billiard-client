@@ -8,6 +8,7 @@ import { formatDateTime } from "@/utils/formatDate";
 import { MapPin, Calendar, Users } from "lucide-react";
 import AppImage from "@/components/media/AppImage";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 import "@/styles/tournaments/TournamentListCard.css";
 
@@ -38,7 +39,7 @@ export default function TournamentListCard({
           ? `/admin/tournaments/${t.id}`
           : `/tournaments/${t.id}`;
 
-        const coverSrc = t.coverUrl?.trim() ?? "";
+        const coverSrc = toApiAssetUrl(t.coverUrl?.trim());
 
         return (
           <Link
