@@ -20,6 +20,7 @@ type AppBreadcrumbsProps = {
 function getLabel(segment: string) {
   if (segment === "club") return "Клубы";
   if (segment === "tournaments") return "Турниры";
+  if (segment === "calendar") return "Календарный план";
   if (segment === "announcement") return "Объявления";
   if (segment === "rating") return "Рейтинг";
   if (segment === "support") return "Спонсоры";

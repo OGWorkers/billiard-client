@@ -52,6 +52,8 @@ type AppSectionBandProps = {
     cities: Array<{ value: string; label: string }>;
     priceTypes: Array<{ value: string; label: string }>;
   };
+  /** Скрыть поле поиска (например, на странице календарного плана) */
+  hideSearch?: boolean;
 };
 
 export default function AppSectionBandFresh({
@@ -76,10 +78,13 @@ export default function AppSectionBandFresh({
   viewMode = "cards",
   onViewModeChange,
   announcementFilters,
+  hideSearch = false,
 }: AppSectionBandProps) {
   const { user } = useUserAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const isCalendarPlanPage =
+    pathname === "/tournaments/calendar" || pathname.startsWith("/tournaments/calendar/");
   const canManagePlatform = user?.type === "juridical";
 
   const Icon = icon;
@@ -181,7 +186,9 @@ export default function AppSectionBandFresh({
           )}
           
           
-          {type !== "announcement" && type !== "support" ? (
+          {type !== "announcement" &&
+          type !== "support" &&
+          !(hideSearch && type === "tournaments") ? (
             <div className="app-section-band__search">
               <Input
                 type="text"
@@ -307,10 +314,10 @@ export default function AppSectionBandFresh({
               <div className="app-section-band__actions-buttons">
                 <PrimaryIconButton
                   text="Календарный план"
-                  onClick={() => {}}
+                  onClick={() => router.push("/tournaments/calendar")}
                   className="band-button"
                   icon={CalendarDays}
-                  disabled
+                  disabled={isCalendarPlanPage}
                   glowEffect
                 />
                 {canManagePlatform && manager && action ? (

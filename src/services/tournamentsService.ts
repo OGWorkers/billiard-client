@@ -91,24 +91,11 @@ class TournamentService {
   };
 
   async getAll(clubId?: number): Promise<Tournament[]> {
-    const params = new URLSearchParams();
-
-    if (clubId !== undefined) {
-      params.append("clubId", String(clubId));
-    }
-
-    const url = `${API_URL}${params.toString() ? `?${params.toString()}` : ""}`;
-
-    const res = await fetch(url, {
-      method: "GET",
+    const res = await api.get<Tournament[]>(`/tournaments/`, {
+      params: clubId !== undefined ? { clubId } : {},
     });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "Не удалось загрузить турниры");
-    }
-
-    return res.json();
+    return res.data;
   }
 
   async getById(id: number): Promise<Tournament | null> {

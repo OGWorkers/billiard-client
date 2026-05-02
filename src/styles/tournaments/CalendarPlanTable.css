@@ -1,0 +1,117 @@
+@import "../tables/PlayerTable.css";
+
+.calendar-plan-page__stack {
+  width: 100%;
+}
+
+.calendar-plan-card.rating-table-card,
+.calendar-plan-card {
+  overflow: hidden;
+}
+
+/* База как рейтинг, чуть крупнее текст и ячейки */
+table.app-data-table.player-table.calendar-plan-table {
+  font-size: var(--fs-lg);
+  min-width: var(--size-table-min-width);
+}
+
+table.app-data-table.player-table.calendar-plan-table th {
+  font-size: var(--fs-base);
+  line-height: 1.15;
+  padding-top: calc(var(--space-table-cell-y) + 4px);
+  padding-bottom: calc(var(--space-table-cell-y) + 4px);
+}
+
+table.app-data-table.player-table.calendar-plan-table td {
+  padding-top: calc(var(--space-table-cell-y) + 6px);
+  padding-bottom: calc(var(--space-table-cell-y) + 6px);
+  line-height: 1.35;
+}
+
+table.app-data-table.player-table.calendar-plan-table .player-table__rank-badge {
+  width: calc(var(--size-rank-badge) * 1.12);
+  height: calc(var(--size-rank-badge) * 1.12);
+  font-size: var(--fs-lg);
+}
+
+/* Пять колонок */
+table.app-data-table.player-table.calendar-plan-table th:nth-child(1),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(1) {
+  width: 7%;
+  text-align: center;
+  padding-left: calc(var(--space-table-cell-x) + var(--space-md));
+}
+
+table.app-data-table.player-table.calendar-plan-table th:nth-child(2),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(2) {
+  width: 36%;
+  text-align: left;
+}
+
+table.app-data-table.player-table.calendar-plan-table td:nth-child(2) {
+  overflow: hidden;
+}
+
+table.app-data-table.player-table.calendar-plan-table th:nth-child(3),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(3),
+table.app-data-table.player-table.calendar-plan-table th:nth-child(4),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(4) {
+  width: 14%;
+  text-align: left;
+}
+
+table.app-data-table.player-table.calendar-plan-table th:nth-child(5),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(5) {
+  width: 29%;
+  text-align: right;
+  padding-right: calc(var(--space-table-cell-x) + var(--space-md));
+}
+
+.calendar-plan-table__title-row .player-table__link {
+  font-size: var(--fs-lg);
+  line-height: 1.35;
+}
+
+.calendar-plan-table__cover-circle {
+  position: relative;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-surface-soft);
+  box-shadow: 0 0 0 1px var(--color-neutral-700);
+}
+
+.calendar-plan-table__cover-circle .tournament-cover-placeholder--card {
+  min-height: 0;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.calendar-plan-table__cover-circle .tournament-cover-placeholder--card .tournament-cover-placeholder__icon {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+/*
+ * Рейтинг задаёт col4 белым жирным и col4–6 по правому краю — для 5 колонок
+ * переопределяем город/страну/дату.
+ */
+table.app-data-table.player-table.calendar-plan-table td:nth-child(3),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(4),
+table.app-data-table.player-table.calendar-plan-table td:nth-child(5) {
+  font-size: var(--fs-lg);
+  font-weight: 400;
+  color: var(--color-neutral-300);
+}
+
+.calendar-plan-table__city,
+.calendar-plan-table__country {
+  font-size: var(--fs-lg);
+}
+
+.calendar-plan-table__date {
+  font-size: var(--fs-lg);
+  font-variant-numeric: tabular-nums;
+}
