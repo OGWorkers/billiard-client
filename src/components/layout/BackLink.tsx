@@ -31,7 +31,10 @@ const FROM_RESOLVERS: Record<string, Resolver> = {
 
   [NAV_FROM.rating]: () => ({ href: "/rating", label: "← К рейтингу" }),
 
-  [NAV_FROM.tournament]: () => ({ href: "/tournaments", label: "← К турнирам" }),
+  [NAV_FROM.tournament]: (id) =>
+    id
+      ? { href: `/tournaments/${id}`, label: "← К турниру" }
+      : { href: "/tournaments", label: "← К турнирам" },
 
   [NAV_FROM.home]: () => ({ href: "/", label: "← На главную" }),
 

@@ -9,7 +9,8 @@ import { useParams, useSearchParams, useRouter } from "next/navigation";
 import AppImage from "@/components/media/AppImage";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
 
-import BackLink from "@/components/layout/BackLink";
+import BackLink, { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
+import Link from "next/link";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import Tooltip from "@/components/tooltip/Tooltip";
@@ -19,6 +20,7 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
 import { formatDateTime } from "@/utils/formatDate";
 
+import type { Match } from "@/types/match";
 import {
   Bracket,
   FinishTournamentResponse,
@@ -47,6 +49,48 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
+
+type WinnerDisplayRow = {
+  place: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  photoUrl: string | null;
+};
+
+/** Матч, в котором зафиксирован победитель турнира (для вычисления 2-го места без ответа /finish). */
+function getChampionDecidingMatch(
+  bracket: Bracket | null,
+  championId: number | null,
+): Match | null {
+  if (!bracket || championId == null) return null;
+  if (bracket.type === "double_elimination") {
+    const ordered: Array<Match | null | undefined> = [
+      bracket.grandFinalReset,
+      bracket.grandFinal,
+      bracket.final,
+    ];
+    for (const m of ordered) {
+      if (m?.winnerId === championId) return m;
+    }
+    return null;
+  }
+  const last = bracket.rounds?.at(-1)?.matches?.at(0);
+  return last?.winnerId === championId ? last : null;
+}
+
+function getOpponentId(match: Match | null, winnerId: number | null): number | null {
+  if (!match || winnerId == null) return null;
+  if (match.player1Id === winnerId) return match.player2Id;
+  if (match.player2Id === winnerId) return match.player1Id;
+  return null;
+}
+
+const WINNER_PLACE_ROW_CLASS: Record<number, string> = {
+  1: "winner-card__row--place-1",
+  2: "winner-card__row--place-2",
+  3: "winner-card__row--place-3",
+};
 
 function TournamentDetailsSkeleton() {
   return (
@@ -215,6 +259,68 @@ export default function TournamentDetailsPage() {
     );
   }, [finishResult]);
 
+  const winnerDisplayRows = useMemo((): WinnerDisplayRow[] => {
+    if (standings && standings.length > 0) {
+      return standings.map((s) => {
+        const tp = players.find((p) => p.userId === s.player.userId) ?? null;
+        return {
+          place: s.place,
+          userId: s.player.userId,
+          firstName: tp?.firstName ?? s.player.firstName ?? "",
+          lastName: tp?.lastName ?? s.player.lastName ?? "",
+          photoUrl: tp?.photoUrl ?? null,
+        };
+      });
+    }
+
+    const rows: WinnerDisplayRow[] = [];
+    if (tournament?.status !== "finished") return rows;
+
+    if (finalWinnerId != null) {
+      const first = players.find((p) => p.userId === finalWinnerId) ?? null;
+      if (first) {
+        rows.push({
+          place: 1,
+          userId: first.userId,
+          firstName: first.firstName,
+          lastName: first.lastName,
+          photoUrl: first.photoUrl,
+        });
+      }
+    }
+
+    const deciding = getChampionDecidingMatch(tourBracket, finalWinnerId);
+    const runnerUpId = getOpponentId(deciding, finalWinnerId);
+    if (runnerUpId != null) {
+      const second = players.find((p) => p.userId === runnerUpId);
+      if (second && !rows.some((r) => r.userId === second.userId)) {
+        rows.push({
+          place: 2,
+          userId: second.userId,
+          firstName: second.firstName,
+          lastName: second.lastName,
+          photoUrl: second.photoUrl,
+        });
+      }
+    }
+
+    const thirdMatch = tourBracket?.thirdPlace?.matches?.[0];
+    if (thirdMatch?.winnerId != null) {
+      const third = players.find((p) => p.userId === thirdMatch.winnerId);
+      if (third && !rows.some((r) => r.userId === third.userId)) {
+        rows.push({
+          place: 3,
+          userId: third.userId,
+          firstName: third.firstName,
+          lastName: third.lastName,
+          photoUrl: third.photoUrl,
+        });
+      }
+    }
+
+    return rows;
+  }, [standings, players, tournament?.status, finalWinnerId, tourBracket]);
+
   const bracketTypeLabel = useMemo(() => {
     if (!tourBracket?.type) return "Формат не указан";
     if (tourBracket.type === "single_elimination") return "Single Elimination";
@@ -301,8 +407,7 @@ export default function TournamentDetailsPage() {
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
   const shouldShowWinnerCard =
-    (winnerPlayer !== null || (standings?.length ?? 0) > 0) &&
-    tournament.status === "finished";
+    winnerDisplayRows.length > 0 && tournament.status === "finished";
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -539,44 +644,38 @@ export default function TournamentDetailsPage() {
                     Итоги турнира
                   </h3>
 
-                  {standings && standings.length > 0 ? (
-                    <div className="winner-card__meta">
-                      {standings.map((entry) => (
-                        <div key={entry.place} className="details__row">
-                          <span className="details__label">{entry.place} место</span>
-                          <span className="details__value">
-                            {[entry.player?.lastName, entry.player?.firstName]
-                              .filter(Boolean)
-                              .join(" ") || `Игрок #${entry.player?.userId}`}
+                  <div className="winner-card__places">
+                    {winnerDisplayRows.map((row) => (
+                      <Link
+                        key={`${row.place}-${row.userId}`}
+                        href={withNavigationFrom(`/profile/${row.userId}`, {
+                          from: NAV_FROM.tournament,
+                          id: tournament.id,
+                        })}
+                        className={`winner-card__content winner-card__row ${WINNER_PLACE_ROW_CLASS[row.place] ?? WINNER_PLACE_ROW_CLASS[1]}`}
+                      >
+                        <AppImage
+                          src={
+                            row.photoUrl ||
+                            `https://picsum.photos/seed/winner-${row.userId}/160/160`
+                          }
+                          alt={`${row.firstName} ${row.lastName}`}
+                          width={72}
+                          height={72}
+                          className="winner-card__avatar"
+                        />
+                        <div className="winner-card__meta">
+                          <span className="winner-card__label">
+                            {row.place} место
                           </span>
+                          <strong className="winner-card__name">
+                            {[row.lastName, row.firstName].filter(Boolean).join(" ") ||
+                              `Игрок #${row.userId}`}
+                          </strong>
                         </div>
-                      ))}
-                    </div>
-                  ) : winnerPlayer ? (
-                    <div className="winner-card__content">
-                      <AppImage
-                        src={
-                          winnerPlayer.photoUrl ||
-                          `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`
-                        }
-                        alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`}
-                        width={72}
-                        height={72}
-                        className="winner-card__avatar"
-                      />
-
-                      <div className="winner-card__meta">
-                        <span className="winner-card__label">
-                          Определен по финальному матчу
-                        </span>
-                        <strong className="winner-card__name">
-                          {[winnerPlayer.lastName, winnerPlayer.firstName]
-                            .filter(Boolean)
-                            .join(" ")}
-                        </strong>
-                      </div>
-                    </div>
-                  ) : null}
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
 
