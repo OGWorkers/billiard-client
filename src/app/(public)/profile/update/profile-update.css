@@ -64,6 +64,13 @@
   top: 92px;
 }
 
+.profile-update-page__settings-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+}
+
 .profile-update-page__card-head {
   display: flex;
   flex-direction: column;

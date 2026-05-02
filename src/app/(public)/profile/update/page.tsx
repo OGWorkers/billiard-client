@@ -17,7 +17,8 @@ import { userService } from "@/services/userService";
 import { authService } from "@/services/authService";
 import { api } from "@/lib/api";
 import { Building2, KeyRound, PencilLine, SendHorizontal, User, X, MapPin } from "lucide-react";
-import type { UserUpdateRequest } from "@/types/user";
+import type { UserMeSettings, UserUpdateRequest } from "@/types/user";
+import ProfileContactsVisibilityCard from "@/components/profile/ProfileContactsVisibilityCard";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isValidEmail } from "@/utils/email";
@@ -141,6 +142,11 @@ export default function ProfileUpdatePage() {
   const [clubs, setClubs] = useState<Club[]>([]);
   const [selectedClubId, setSelectedClubId] = useState<string>("");
 
+  const [meSettings, setMeSettings] = useState<UserMeSettings | null>(null);
+  const [privacySaving, setPrivacySaving] = useState<
+    "showEmail" | "showPhoneNumber" | null
+  >(null);
+
   // Лог при загрузке данных пользователя из хука
   useEffect(() => {
     if (initialized && user) {
@@ -159,14 +165,30 @@ export default function ProfileUpdatePage() {
     loadClubs();
   }, []);
 
+  useEffect(() => {
+    if (!isAuthorized || !user) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const settings = await userService.getMeSettings();
+        if (!cancelled) setMeSettings(settings);
+      } catch {
+        if (!cancelled) setMeSettings(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthorized, user?.id]);
+
   const initialData = useMemo<UserUpdateRequest>(
     () => {
       const data = {
         firstName: user?.firstName ?? "",
         lastName: user?.lastName ?? "",
         middleName: user?.middleName ?? "",
-        email: user?.email ?? "",
-        phone: user?.phone ?? "",
+        email: meSettings?.email ?? user?.email ?? "",
+        phone: meSettings?.phone ?? user?.phone ?? "",
         gender: user?.gender ?? "",
         country: user?.country ?? "",
         city: user?.city ?? "",
@@ -174,8 +196,48 @@ export default function ProfileUpdatePage() {
       };
       return data;
     },
-    [user],
+    [user, meSettings],
   );
+
+  const handlePrivacyToggle = async (
+    field: "showEmail" | "showPhoneNumber",
+    checked: boolean,
+  ) => {
+    if (!meSettings) return;
+    setPrivacySaving(field);
+    try {
+      const updated =
+        field === "showEmail"
+          ? await userService.patchMeSettings({ showEmail: checked })
+          : await userService.patchMeSettings({ showPhoneNumber: checked });
+      setMeSettings(updated);
+      const refreshed = await authService.me();
+      setUser(refreshed);
+      showToast({
+        variant: "success",
+        title: "Настройки контактов обновлены",
+        message:
+          field === "showEmail"
+            ? checked
+              ? "Email будет виден в публичном профиле."
+              : "Email скрыт из публичного профиля."
+            : checked
+              ? "Телефон будет виден в публичном профиле."
+              : "Телефон скрыт из публичного профиля.",
+      });
+    } catch (err: unknown) {
+      showToast({
+        variant: "error",
+        title: "Не удалось сохранить",
+        message: getUserErrorMessage(
+          err,
+          "Проверьте подключение и попробуйте снова.",
+        ),
+      });
+    } finally {
+      setPrivacySaving(null);
+    }
+  };
 
   const clubItems = [
     { value: "none", label: "Не являюсь руководителем клуба" },
@@ -203,6 +265,12 @@ export default function ProfileUpdatePage() {
       const updatedUser = await userService.updateMe(savePayload);
 
       setUser(updatedUser);
+      try {
+        const settings = await userService.getMeSettings();
+        setMeSettings(settings);
+      } catch {
+        /* контакты в форме уже из последнего известного состояния */
+      }
       setStatus("Профиль успешно сохранён.");
       showToast({
         variant: "success",
@@ -302,8 +370,8 @@ export default function ProfileUpdatePage() {
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       middleName: user.middleName ?? "",
-      email: user.email ?? "",
-      phone: user.phone ?? "",
+      email: meSettings?.email ?? user.email ?? "",
+      phone: meSettings?.phone ?? user.phone ?? "",
       gender: user.gender ?? "",
       country: user.country ?? "",
       city: user.city ?? "",
@@ -313,7 +381,7 @@ export default function ProfileUpdatePage() {
       bin: "",
       iin: "",
     });
-  }, [isLegalStatusRequestMode, user]);
+  }, [isLegalStatusRequestMode, user, meSettings]);
 
   const handleSubmitLegalStatusRequest = async () => {
     setStatus(null);
@@ -411,6 +479,7 @@ export default function ProfileUpdatePage() {
 
         <section className="profile-update-page__card">
           {!isLegalStatusRequestMode ? (
+            <div className="profile-update-page__settings-stack">
             <div className="profile-update-page__dashboard-grid">
               <article className="profile-update-page__settings-card">
                 <header className="profile-update-page__card-head">
@@ -464,8 +533,7 @@ export default function ProfileUpdatePage() {
                 <ProfileEditorForm
                   initialData={initialData}
                   userType={user?.type ?? "physical"}
-                  key={user?.id ?? "guest"}
-                  // formKey={user?.id ?? "guest"}
+                  key={`${user?.id ?? "guest"}-${meSettings ? "me" : "load"}`}
                   submitText={isSubmitting ? "Сохранение..." : "Сохранить изменения"}
                   onSubmit={handleSave}
                   externalError={saveError}
@@ -549,6 +617,13 @@ export default function ProfileUpdatePage() {
                   />
                 </div>
               </article>
+            </div>
+
+            <ProfileContactsVisibilityCard
+              settings={meSettings}
+              privacySaving={privacySaving}
+              onToggle={(field, checked) => void handlePrivacyToggle(field, checked)}
+            />
             </div>
           ) : (
             <>

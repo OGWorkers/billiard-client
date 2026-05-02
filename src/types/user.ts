@@ -1,6 +1,20 @@
 
 
 
+/** Настройки аккаунта (только для владельца, GET /users/me/settings). */
+export type UserMeSettings = {
+  email: string | null;
+  /** Реальный номер; может быть пустой строкой */
+  phone: string;
+  showEmail: boolean;
+  showPhoneNumber: boolean;
+};
+
+export type UserPrivacyPatchRequest = Partial<{
+  showEmail: boolean;
+  showPhoneNumber: boolean;
+}>;
+
 export type User = {
     id: number;
 
@@ -11,8 +25,10 @@ export type User = {
 
     photoUrl?: string;
 
-    email: string;
-    phone: string;
+    /** В профиле по API есть только если включён показ в настройках */
+    email?: string | null;
+    /** В профиле по API есть только если включён показ в настройках */
+    phone?: string | null;
     clubs: ManagedClub[];
 
     gender: string;

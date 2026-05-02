@@ -40,7 +40,12 @@ export default function ProfileHeaderBlock({
   const genderLabel = formatGenderLabel(player.gender);
   const countryLabel = player.country || "—";
   const cityLabel = player.city || "—";
-  const phoneLabel = player.phone || "—";
+  const phoneStr =
+    typeof player.phone === "string" ? player.phone.trim() : "";
+  const emailStr =
+    typeof player.email === "string" ? player.email.trim() : "";
+  const showPhoneBlock = phoneStr.length > 0;
+  const showEmailBlock = emailStr.length > 0;
 
   return (
     <AppSectionBand
@@ -100,10 +105,18 @@ export default function ProfileHeaderBlock({
               <div className="profile-header-block__caption">Город</div>
               <div className="profile-header-block__since">{cityLabel}</div>
             </div>
-            <div>
-              <div className="profile-header-block__caption">Телефон</div>
-              <div className="profile-header-block__since">{phoneLabel}</div>
-            </div>
+            {showPhoneBlock ? (
+              <div>
+                <div className="profile-header-block__caption">Телефон</div>
+                <div className="profile-header-block__since">{phoneStr}</div>
+              </div>
+            ) : null}
+            {showEmailBlock ? (
+              <div>
+                <div className="profile-header-block__caption">Электронная почта</div>
+                <div className="profile-header-block__since">{emailStr}</div>
+              </div>
+            ) : null}
             <div>
               <div className="profile-header-block__caption">Тип профиля</div>
               <div className="profile-header-block__since">{formatUserTypeLabel(player.type)}</div>
@@ -130,10 +143,18 @@ export default function ProfileHeaderBlock({
             <div className="profile-header-block__caption">Город</div>
             <div className="profile-header-block__since">{cityLabel}</div>
           </div>
-          <div>
-            <div className="profile-header-block__caption">Телефон</div>
-            <div className="profile-header-block__since">{phoneLabel}</div>
-          </div>
+          {showPhoneBlock ? (
+            <div>
+              <div className="profile-header-block__caption">Телефон</div>
+              <div className="profile-header-block__since">{phoneStr}</div>
+            </div>
+          ) : null}
+          {showEmailBlock ? (
+            <div>
+              <div className="profile-header-block__caption">Электронная почта</div>
+              <div className="profile-header-block__since">{emailStr}</div>
+            </div>
+          ) : null}
         </div>
       </div>
     </AppSectionBand>

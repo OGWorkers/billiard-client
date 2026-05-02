@@ -114,13 +114,11 @@ export default function ProfileEditorForm({
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
-  // useEffect(() => {
-  //   setForm(normalizeForm(initialData));
-  //   setAttemptedSubmit(false);
-  //   setValidationError(null);
-  //   setCountryCode("");
-  //   setCities([]);
-  // }, [formKey, initialData]);
+  useEffect(() => {
+    setForm(normalizeForm(initialData));
+    setAttemptedSubmit(false);
+    setValidationError(null);
+  }, [initialData]);
 
   useEffect(() => {
     const loadCountries = async () => {

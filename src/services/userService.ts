@@ -1,5 +1,10 @@
   import { api } from "@/lib/api";
-  import { User, UserUpdateRequest } from "@/types/user";
+  import {
+    User,
+    UserMeSettings,
+    UserPrivacyPatchRequest,
+    UserUpdateRequest,
+  } from "@/types/user";
 
 
   const API_URL = "/api/users"; 
@@ -54,6 +59,16 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
       }
 
       return res.json();
+    }
+
+    async getMeSettings(): Promise<UserMeSettings> {
+      const { data } = await api.get<UserMeSettings>(`/users/me/settings`);
+      return data;
+    }
+
+    async patchMeSettings(payload: UserPrivacyPatchRequest): Promise<UserMeSettings> {
+      const { data } = await api.patch<UserMeSettings>(`/users/me/settings`, payload);
+      return data;
     }
 
     async updateMe(requestData: UserUpdateRequest): Promise<User> {
