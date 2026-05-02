@@ -6,6 +6,10 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { Request, JuridicalRegisterRequestData } from "@/types/request";
 import { adminService } from "@/services/admin/adminService";
 
+function isUnauthorized(error: unknown): boolean {
+  return (error as { response?: { status?: number } })?.response?.status === 401;
+}
+
 export default function DashboardRequestsSection() {
   const [requests, setRequests] = useState<Request<JuridicalRegisterRequestData>[]>([]);
   const [loading, setLoading] = useState(true);
@@ -24,6 +28,7 @@ export default function DashboardRequestsSection() {
       });
       setRequests(sorted as Request<JuridicalRegisterRequestData>[]);
     } catch (e) {
+      if (isUnauthorized(e)) return;
       console.error(e);
       setError("Не удалось загрузить заявки.");
       setRequests([]);

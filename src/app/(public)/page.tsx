@@ -10,22 +10,30 @@ import HomePartnersSection from "@/components/page/HomePartners";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
 import { ratingService } from "@/services/ratingService";
+import { sponsorService } from "@/services/sponsorService";
 import type { TournamentListItem } from "@/types/tournament";
 import type { Club } from "@/types/club";
 import type { User } from "@/types/user";
+import type { Sponsor } from "@/types/sponsor";
 
 export default function MainPage() {
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
   const [clubs, setClubs] = useState<Club[]>([]);
   const [topPlayers, setTopPlayers] = useState<User[]>([]);
+  const [sponsors, setSponsors] = useState<Sponsor[]>([]);
+  const [featuredSponsors, setFeaturedSponsors] = useState<Sponsor[]>([]);
 
   const [isLoadingTournaments, setIsLoadingTournaments] = useState(true);
   const [isLoadingClubs, setIsLoadingClubs] = useState(true);
   const [isLoadingPlayers, setIsLoadingPlayers] = useState(true);
+  const [isLoadingSponsors, setIsLoadingSponsors] = useState(true);
+  const [isLoadingFeatured, setIsLoadingFeatured] = useState(true);
 
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
   const [clubsError, setClubsError] = useState<string | null>(null);
   const [playersError, setPlayersError] = useState<string | null>(null);
+  const [sponsorsError, setSponsorsError] = useState<string | null>(null);
+  const [featuredError, setFeaturedError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -34,14 +42,20 @@ export default function MainPage() {
       setIsLoadingTournaments(true);
       setIsLoadingClubs(true);
       setIsLoadingPlayers(true);
+      setIsLoadingSponsors(true);
+      setIsLoadingFeatured(true);
       setTournamentsError(null);
       setClubsError(null);
       setPlayersError(null);
+      setSponsorsError(null);
+      setFeaturedError(null);
 
-      const [tournamentsResult, clubsResult, playersResult] = await Promise.allSettled([
+      const [tournamentsResult, clubsResult, playersResult, sponsorsResult, featuredResult] = await Promise.allSettled([
         tournamentService.getHomePageTournaments(),
         clubService.getHomePageClubs(),
         ratingService.getTopRatedPlayers(),
+        sponsorService.getHomePage(10),
+        sponsorService.getFeatured(),
       ]);
 
       if (!active) return;
@@ -70,9 +84,23 @@ export default function MainPage() {
         setPlayersError("Не удалось загрузить рейтинг");
       }
 
+      if (sponsorsResult.status === "fulfilled") {
+        setSponsors(sponsorsResult.value);
+      } else {
+        setSponsorsError("Не удалось загрузить спонсоров");
+      }
+
+      if (featuredResult.status === "fulfilled") {
+        setFeaturedSponsors(featuredResult.value);
+      } else {
+        setFeaturedError("Не удалось загрузить партнеров");
+      }
+
       setIsLoadingTournaments(false);
       setIsLoadingClubs(false);
       setIsLoadingPlayers(false);
+      setIsLoadingSponsors(false);
+      setIsLoadingFeatured(false);
     }
 
     void loadHomeData();
@@ -112,8 +140,11 @@ export default function MainPage() {
         <div className="home-content">
           <HomeTournamentsSection
             tournaments={tournaments}
+            sponsors={sponsors}
             isLoading={isLoadingTournaments}
+            sponsorsLoading={isLoadingSponsors}
             error={tournamentsError}
+            sponsorsError={sponsorsError}
           />
           <HomeClubsSection
             clubs={clubs}
@@ -125,7 +156,11 @@ export default function MainPage() {
             isLoading={isLoadingPlayers}
             error={playersError}
           />
-          <HomePartnersSection />
+          <HomePartnersSection
+            sponsors={featuredSponsors}
+            isLoading={isLoadingFeatured}
+            error={featuredError}
+          />
         </div>
       </div>
     </main>

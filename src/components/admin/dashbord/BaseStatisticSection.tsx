@@ -5,6 +5,10 @@ import { adminService } from "@/services/admin/adminService";
 import { AdminStatsResponse } from "@/types/stats";
 import { useState, useEffect } from "react";
 
+function isUnauthorized(error: unknown): boolean {
+  return (error as { response?: { status?: number } })?.response?.status === 401;
+}
+
 export default function BaseStatisticSection() {
   const [stats, setStats] = useState<AdminStatsResponse | null>(null);
 
@@ -14,6 +18,7 @@ export default function BaseStatisticSection() {
         const data = await adminService.getAdminStats();
         setStats(data);
       } catch (error) {
+        if (isUnauthorized(error)) return;
         console.error("Ошибка при загрузке статистики:", error);
       }
     };

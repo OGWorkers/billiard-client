@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Trophy, Building2, Users, FileText } from "lucide-react";
+import { LayoutDashboard, Trophy, Building2, Users, FileText, HandCoins } from "lucide-react";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import { tokenService } from "@/lib/tokenService";
@@ -13,27 +13,28 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [authReady, setAuthReady] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
+  const [hasToken, setHasToken] = useState(false);
 
   const isLogin = pathname === "/admin/login";
 
   useEffect(() => {
-    if (isLogin) {
-      setAuthReady(true);
-      return;
-    }
-    if (!tokenService.get()) {
+    setHasToken(Boolean(tokenService.get()));
+    setAuthChecked(true);
+  }, []);
+
+  useEffect(() => {
+    if (!authChecked || isLogin) return;
+    if (!hasToken) {
       router.replace("/admin/login");
-      return;
     }
-    setAuthReady(true);
-  }, [isLogin, router]);
+  }, [authChecked, hasToken, isLogin, router]);
 
   if (isLogin) {
     return <>{children}</>;
   }
 
-  if (!authReady) {
+  if (!authChecked || !hasToken) {
     return (
       <div className="admin-layout__auth-pending" role="status" aria-live="polite">
         Проверка доступа…
@@ -54,6 +55,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       roles: ["admin", "organizer"],
       icon: Trophy,
     },
+    { label: "Спонсоры", href: "/admin/sponsors", roles: ["admin"], icon: HandCoins },
     { label: "Клубы", href: "/admin/clubs", roles: ["admin"], icon: Building2 },
     { label: "Пользователи", href: "/admin/users", roles: ["admin"], icon: Users },
     { label: "Заявки", href: "/admin/requests", roles: ["admin"], icon: FileText },
