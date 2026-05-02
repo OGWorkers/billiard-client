@@ -11,6 +11,7 @@ type LeafletModule = typeof import("leaflet");
 
 interface Club {
   id: string | number;
+  slug?: string;
   name: string;
   latitude?: number;
   longitude?: number;
@@ -133,7 +134,7 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         marker.on("click", (e: LeafletEvent) => {
           L.DomEvent.stopPropagation(e);
           if (selectedIdRef.current === club.id) {
-            router.push(`/club/${club.id}`);
+            router.push(`/club/${club.slug || club.id}`);
             onClubClick?.(club);
           } else {
             selectedIdRef.current = club.id;

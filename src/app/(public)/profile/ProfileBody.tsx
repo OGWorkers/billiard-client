@@ -305,6 +305,7 @@ export default function ProfileBody({
   const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>({});
+  const [applicationTournamentSlugs, setApplicationTournamentSlugs] = useState<Record<number, string>>({});
   const [legalStatusNotifications, setLegalStatusNotifications] = useState<ProfileNotificationItem[]>([]);
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
@@ -453,10 +454,13 @@ export default function ProfileBody({
         const results = await Promise.all(uniqueIds.map((id) => tournamentService.getById(id)));
         if (cancelled) return;
         const nameMap: Record<number, string> = {};
+        const slugMap: Record<number, string> = {};
         uniqueIds.forEach((id, i) => {
           if (results[i]?.title) nameMap[id] = results[i]!.title;
+          if (results[i]?.slug) slugMap[id] = results[i]!.slug;
         });
         setApplicationTournamentNames(nameMap);
+        setApplicationTournamentSlugs(slugMap);
 
         const notificationsPayload = notificationsRes.data;
         const rows = (Array.isArray(notificationsPayload)
@@ -478,6 +482,7 @@ export default function ProfileBody({
       } catch {
         if (!cancelled) {
           setMyApplications([]);
+          setApplicationTournamentSlugs({});
           setLegalStatusNotifications([]);
         }
       } finally {
@@ -780,7 +785,7 @@ export default function ProfileBody({
                   {player.clubs.map((club) => (
                     <Link
                       key={club.id}
-                      href={`/club/${club.id}`}
+                      href={`/club/${club.slug || club.id}`}
                       className="player-profile__club-card"
                     >
                       <div className="player-profile__club-card-avatar-wrap">
@@ -853,6 +858,7 @@ export default function ProfileBody({
                   <TournamentApplicationResultCard
                     key={app.id}
                     tournamentId={app.tournamentId}
+                    tournamentSlug={applicationTournamentSlugs[app.tournamentId]}
                     tournamentName={applicationTournamentNames[app.tournamentId]}
                     status={app.status}
                   />

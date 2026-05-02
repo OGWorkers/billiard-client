@@ -2,6 +2,7 @@ import type { ClubManagerResponse } from "@/types/user";
 
 export type Club = {
   id: number; 
+  slug: string;
   name: string;
   description: string;
   photoUrl: string;
@@ -66,6 +67,7 @@ export type UpdateClubRequest = {
 /** GET /api/clubs/map — только клубы с обеими координатами в БД */
 export type ClubMapMarker = {
   id: number;
+  slug: string;
   name: string;
   latitude: number;
   longitude: number;

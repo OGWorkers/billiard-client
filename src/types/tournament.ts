@@ -4,6 +4,7 @@ import { Match } from "./match";
 
 export type Tournament = {
   id: number;
+  slug: string;
 
   clubId: number;
   club: Club;
@@ -56,6 +57,7 @@ export type TournamentPlayer = {
 
 export type TournamentListItem = {
   id: number;
+  slug: string;
 
   club: Club;
 

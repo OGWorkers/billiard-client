@@ -69,8 +69,9 @@ class AnnouncementService {
         return data;
     }
 
-    async getById(id: number): Promise<Announcement> {
-        return (await api.get(`/announcements/${id}`)).data
+    async getById(idOrSlug: number | string): Promise<Announcement> {
+        const key = String(idOrSlug).trim();
+        return (await api.get(`/announcements/${key}`)).data
     }
 
     async getMy(status?: AnnouncementStatus): Promise<PaginatedResponse<AnnouncementListItem>> {

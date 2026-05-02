@@ -11,6 +11,7 @@ export type ManagerInvitationPerson = {
 export type ManagerInvitation = {
   id: number;
   clubId: number;
+  clubSlug?: string;
   clubName: string;
   senderId: number;
   recipientId: number;

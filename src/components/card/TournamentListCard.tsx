@@ -37,7 +37,7 @@ export default function TournamentListCard({
         // const isFull = safeParticipants >= participantsLimit;
         const detailsHref = isAdmin
           ? `/admin/tournaments/${t.id}`
-          : `/tournaments/${t.id}`;
+          : `/tournaments/${t.slug || t.id}`;
 
         const coverSrc = toApiAssetUrl(t.coverUrl?.trim());
 

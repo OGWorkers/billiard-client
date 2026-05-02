@@ -232,13 +232,14 @@ class TournamentService {
     return this.collectAllTournaments({ clubId });
   }
 
-  async getById(id: number): Promise<Tournament | null> {
-    const res = await fetch(`${API_URL}/${id}`, {
+  async getById(idOrSlug: number | string): Promise<Tournament | null> {
+    const key = String(idOrSlug).trim();
+    const res = await fetch(`${API_URL}/${key}`, {
       method: "GET",
     });
 
     if (res.status === 404) {
-      const legacyRes = await fetch(`${LEGACY_API_URL}/${id}`, {
+      const legacyRes = await fetch(`${LEGACY_API_URL}/${key}`, {
         method: "GET",
       });
 

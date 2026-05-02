@@ -74,7 +74,9 @@ export default function AnimatedAnnouncementList({
                 </div>
                 <div className="announcement-card__info">
                   <h3 className="announcement-card__title">{item.title}</h3>
-                  <p className="announcement-card__description">{item.description}</p>
+                  {item.description ? (
+                    <p className="announcement-card__description">{item.description}</p>
+                  ) : null}
                   <div className="announcement-card__meta">
                     <span className="announcement-card__price">{item.priceLabel}</span>
                     <span className="announcement-card__location">
@@ -90,7 +92,7 @@ export default function AnimatedAnnouncementList({
             {viewMode === "list" && (
               <a 
                 className="announcement-card-horizontal__content" 
-                href={`/announcement/${item.id}`}
+                href={`/announcement/${item.slug ?? item.id}`}
               >
                 <div className="announcement-card-horizontal__image-container">
                   <Image
@@ -103,7 +105,9 @@ export default function AnimatedAnnouncementList({
                 </div>
                 <div className="announcement-card-horizontal__info">
                   <h3 className="announcement-card-horizontal__title">{item.title}</h3>
-                  <p className="announcement-card-horizontal__description">{item.description}</p>
+                  {item.description ? (
+                    <p className="announcement-card-horizontal__description">{item.description}</p>
+                  ) : null}
                   <div className="announcement-card-horizontal__meta">
                     <span className="announcement-card-horizontal__category">{item.categoryLabel}</span>
                     <span className="announcement-card-horizontal__location">

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import type { Announcement } from "@/types/announcement";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import {
@@ -42,7 +42,8 @@ import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib
 type ListingSpec = { label: string; value: string };
 
 type ListingDetailModel = {
-  id: string;
+  id: number;
+  slug: string;
   status: "active" | "inactive";
   title: string;
   category: string;
@@ -223,13 +224,15 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
 }
 
 export default function AnnouncementDetailPageComponent() {
+  const router = useRouter();
   const { user } = useUserAuth();
   const { showToast } = useToast();
   const params = useParams<{ id: string }>();
-  const id = params.id ?? "";
+  const slug = params.id?.trim() ?? "";
   const listingFallback = useMemo(
     (): ListingDetailModel => ({
-      id,
+      id: 0,
+      slug,
       status: "active",
       title: "Загрузка...",
       category: "",
@@ -246,7 +249,7 @@ export default function AnnouncementDetailPageComponent() {
       whatsAppPhone: "",
       photos: [],
     }),
-    [id],
+    [slug],
   );
   const [listing, setListing] = useState(listingFallback);
   const [activePhoto, setActivePhoto] = useState(0);
@@ -382,7 +385,7 @@ export default function AnnouncementDetailPageComponent() {
     let cancelled = false;
     async function bootstrapDetail() {
       try {
-        const data: Announcement = await announcementService.getById(Number(id));
+        const data: Announcement = await announcementService.getById(slug);
         if (cancelled) return;
         const characteristics = data.characteristics ?? {};
 
@@ -429,7 +432,8 @@ export default function AnnouncementDetailPageComponent() {
             : "Контактное лицо";
 
         setListing({
-          id: String(data.id),
+          id: data.id,
+          slug: data.slug,
           status: data.status,
           title: data.title,
           category: categorySlug,
@@ -467,6 +471,9 @@ export default function AnnouncementDetailPageComponent() {
           cueManufacturer: String(characteristics.cueManufacturer ?? ""),
           accessoryType: String(characteristics.accessoryType ?? ""),
         });
+        if (/^\d+$/.test(slug) && data.slug && data.slug !== slug) {
+          router.replace(`/announcement/${data.slug}`);
+        }
       } catch (error) {
         console.error("Failed to load announcement data:", error);
       }
@@ -475,9 +482,9 @@ export default function AnnouncementDetailPageComponent() {
     return () => {
       cancelled = true;
     };
-  }, [id, listingFallback]);
+  }, [slug, listingFallback, router]);
 
-  const listingNumericId = Number(listing.id);
+  const listingNumericId = listing.id;
   const canToggleFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0;
   const isFavorite = canToggleFavorite && favoriteIds.includes(listingNumericId);
   const listingSpecs = useMemo(() => buildListingSpecs(listing), [listing]);
@@ -497,7 +504,7 @@ export default function AnnouncementDetailPageComponent() {
       <div className="page-shell__wrap max-w w-full">
         <AppSectionBandFresh
           greenTitle="Лента платформы"
-          title={`Объявление #${id}`}
+          title={`Объявление`}
           type="announcement"
           icon={Megaphone}
           filters={false}
@@ -639,10 +646,12 @@ export default function AnnouncementDetailPageComponent() {
               </aside>
             </div>
             <div className="announcement-detail__bottom">
-              <section className="announcement-detail__panel">
-                <p className="announcement-detail__section-caption">Описание</p>
-                <p className="announcement-detail__text">{listing.description}</p>
-              </section>
+              {listing.description ? (
+                <section className="announcement-detail__panel">
+                  <p className="announcement-detail__section-caption">Описание</p>
+                  <p className="announcement-detail__text">{listing.description}</p>
+                </section>
+              ) : null}
               <section className="announcement-detail__panel">
                 <p className="announcement-detail__section-caption">Характеристики</p>
                 <div className="announcement-detail__specs">

@@ -97,6 +97,7 @@ function normalizeAnnouncementListItem(raw: AnnouncementListItemDto): Announceme
 
   return {
     id: raw.id,
+    slug: raw.slug,
     title: raw.title || "Без названия",
     description: raw.description || "",
     city: raw.city || "Город не указан",
@@ -324,7 +325,7 @@ export default function AnnouncementPage() {
                 <div className="announcement-page__list-view">
                   {announcements.map((item) => (
                     <div key={item.id} className="announcement-card-horizontal">
-                      <Link href={`/announcement/${item.id}`} className="announcement-card-horizontal__content">
+                      <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-card-horizontal__content">
                         <div className="announcement-card-horizontal__image-container">
                           <Image
                             className="announcement-card-horizontal__image"

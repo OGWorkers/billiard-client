@@ -246,19 +246,19 @@ function ClubDetailView({ club }: { club: Club }) {
 
       <div className="club-profile__layout">
         <div className="club-profile__main-col">
-          <section className="club-profile__card" aria-labelledby="club-about-heading">
-            <div className="club-profile__section-head">
-              <h3 id="club-about-heading" className="card__title">
-                <Info size={14} className="card__icon" aria-hidden />
-                О клубе
-              </h3>
-            </div>
-            {localClub.description?.trim() ? (
+          {localClub.description?.trim() ? (
+            <section className="club-profile__card" aria-labelledby="club-about-heading">
+              <div className="club-profile__section-head">
+                <h3 id="club-about-heading" className="card__title">
+                  <Info size={14} className="card__icon" aria-hidden />
+                  О клубе
+                </h3>
+              </div>
               <p className="club-profile__about-text club-profile__about-description">
                 {localClub.description.trim()}
               </p>
-            ) : null}
-          </section>
+            </section>
+          ) : null}
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
             <div className="club-page__tournaments-board-main">
@@ -394,23 +394,25 @@ function ClubDetailView({ club }: { club: Club }) {
 
 export default function ClubDetailPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { user, initialized } = useUserAuth();
   const [club, setClub] = useState<Club | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const clubId = params.id != null ? Number(params.id) : NaN;
+  const routeSlug = params.id?.trim() ?? "";
+  const numericClubId = Number(routeSlug);
   const showEditButtonSkeleton =
     initialized &&
     user != null &&
-    Number.isFinite(clubId) &&
-    (user.clubs ?? []).some((managedClub) => managedClub.id === clubId);
+    Number.isFinite(numericClubId) &&
+    (user.clubs ?? []).some((managedClub) => managedClub.id === numericClubId);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      if (!Number.isFinite(clubId)) {
+      if (!routeSlug) {
         setIsLoading(false);
         setClub(null);
         setError(null);
@@ -419,9 +421,12 @@ export default function ClubDetailPage() {
       setIsLoading(true);
       setError(null);
       try {
-        const data = await clubService.getById(clubId);
+        const data = await clubService.getById(routeSlug);
         if (cancelled) return;
         setClub(data);
+        if (data && /^\d+$/.test(routeSlug) && data.slug && data.slug !== routeSlug) {
+          router.replace(`${CLUB_LIST_PATH}/${data.slug}`);
+        }
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "Ошибка загрузки");
@@ -436,7 +441,7 @@ export default function ClubDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [clubId]);
+  }, [routeSlug, router]);
 
   return (
     <main className="page-shell">

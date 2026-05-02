@@ -33,7 +33,7 @@ export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) 
 
   return (
     <article className="club-list-card">
-      <Link href={`${hrefBasePath}/${club.id}`} className="club-list-card__link">
+      <Link href={`${hrefBasePath}/${club.slug || club.id}`} className="club-list-card__link">
         <div className="club-list-card__media">
           <Image
             className="club-list-card__image"

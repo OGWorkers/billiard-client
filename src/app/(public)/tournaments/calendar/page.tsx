@@ -178,7 +178,7 @@ export default function TournamentCalendarPlanPage() {
                           columns={columns}
                           rows={rows}
                           getRowKey={(t) => t.id}
-                          onRowClick={(t) => router.push(`/tournaments/${t.id}`)}
+                          onRowClick={(t) => router.push(`/tournaments/${t.slug || t.id}`)}
                           rowAriaLabel={(t) => `Открыть турнир ${t.title}`}
                         />
                       </div>

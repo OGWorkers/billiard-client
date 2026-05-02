@@ -3,6 +3,7 @@ import "@/styles/application/cards.css";
 
 type TournamentApplicationResultCardProps = {
   tournamentId: number;
+  tournamentSlug?: string;
   tournamentName?: string;
   organizerName?: string;
   status: "pending" | "approved" | "rejected";
@@ -22,6 +23,7 @@ const statusChipClass: Record<TournamentApplicationResultCardProps["status"], st
 
 export default function TournamentApplicationResultCard({
   tournamentId,
+  tournamentSlug,
   tournamentName,
   organizerName,
   status,
@@ -30,7 +32,7 @@ export default function TournamentApplicationResultCard({
     <article className="application-card">
       <div className="application-card__result-head">
         <h3 className="application-card__title">
-          <Link href={`/tournaments/${tournamentId}`} className="application-card__link">
+          <Link href={`/tournaments/${tournamentSlug || tournamentId}`} className="application-card__link">
             {tournamentName ?? `Турнир #${tournamentId}`}
           </Link>
         </h3>

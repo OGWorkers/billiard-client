@@ -47,7 +47,7 @@ export default function TournamentListTable({
         return (
           <Link
             key={tournament.id}
-            href={`/tournaments/${tournament.id}`}
+            href={`/tournaments/${tournament.slug || tournament.id}`}
             className="tournament-list-table__row"
             aria-label={`Открыть турнир ${tournament.title}`}
           >

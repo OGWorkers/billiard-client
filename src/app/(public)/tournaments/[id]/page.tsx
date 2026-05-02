@@ -144,9 +144,9 @@ export default function TournamentDetailsPage() {
   const [applications, setApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [hasUserApplied, setHasUserApplied] = useState(false);
-  const parsedId = useMemo(() => {
-    const n = Number(params?.id);
-    return Number.isInteger(n) && n > 0 ? n : null;
+  const routeSlug = useMemo(() => {
+    const value = params?.id?.trim();
+    return value ? value : null;
   }, [params?.id]);
 
   const {
@@ -154,7 +154,7 @@ export default function TournamentDetailsPage() {
     setTournament,
     error: loadError,
     reload,
-  } = useTournament(parsedId);
+  } = useTournament(routeSlug);
 
   const { players } = useTournamentPlayers(tournament);
 
@@ -197,26 +197,27 @@ export default function TournamentDetailsPage() {
   }, [tournament]);
 
   useEffect(() => {
-    if (!user || !parsedId || canEditTournament) return;
+    if (!user || !tournament?.id || canEditTournament) return;
 
     let cancelled = false;
 
     tournamentService.getApplicationsByUser().then((data) => {
-      if (!cancelled) setHasUserApplied(data.some((a) => a.tournamentId === parsedId));
+      if (!cancelled) setHasUserApplied(data.some((a) => a.tournamentId === tournament.id));
     }).catch(() => {});
 
     return () => { cancelled = true; };
-  }, [user, parsedId, canEditTournament]);
+  }, [user, tournament?.id, canEditTournament]);
 
   useEffect(() => {
-    if (activeTab !== "applications" || !canEditTournament || !parsedId) return;
+    if (activeTab !== "applications" || !canEditTournament || !tournament?.id) return;
+    const tournamentId = tournament.id;
 
     let cancelled = false;
 
     async function loadApplications() {
       setApplicationsLoading(true);
       try {
-        const data = await tournamentService.getApplications(parsedId!);
+        const data = await tournamentService.getApplications(tournamentId);
         if (!cancelled) setApplications(data);
       } catch {
         if (!cancelled) setApplications([]);
@@ -227,7 +228,7 @@ export default function TournamentDetailsPage() {
 
     void loadApplications();
     return () => { cancelled = true; };
-  }, [activeTab, canEditTournament, parsedId]);
+  }, [activeTab, canEditTournament, tournament?.id]);
 
   const finalWinnerId = useMemo(() => {
     if (!tourBracket) return null;
@@ -340,8 +341,9 @@ export default function TournamentDetailsPage() {
   }, [tourBracket]);
 
   const handleRegisterTournament = () => {
-    if (!parsedId) return;
-    router.push(`/tournaments/${parsedId}/registration`);
+    const publicSlug = tournament?.slug || routeSlug;
+    if (!publicSlug) return;
+    router.push(`/tournaments/${publicSlug}/registration`);
   };
 
   const handleUnRegisterTournament = async () => {
@@ -351,14 +353,26 @@ export default function TournamentDetailsPage() {
     if (refreshed) setTournament(refreshed);
   };
 
-  if (parsedId === null) {
+  useEffect(() => {
+    if (!routeSlug || !tournament?.slug) return;
+    if (!/^\d+$/.test(routeSlug)) return;
+    if (routeSlug === tournament.slug) return;
+
+    const query = searchParams.toString();
+    const destination = query
+      ? `/tournaments/${tournament.slug}?${query}`
+      : `/tournaments/${tournament.slug}`;
+    router.replace(destination);
+  }, [routeSlug, tournament?.slug, searchParams, router]);
+
+  if (routeSlug === null) {
     return (
       <main className="tournaments-page tournament-details-page">
         <BackLink href="/tournaments">← К списку турниров</BackLink>
         <div className="tournament-details__state">
           <h1 className="tournaments-title">Некорректный адрес</h1>
           <p className="tournament-details__muted">
-            Укажите числовой идентификатор турнира в URL.
+            Проверьте slug турнира в адресной строке.
           </p>
         </div>
       </main>
@@ -411,7 +425,8 @@ export default function TournamentDetailsPage() {
     winnerDisplayRows.length > 0 && tournament.status === "finished";
 
   function handleTabChange(nextTab: Tab) {
-    if (parsedId == null) return;
+    const publicSlug = tournament?.slug || routeSlug;
+    if (!publicSlug) return;
     if (nextTab === "applications" && !canEditTournament) return;
 
     const nextParams = new URLSearchParams(searchParams.toString());
@@ -423,8 +438,8 @@ export default function TournamentDetailsPage() {
 
     const query = nextParams.toString();
     const nextUrl = query
-      ? `/tournaments/${parsedId}?${query}`
-      : `/tournaments/${parsedId}`;
+      ? `/tournaments/${publicSlug}?${query}`
+      : `/tournaments/${publicSlug}`;
     router.replace(nextUrl, { scroll: false });
   }
 
@@ -541,7 +556,7 @@ export default function TournamentDetailsPage() {
                 <SecondaryIconButton
                   text="Редактировать"
                   icon={Pen}
-                  onClick={() => router.push(`/tournaments/${parsedId}/update`)}
+                  onClick={() => router.push(`/tournaments/${tournament.id}/update`)}
                 />
               ) : null}
               {tournament.status === "upcoming" &&
@@ -597,17 +612,15 @@ export default function TournamentDetailsPage() {
         {activeTab === "info" && (
           <div className="tournament-info">
             <div className="tournament-info__main">
-              <div className="card">
-                <h3 className="card__title">
-                  <Info size={14} className="card__icon" />
-                  Описание
-                </h3>
-                {tournament.description ? (
+              {tournament.description ? (
+                <div className="card">
+                  <h3 className="card__title">
+                    <Info size={14} className="card__icon" />
+                    Описание
+                  </h3>
                   <p className="card__text">{tournament.description}</p>
-                ) : (
-                  <p className="card__text">Нет описания.</p>
-                )}
-              </div>
+                </div>
+              ) : null}
 
               <div className="card">
                 <h3 className="card__title">

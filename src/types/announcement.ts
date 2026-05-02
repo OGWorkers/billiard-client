@@ -19,6 +19,7 @@ export type ServiceSubcategory = 'coach' | 'master'
 
 export type AnnouncementListItem = {
     id: number
+    slug: string
     title: string
     description: string
     price: number

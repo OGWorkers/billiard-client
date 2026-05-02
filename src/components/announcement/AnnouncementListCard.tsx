@@ -7,6 +7,7 @@ import { toApiAssetUrl } from "@/lib/apiAsset";
 
 export type AnnouncementItem = {
   id: number;
+  slug?: string;
   title: string;
   description: string;
   city: string;
@@ -120,7 +121,7 @@ export default function AnnouncementListCard({
         <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
       </button>
 
-      <Link href={`/announcement/${item.id}`} className="announcement-list-card__link">
+      <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">
           <Image
             className="announcement-list-card__image"

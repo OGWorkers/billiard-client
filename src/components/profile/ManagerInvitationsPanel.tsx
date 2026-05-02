@@ -144,7 +144,7 @@ export default function ManagerInvitationsPanel() {
                     <h4 className="manager-invitations-panel__card-title">Входящее приглашение</h4>
                     <p className="manager-invitations-panel__line">
                       Клуб:{" "}
-                      <Link href={`/club/${inv.clubId}`} className="manager-invitations-panel__link">
+                      <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
                         {inv.clubName}
                       </Link>
                     </p>
@@ -186,7 +186,7 @@ export default function ManagerInvitationsPanel() {
                   <h4 className="manager-invitations-panel__card-title">Приглашение руководителю</h4>
                   <p className="manager-invitations-panel__line">
                     Клуб:{" "}
-                    <Link href={`/club/${inv.clubId}`} className="manager-invitations-panel__link">
+                    <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
                       {inv.clubName}
                     </Link>
                   </p>
@@ -215,7 +215,7 @@ export default function ManagerInvitationsPanel() {
                   <h4 className="manager-invitations-panel__card-title">Входящее приглашение</h4>
                   <p className="manager-invitations-panel__line">
                     Клуб:{" "}
-                    <Link href={`/club/${inv.clubId}`} className="manager-invitations-panel__link">
+                    <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
                       {inv.clubName}
                     </Link>
                   </p>
@@ -250,7 +250,7 @@ export default function ManagerInvitationsPanel() {
                   <h4 className="manager-invitations-panel__card-title">Приглашение руководителю</h4>
                   <p className="manager-invitations-panel__line">
                     Клуб:{" "}
-                    <Link href={`/club/${inv.clubId}`} className="manager-invitations-panel__link">
+                    <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
                       {inv.clubName}
                     </Link>
                   </p>

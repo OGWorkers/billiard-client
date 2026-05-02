@@ -66,8 +66,9 @@ class ClubService {
     return data;
   }
 
-  async getById(id: number): Promise<Club | null> {
-    const res = await fetch(`${API_URL}/${id}`, { method: "GET" });
+  async getById(idOrSlug: number | string): Promise<Club | null> {
+    const key = String(idOrSlug).trim();
+    const res = await fetch(`${API_URL}/${key}`, { method: "GET" });
     if (res.status === 404) return null;
     if (!res.ok) throw new Error("Не удалось загрузить клуб");
     return res.json();

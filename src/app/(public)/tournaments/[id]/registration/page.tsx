@@ -21,9 +21,10 @@ import "@/app/(public)/contact/contact.css";
 export default function TournamentRegistrationWaitingPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const tournamentId = Number(params?.id);
+  const routeSlug = params?.id?.trim() ?? "";
   const { user } = useUserAuth();
   const filledFromUserRef = useRef(false);
+  const [tournamentMeta, setTournamentMeta] = useState<{ id: number; slug: string } | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
 
@@ -43,6 +44,33 @@ export default function TournamentRegistrationWaitingPage() {
   const [countryCode, setCountryCode] = useState("");
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadTournamentMeta() {
+      if (!routeSlug) {
+        setTournamentMeta(null);
+        return;
+      }
+
+      try {
+        const data = await tournamentService.getById(routeSlug);
+        if (!cancelled && data) {
+          setTournamentMeta({ id: data.id, slug: data.slug });
+        }
+      } catch {
+        if (!cancelled) {
+          setTournamentMeta(null);
+        }
+      }
+    }
+
+    void loadTournamentMeta();
+    return () => {
+      cancelled = true;
+    };
+  }, [routeSlug]);
 
   useEffect(() => {
     if (!user || filledFromUserRef.current) return;
@@ -148,7 +176,8 @@ export default function TournamentRegistrationWaitingPage() {
   };
 
   const handleCancel = () => {
-    router.push(`/tournaments/${tournamentId}`);
+    const destinationSlug = tournamentMeta?.slug || routeSlug;
+    router.push(`/tournaments/${destinationSlug}`);
   };
 
   const handleSubmit = async () => {
@@ -160,11 +189,15 @@ export default function TournamentRegistrationWaitingPage() {
       toast.error("Описание должно содержать минимум 10 символов");
       return;
     }
+    if (!tournamentMeta?.id) {
+      toast.error("Не удалось определить турнир для регистрации");
+      return;
+    }
 
     setSubmitting(true);
     try {
       await tournamentService.createApplication({
-        tournamentId,
+        tournamentId: tournamentMeta.id,
         firstName: form.firstName,
         lastName: form.lastName,
         middleName: form.middleName,
@@ -177,7 +210,7 @@ export default function TournamentRegistrationWaitingPage() {
         bio: form.description,
       });
       toast.success("Заявка отправлена");
-      router.push(`/tournaments/${tournamentId}`);
+      router.push(`/tournaments/${tournamentMeta.slug || routeSlug}`);
     } catch {
       toast.error("Не удалось отправить заявку");
     } finally {
