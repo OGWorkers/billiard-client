@@ -1,6 +1,7 @@
 /* Контейнер */
 .tournament-hero {
   position: relative;
+  isolation: isolate;
   height: 14rem;
   overflow: hidden;
   margin-top: 20px;

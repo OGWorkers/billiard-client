@@ -6,7 +6,12 @@ import { clubService } from "@/services/clubService";
 import { tournamentService } from "@/services/tournamentsService";
 import type { Club } from "@/types/club";
 import { getUserErrorMessage } from "@/utils/userError";
-import type { Tournament, UpdateBracketRequest } from "@/types/tournament";
+import type {
+  BracketType,
+  MatchRule,
+  Tournament,
+  UpdateBracketRequest,
+} from "@/types/tournament";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
@@ -15,15 +20,16 @@ export type TournamentForm = {
   description: string;
   clubId: string;
   startDate: string;
-  matchesRule: string;
+  coverUrl: string;
+  matchesRule: MatchRule | "";
   targetValue: string;
   hasThirdPlace: boolean;
-  bracketType: string;
+  bracketType: BracketType | "";
 };
 
 type BracketApiResponse = {
-  matchesRule?: string;
-  type?: string;
+  matchesRule?: MatchRule;
+  type?: BracketType;
   targetValue?: number;
   targetScore?: number;
   hasThirdPlace?: boolean;
@@ -35,6 +41,7 @@ const EMPTY_FORM: TournamentForm = {
   description: "",
   clubId: "",
   startDate: "",
+  coverUrl: "",
   matchesRule: "",
   targetValue: "",
   hasThirdPlace: false,
@@ -48,10 +55,10 @@ export const MATCH_RULE_OPTIONS = [
 ];
 
 export const TARGET_VALUE_BEST_OF_OPTIONS = [
-  { value: "", label: "Выберите до скольки игра" },
-  { value: "3", label: "3" },
-  { value: "5", label: "5" },
-  { value: "7", label: "7" },
+  { value: "", label: "Размер серии (Best of)" },
+  { value: "3", label: "BO3 — до 3 партий, победа при 2 победах" },
+  { value: "5", label: "BO5 — до 5 партий, победа при 3 победах" },
+  { value: "7", label: "BO7 — до 7 партий, победа при 4 победах" },
 ];
 
 export const BRACKET_TYPE_OPTIONS = [
@@ -78,7 +85,7 @@ function normalizeTargetValueForRule(matchesRule: string, targetValue: string): 
   return "";
 }
 
-export function getBracketTargetValue(matchesRule: string, targetValue: string): number {
+export function getBracketTargetValue(matchesRule: MatchRule, targetValue: string): number {
   return matchesRule === "best_of"
     ? Number(normalizeTargetValueForRule(matchesRule, targetValue))
     : Number(clampRaceToValue(targetValue || "1"));
@@ -96,6 +103,7 @@ function buildFormState(tournamentData: Tournament, bracketData: BracketApiRespo
     description: tournamentData.description ?? "",
     clubId: String(tournamentData.clubId ?? ""),
     startDate: tournamentData.startDate?.slice(0, 10) ?? "",
+    coverUrl: typeof tournamentData.coverUrl === "string" ? tournamentData.coverUrl : "",
     matchesRule: bracketData?.matchesRule ?? "",
     targetValue: loadedTargetValue ? String(loadedTargetValue) : "",
     hasThirdPlace: loadedHasThirdPlace,
@@ -111,6 +119,7 @@ function isFormChanged(form: TournamentForm, initialForm: TournamentForm | null)
     form.description !== initialForm.description ||
     form.clubId !== initialForm.clubId ||
     form.startDate !== initialForm.startDate ||
+    form.coverUrl !== initialForm.coverUrl ||
     form.matchesRule !== initialForm.matchesRule ||
     form.targetValue !== initialForm.targetValue ||
     form.hasThirdPlace !== initialForm.hasThirdPlace ||
@@ -198,11 +207,22 @@ export function useUpdateTournamentForm() {
   };
 
   const handleMatchesRuleChange = (value: string) => {
+    const normalizedRule = (value === "race_to" || value === "best_of")
+      ? value
+      : "";
     setForm((prev) => ({
       ...prev,
-      matchesRule: value,
-      targetValue: normalizeTargetValueForRule(value, prev.targetValue),
+      matchesRule: normalizedRule,
+      targetValue: normalizeTargetValueForRule(normalizedRule, prev.targetValue),
     }));
+  };
+
+  const handleBracketTypeChange = (value: string) => {
+    if (value === "single_elimination" || value === "double_elimination") {
+      updateField("bracketType", value);
+      return;
+    }
+    updateField("bracketType", "");
   };
 
   const handleCancel = () => {
@@ -220,14 +240,22 @@ export function useUpdateTournamentForm() {
     setAttemptedSubmit(true);
     setSaveError(null);
     setValidationError(null);
+    const isBracketTypeValid = form.bracketType.length > 0;
+    const isMatchesRuleValid = form.matchesRule.length > 0;
     const isTargetValid =
       form.matchesRule === "race_to"
         ? Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10
-        : true;
+        : form.matchesRule === "best_of"
+          ? ["3", "5", "7"].includes(form.targetValue)
+          : false;
 
-    const nextValidationError: string | null = !isTargetValid
-      ? "Укажите корректный target value для выбранного формата."
-      : null;
+    const nextValidationError: string | null = !isBracketTypeValid
+      ? "Выберите тип сетки."
+      : !isMatchesRuleValid
+        ? "Выберите формат матча."
+        : !isTargetValid
+          ? "Укажите корректный target value для выбранного формата."
+          : null;
 
     if (nextValidationError) {
       setValidationError(nextValidationError);
@@ -241,15 +269,18 @@ export function useUpdateTournamentForm() {
 
     setIsSaving(true);
     try {
+      const normalizedMatchesRule = form.matchesRule as MatchRule;
+      const normalizedBracketType = form.bracketType as BracketType;
       await tournamentService.update(parsedId, {
         title: form.title,
         description: form.description,
+        coverUrl: form.coverUrl.trim(),
         clubId: Number(form.clubId),
         startDate: form.startDate ? new Date(form.startDate).toISOString() : undefined,
         bracket: {
-          type: form.bracketType,
-          matchesRule: form.matchesRule,
-          targetValue: getBracketTargetValue(form.matchesRule, form.targetValue),
+          type: normalizedBracketType,
+          matchesRule: normalizedMatchesRule,
+          targetValue: getBracketTargetValue(normalizedMatchesRule, form.targetValue),
           hasThirdPlace: form.hasThirdPlace,
         } as UpdateBracketRequest,
       });
@@ -294,5 +325,6 @@ export function useUpdateTournamentForm() {
     handleCancel,
     handleUpdateTournament,
     handleMatchesRuleChange,
+    handleBracketTypeChange,
   };
 }

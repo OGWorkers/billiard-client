@@ -187,6 +187,50 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   color: var(--color-neutral-600);
 }
 
+/* Дельта рейтинга с бэка (recentRatingDelta + lastRatingChangeAt) */
+.player-table__col-delta {
+  white-space: nowrap;
+}
+
+.player-table__delta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-height: 1.25rem;
+}
+
+.player-table__delta--empty {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1ch;
+  color: var(--color-neutral-600);
+  font-weight: 600;
+}
+
+.player-table__delta-arrow {
+  font-size: 0.88em;
+  line-height: 1;
+}
+
+.player-table__delta--up {
+  color: var(--color-text-trend-up);
+}
+
+.player-table__delta--down {
+  color: var(--color-text-trend-down);
+}
+
+.player-table__delta--zero .player-table__delta-value {
+  color: var(--color-neutral-600);
+  font-weight: 600;
+}
+
 .player-table__row:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);

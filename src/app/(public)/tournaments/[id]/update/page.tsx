@@ -17,6 +17,7 @@ import {
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
 import { Building2, Calendar, Edit, Network, Save, Scale, Trophy, X } from "lucide-react";
+import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
@@ -40,6 +41,7 @@ export default function UpdateTournamentPage() {
     handleCancel,
     handleUpdateTournament,
     handleMatchesRuleChange,
+    handleBracketTypeChange,
   } = useUpdateTournamentForm();
 
   useEffect(() => {
@@ -195,22 +197,31 @@ export default function UpdateTournamentPage() {
                     label="Тип сетки"
                     value={form.bracketType}
                     options={BRACKET_TYPE_OPTIONS}
-                    onChange={(value) => updateField("bracketType", value)}
+                    onChange={handleBracketTypeChange}
                     ariaLabel="Тип сетки"
                     leadingIcon={<Network size={14}/>}
                   />
                 </div>
 
                 <div className="tournament-create-form__field tournament-create-form__field--full">
-                  <label className="flex items-center gap-3 text-sm">
-                    <Checkbox
-                      checked={form.hasThirdPlace}
-                      onCheckedChange={(checked) => updateField("hasThirdPlace", checked === true)}
-                      aria-label="Матч за третье место"
-                    />
-                    <span>Матч за третье место</span>
+                  <label className="flex flex-col gap-1 text-sm">
+                    <span className="flex items-center gap-3">
+                      <Checkbox
+                        checked={form.hasThirdPlace}
+                        onCheckedChange={(checked) => updateField("hasThirdPlace", checked === true)}
+                        aria-label="Матч за третье место"
+                      />
+                      <span>Матч за третье место</span>
+                    </span>
+                    
                   </label>
                 </div>
+
+                <TournamentCoverFormField
+                  coverUrl={form.coverUrl}
+                  onChange={(next) => updateField("coverUrl", next)}
+                  disabled={isSaving}
+                />
               </div>
               {validationError ? (
                 <div className="tournament-create-form__alerts">

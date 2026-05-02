@@ -7,6 +7,7 @@ import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import { formatDateTime } from "@/utils/formatDate";
 import { MapPin, Calendar, Users } from "lucide-react";
 import AppImage from "@/components/media/AppImage";
+import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
 
 import "@/styles/tournaments/TournamentListCard.css";
 
@@ -37,6 +38,8 @@ export default function TournamentListCard({
           ? `/admin/tournaments/${t.id}`
           : `/tournaments/${t.id}`;
 
+        const coverSrc = t.coverUrl?.trim() ?? "";
+
         return (
           <Link
             key={t.id}
@@ -45,12 +48,21 @@ export default function TournamentListCard({
           >
             <div className="tournaments-page__card-media">
               <div className="tournament-image-wrapper">
-                <AppImage
-                  src={`https://picsum.photos/seed/avatar-${t.id + 1}/800/800`} //{t.photoUrl}
-                  alt="Tournament image"
-                  className="tournaments-page__card-image w-full h-full object-cover"
-                />
-                <div className="tournament-image-overlay" />
+                {coverSrc ? (
+                  <>
+                    <AppImage
+                      src={coverSrc}
+                      alt=""
+                      fill
+                      sizes="(max-width: 930px) 100vw, 200px"
+                      className="tournaments-page__card-image object-cover"
+                      unoptimized
+                    />
+                    <div className="tournament-image-overlay" aria-hidden />
+                  </>
+                ) : (
+                  <TournamentCoverPlaceholder variant="card" />
+                )}
               </div>
             </div>
 

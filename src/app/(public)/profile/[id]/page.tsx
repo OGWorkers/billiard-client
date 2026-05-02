@@ -95,6 +95,31 @@ export default function ProfileByIdPage() {
     };
   }, [profileId]);
 
+  useEffect(() => {
+    if (!Number.isFinite(profileId)) return;
+
+    let cancelled = false;
+
+    async function silentRefresh() {
+      try {
+        const data = await userService.getById(profileId);
+        if (!cancelled && data) setPlayer(data);
+      } catch {
+        /* не мешаем просмотру при фоновом обновлении */
+      }
+    }
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void silentRefresh();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [profileId]);
+
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">

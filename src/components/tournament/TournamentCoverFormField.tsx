@@ -1,0 +1,113 @@
+"use client";
+
+import { useState } from "react";
+import { ImageIcon, X } from "lucide-react";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
+import { uploadService } from "@/services/uploadService";
+import "@/styles/forms/ClubFormFresh.css";
+import "@/components/tournament/tournamentCover.css";
+
+const ACCEPT_IMAGES = "image/jpeg,image/png,image/webp,image/gif";
+
+type Props = {
+  coverUrl: string;
+  onChange: (nextUrl: string) => void;
+  disabled?: boolean;
+};
+
+export default function TournamentCoverFormField({
+  coverUrl,
+  onChange,
+  disabled = false,
+}: Props) {
+  const { showToast } = useToast();
+  const [uploading, setUploading] = useState(false);
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  const trimmed = coverUrl.trim();
+  const showPreviewImage = trimmed.length > 0;
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || disabled) return;
+
+    setLocalError(null);
+    setUploading(true);
+    try {
+      const url = await uploadService.uploadImage("tournaments", file);
+      onChange(url);
+    } catch (err) {
+      const message = getUserErrorMessage(
+        err,
+        "Не удалось загрузить файл. Проверьте формат и размер.",
+      );
+      setLocalError(message);
+      showToast({
+        variant: "error",
+        title: "Загрузка обложки",
+        message,
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleClear = () => {
+    if (disabled || uploading) return;
+    setLocalError(null);
+    onChange("");
+  };
+
+  return (
+    <div className="club-form-fresh__field club-form-fresh__field--full tournament-create-form__field tournament-create-form__field--full">
+      <span>Обложка турнира</span>
+      <div className="club-form-fresh__photo-upload">
+        <div className="club-form-fresh__photo-preview">
+          {showPreviewImage ? (
+            <img
+              src={trimmed}
+              alt=""
+              className="club-form-fresh__photo-img"
+            />
+          ) : (
+            <div className="club-form-fresh__photo-placeholder">
+              <ImageIcon size={24} strokeWidth={1.5} />
+              <span>Обложка турнира</span>
+            </div>
+          )}
+        </div>
+        <label className="club-form-fresh__upload-field">
+          {uploading ? "Загрузка..." : showPreviewImage ? "Заменить фото" : "Выбрать фото"}
+          <input
+            type="file"
+            accept={ACCEPT_IMAGES}
+            disabled={disabled || uploading}
+            onChange={(e) => void handleFileChange(e)}
+          />
+        </label>
+        {showPreviewImage ? (
+          <button
+            type="button"
+            className="club-form-fresh__remove-photo"
+            onClick={handleClear}
+            disabled={disabled || uploading}
+            aria-label="Убрать обложку"
+          >
+            <X size={16} />
+          </button>
+        ) : null}
+      </div>
+      <p className="tournament-cover-form__hint">
+        JPEG, PNG, WebP или GIF. После выбора файла он отправится на сервер, в турнир
+        подставится ссылка.
+      </p>
+      {localError ? (
+        <p className="tournament-cover-form__error" role="alert">
+          {localError}
+        </p>
+      ) : null}
+    </div>
+  );
+}

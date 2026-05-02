@@ -6,6 +6,7 @@ import { clubService } from "@/services/clubService";
 import type { Club } from "@/types/club";
 import { useRouter } from "next/navigation";
 import { getUserErrorMessage } from "@/utils/userError";
+import type { BracketType, MatchRule } from "@/types/tournament";
 
 export function useCreateTournament(userId?: number) {
   const [clubs, setClubs] = useState<Club[]>([]);
@@ -33,9 +34,10 @@ export function useCreateTournament(userId?: number) {
     description: string;
     clubId: number;
     startDate?: string;
+    coverUrl?: string;
     bracket: {
-      type: string;
-      matchesRule: string;
+      type: BracketType;
+      matchesRule: MatchRule;
       targetValue: number;
       hasThirdPlace: boolean;
     };

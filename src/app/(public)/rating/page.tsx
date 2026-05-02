@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BarChart2 } from "lucide-react";
 import PlayerTable from "@/components/list/PlayerTable";
 import Pagination from "@/components/page/Pagination";
@@ -9,6 +9,9 @@ import "./rating.css";
 import { User } from "@/types/user";
 import { ratingService } from "@/services/ratingService";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
+import { useUserAuth } from "@/hooks/useUserAuth";
+
+const RATING_POLL_MS = 90_000;
 
 function matchesNameQuery(player: User, raw: string): boolean {
   const q = raw.trim().toLowerCase();
@@ -38,6 +41,13 @@ function formatListRangeRu(start: number, end: number, total: number): string {
   return `Показано ${start}–${end} из ${total} ${ruPlayerPhrases(total).afterIz}`;
 }
 
+type LoadRatingOptions = {
+  /** Не показывать полный лоадер таблицы (фоновое обновление). */
+  silent?: boolean;
+  /** Сбросить пагинацию на страницу 1 (первый заход). */
+  resetPage?: boolean;
+};
+
 export default function RatingPage() {
   const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
@@ -45,29 +55,68 @@ export default function RatingPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  // Удалено: hasLoadedOnce
+
+  const { user, initialized } = useUserAuth();
+  const loggedInPhaseRef = useRef<boolean | null>(null);
 
   const pageSize = 30;
 
-  const loadRating = useCallback(async () => {
-    setIsLoading(true);
-    setError(null);
+  const loadRating = useCallback(async (options?: LoadRatingOptions) => {
+    const silent = options?.silent === true;
+    const resetPage = options?.resetPage === true;
+
+    if (!silent) {
+      setIsLoading(true);
+      setError(null);
+    }
 
     try {
       const data = await ratingService.getTop();
-      console.log("[rating] getTop response:", data);
       setPlayers(data);
-      setPage(1);
+      if (resetPage) setPage(1);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Ошибка загрузки");
+      if (!silent) {
+        setError(err instanceof Error ? err.message : "Ошибка загрузки");
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    void loadRating();
+    void loadRating({ resetPage: true });
   }, [loadRating]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      void loadRating({ silent: true });
+    }, RATING_POLL_MS);
+    return () => window.clearInterval(id);
+  }, [loadRating]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void loadRating({ silent: true });
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [loadRating]);
+
+  /** После входа в аккаунт на странице — подтянуть актуальный топ с дельтами. */
+  useEffect(() => {
+    if (!initialized) return;
+    const logged = Boolean(user);
+    if (loggedInPhaseRef.current === null) {
+      loggedInPhaseRef.current = logged;
+      return;
+    }
+    if (loggedInPhaseRef.current === false && logged) {
+      void loadRating({ silent: true });
+    }
+    loggedInPhaseRef.current = logged;
+  }, [initialized, user, loadRating]);
 
   const filteredPlayers = useMemo(
     () => players.filter((p) => matchesNameQuery(p, query)),
@@ -116,7 +165,9 @@ export default function RatingPage() {
           playersCount={playerCount}
           searchValue={query}
           onSearchChange={setQuery}
-          onRatingRefresh={loadRating}
+          onRatingRefresh={async () => {
+            await loadRating();
+          }}
         />
 
         <div className="rating-page__stack">

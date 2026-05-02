@@ -88,6 +88,10 @@
   line-height: 1.4;
   padding: 7px 0;
   width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bracket-row {
@@ -98,6 +102,7 @@
   justify-content: space-between;
   align-items: stretch;
   padding-left: 10px;
+  gap: 8px;
   color: var(--color-neutral-400);
 }
 
@@ -127,11 +132,12 @@
 
 .bracket-actions {
   position: absolute;
-  top: -30px;
-  right: 0;
+  top: 50%;
+  right: -38px;
+  transform: translateY(-50%);
 
   display: flex;
-  gap: 5px;
+  gap: 6px;
   flex-direction: row;
   z-index: 2;
 
@@ -146,6 +152,20 @@
 
 .bracket-match:hover .bracket-actions {
   opacity: 1;
+}
+
+.bracket-actions .custom-button {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  padding: 0;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px var(--color-bracket-shadow);
+}
+
+.bracket-actions .custom-button svg {
+  width: 14px;
+  height: 14px;
 }
 
 .action-start-button {

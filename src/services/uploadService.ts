@@ -1,7 +1,7 @@
 import { api } from "@/lib/api";
 import axios from "axios";
 
-export type UploadCategory = "announcements" | "users" | "clubs";
+export type UploadCategory = "announcements" | "users" | "clubs" | "tournaments";
 
 type UploadResponse = {
   url: string;

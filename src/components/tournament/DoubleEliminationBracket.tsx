@@ -7,19 +7,9 @@ import {
   MatchActions,
 } from "../tab/TournamentBracketTab";
 
-function getRoundTitle(
-  index: number,
-  totalRounds: number,
-  matchCount: number,
-): string {
-  if (index === totalRounds - 1) return "Финал";
-  if (index === totalRounds - 2) return "Полуфинал";
-  if (matchCount === 1) return "Финал";
-  if (matchCount === 2) return "Полуфинал";
-  if (matchCount === 4) return "1/4 финала";
-  if (matchCount === 8) return "1/8 финала";
-  if (matchCount === 16) return "1/16 финала";
-  return `Раунд ${index + 1}`;
+function getLosersRoundTitle(index: number, totalRounds: number): string {
+  if (index === totalRounds - 1) return "Финал нижней сетки";
+  return `Раунд ${index + 1} нижней сетки`;
 }
 
 function getWinnersRoundTitle(
@@ -27,9 +17,9 @@ function getWinnersRoundTitle(
   totalRounds: number,
   matchCount: number,
 ): string {
-  if (index === totalRounds - 2) return "Первый тур";
-  if (index === totalRounds - 1) return "Полуфинал";
-  if (matchCount === 2) return "Полуфинал";
+  if (index === totalRounds - 1) return "Финал верхней сетки";
+  if (index === totalRounds - 2) return "Полуфинал верхней сетки";
+  if (matchCount === 2) return "1/4 финала";
   if (matchCount === 4) return "1/4 финала";
   if (matchCount === 8) return "1/8 финала";
   if (matchCount === 16) return "1/16 финала";
@@ -109,13 +99,10 @@ export default function DoubleEliminationBracket({
 
   const players = tournament.players ?? [];
 
-  if (players.length < 4) {
-    return <div className="bracket-empty">Мало участников для сетки. Минимум 4 игрока.</div>;
-  }
-
   const winnersRounds = bracket?.winnersRounds ?? [];
   const losersRounds = bracket?.losersRounds ?? [];
-  const final = bracket?.final ?? null;
+  const grandFinal = bracket?.grandFinal ?? bracket?.final ?? null;
+  const grandFinalReset = bracket?.grandFinalReset ?? null;
   const finalRoundIndex = winnersRounds.length;
   const getRoundSpacing = (
     rounds: Array<{ matches: Match[] }>,
@@ -200,6 +187,8 @@ export default function DoubleEliminationBracket({
               player2={p2}
               tournamentId={tournament.id}
               setBracket={setBracket}
+              matchesRule={bracket?.matchesRule}
+              targetValue={bracket?.targetValue}
             />
           </div>
         </div>
@@ -262,10 +251,10 @@ export default function DoubleEliminationBracket({
             </div>
           );
         })}
-        {/* Final */}
-        {final && (
+        {/* Grand final */}
+        {grandFinal && (
           <div
-            key={final.id}
+            key={grandFinal.id}
             className="bracket-round"
             style={{
               ["--round-match-gap" as string]: `${finalMatchGap}px`,
@@ -274,11 +263,31 @@ export default function DoubleEliminationBracket({
           >
             <div className="mb-3 text-center">
               <span className="text-xs font-semibold uppercase text-zinc-500">
-                {getRoundTitle(finalRoundIndex, winnersRounds.length + 1, 1)}
+                Гранд-финал
               </span>
             </div>
             <div className="bracket-round__matches">
-              {renderMatch(final, 0, false, finalMatchGap)}
+              {renderMatch(grandFinal, 0, false, finalMatchGap)}
+            </div>
+          </div>
+        )}
+        {/* Grand final reset */}
+        {grandFinalReset && (
+          <div
+            key={grandFinalReset.id}
+            className="bracket-round"
+            style={{
+              ["--round-match-gap" as string]: `${finalMatchGap}px`,
+              ["--round-offset" as string]: `${finalRoundOffset}px`,
+            }}
+          >
+            <div className="mb-3 text-center">
+              <span className="text-xs font-semibold uppercase text-zinc-500">
+                Гранд-финал (Reset)
+              </span>
+            </div>
+            <div className="bracket-round__matches">
+              {renderMatch(grandFinalReset, 0, false, finalMatchGap)}
             </div>
           </div>
         )}
@@ -309,11 +318,7 @@ export default function DoubleEliminationBracket({
                 >
                   <div className="mb-3 text-center">
                     <span className="text-xs font-semibold uppercase text-zinc-500">
-                      {getRoundTitle(
-                        roundIndex,
-                        losersRounds.length,
-                        round.matches.length,
-                      )}
+                      {getLosersRoundTitle(roundIndex, losersRounds.length)}
                     </span>
                   </div>
                   <div className="bracket-round__matches">

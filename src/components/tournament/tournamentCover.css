@@ -1,0 +1,57 @@
+.tournament-cover-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, hsl(152 51% 42%) 22%, var(--color-neutral-900)),
+    var(--color-neutral-800)
+  );
+}
+
+.tournament-cover-placeholder--card {
+  min-height: 6rem;
+}
+
+.tournament-cover-placeholder--card .tournament-cover-placeholder__icon {
+  width: 3rem;
+  height: 3rem;
+  color: color-mix(in srgb, hsl(152 69% 58%) 85%, var(--color-neutral-200));
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+
+.tournament-cover-placeholder--hero .tournament-cover-placeholder__icon {
+  width: 5rem;
+  height: 5rem;
+  color: color-mix(in srgb, hsl(152 69% 58%) 75%, var(--color-neutral-200));
+  opacity: 0.85;
+  filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.4));
+}
+
+.tournament-hero__placeholder {
+  position: absolute;
+  inset: 0;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  overflow: hidden;
+}
+
+.tournament-hero__placeholder .tournament-cover-placeholder--hero {
+  min-height: 100%;
+  height: 100%;
+}
+
+.tournament-cover-form__hint {
+  font-size: var(--fs-xs);
+  color: var(--color-text-muted);
+  opacity: 0.85;
+}
+
+.tournament-cover-form__error {
+  font-size: var(--fs-sm);
+  color: hsl(var(--color-status-danger, 0 72% 51%));
+}

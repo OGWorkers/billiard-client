@@ -10,6 +10,8 @@ import { matchService } from "@/services/matchService";
 import { toast } from "sonner";
 import { tournamentService } from "@/services/tournamentsService";
 import { Match } from "@/types/match";
+import { getUserErrorMessage } from "@/utils/userError";
+import { bestOfMaxWinsPerPlayer, matchScoreMaxPerPlayer } from "@/utils/bracketScore";
 import React, {
   Dispatch,
   SetStateAction,
@@ -136,6 +138,10 @@ type MatchActionsProps = {
   player2: TournamentPlayer | null;
   tournamentId: number;
   setBracket: Dispatch<SetStateAction<Bracket | null>>;
+  matchesRule?: Bracket["matchesRule"];
+  targetValue?: number;
+  /** Матч за 3-е: не показывать старт/продолжение (Play), пока нет обоих игроков и матч ещё upcoming */
+  gateThirdPlaceStart?: boolean;
 };
 
 export function MatchActions({
@@ -145,6 +151,9 @@ export function MatchActions({
   player2,
   tournamentId,
   setBracket,
+  matchesRule,
+  targetValue,
+  gateThirdPlaceStart,
 }: MatchActionsProps) {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [score1, setScore1] = useState(String(match.score1 ?? 0));
@@ -152,6 +161,14 @@ export function MatchActions({
   const [isSavingScore, setIsSavingScore] = useState(false);
 
   if (!canEdit) return null;
+
+  const bothParticipantsKnown =
+    match.player1Id != null && match.player2Id != null;
+  const thirdPlaceStartAllowed =
+    !gateThirdPlaceStart ||
+    bothParticipantsKnown ||
+    match.status === "ongoing" ||
+    match.status === "paused";
 
   const refreshBracket = async () => {
     const updatedBracket = await tournamentService.getBracket(tournamentId);
@@ -182,8 +199,31 @@ export function MatchActions({
   const handleEditScore = async () => {
     const nextScore1 = Number(score1);
     const nextScore2 = Number(score2);
+    const scoreCap = matchScoreMaxPerPlayer(matchesRule, targetValue);
 
-    if (Number.isNaN(nextScore1) || Number.isNaN(nextScore2)) return;
+    if (
+      Number.isNaN(nextScore1) ||
+      Number.isNaN(nextScore2) ||
+      nextScore1 < 0 ||
+      nextScore2 < 0
+    ) {
+      toast.error("Счет должен быть неотрицательным числом.");
+      return;
+    }
+
+    if (
+      scoreCap != null &&
+      (nextScore1 > scoreCap || nextScore2 > scoreCap)
+    ) {
+      if (matchesRule === "best_of" && typeof targetValue === "number") {
+        toast.error(
+          `Серия BO${targetValue}: в счёте не больше ${scoreCap} побед у игрока (это не «до 3 побед», а серия из ${targetValue} партий).`,
+        );
+      } else {
+        toast.error(`Для Race to счёт по победам не больше ${scoreCap}.`);
+      }
+      return;
+    }
 
     setIsSavingScore(true);
     try {
@@ -193,9 +233,12 @@ export function MatchActions({
       });
       await refreshBracket();
       setIsScoreModalOpen(false);
-    } catch {
+    } catch (error) {
       toast.error(
-        "Не удалось сохранить счёт. Если счёт равен 0 — это ограничение на сервере, обратитесь к разработчику.",
+        getUserErrorMessage(
+          error,
+          "Не удалось сохранить счет. Проверьте значения и попробуйте снова.",
+        ),
       );
     } finally {
       setIsSavingScore(false);
@@ -208,14 +251,14 @@ export function MatchActions({
   return (
     <>
       <div className="bracket-actions">
-        {match.status === "upcoming" && (
+        {match.status === "upcoming" && thirdPlaceStartAllowed && (
           <IconButton
             icon={PlayIcon}
             onClick={handleStart}
             className="action-start-button"
           />
         )}
-        {match.status === "paused" && (
+        {match.status === "paused" && thirdPlaceStartAllowed && (
           <IconButton
             icon={PlayIcon}
             onClick={handleResume}
@@ -241,7 +284,21 @@ export function MatchActions({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Результаты матча</DialogTitle>
-            <DialogDescription>Введите результаты матча ниже</DialogDescription>
+            <DialogDescription>
+              {matchesRule === "best_of" && targetValue ? (
+                <>
+                  Серия до {targetValue} партий (BO{targetValue}). Для победы в матче нужно{" "}
+                  {bestOfMaxWinsPerPlayer(targetValue)} побед в партиях — поэтому в счёте у каждого
+                  не больше {bestOfMaxWinsPerPlayer(targetValue)} (это не формат «до 3 побед»).
+                </>
+              ) : matchesRule === "race_to" && targetValue ? (
+                <>
+                  Игра до {targetValue} побед: в счёте у игрока не больше {targetValue} побед.
+                </>
+              ) : (
+                <>Введите количество побед у каждого игрока в матче.</>
+              )}
+            </DialogDescription>
           </DialogHeader>
           <form
             onSubmit={(event) => {
@@ -257,6 +314,8 @@ export function MatchActions({
               value={score1}
               onChange={setScore1}
               disabled={isSavingScore}
+              min={0}
+              max={matchScoreMaxPerPlayer(matchesRule, targetValue)}
             />
             <Input
               label={player2ScoreLabel}
@@ -264,6 +323,8 @@ export function MatchActions({
               value={score2}
               onChange={setScore2}
               disabled={isSavingScore}
+              min={0}
+              max={matchScoreMaxPerPlayer(matchesRule, targetValue)}
             />
           </form>
           <DialogFooter showCloseButton>
@@ -463,6 +524,8 @@ export default function TournamentBracketTab({
                             player2={p2}
                             tournamentId={tournament.id}
                             setBracket={setBracket}
+                            matchesRule={bracket?.matchesRule}
+                            targetValue={bracket?.targetValue}
                           />
                         </div>
                       </div>
@@ -510,6 +573,9 @@ export default function TournamentBracketTab({
                           player2={p2}
                           tournamentId={tournament.id}
                           setBracket={setBracket}
+                          matchesRule={bracket?.matchesRule}
+                          targetValue={bracket?.targetValue}
+                          gateThirdPlaceStart
                         />
                       </div>
                     </div>

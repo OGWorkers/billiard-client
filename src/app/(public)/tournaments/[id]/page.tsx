@@ -7,6 +7,7 @@ import "@/styles/application/cards.css";
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useSearchParams, useRouter } from "next/navigation";
 import AppImage from "@/components/media/AppImage";
+import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
 
 import BackLink from "@/components/layout/BackLink";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -18,9 +19,16 @@ import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
 
 import { formatDateTime } from "@/utils/formatDate";
 
-import { Bracket, TournamentApplication } from "@/types/tournament";
+import {
+  Bracket,
+  FinishTournamentResponse,
+  TournamentApplication,
+} from "@/types/tournament";
 import { tournamentService } from "@/services/tournamentsService";
+import { authService } from "@/services/authService";
 import { useUserAuth } from "@/hooks/useUserAuth";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
@@ -80,12 +88,14 @@ function TournamentDetailsSkeleton() {
 
 export default function TournamentDetailsPage() {
   const [open, setOpen] = useState(false);
-  const { user } = useUserAuth();
+  const { user, setUser } = useUserAuth();
+  const { showToast } = useToast();
   const router = useRouter();
   const params = useParams<{ id: string }>();
   const searchParams = useSearchParams();
 
   const [tourBracket, setTourBracket] = useState<Bracket | null>(null);
+  const [finishResult, setFinishResult] = useState<FinishTournamentResponse | null>(null);
   const [applications, setApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [hasUserApplied, setHasUserApplied] = useState(false);
@@ -177,7 +187,12 @@ export default function TournamentDetailsPage() {
   const finalWinnerId = useMemo(() => {
     if (!tourBracket) return null;
     if (tourBracket.type === "double_elimination") {
-      return tourBracket.final?.winnerId ?? null;
+      return (
+        tourBracket.grandFinalReset?.winnerId ??
+        tourBracket.grandFinal?.winnerId ??
+        tourBracket.final?.winnerId ??
+        null
+      );
     }
     const finalRound = tourBracket.rounds?.at(-1);
     return finalRound?.matches.at(0)?.winnerId ?? null;
@@ -187,6 +202,18 @@ export default function TournamentDetailsPage() {
     () => players.find((player) => player.userId === finalWinnerId) ?? null,
     [players, finalWinnerId],
   );
+
+  const standings = useMemo(() => {
+    if (!finishResult) return null;
+    return [
+      { place: 1, player: finishResult.top1 },
+      { place: 2, player: finishResult.top2 },
+      { place: 3, player: finishResult.top3 },
+    ].filter(
+      (entry): entry is { place: number; player: NonNullable<typeof entry.player> } =>
+        entry.player != null,
+    );
+  }, [finishResult]);
 
   const bracketTypeLabel = useMemo(() => {
     if (!tourBracket?.type) return "Формат не указан";
@@ -274,7 +301,8 @@ export default function TournamentDetailsPage() {
     user != null && players.some((player) => player.userId === user.id);
   const canStartTournament = players.length >= 2;
   const shouldShowWinnerCard =
-    winnerPlayer !== null && tournament.status === "finished";
+    (winnerPlayer !== null || (standings?.length ?? 0) > 0) &&
+    tournament.status === "finished";
 
   function handleTabChange(nextTab: Tab) {
     if (parsedId == null) return;
@@ -304,22 +332,51 @@ export default function TournamentDetailsPage() {
 
   const handleFinishTournament = async () => {
     if (!tournament) return;
-    await tournamentService.finish(tournament.id);
-    const refreshed = await tournamentService.getById(tournament.id);
-    if (refreshed) setTournament(refreshed);
+    try {
+      const result = await tournamentService.finish(tournament.id);
+      setFinishResult(result);
+      const refreshed = await tournamentService.getById(tournament.id);
+      if (refreshed) setTournament(refreshed);
+      const refreshedBracket = await tournamentService.getBracket(tournament.id);
+      setTourBracket(refreshedBracket);
+      showToast({
+        variant: "success",
+        message: "Турнир завершён. Итоги и рейтинг обновлены на сервере.",
+      });
+      if (user) {
+        try {
+          const nextUser = await authService.me();
+          setUser(nextUser);
+        } catch {
+          /* не блокируем завершение турнира */
+        }
+      }
+    } catch (err: unknown) {
+      showToast({
+        variant: "error",
+        message: getUserErrorMessage(err, "Не удалось завершить турнир."),
+      });
+    }
   };
 
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <div className="tournament-hero">
-          <AppImage
-            src={`https://picsum.photos/seed/avatar-${tournament.id + 1}/800/800`}
-            alt="Картинка турнира"
-            width={1400}
-            height={288}
-            className="tournament-hero__image"
-          />
+          {tournament.coverUrl?.trim() ? (
+            <AppImage
+              src={tournament.coverUrl.trim()}
+              alt=""
+              width={1400}
+              height={288}
+              className="tournament-hero__image"
+              unoptimized
+            />
+          ) : (
+            <div className="tournament-hero__placeholder" aria-hidden>
+              <TournamentCoverPlaceholder variant="hero" />
+            </div>
+          )}
 
           <div className="tournament-hero__overlay tournament-hero__overlay--top" />
 
@@ -475,36 +532,51 @@ export default function TournamentDetailsPage() {
             </div>
 
             <div className="tournament-info__side">
-              {shouldShowWinnerCard && winnerPlayer && (
+              {shouldShowWinnerCard && (
                 <div className="card winner-card">
                   <h3 className="card__title">
                     <Trophy size={14} className="card__icon" />
-                    Победитель турнира
+                    Итоги турнира
                   </h3>
 
-                  <div className="winner-card__content">
-                    <AppImage
-                      src={
-                        winnerPlayer.photoUrl ||
-                        `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`
-                      }
-                      alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`}
-                      width={72}
-                      height={72}
-                      className="winner-card__avatar"
-                    />
-
+                  {standings && standings.length > 0 ? (
                     <div className="winner-card__meta">
-                      <span className="winner-card__label">
-                        Определен по финальному матчу
-                      </span>
-                      <strong className="winner-card__name">
-                        {[winnerPlayer.lastName, winnerPlayer.firstName]
-                          .filter(Boolean)
-                          .join(" ")}
-                      </strong>
+                      {standings.map((entry) => (
+                        <div key={entry.place} className="details__row">
+                          <span className="details__label">{entry.place} место</span>
+                          <span className="details__value">
+                            {[entry.player?.lastName, entry.player?.firstName]
+                              .filter(Boolean)
+                              .join(" ") || `Игрок #${entry.player?.userId}`}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  </div>
+                  ) : winnerPlayer ? (
+                    <div className="winner-card__content">
+                      <AppImage
+                        src={
+                          winnerPlayer.photoUrl ||
+                          `https://picsum.photos/seed/winner-${winnerPlayer.userId}/160/160`
+                        }
+                        alt={`${winnerPlayer.firstName} ${winnerPlayer.lastName}`}
+                        width={72}
+                        height={72}
+                        className="winner-card__avatar"
+                      />
+
+                      <div className="winner-card__meta">
+                        <span className="winner-card__label">
+                          Определен по финальному матчу
+                        </span>
+                        <strong className="winner-card__name">
+                          {[winnerPlayer.lastName, winnerPlayer.firstName]
+                            .filter(Boolean)
+                            .join(" ")}
+                        </strong>
+                      </div>
+                    </div>
+                  ) : null}
                 </div>
               )}
 

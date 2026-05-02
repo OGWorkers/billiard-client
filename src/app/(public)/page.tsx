@@ -82,6 +82,29 @@ export default function MainPage() {
     };
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    async function refreshTopPlayers() {
+      try {
+        const data = await ratingService.getTopRatedPlayers();
+        if (!cancelled) setTopPlayers(data.slice(0, 5));
+      } catch {
+        /* фоновое обновление блока «лучшие игроки» */
+      }
+    }
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") void refreshTopPlayers();
+    };
+
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   return (
     <main className="home">
       <div className="home__wrap max-w w-full">

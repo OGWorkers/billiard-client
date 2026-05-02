@@ -2,39 +2,17 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
 import { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 import { TournamentPlayer } from "@/types/tournament";
 import "@/styles/tables/PlayerTable.css";
 import { CircleUser } from "lucide-react";
-
-const RATING_SNAPSHOT_KEY = "billiard_rating_snapshot";
-
-type Trend = "up" | "down" | "same";
+import { formatRatingPoints } from "@/utils/formatRating";
+import { RatingDeltaBadge } from "@/utils/ratingDelta";
 
 // Создаем общий тип для всех возможных данных в таблице
 type TableRowData = User | TournamentPlayer | { id: string; [key: string]: unknown };
-
-function trend(prev: number | undefined, curr: number): Trend {
-  if (prev === undefined) return "same";
-  if (curr > prev) return "up";
-  if (curr < prev) return "down";
-  return "same";
-}
-
-const trendClass: Record<Trend, string> = {
-  up: "player-table__trend player-table__trend--up",
-  down: "player-table__trend player-table__trend--down",
-  same: "player-table__trend player-table__trend--same",
-};
-
-const trendSymbol: Record<Trend, string> = {
-  up: "↑",
-  down: "↓",
-  same: "•",
-};
 
 const rankBadgeClass: Record<number, string> = {
   1: "player-table__rank-badge--gold",
@@ -71,44 +49,6 @@ export default function PlayerTable({
   loading = false,
 }: PlayerTableProps) {
   const router = useRouter();
-  const [prevById, setPrevById] = useState<Record<number, number>>({});
-
-  useEffect(() => {
-    if (variant !== "rating") return;
-
-    const savedData = localStorage.getItem(RATING_SNAPSHOT_KEY);
-    if (savedData) {
-      try {
-        const parsed = JSON.parse(savedData);
-        requestAnimationFrame(() => {
-          setPrevById(parsed);
-        });
-      } catch {
-        requestAnimationFrame(() => {
-          setPrevById({});
-        });
-      }
-    }
-  }, [variant]);
-
-  useEffect(() => {
-    if (variant !== "rating" || !players.length) return;
-
-    try {
-      const raw = localStorage.getItem(RATING_SNAPSHOT_KEY);
-      const next: Record<number, number> = raw ? JSON.parse(raw) : {};
-
-      for (const p of players as User[]) {
-        if (p.id && p.rating !== undefined) {
-          next[p.id] = p.rating;
-        }
-      }
-
-      localStorage.setItem(RATING_SNAPSHOT_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-  }, [players, variant]);
 
   const ratingColumns: Array<TableColumn<User>> = [
     {
@@ -123,10 +63,8 @@ export default function PlayerTable({
     {
       key: "change",
       header: "Изм.",
-      render: (item: User) => {
-        const t = trend(prevById[item.id], item.rating);
-        return <span className={trendClass[t]}>{trendSymbol[t]}</span>;
-      },
+      className: "player-table__col-delta",
+      render: (item: User) => <RatingDeltaBadge user={item} />,
     },
     {
       key: "player",
@@ -159,7 +97,11 @@ export default function PlayerTable({
         );
       },
     },
-    { key: "score", header: "Рейтинг", render: (item: User) => item.rating },
+    {
+      key: "score",
+      header: "Рейтинг",
+      render: (item: User) => formatRatingPoints(item.rating),
+    },
     { key: "matches", header: "Матчей", render: (item: User) => item.matches },
     { key: "wins", header: "Победы", render: (item: User) => item.wins },
     {

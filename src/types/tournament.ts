@@ -11,6 +11,8 @@ export type Tournament = {
 
   title: string;
   description: string;
+  /** URL обложки после загрузки файла на сервер */
+  coverUrl?: string | null;
   status: string;
   //bracketType: string;
   startDate: string;
@@ -21,18 +23,23 @@ export type Tournament = {
 };
 
 export type Bracket = {
-  type: string;
-  matchesRule: "race_to" | "best_of";
+  type: BracketType;
+  matchesRule: MatchRule;
   targetValue: number;
 
-  rounds: Round[]
-  thirdPlace: Round
+  rounds?: Round[]
+  thirdPlace?: Round | null
 
   // double elimination
-  winnersRounds: Round[]
-  losersRounds: Round[]
-  final: Match | null
+  winnersRounds?: Round[]
+  losersRounds?: Round[]
+  grandFinal?: Match | null
+  grandFinalReset?: Match | null
+  final?: Match | null
 }
+
+export type BracketType = "single_elimination" | "double_elimination";
+export type MatchRule = "race_to" | "best_of";
 
 export type Round = {
   round: number;
@@ -54,6 +61,7 @@ export type TournamentListItem = {
 
   title: string;
   description: string;
+  coverUrl?: string | null;
 
   startDate: string;
   endDate: string;
@@ -97,6 +105,7 @@ export type CreateTournamentApplicationRequest = {
 export type CreateTournamentRequest = {
   title: string;
   description?: string;
+  coverUrl?: string;
 
   managerId?: number;
 
@@ -110,6 +119,7 @@ export type CreateTournamentRequest = {
 export type UpdateTournamentRequest = {
   title: string;
   description?: string;
+  coverUrl?: string;
 
   clubId: number;
 
@@ -119,12 +129,26 @@ export type UpdateTournamentRequest = {
 }
 
 export type UpdateBracketRequest = {
-  type: string;
-  matchesRule: string;
+  type: BracketType;
+  matchesRule: MatchRule;
   targetValue: number;
   hasThirdPlace: boolean;
 }
 
 export type TournamentRegisterRequest = {
   tournamentId: number;
+};
+
+export type TournamentPlaceUser = {
+  userId: number;
+  firstName?: string;
+  lastName?: string;
+};
+
+export type FinishTournamentResponse = {
+  tournamentId: number;
+  /** omitempty / null, если место не определено (нет финала, нет матча за 3-е и т.д.) */
+  top1?: TournamentPlaceUser | null;
+  top2?: TournamentPlaceUser | null;
+  top3?: TournamentPlaceUser | null;
 };

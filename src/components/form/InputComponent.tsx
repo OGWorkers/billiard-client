@@ -23,6 +23,8 @@ type InputBase = {
   id?: string;
   leadingIcon?: InputLeadingIcon | ReactNode;
   trailingContent?: ReactNode;
+  min?: number;
+  max?: number;
 };
 
 type InputDefault = InputBase & {
@@ -150,6 +152,8 @@ export default function Input(props: InputProps) {
     id,
     leadingIcon,
     trailingContent,
+    min,
+    max,
   } = props;
 
   const fieldId = id ?? (label ? label.replace(/\s+/g, "-").toLowerCase() : undefined);
@@ -190,6 +194,8 @@ export default function Input(props: InputProps) {
             placeholder={placeholder}
             value={value ?? ""}
             disabled={disabled}
+            min={min}
+            max={max}
             onChange={(event) => onChange?.(event.target.value)}
           />
           {trailingContent ? <span className="app-input__trailing">{trailingContent}</span> : null}
@@ -204,6 +210,8 @@ export default function Input(props: InputProps) {
           placeholder={placeholder}
           value={value ?? ""}
           disabled={disabled}
+          min={min}
+          max={max}
           onChange={(event) => onChange?.(event.target.value)}
         />
       )}

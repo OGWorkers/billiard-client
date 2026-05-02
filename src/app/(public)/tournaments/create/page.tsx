@@ -27,15 +27,18 @@ import {
   sanitizeRaceToInput,
   getBracketTargetValue,
 } from "@/hooks/useUpdateTournamentForm";
+import type { BracketType, MatchRule } from "@/types/tournament";
+import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 
 export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [coverUrl, setCoverUrl] = useState("");
   const [clubId, setClubId] = useState("");
   const [startDate, setStartDate] = useState("");
-  const [matchesRule, setMatchesRule] = useState("");
+  const [matchesRule, setMatchesRule] = useState<MatchRule | "">("");
   const [targetValue, setTargetValue] = useState("");
-  const [bracketType, setBracketType] = useState("");
+  const [bracketType, setBracketType] = useState<BracketType | "">("");
   const [hasThirdPlace, setHasThirdPlace] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -63,12 +66,13 @@ export default function CreateTournamentPage() {
   ];
 
   function handleMatchesRuleChange(value: string) {
-    setMatchesRule(value);
-    if (value === "best_of") {
+    const normalizedRule = value === "race_to" || value === "best_of" ? value : "";
+    setMatchesRule(normalizedRule);
+    if (normalizedRule === "best_of") {
       setTargetValue((prev) =>
         ["3", "5", "7"].includes(prev) ? prev : "3",
       );
-    } else if (value === "race_to") {
+    } else if (normalizedRule === "race_to") {
       setTargetValue((prev) => {
         const n = Number(prev);
         return Number.isFinite(n) && n >= 1 ? String(Math.min(10, Math.trunc(n))) : "1";
@@ -76,6 +80,14 @@ export default function CreateTournamentPage() {
     } else {
       setTargetValue("");
     }
+  }
+
+  function handleBracketTypeChange(value: string) {
+    if (value === "single_elimination" || value === "double_elimination") {
+      setBracketType(value);
+      return;
+    }
+    setBracketType("");
   }
 
   function handleCancel() {
@@ -88,6 +100,7 @@ export default function CreateTournamentPage() {
     setTargetValue("");
     setBracketType("");
     setHasThirdPlace(false);
+    setCoverUrl("");
     setValidationError(null);
     setAttemptedSubmit(false);
   }
@@ -218,7 +231,7 @@ export default function CreateTournamentPage() {
                   required
                   value={bracketType}
                   options={BRACKET_TYPE_OPTIONS}
-                  onChange={setBracketType}
+                  onChange={handleBracketTypeChange}
                   ariaLabel="Тип сетки"
                   invalid={attemptedSubmit && !isBracketTypeValid}
                 />
@@ -265,15 +278,20 @@ export default function CreateTournamentPage() {
               ) : null}
 
               <div className="tournament-create-form__field tournament-create-form__field--full">
-                <label className="flex items-center gap-3 text-sm">
-                  <Checkbox
-                    checked={hasThirdPlace}
-                    onCheckedChange={(checked) => setHasThirdPlace(checked === true)}
-                    aria-label="Матч за третье место"
-                  />
-                  <span>Матч за третье место</span>
+                <label className="flex flex-col gap-1 text-sm">
+                  <span className="flex items-center gap-3">
+                    <Checkbox
+                      checked={hasThirdPlace}
+                      onCheckedChange={(checked) => setHasThirdPlace(checked === true)}
+                      aria-label="Матч за третье место"
+                    />
+                    <span>Матч за третье место</span>
+                  </span>
+                  
                 </label>
               </div>
+
+              <TournamentCoverFormField coverUrl={coverUrl} onChange={setCoverUrl} disabled={loading} />
             </div>
             {error ? (
               <div className="tournament-create-form__alerts">
@@ -316,15 +334,18 @@ export default function CreateTournamentPage() {
                   }
                   setValidationError(null);
                   try {
+                    const normalizedMatchesRule = matchesRule as MatchRule;
+                    const normalizedBracketType = bracketType as BracketType;
                     await createTournament({
                       title,
                       description,
+                      ...(coverUrl.trim() ? { coverUrl: coverUrl.trim() } : {}),
                       clubId: Number(clubId),
                       startDate: startDate ? new Date(startDate).toISOString() : undefined,
                       bracket: {
-                        type: bracketType,
-                        matchesRule,
-                        targetValue: getBracketTargetValue(matchesRule, targetValue),
+                        type: normalizedBracketType,
+                        matchesRule: normalizedMatchesRule,
+                        targetValue: getBracketTargetValue(normalizedMatchesRule, targetValue),
                         hasThirdPlace,
                       },
                     });

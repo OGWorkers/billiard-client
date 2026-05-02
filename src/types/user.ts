@@ -24,6 +24,11 @@ export type User = {
     matches: number;
     winsProcent: number;
 
+    /** Сумма изменений в окне «последних» событий; вместе с lastRatingChangeAt задаёт бейдж в топе. */
+    recentRatingDelta?: number | null;
+    /** ISO-время последнего учтённого изменения рейтинга (окно на бэке). */
+    lastRatingChangeAt?: string | null;
+
     birthDate: string;
     createdAt: string;
     updatedAt: string;

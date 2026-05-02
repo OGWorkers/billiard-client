@@ -1,5 +1,13 @@
 import { api } from "@/lib/api";
-import type { Bracket, CreateTournamentApplicationRequest, CreateTournamentRequest, Tournament, TournamentApplication, UpdateTournamentRequest } from "@/types/tournament";
+import type {
+  Bracket,
+  CreateTournamentApplicationRequest,
+  CreateTournamentRequest,
+  FinishTournamentResponse,
+  Tournament,
+  TournamentApplication,
+  UpdateTournamentRequest,
+} from "@/types/tournament";
 
 const API_URL = "/api/tournaments";
 
@@ -22,8 +30,9 @@ class TournamentService {
     await api.post(`/tournaments/${id}/start`);
   }
 
-  async finish(id: number): Promise<void> {
-    await api.post(`/tournaments/${id}/finish`);
+  async finish(id: number): Promise<FinishTournamentResponse> {
+    const { data } = await api.post(`/tournaments/${id}/finish`);
+    return data;
   }
 
   async registerUser(tournamentId: number): Promise<void> {

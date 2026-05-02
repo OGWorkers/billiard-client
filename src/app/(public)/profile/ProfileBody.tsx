@@ -37,7 +37,7 @@ import {
   toggleAnnouncementFavoriteId,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
-
+import { formatRatingPoints } from "@/utils/formatRating";
 
 type RatingRow = {
   system: string;
@@ -248,7 +248,13 @@ function isLegalStatusNotification(notification: ProfileNotificationItem): boole
 
 const ratingColumns: Array<TableColumn<RatingRow>> = [
   { key: "system", header: "Система", render: (row) => row.system },
-  { key: "points", header: "Рейтинг", render: (row) => row.points, className: "player-profile__rating-col--number" },
+  {
+    key: "points",
+    header: "Рейтинг",
+    render: (row) =>
+      formatRatingPoints(typeof row.points === "number" ? row.points : Number(row.points)),
+    className: "player-profile__rating-col--number",
+  },
   { key: "matches", header: "Матчи", render: (row) => row.matches, className: "player-profile__rating-col--number" },
   { key: "wins", header: "Победы", render: (row) => row.wins, className: "player-profile__rating-col--number" },
   { key: "winRate", header: "Win rate", render: (row) => row.winRate, className: "player-profile__rating-col--accent" },
