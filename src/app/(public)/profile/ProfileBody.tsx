@@ -18,6 +18,8 @@ import AnnouncementListCard, {
 } from "@/components/announcement/AnnouncementListCard";
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { tournamentService } from "@/services/tournamentsService";
+import { useUserAuth } from "@/hooks/useUserAuth";
+import ManagerInvitationsPanel from "@/components/profile/ManagerInvitationsPanel";
 import { clubService } from "@/services/clubService";
 import { announcementService } from "@/services/announcementService";
 import { api } from "@/lib/api";
@@ -234,6 +236,21 @@ function normalizeNotification(raw: Record<string, unknown>): ProfileNotificatio
   };
 }
 
+/** Дата уведомления для строки внизу карточки (ISO с бэка). */
+function formatNotificationFooterDate(iso: string): string | null {
+  const raw = iso?.trim();
+  if (!raw) return null;
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleString("ru-RU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
   const title = notification.title.toLowerCase();
   if (title.includes("одобрена")) return "approved";
@@ -267,6 +284,8 @@ export default function ProfileBody({
   player: User;
   showEditProfileButton?: boolean;
 }) {
+  const { user: authUser } = useUserAuth();
+  const isOwnProfile = authUser != null && authUser.id === player.id;
   const searchParams = useSearchParams();
   const [activePageTab, setActivePageTab] = useState<"profile" | "applications" | "announcements" | "favorites">("profile");
   const [activeTournamentTab, setActiveTournamentTab] = useState<"participating" | "mine">("participating");
@@ -789,11 +808,10 @@ export default function ProfileBody({
       </div>
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
+          {isOwnProfile ? <ManagerInvitationsPanel /> : null}
           <div className="profile-applications-list">
             {applicationsLoading ? (
               <LoadingSkeleton lines={4} />
-            ) : myApplications.length === 0 && legalStatusNotifications.length === 0 ? (
-              <p className="profile-page__status">Заявок пока нет.</p>
             ) : (
               <>
                 {legalStatusNotifications.map((notification) => {
@@ -810,8 +828,9 @@ export default function ProfileBody({
                       : decision === "rejected"
                         ? "Отказано"
                         : "Ожидание";
+                  const legalNoticeDate = formatNotificationFooterDate(notification.createdAt);
                   return (
-                    <article key={`legal-status-${notification.id}`} className="application-card">
+                    <article key={`legal-status-${notification.id}`} className="application-card profile-legal-status-card">
                       <div className="application-card__result-head">
                         <h3 className="application-card__title">Смена статуса на юридическое лицо</h3>
                         <span className={`application-card__status-chip ${statusChipClass}`}>
@@ -821,6 +840,11 @@ export default function ProfileBody({
                       <p className="application-card__text">
                         Сообщение от администрации проекта: <br /> {notification.message || "Заявка обработана администратором."}
                       </p>
+                      {legalNoticeDate ? (
+                        <div className="profile-legal-status-card__footer">
+                          <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
+                        </div>
+                      ) : null}
                     </article>
                   );
                 })}
@@ -833,6 +857,10 @@ export default function ProfileBody({
                     status={app.status}
                   />
                 ))}
+
+                {myApplications.length === 0 && legalStatusNotifications.length === 0 ? (
+                  <p className="profile-page__status">Нет заявок на участие в турнирах.</p>
+                ) : null}
               </>
             )}
           </div>

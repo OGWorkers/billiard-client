@@ -72,10 +72,9 @@ class ClubService {
     return data
   }
   
-  // Обговорить с беком, может стоить сделать эндпоинт invitations
-  async addManager(clubId: number, userId: number): Promise<void> {
-    //await api.post(`/clubs/${clubId}/managers/${userId}`);
-    await api.post(`/clubs/${clubId}/invitations`, { userId })
+  /** Снятие руководителя с клуба (не приглашение). */
+  async removeManager(clubId: number, userId: number): Promise<void> {
+    await api.delete(`/clubs/${clubId}/managers/${userId}`);
   }
 
   async respondToInvitation(invitationId: number, status: Extract<InvitationStatus, 'accepted' | 'rejected'>): Promise<void> {

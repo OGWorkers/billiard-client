@@ -1,0 +1,121 @@
+.manager-invitations-panel {
+  margin-bottom: 28px;
+}
+
+.manager-invitations-panel--loading {
+  margin-bottom: 20px;
+}
+
+.manager-invitations-panel__title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--color-white);
+  margin: 0 0 16px;
+}
+
+.manager-invitations-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.manager-invitations-panel__card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.manager-invitations-panel__top {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+}
+
+.manager-invitations-panel__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.manager-invitations-panel__rail {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.manager-invitations-panel__card-title {
+  margin: 0 0 10px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.manager-invitations-panel__line {
+  margin: 8px 0 0;
+  font-size: var(--fs-base);
+  line-height: 1.45;
+  color: var(--color-neutral-200);
+}
+
+.manager-invitations-panel__footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--alpha-white-10);
+  text-align: right;
+  direction: ltr;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--color-neutral-400);
+}
+
+.manager-invitations-panel__footer time {
+  display: inline-block;
+  unicode-bidi: plaintext;
+}
+
+.manager-invitations-panel__footer--expired {
+  color: var(--color-status-rejected-text);
+}
+
+.manager-invitations-panel__link {
+  color: var(--color-fill-meter-high);
+  text-decoration: none;
+}
+
+.manager-invitations-panel__link:hover,
+.manager-invitations-panel__link:focus-visible {
+  text-decoration: underline;
+}
+
+.manager-invitations-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .manager-invitations-panel__top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .manager-invitations-panel__rail {
+    align-items: stretch;
+  }
+
+  .manager-invitations-panel__actions {
+    justify-content: flex-start;
+  }
+
+  .manager-invitations-panel__footer {
+    text-align: left;
+  }
+}

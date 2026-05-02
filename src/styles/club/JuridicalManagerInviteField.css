@@ -1,0 +1,158 @@
+.juridical-invite {
+  position: relative;
+  width: 100%;
+  z-index: 500;
+}
+
+.juridical-invite__selected {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-neutral-200);
+  font-size: var(--fs-base);
+}
+
+.juridical-invite__selected-avatar {
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.juridical-invite__selected-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.juridical-invite__change {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  color: var(--color-fill-meter-high);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.juridical-invite__change:hover:not(:disabled),
+.juridical-invite__change:focus-visible:not(:disabled) {
+  color: color-mix(in srgb, var(--color-fill-meter-high) 85%, var(--color-white));
+}
+
+.juridical-invite__change:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.juridical-invite__input-wrap {
+  position: relative;
+}
+
+.juridical-invite__input {
+  width: 100%;
+  min-height: 45px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-white);
+  font-size: var(--fs-base);
+}
+
+.juridical-invite__input:focus {
+  outline: none;
+  border-color: var(--alpha-primary-60);
+}
+
+.juridical-invite__input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.juridical-invite__input-hint {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-600);
+}
+
+.juridical-invite__menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-neutral-900);
+  box-shadow: 0 16px 36px var(--alpha-black-38);
+  z-index: 1400;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.juridical-invite__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  color: var(--color-white);
+  text-align: left;
+  padding: 10px 12px;
+  cursor: pointer;
+  border: none;
+  font-size: var(--fs-base);
+  transition:
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.juridical-invite__option:hover,
+.juridical-invite__option:focus-visible {
+  outline: none;
+  background: var(--alpha-white-08);
+}
+
+.juridical-invite__option-avatar {
+  border-radius: 999px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.juridical-invite__option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.juridical-invite__option-name {
+  font-weight: 600;
+}
+
+.juridical-invite__option-meta {
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-500);
+}
+
+.juridical-invite__empty {
+  padding: 10px 12px;
+  color: var(--color-neutral-500);
+  font-size: var(--fs-sm);
+}
+
+.juridical-invite__loading {
+  padding: 10px 12px;
+  color: var(--color-neutral-500);
+  font-size: var(--fs-sm);
+}

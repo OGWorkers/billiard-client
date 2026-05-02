@@ -1,4 +1,5 @@
   import { api } from "@/lib/api";
+  import type { JuridicalSearchUser } from "@/types/managerInvitation";
   import {
     User,
     UserMeSettings,
@@ -27,6 +28,19 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
 
 
   class UserService {
+    /**
+     * Поиск кандидатов в руководители (только юрлица). Требует JWT.
+     * Пустой запрос — пустой массив (не вызывайте с пустой строкой).
+     */
+    async searchJuridical(q: string): Promise<JuridicalSearchUser[]> {
+      const trimmed = q.trim();
+      if (!trimmed) return [];
+      const { data } = await api.get<JuridicalSearchUser[]>(`/users/search/juridical`, {
+        params: { q: trimmed },
+      });
+      return Array.isArray(data) ? data : [];
+    }
+
     async getByType(type: "physical" | "juridical") {
       const res = await fetch(
         `${API_URL}/users?type=${type}`

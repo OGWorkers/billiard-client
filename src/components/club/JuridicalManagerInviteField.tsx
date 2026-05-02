@@ -1,0 +1,200 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import AppImage from "@/components/media/AppImage";
+import { toApiAssetUrl } from "@/lib/apiAsset";
+import { userService } from "@/services/userService";
+import type { JuridicalSearchUser } from "@/types/managerInvitation";
+import "@/styles/club/JuridicalManagerInviteField.css";
+
+function formatUserLabel(u: JuridicalSearchUser): string {
+  return [u.lastName, u.firstName].filter(Boolean).join(" ").trim() || `Пользователь #${u.id}`;
+}
+
+type Props = {
+  excludedUserIds: ReadonlySet<number>;
+  value: JuridicalSearchUser | null;
+  onChange: (user: JuridicalSearchUser | null) => void;
+  disabled?: boolean;
+};
+
+export default function JuridicalManagerInviteField({
+  excludedUserIds,
+  value,
+  onChange,
+  disabled = false,
+}: Props) {
+  const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  const [results, setResults] = useState<JuridicalSearchUser[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQuery(query.trim()), 320);
+    return () => window.clearTimeout(t);
+  }, [query]);
+
+  useEffect(() => {
+    if (value != null) return;
+    if (!debouncedQuery) {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(true);
+
+    userService
+      .searchJuridical(debouncedQuery)
+      .then((rows) => {
+        if (cancelled) return;
+        const filtered = rows.filter((u) => !excludedUserIds.has(u.id));
+        setResults(filtered);
+      })
+      .catch(() => {
+        if (!cancelled) setResults([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, excludedUserIds, value]);
+
+  useEffect(() => {
+    const onDocDown = (ev: MouseEvent) => {
+      const el = rootRef.current;
+      if (!el?.contains(ev.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onDocDown);
+    return () => document.removeEventListener("mousedown", onDocDown);
+  }, []);
+
+  const handlePick = useCallback(
+    (user: JuridicalSearchUser) => {
+      onChange(user);
+      setQuery("");
+      setDebouncedQuery("");
+      setResults([]);
+      setMenuOpen(false);
+    },
+    [onChange],
+  );
+
+  if (value != null) {
+    const photo = value.photoUrl?.trim();
+    return (
+      <div className="juridical-invite">
+        <div className="juridical-invite__selected">
+          {photo ? (
+            <AppImage
+              src={toApiAssetUrl(photo)}
+              alt={formatUserLabel(value)}
+              width={36}
+              height={36}
+              className="juridical-invite__selected-avatar"
+            />
+          ) : (
+            <AppImage
+              src={`https://picsum.photos/seed/jur-${value.id}/72/72`}
+              alt={formatUserLabel(value)}
+              width={36}
+              height={36}
+              className="juridical-invite__selected-avatar"
+            />
+          )}
+          <span className="juridical-invite__selected-name">{formatUserLabel(value)}</span>
+          <button
+            type="button"
+            className="juridical-invite__change"
+            disabled={disabled}
+            onClick={() => onChange(null)}
+          >
+            Изменить
+          </button>
+        </div>
+        <p className="juridical-invite__input-hint">
+          Будет отправлено приглашение стать руководителем клуба.
+        </p>
+      </div>
+    );
+  }
+
+  const showDropdown = menuOpen && debouncedQuery.length > 0 && !disabled;
+
+  return (
+    <div className="juridical-invite" ref={rootRef}>
+      <div className="juridical-invite__input-wrap">
+        <input
+          type="text"
+          enterKeyHint="search"
+          autoComplete="off"
+          className="juridical-invite__input"
+          placeholder="Имя или фамилия юрлица…"
+          value={query}
+          disabled={disabled}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setMenuOpen(true);
+          }}
+          onFocus={() => setMenuOpen(true)}
+        />
+        {showDropdown ? (
+          <div className="juridical-invite__menu" role="listbox">
+            {loading ? (
+              <div className="juridical-invite__loading">Поиск…</div>
+            ) : results.length === 0 ? (
+              <div className="juridical-invite__empty">
+                Никого не нашли или все уже в клубе / приглашены.
+              </div>
+            ) : (
+              results.map((u) => {
+                const photo = u.photoUrl?.trim();
+                return (
+                  <button
+                    key={u.id}
+                    type="button"
+                    role="option"
+                    className="juridical-invite__option"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => handlePick(u)}
+                  >
+                    {photo ? (
+                      <AppImage
+                        src={toApiAssetUrl(photo)}
+                        alt={formatUserLabel(u)}
+                        width={40}
+                        height={40}
+                        className="juridical-invite__option-avatar"
+                      />
+                    ) : (
+                      <AppImage
+                        src={`https://picsum.photos/seed/jur-${u.id}/80/80`}
+                        alt={formatUserLabel(u)}
+                        width={40}
+                        height={40}
+                        className="juridical-invite__option-avatar"
+                      />
+                    )}
+                    <span className="juridical-invite__option-text">
+                      <span className="juridical-invite__option-name">{formatUserLabel(u)}</span>
+                      <span className="juridical-invite__option-meta">Юридическое лицо</span>
+                    </span>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        ) : null}
+      </div>
+      <p className="juridical-invite__input-hint">
+        Доступны только пользователи с типом «юридическое лицо».
+      </p>
+    </div>
+  );
+}

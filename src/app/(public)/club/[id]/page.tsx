@@ -3,11 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import "@/styles/buttons/PrimaryButton.css";
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
-import { userService } from "@/services/userService";
+import { managerInvitationService } from "@/services/managerInvitationService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Club } from "@/types/club";
 import type { ClubManagerResponse } from "@/types/user";
@@ -20,8 +20,10 @@ import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
-import ComboboxComponent from "@/components/form/ComboboxComponent";
-import type { User } from "@/types/user";
+import JuridicalManagerInviteField from "@/components/club/JuridicalManagerInviteField";
+import type { JuridicalSearchUser, ManagerInvitation } from "@/types/managerInvitation";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import { isUserClubManager } from "@/utils/clubManager";
 import { Building2, Info, MapPin, Pen, Phone, Plus, Trophy } from "lucide-react";
 
@@ -91,19 +93,26 @@ function ClubDetailSkeleton({ showEditButtonSkeleton }: { showEditButtonSkeleton
 function ClubDetailView({ club }: { club: Club }) {
   const router = useRouter();
   const { user } = useUserAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [selectedUserId, setSelectedUserId] = useState<string>("");
+  const { showToast } = useToast();
+  const [inviteCandidate, setInviteCandidate] = useState<JuridicalSearchUser | null>(null);
+  const [clubOutgoingInvites, setClubOutgoingInvites] = useState<ManagerInvitation[]>([]);
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
-  const [isAddingManager, setIsAddingManager] = useState(false);
-  const [availableLegalEntities, setAvailableLegalEntities] = useState<{ id: number; firstName: string; lastName: string }[]>([]);
-  const [selectedLegalEntity, setSelectedLegalEntity] = useState<string>("");
-  const [isLoadingLegalEntities, setIsLoadingLegalEntities] = useState(false);
+  const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [addManagerError, setAddManagerError] = useState<string | null>(null);
   const [localClub, setLocalClub] = useState(club);
-  const selectedLegalEntityId = Number(selectedLegalEntity);
-  const canSubmitManager =
-    Number.isInteger(selectedLegalEntityId) && selectedLegalEntityId > 0 && !isAddingManager && !isLoadingLegalEntities;
+
+  const excludedInviteUserIds = useMemo(() => {
+    const ids = new Set<number>();
+    (localClub.managers ?? []).forEach((m) => ids.add(m.id));
+    clubOutgoingInvites.forEach((inv) => {
+      if (inv.status === "pending") ids.add(inv.recipientId);
+    });
+    return ids;
+  }, [localClub.managers, clubOutgoingInvites]);
+
+  const canSubmitInvite =
+    inviteCandidate != null && !isSendingInvite;
 
   const allManagers = useMemo(() => localClub.managers ?? [], [localClub.managers]);
   const canEditClub = user != null && isUserClubManager(localClub, user.id);
@@ -118,84 +127,46 @@ function ClubDetailView({ club }: { club: Club }) {
     setLocalClub(club);
   }, [club]);
 
-  // Загрузка всех пользователей
   useEffect(() => {
-    const loadUsers = async () => {
-      try {
-        const data = await userService.getAll(); // Метод для получения всех пользователей
-        setUsers(data);
-      } catch (error) {
-        console.error("Failed to load users", error);
-      }
+    if (!canEditClub || !user) return;
+    let cancelled = false;
+
+    managerInvitationService
+      .getOutgoing()
+      .then((list) => {
+        if (cancelled) return;
+        setClubOutgoingInvites(list.filter((inv) => inv.clubId === localClub.id));
+      })
+      .catch(() => {
+        if (!cancelled) setClubOutgoingInvites([]);
+      });
+
+    return () => {
+      cancelled = true;
     };
-    loadUsers();
-  }, []);
+  }, [canEditClub, user, localClub.id]);
 
-  const userItems = users.map((user) => ({
-    
-    value: user.id.toString(), // ID как строка
-    label: `${user.firstName} ${user.lastName}`, // Имя и фамилия
-  }));
-  // Обернуто в useCallback для решения проблемы с зависимостями useEffect
-  const loadAvailableLegalEntities = useCallback(async () => {
-    setIsLoadingLegalEntities(true);
-    try {
-      const allUsers = await userService.getAll();
-      const legalEntities = allUsers.filter(user => user.type === "juridical");
-      const currentManagerIds = new Set(allManagers.map(manager => manager.id));
-      const availableEntities = legalEntities.filter(entity => !currentManagerIds.has(entity.id));
-      setAvailableLegalEntities(availableEntities);
-    } catch (error) {
-      console.error("Failed to load legal entities:", error);
-      setAddManagerError("");
-    } finally {
-      setIsLoadingLegalEntities(false);
-    }
-  }, [allManagers]);
-
-  // 2. ДОБАВЬТЕ ЭТОТ БЛОК (он вызывает функцию и устраняет warning)
-  useEffect(() => {
-    if (canEditClub) {
-      loadAvailableLegalEntities();
-    }
-  }, [canEditClub, loadAvailableLegalEntities]); // Теперь loadAvailableLegalEntities в зависимостях
-
-  // Удалена неиспользуемая функция handleAddManager
-
-  async function handleSubmitAddManager() {
-    if (!canSubmitManager) {
-      setAddManagerError("Выберите юридическое лицо из списка.");
+  async function handleSendManagerInvite() {
+    if (!canSubmitInvite || !inviteCandidate) {
+      setAddManagerError("Выберите пользователя с типом «юридическое лицо».");
       return;
     }
 
     setAddManagerError(null);
-    setIsAddingManager(true);
+    setIsSendingInvite(true);
     try {
-      const targetUser = await userService.getById(selectedLegalEntityId);
-      if (!targetUser) {
-        setAddManagerError("Пользователь не найден.");
-        return;
-      }
-
-      if (targetUser.type !== "juridical") {
-        setAddManagerError(
-          "Назначить руководителем можно только пользователя с типом 'Юридическое лицо'.",
-        );
-        return;
-      }
-
-      await clubService.addManager(localClub.id, selectedLegalEntityId);
-      const refreshedClub = await clubService.getById(localClub.id);
-      if (refreshedClub) {
-        setLocalClub(refreshedClub);
-      }
-      setSelectedLegalEntity("");
+      await managerInvitationService.create(localClub.id, inviteCandidate.id);
+      showToast({
+        variant: "success",
+        message: "Приглашение отправлено. Получатель увидит его в профиле.",
+      });
+      setInviteCandidate(null);
+      const outgoing = await managerInvitationService.getOutgoing();
+      setClubOutgoingInvites(outgoing.filter((inv) => inv.clubId === localClub.id));
     } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "Не удалось добавить руководителя.";
-      setAddManagerError(message);
+      setAddManagerError(getUserErrorMessage(err, "Не удалось отправить приглашение."));
     } finally {
-      setIsAddingManager(false);
+      setIsSendingInvite(false);
     }
   }
 
@@ -369,22 +340,20 @@ function ClubDetailView({ club }: { club: Club }) {
                   {/* Выпадающее меню - всегда видимо */}
                   <div className="club-page__manager-dropdown">
                     <div className="club-page__manager-add-form">
-                      <div>
-                        <ComboboxComponent
-                          items={userItems}
-                          value={selectedUserId}
-                          placeholder="Руководитель"
-                          getKey={(item) => item.value}
-                          getValue={(item) => item.label}
-                          onChange={(key, value) => setSelectedUserId(value)} // Сохраняем ID
+                      <div className="club-page__manager-invite-field">
+                        <JuridicalManagerInviteField
+                          excludedUserIds={excludedInviteUserIds}
+                          value={inviteCandidate}
+                          onChange={setInviteCandidate}
+                          disabled={isSendingInvite}
                         />
                       </div>
                       <div>
                         <PrimaryIconButton
-                          text={isAddingManager ? "..." : "Добавить"}
+                          text={isSendingInvite ? "…" : "Пригласить"}
                           className="club-page__manager-confirm-btn"
-                          onClick={handleSubmitAddManager}
-                          disabled={!canSubmitManager}
+                          onClick={() => void handleSendManagerInvite()}
+                          disabled={!canSubmitInvite}
                           icon={Plus}
                         />
                       </div>

@@ -707,3 +707,26 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Карточка «Смена статуса на юридическое лицо»: дата уведомления снизу справа */
+.profile-legal-status-card__footer {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--alpha-white-10);
+  text-align: right;
+  direction: ltr;
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  color: var(--color-neutral-400);
+}
+
+.profile-legal-status-card__footer time {
+  display: inline-block;
+  unicode-bidi: plaintext;
+}
+
+@media (max-width: 560px) {
+  .profile-legal-status-card__footer {
+    text-align: left;
+  }
+}
