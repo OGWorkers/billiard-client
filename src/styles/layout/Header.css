@@ -676,11 +676,6 @@
 }
 
 @media (max-width: 380px) {
-  .header__shell {
-    padding-left: var(--space-sm);
-    padding-right: var(--space-sm);
-  }
-
   .header__actions .primary-button {
     font-size: var(--fs-base);
   }

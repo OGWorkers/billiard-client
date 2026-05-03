@@ -265,6 +265,7 @@ export default function Header2() {
                 <div className={`header__profile-menu${profileMenuOpen ? " is-open" : ""}`} role="menu" aria-label="Меню профиля">
                   <Link
                     href="/profile"
+                    prefetch={false}
                     className={`header__profile-menu-item${pathname === "/profile" && !profileTab ? " header__profile-menu-item--active" : ""}`}
                     role="menuitem"
                     onClick={() => {
@@ -277,6 +278,7 @@ export default function Header2() {
                   </Link>
                   <Link
                     href="/profile/update"
+                    prefetch={false}
                     className={`header__profile-menu-item${pathname === "/profile/update" ? " header__profile-menu-item--active" : ""}`}
                     role="menuitem"
                     onClick={() => {
@@ -289,6 +291,7 @@ export default function Header2() {
                   </Link>
                   <Link
                     href="/profile?tab=favorites"
+                    prefetch={false}
                     className={`header__profile-menu-item${pathname === "/profile" && profileTab === "favorites" ? " header__profile-menu-item--active" : ""}`}
                     role="menuitem"
                     onClick={() => {
@@ -302,6 +305,7 @@ export default function Header2() {
                   {isJuridicalUser ? (
                     <Link
                       href="/profile?tab=announcements"
+                      prefetch={false}
                       className={`header__profile-menu-item${pathname === "/profile" && profileTab === "announcements" ? " header__profile-menu-item--active" : ""}`}
                       role="menuitem"
                       onClick={() => {

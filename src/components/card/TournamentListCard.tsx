@@ -48,14 +48,15 @@ export default function TournamentListCard({
             href={detailsHref}
             className="tournaments-page__card group"
           >
-            <div className="tournaments-page__card-media">
-              <div className="tournament-image-wrapper">
+            <div className="tournaments-page__card-media" style={{ minHeight: "10rem" }}>
+              <div className="tournament-image-wrapper" style={{ minHeight: 160, maxHeight: 230 }}>
                 {coverSrc ? (
                   <>
                     <AppImage
                       src={coverSrc}
                       alt=""
-                      fill
+                      width={960}
+                      height={540}
                       sizes="(max-width: 930px) 100vw, 200px"
                       className="tournaments-page__card-image object-cover"
                       unoptimized

@@ -122,7 +122,8 @@ export default function HomeAdvertisementsSection({ banners, isLoading, error }:
               className="home-advertisement-slide__image"
               src={toApiAssetUrl(activeBanner.imageUrl) || activeBanner.imageUrl}
               alt={activeBanner.title}
-              fill
+              width={1920}
+              height={720}
               priority
               unoptimized
             />

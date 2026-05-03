@@ -423,6 +423,28 @@ textarea::-webkit-scrollbar-thumb:hover {
   background: var(--scrollbar-thumb-hover);
 }
 
+/* Hide scrollbar UI on mobile/touch while keeping scroll functionality */
+@media (max-width: 768px), (pointer: coarse) {
+  html {
+    scrollbar-gutter: auto;
+  }
+
+  html,
+  body,
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+}
+
 /* Layout helpers */
 body main {
   display: flex;
