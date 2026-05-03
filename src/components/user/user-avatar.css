@@ -1,0 +1,31 @@
+/*
+ * Заглушка аватара: палитра как у tournament-cover-placeholder
+ * (src/components/tournament/tournamentCover.css).
+ */
+.user-avatar-fallback {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, hsl(152 51% 42%) 22%, var(--color-neutral-900)),
+    var(--color-neutral-800)
+  );
+}
+
+.user-avatar-fallback svg {
+  color: color-mix(in srgb, hsl(152 69% 58%) 85%, var(--color-neutral-200));
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.35));
+}
+
+.player-table__avatar.player-table__avatar--fallback.user-avatar-fallback {
+  box-shadow: none;
+  border: 1px solid var(--alpha-white-06);
+}
+
+.profile-header-block__avatar-placeholder.user-avatar-fallback svg {
+  width: min(52%, 56px);
+  height: min(52%, 56px);
+}
+
+.profile-update-page__avatar-preview.user-avatar-fallback svg {
+  width: min(58%, 52px);
+  height: min(58%, 52px);
+}

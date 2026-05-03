@@ -6,6 +6,7 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import Image from "next/image";
+import { ClubLogo } from "@/components/club/ClubLogo";
 import type {
   Club,
   CreateClubBranchRequest,
@@ -20,7 +21,6 @@ import {
   Building2,
   Edit,
   Globe,
-  Image as ImageIcon,
   MapPin,
   Phone,
   Plus,
@@ -699,10 +699,7 @@ export default function ClubForm({
                   style={{ objectFit: 'cover' }} // Чтобы фото не искажалось в контейнере
                 />
               ) : (
-                <div className="club-form-fresh__photo-placeholder">
-                  <ImageIcon size={24} />
-                  <span>Фото клуба</span>
-                </div>
+                <ClubLogo variant="form" photoUrl={null} alt="Фото клуба" />
               )}
             </div>
             <label className="club-form-fresh__upload-field">

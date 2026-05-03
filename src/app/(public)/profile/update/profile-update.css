@@ -114,6 +114,12 @@
   object-fit: cover;
 }
 
+.profile-update-page__avatar-preview--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .profile-update-page__upload-field {
   display: inline-flex;
   flex-direction: column;

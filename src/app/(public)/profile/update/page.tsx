@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
@@ -30,7 +29,7 @@ import { isValidContactPhone } from "@/utils/contactPhone";
 import { clubService } from "@/services/clubService";
 import { geoService } from "@/services/geoService";
 import { uploadService } from "@/services/uploadService";
-import { toApiAssetUrl } from "@/lib/apiAsset";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import type { ClubListItem } from "@/types/club";
 import "../profile.css";
 import "./profile-update.css";
@@ -570,25 +569,11 @@ export default function ProfileUpdatePage() {
 
                 <div className="profile-update-page__avatar-row">
                   <div className="profile-update-page__avatar-preview-wrap">
-                    {uploadedPhotoDataUrl || user?.photoUrl?.trim() ? (
-                      <Image
-                        className="profile-update-page__avatar-preview"
-                        src={toApiAssetUrl(uploadedPhotoDataUrl || user?.photoUrl?.trim() || "")}
-                        alt="Фото профиля"
-                        width={200}
-                        height={200}
-                        unoptimized // Важно для работы с Data URL (Base64)
-                      />
-                    ) : (
-                      <Image
-                        className="profile-update-page__avatar-preview"
-                        src={`https://picsum.photos/seed/avatar-${(user?.id ?? 0) + 1}/200/200`}
-                        alt="Фото профиля"
-                        width={200}
-                        height={200}
-                        unoptimized
-                      />
-                    )}
+                    <UserAvatar
+                      photoUrl={uploadedPhotoDataUrl || user?.photoUrl?.trim() || null}
+                      alt="Фото профиля"
+                      variant="settings"
+                    />
                   </div>
                   <label className="profile-update-page__upload-field">
                     Загрузить новое фото

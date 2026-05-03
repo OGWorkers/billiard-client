@@ -253,6 +253,20 @@ table.app-data-table.player-table tbody tr.app-data-table__row--clickable:hover 
   box-shadow: 0 0 0 1px var(--color-neutral-700);
 }
 
+.player-table__avatar.player-table__avatar--fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+}
+
+.player-table__avatar.player-table__avatar--fallback svg {
+  flex-shrink: 0;
+}
+
 .player-table td:nth-child(3) {
   overflow: hidden;
 }

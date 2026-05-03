@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import "@/styles/buttons/PrimaryButton.css";
 import { useEffect, useState, useMemo } from "react";
@@ -8,8 +7,9 @@ import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
 import { managerInvitationService } from "@/services/managerInvitationService";
-import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Club } from "@/types/club";
+import { ClubLogo } from "@/components/club/ClubLogo";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
 import "../../tournaments/tournaments.css";
@@ -118,12 +118,6 @@ function ClubDetailView({ club }: { club: Club }) {
   const allManagers = useMemo(() => localClub.managers ?? [], [localClub.managers]);
   const canEditClub = user != null && isUserClubManager(localClub, user.id);
 
-  const rawPhoto = localClub.photoUrl?.trim() ?? "";
-  const coverSrc =
-    rawPhoto !== ""
-      ? toApiAssetUrl(rawPhoto)
-      : `https://picsum.photos/seed/avatar-${localClub.id + 1}/640/640`;
-
   useEffect(() => {
     setLocalClub(club);
   }, [club]);
@@ -192,15 +186,7 @@ function ClubDetailView({ club }: { club: Club }) {
   return (
     <div className="club-page max-w w-full">
       <section className="club-profile__cover" aria-label={`Обложка клуба ${club.name}`}>
-        <Image
-          className="club-profile__cover-image"
-          src={coverSrc}
-          alt={club.name}
-          fill
-          sizes="100vw"
-          priority
-          unoptimized={rawPhoto !== "" || !coverSrc.startsWith("https://picsum.photos")}
-        />
+        <ClubLogo variant="cover" photoUrl={localClub.photoUrl} alt={club.name} priority />
         <div className="club-profile__cover-overlay" aria-hidden />
       </section>
 
@@ -297,25 +283,11 @@ function ClubDetailView({ club }: { club: Club }) {
                         className="club-page__manager-row club-page__manager-row--profile"
                       >
                         <div className="club-page__manager-photo club-page__manager-photo--sm">
-                          {/* Исправлено: замена <img> на <Image /> */}
-                          {member.photoUrl?.trim() ? (
-                            <Image
-                              className="club-page__manager-img"
-                              src={toApiAssetUrl(member.photoUrl)}
-                              alt={formatClubManagerName(member)}
-                              width={88}
-                              height={88}
-                              unoptimized
-                            />
-                          ) : (
-                            <Image
-                              className="club-page__manager-img"
-                              src={`https://picsum.photos/seed/avatar-${member.id + 1}/200/200`}
-                              alt={formatClubManagerName(member)}
-                              width={88}
-                              height={88}
-                            />
-                          )}
+                          <UserAvatar
+                            photoUrl={member.photoUrl}
+                            alt={formatClubManagerName(member)}
+                            variant="clubManager"
+                          />
                         </div>
                         <div className="club-page__manager-info">
                           <p className="club-page__manager-name">{formatClubManagerName(member)}</p>

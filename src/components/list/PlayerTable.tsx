@@ -1,16 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
 import DataTable, { type TableColumn } from "./DataTable";
 import { User } from "@/types/user";
 import { TournamentPlayer } from "@/types/tournament";
 import "@/styles/tables/PlayerTable.css";
-import { CircleUser } from "lucide-react";
 import { formatRatingPoints } from "@/utils/formatRating";
 import { RatingDeltaBadge } from "@/utils/ratingDelta";
-import { toApiAssetUrl } from "@/lib/apiAsset";
+import { UserAvatar } from "@/components/user/UserAvatar";
 
 // Создаем общий тип для всех возможных данных в таблице
 type TableRowData = User | TournamentPlayer | { id: string; [key: string]: unknown };
@@ -72,27 +70,10 @@ export default function PlayerTable({
       header: "Игрок",
       render: (item: User) => {
         const name = `${item.lastName} ${item.firstName}`.trim();
-        const photo = toApiAssetUrl(item.photoUrl);
 
         return (
           <div className="player-table__user">
-            {photo ? (
-              <Image 
-                src={photo} 
-                alt={name} 
-                className="player-table__avatar" 
-                width={34} 
-                height={34}
-                unoptimized // Добавьте это, если домены картинок динамические
-              />
-            ) : (
-              <Image
-                src={`https://picsum.photos/seed/avatar-${item.id}/68/68`}
-                alt={name}
-                width={34}
-                height={34}
-              />
-            )}
+            <UserAvatar photoUrl={item.photoUrl} alt={name} variant="table" />
             <span className="player-table__link">{name}</span>
           </div>
         );
@@ -149,20 +130,7 @@ export default function PlayerTable({
 
         return (
           <div className="player-table__user">
-            {item.photoUrl ? (
-              <Image
-                src={toApiAssetUrl(item.photoUrl)}
-                alt={name}
-                className="player-table__avatar"
-                width={34}
-                height={34}
-                unoptimized
-              />
-            ) : (
-              <div className="player-table__avatar player-table__avatar--fallback">
-                <CircleUser />
-              </div>
-            )}
+            <UserAvatar photoUrl={item.photoUrl} alt={name} variant="table" />
             <span className="player-table__link">{name}</span>
           </div>
         );

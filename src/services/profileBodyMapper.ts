@@ -1,0 +1,218 @@
+import type { AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
+import type { TableColumn } from "@/components/list/DataTable";
+import type { Announcement, AnnouncementListItem as AnnouncementListItemDto } from "@/types/announcement";
+import type { User } from "@/types/user";
+import { formatRatingPoints } from "@/utils/formatRating";
+
+export type RatingRow = {
+  system: string;
+  points: number | string;
+  matches: string;
+  wins: string;
+  winRate: string;
+};
+
+export type ProfileAnnouncementItem = AnnouncementItem & {
+  isActive: boolean;
+  ownerId: number | null;
+};
+
+export type AnnouncementTab = "active" | "inactive";
+export type LegalStatusDecision = "approved" | "rejected" | "pending";
+
+export type ProfileNotificationItem = {
+  id: number;
+  title: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+};
+
+const EQUIPMENT_SUBCATEGORIES = new Set([
+  "balls",
+  "tables",
+  "cues",
+  "accessories",
+  "chalk",
+  "cases",
+  "gloves",
+]);
+
+function resolveCategoryStr(raw: AnnouncementListItemDto["category"]): string {
+  if (!raw) return "";
+  if (typeof raw === "string") return raw as string;
+  if (typeof raw === "object" && "category" in (raw as object)) {
+    return (raw as { category: string }).category;
+  }
+  return "";
+}
+
+function resolveProfileCategory(dto: AnnouncementListItemDto): "equipment" | "coach" | "master" {
+  const catStr = resolveCategoryStr(dto.category);
+  if (catStr === "equipment" || EQUIPMENT_SUBCATEGORIES.has(dto.subcategory)) return "equipment";
+  if (dto.subcategory === "coach") return "coach";
+  return "master";
+}
+
+export function normalizeFromDto(
+  dto: AnnouncementListItemDto,
+  status: "active" | "inactive",
+): ProfileAnnouncementItem {
+  const createdAt = new Date(dto.createdAt);
+  const resolvedCategory = resolveProfileCategory(dto);
+  const categoryLabel =
+    resolvedCategory === "equipment"
+      ? `Оборудование / ${dto.subcategory}`
+      : dto.subcategory === "coach"
+        ? "Услуги / Тренер"
+        : "Услуги / Мастер";
+  const priceLabel =
+    dto.priceType === "negotiable" || !dto.price
+      ? "Договорная"
+      : dto.priceType === "hourly"
+        ? `${dto.price.toLocaleString()} ${dto.currency} / ч`
+        : `${dto.price.toLocaleString()} ${dto.currency}`;
+  return {
+    id: dto.id,
+    title: dto.title,
+    description: dto.description,
+    city: dto.city,
+    categoryLabel,
+    priceLabel,
+    publishedAt: Number.isNaN(createdAt.getTime())
+      ? "Только что"
+      : createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+    imageUrl: dto.previewImage ?? undefined,
+    condition: dto.condition,
+    category: resolvedCategory,
+    subcategory: dto.subcategory,
+    price_type: dto.priceType,
+    price: dto.price,
+    created_at: Number.isNaN(createdAt.getTime()) ? undefined : createdAt.toISOString(),
+    isActive: status === "active",
+    ownerId: null,
+  };
+}
+
+export function normalizeFromDetail(dto: Announcement): ProfileAnnouncementItem {
+  const createdAt = new Date(dto.createdAt);
+  const categoryLabel =
+    dto.category.category === "equipment"
+      ? `Оборудование / ${dto.subcategory}`
+      : dto.subcategory === "coach"
+        ? "Услуги / Тренер"
+        : "Услуги / Мастер";
+  const priceLabel =
+    dto.priceType === "negotiable" || !dto.price
+      ? "Договорная"
+      : dto.priceType === "hourly"
+        ? `${dto.price.toLocaleString()} ${dto.currency} / ч`
+        : `${dto.price.toLocaleString()} ${dto.currency}`;
+
+  return {
+    id: dto.id,
+    title: dto.title,
+    description: dto.description,
+    city: dto.city,
+    categoryLabel,
+    priceLabel,
+    publishedAt: Number.isNaN(createdAt.getTime())
+      ? "Только что"
+      : createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
+    imageUrl: dto.images[0] ?? undefined,
+    condition: dto.condition,
+    category:
+      dto.category.category === "equipment"
+        ? "equipment"
+        : dto.subcategory === "coach"
+          ? "coach"
+          : "master",
+    subcategory: dto.subcategory,
+    price_type: dto.priceType,
+    price: dto.price,
+    created_at: Number.isNaN(createdAt.getTime()) ? undefined : createdAt.toISOString(),
+    isActive: dto.status === "active",
+    ownerId: dto.seller?.id ?? null,
+  };
+}
+
+export function formatFullName(u: User): string {
+  return [u.lastName, u.firstName, u.middleName].filter(Boolean).join(" ");
+}
+
+export function normalizeNotification(raw: Record<string, unknown>): ProfileNotificationItem {
+  const idRaw = Number(raw.id ?? raw.ID ?? 0);
+  return {
+    id: Number.isFinite(idRaw) ? idRaw : 0,
+    title: String(raw.title ?? raw.Title ?? ""),
+    message: String(raw.message ?? raw.Message ?? ""),
+    isRead: Boolean(raw.isRead ?? raw.IsRead ?? false),
+    createdAt: String(raw.createdAt ?? raw.CreatedAt ?? ""),
+  };
+}
+
+export function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
+  const title = notification.title.toLowerCase();
+  if (title.includes("одобрена")) return "approved";
+  if (title.includes("отклонена")) return "rejected";
+  return "pending";
+}
+
+export function isLegalStatusNotification(notification: ProfileNotificationItem): boolean {
+  const title = notification.title.toLowerCase();
+  return title.includes("заявка одобрена") || title.includes("заявка отклонена");
+}
+
+export function getLegalStatusPresentation(decision: LegalStatusDecision): {
+  chipClass: string;
+  label: string;
+} {
+  if (decision === "approved") {
+    return { chipClass: "application-card__status-chip--approved", label: "Одобрено" };
+  }
+  if (decision === "rejected") {
+    return { chipClass: "application-card__status-chip--rejected", label: "Отказано" };
+  }
+  return { chipClass: "application-card__status-chip--pending", label: "Ожидание" };
+}
+
+export const getRatingRowKey = (row: RatingRow) => row.system;
+
+export const ratingColumns: Array<TableColumn<RatingRow>> = [
+  { key: "system", header: "Система", render: (row) => row.system },
+  {
+    key: "points",
+    header: "Рейтинг",
+    render: (row) =>
+      formatRatingPoints(typeof row.points === "number" ? row.points : Number(row.points)),
+    className: "player-profile__rating-col--number",
+  },
+  {
+    key: "matches",
+    header: "Матчи",
+    render: (row) => row.matches,
+    className: "player-profile__rating-col--number",
+  },
+  {
+    key: "wins",
+    header: "Победы",
+    render: (row) => row.wins,
+    className: "player-profile__rating-col--number",
+  },
+  {
+    key: "winRate",
+    header: "Винрейд",
+    render: (row) => row.winRate,
+    className: "player-profile__rating-col--accent",
+  },
+];
+
+export function buildRatingRows(player: User): RatingRow[] {
+  return (player.ratings ?? []).map((r) => ({
+    system: r.category,
+    points: r.rating,
+    matches: String(r.matchesPlayed),
+    wins: String(r.wins),
+    winRate: `${r.winsProcent}%`,
+  }));
+}

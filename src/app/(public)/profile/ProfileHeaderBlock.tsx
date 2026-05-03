@@ -1,51 +1,120 @@
-import Image from "next/image";
+"use client";
+
+import { memo } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import AppSectionBand from "@/components/layout/AppSectionBand";
+import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import type { User } from "@/types/user";
-import { toApiAssetUrl } from "@/lib/apiAsset";
+import { useProfileHeaderViewModel } from "@/hooks/useProfileHeaderViewModel";
+import type { ProfileHeaderViewModel } from "@/services/profileHeaderMapper";
+import "./profile.css";
 
 type ProfileHeaderBlockProps = {
   player: User;
   fullName: string;
+  isLoading?: boolean;
+  errorMessage?: string | null;
 };
 
-function formatGenderLabel(gender?: string): string {
-  if (!gender) return "—";
-  if (gender === "male") return "Мужской";
-  if (gender === "female") return "Женский";
-  return "—";
+const ProfileHeaderAvatar = memo(function ProfileHeaderAvatar({
+  player,
+  displayName,
+}: {
+  player: User;
+  displayName: string;
+}) {
+  return (
+    <div className="profile-header-block__avatar-wrap">
+      <UserAvatar photoUrl={player.photoUrl} alt={displayName} variant="header" priority />
+    </div>
+  );
+});
+
+const ProfileHeaderMetaGrid = memo(function ProfileHeaderMetaGrid({
+  model,
+  className,
+}: {
+  model: ProfileHeaderViewModel;
+  className: string;
+}) {
+  const {
+    worldRank,
+    genderLabel,
+    countryLabel,
+    cityLabel,
+    phoneStr,
+    emailStr,
+    showPhoneBlock,
+    showEmailBlock,
+    userTypeLabel,
+  } = model;
+
+  return (
+    <div className={className}>
+      <div>
+        <div className="profile-header-block__caption">Ранг</div>
+        <div className="profile-header-block__value profile-header-block__value--gold">{worldRank}</div>
+      </div>
+      <div>
+        <div className="profile-header-block__caption">Пол</div>
+        <div className="profile-header-block__since">{genderLabel}</div>
+      </div>
+      <div>
+        <div className="profile-header-block__caption">Страна</div>
+        <div className="profile-header-block__since">{countryLabel}</div>
+      </div>
+      <div>
+        <div className="profile-header-block__caption">Город</div>
+        <div className="profile-header-block__since">{cityLabel}</div>
+      </div>
+      {showPhoneBlock ? (
+        <div>
+          <div className="profile-header-block__caption">Телефон</div>
+          <div className="profile-header-block__since">{phoneStr}</div>
+        </div>
+      ) : null}
+      {showEmailBlock ? (
+        <div>
+          <div className="profile-header-block__caption">Электронная почта</div>
+          <div className="profile-header-block__since">{emailStr}</div>
+        </div>
+      ) : null}
+      <div>
+        <div className="profile-header-block__caption">Тип профиля</div>
+        <div className="profile-header-block__since">{userTypeLabel}</div>
+      </div>
+    </div>
+  );
+});
+
+function ProfileHeaderBandSkeleton() {
+  return (
+    <AppSectionBand
+      className="app-section-band--profile"
+      innerClassName="app-section-band__inner--profile"
+    >
+      <div className="profile-header-block__content player-profile__skeleton-header" aria-busy>
+        <div className="player-profile__skeleton-avatar" />
+        <div className="player-profile__skeleton-main">
+          <LoadingSkeleton lines={2} />
+        </div>
+      </div>
+    </AppSectionBand>
+  );
 }
 
-function formatUserTypeLabel(type?: string): string {
-  if (!type) return "—";
-  if (type === "juridical") return "Юридическое лицо";
-  if (type === "physical") return "Физическое лицо";
-  return "—";
-}
-
-export default function ProfileHeaderBlock({
+function ProfileHeaderBlockInner({
   player,
   fullName,
+  isLoading = false,
+  errorMessage = null,
 }: ProfileHeaderBlockProps) {
-  const fallbackAvatarSrc = `https://picsum.photos/seed/avatar-${player.id + 1}/800/800`;
-  const userPhotoSrc = toApiAssetUrl(player.photoUrl);
-  const cueFedRatingEntry =
-    player.ratings?.find((rating) =>
-      rating.category?.toLowerCase().includes("cuefed"),
-    ) ?? player.ratings?.[0];
-  const worldRank =
-    cueFedRatingEntry?.rank != null && cueFedRatingEntry.rank > 0
-      ? `#${cueFedRatingEntry.rank}`
-      : "—";
-  const genderLabel = formatGenderLabel(player.gender);
-  const countryLabel = player.country || "—";
-  const cityLabel = player.city || "—";
-  const phoneStr =
-    typeof player.phone === "string" ? player.phone.trim() : "";
-  const emailStr =
-    typeof player.email === "string" ? player.email.trim() : "";
-  const showPhoneBlock = phoneStr.length > 0;
-  const showEmailBlock = emailStr.length > 0;
+  const model = useProfileHeaderViewModel(player, fullName);
+
+  if (isLoading) {
+    return <ProfileHeaderBandSkeleton />;
+  }
 
   return (
     <AppSectionBand
@@ -57,106 +126,32 @@ export default function ProfileHeaderBlock({
         className="profile-header-block__breadcrumbs"
       />
 
+      {errorMessage ? (
+        <p className="profile-page__status profile-page__status--error" role="alert">
+          {errorMessage}
+        </p>
+      ) : null}
+
       <div className="profile-header-block__content">
-        <div className="profile-header-block__avatar-wrap">
-          {userPhotoSrc ? (
-            // Произвольный URL с бэка — без привязки к remotePatterns в next.config
-            <Image
-              className="profile-header-block__avatar profile-header-block__avatar--user"
-              src={userPhotoSrc}
-              alt={fullName}
-              fill
-              sizes="(max-width: 960px) 100vw, min(240px, 100vw)"
-              priority
-              unoptimized // Позволяет использовать любые внешние URL без настройки next.config.js
-            />
-          ) : (
-            <Image
-              className="profile-header-block__avatar"
-              src={fallbackAvatarSrc}
-              alt={fullName}
-              fill
-              sizes="(max-width: 960px) 100vw, min(240px, 100vw)"
-              priority
-            />
-          )}
-        </div>
+        <ProfileHeaderAvatar player={player} displayName={model.displayName} />
 
         <div className="profile-header-block__main">
           <div className="profile-header-block__title-row">
-            <h1 className="profile-header-block__name">{fullName}</h1>
+            <h1 className="profile-header-block__name">{model.displayName}</h1>
           </div>
-          <div className="profile-header-block__rating-highlights">
-            <div>
-              <div className="profile-header-block__caption">Ранг</div>
-              <div className="profile-header-block__value profile-header-block__value--gold">
-                {worldRank}
-              </div>
-            </div>
-            <div>
-              <div className="profile-header-block__caption">Пол</div>
-              <div className="profile-header-block__since">{genderLabel}</div>
-            </div>
-            <div>
-              <div className="profile-header-block__caption">Страна</div>
-              <div className="profile-header-block__since">{countryLabel}</div>
-            </div>
-            <div>
-              <div className="profile-header-block__caption">Город</div>
-              <div className="profile-header-block__since">{cityLabel}</div>
-            </div>
-            {showPhoneBlock ? (
-              <div>
-                <div className="profile-header-block__caption">Телефон</div>
-                <div className="profile-header-block__since">{phoneStr}</div>
-              </div>
-            ) : null}
-            {showEmailBlock ? (
-              <div>
-                <div className="profile-header-block__caption">Электронная почта</div>
-                <div className="profile-header-block__since">{emailStr}</div>
-              </div>
-            ) : null}
-            <div>
-              <div className="profile-header-block__caption">Тип профиля</div>
-              <div className="profile-header-block__since">{formatUserTypeLabel(player.type)}</div>
-            </div>
-          </div>
+          <ProfileHeaderMetaGrid
+            model={model}
+            className="profile-header-block__rating-highlights"
+          />
         </div>
 
-        <div className="profile-header-block__rating-highlights-mobile">
-          <div>
-            <div className="profile-header-block__caption">Ранг</div>
-            <div className="profile-header-block__value profile-header-block__value--gold">
-              {worldRank}
-            </div>
-          </div>
-          <div>
-            <div className="profile-header-block__caption">Пол</div>
-            <div className="profile-header-block__since">{genderLabel}</div>
-          </div>
-          <div>
-            <div className="profile-header-block__caption">Страна</div>
-            <div className="profile-header-block__since">{countryLabel}</div>
-          </div>
-          <div>
-            <div className="profile-header-block__caption">Город</div>
-            <div className="profile-header-block__since">{cityLabel}</div>
-          </div>
-          {showPhoneBlock ? (
-            <div>
-              <div className="profile-header-block__caption">Телефон</div>
-              <div className="profile-header-block__since">{phoneStr}</div>
-            </div>
-          ) : null}
-          {showEmailBlock ? (
-            <div>
-              <div className="profile-header-block__caption">Электронная почта</div>
-              <div className="profile-header-block__since">{emailStr}</div>
-            </div>
-          ) : null}
-        </div>
+        <ProfileHeaderMetaGrid
+          model={model}
+          className="profile-header-block__rating-highlights-mobile"
+        />
       </div>
     </AppSectionBand>
   );
 }
+
+export default memo(ProfileHeaderBlockInner);

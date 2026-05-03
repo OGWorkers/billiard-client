@@ -36,6 +36,12 @@
   object-fit: cover;
 }
 
+.club-profile__cover-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
 .club-profile__cover-overlay {
   position: absolute;
   inset: 0;
@@ -1043,6 +1049,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.club-page__manager-img.club-page__manager-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .club-page__manager-info {

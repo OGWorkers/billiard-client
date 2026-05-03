@@ -1,11 +1,10 @@
 "use client";
 
-import AppImage from "@/components/media/AppImage";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
+import { ClubLogo } from "@/components/club/ClubLogo";
 import type { ClubListItem } from "@/types/club";
 import { pluralFilialsLabel } from "@/utils/pluralFilials";
-import { toApiAssetUrl } from "@/lib/apiAsset";
 
 type ClubListCardProps = {
   club: ClubListItem;
@@ -13,22 +12,13 @@ type ClubListCardProps = {
 };
 
 export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) {
-  const photoSrc = toApiAssetUrl(club.photoUrl) || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`;
-
   const showBranchBadge = club.branchCount > 1;
 
   return (
     <article className="club-list-card">
       <Link href={`${hrefBasePath}/${club.slug || club.id}`} className="club-list-card__link">
         <div className="club-list-card__media">
-          <AppImage
-            className="club-list-card__image"
-            src={photoSrc}
-            alt={club.name}
-            width={640}
-            height={360}
-            sizes="(max-width: 900px) 100vw, (max-width: 1200px) 50vw, 420px"
-          />
+          <ClubLogo variant="list" photoUrl={club.photoUrl} alt={club.name} />
         </div>
 
         <div className="club-list-card__body">

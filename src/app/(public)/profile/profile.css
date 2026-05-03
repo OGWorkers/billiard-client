@@ -153,6 +153,15 @@
   object-fit: cover;
 }
 
+.profile-header-block__avatar-placeholder {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .profile-header-block__main {
   grid-area: main;
   width: 100%;
@@ -476,6 +485,7 @@
 }
 
 .player-profile__club-card-avatar-wrap {
+  position: relative;
   width: 46px;
   height: 46px;
   border-radius: 999px;

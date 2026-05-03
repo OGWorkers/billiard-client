@@ -1,0 +1,58 @@
+/* Заглушка логотипа клуба — палитра как user-avatar-fallback / турнирные карточки */
+@import "../user/user-avatar.css";
+
+.club-logo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.club-logo-fallback--list {
+  transform-origin: center;
+  transition:
+    transform 500ms ease,
+    filter 0.35s ease;
+}
+
+.club-list-card:hover .club-logo-fallback--list,
+.club-list-card:focus-within .club-logo-fallback--list {
+  transform: scale(1.05);
+}
+
+.club-logo-fallback--list svg {
+  width: 3rem;
+  height: 3rem;
+}
+
+.club-logo-fallback--cover svg {
+  width: clamp(3.25rem, 11vw, 4.75rem);
+  height: clamp(3.25rem, 11vw, 4.75rem);
+}
+
+.player-profile__club-card-avatar-wrap .club-logo-fallback--chip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.club-logo-fallback--chip svg {
+  width: 22px;
+  height: 22px;
+}
+
+.club-logo-fallback--form {
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px;
+  text-align: center;
+}
+
+.club-logo-fallback__label {
+  margin: 0;
+  font-size: var(--fs-xs);
+  line-height: 1.2;
+  color: color-mix(in srgb, hsl(152 69% 58%) 72%, var(--color-neutral-400));
+}
