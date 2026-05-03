@@ -77,7 +77,6 @@ export type CreateClubRequestData = {
     latitude?: number;
     longitude?: number;
 
-    tablesCount: number;
     contactPhone?: string | null;
 };
 

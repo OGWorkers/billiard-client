@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 import { MapPin, Phone, MousePointerClick } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import "@/styles/map/GeocodeMap.css";
-import type { DivIcon, LayerGroup, LeafletEvent, Map as LeafletMap } from "leaflet";
+import { loadLeafletWithMarkerCluster } from "@/lib/loadLeafletWithMarkerCluster";
+import type { DivIcon, LeafletEvent, Map as LeafletMap, MarkerClusterGroup } from "leaflet";
 
 type LeafletModule = typeof import("leaflet");
 
+/** Маркер карты: филиал; id — ID филиала, clubId — клуб для ссылки */
 interface Club {
   id: string | number;
+  clubId: number;
   slug?: string;
+  /** Название клуба (бренд в попапе) */
   name: string;
   latitude?: number;
   longitude?: number;
@@ -34,7 +38,7 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
   const selectedIdRef = useRef<string | number | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<LeafletMap | null>(null);
-  const markersGroupRef = useRef<LayerGroup | null>(null);
+  const markersGroupRef = useRef<MarkerClusterGroup | null>(null);
   const markerIconRef = useRef<DivIcon | null>(null);
   const leafletRef = useRef<LeafletModule | null>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -46,7 +50,9 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
 
     void (async () => {
       await import("leaflet/dist/leaflet.css");
-      const L = await import("leaflet");
+      await import("leaflet.markercluster/dist/MarkerCluster.css");
+      await import("leaflet.markercluster/dist/MarkerCluster.Default.css");
+      const L = await loadLeafletWithMarkerCluster();
       if (cancelled || !mapContainerRef.current) return;
 
       leafletRef.current = L;
@@ -65,13 +71,22 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         popupAnchor: [0, -32],
       });
 
-      mapInstanceRef.current = L.map(mapContainerRef.current).setView([48.0196, 66.9237], 5);
+      mapInstanceRef.current = L.map(mapContainerRef.current, {
+        maxZoom: 19,
+      }).setView([48.0196, 66.9237], 5);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution: "© OpenStreetMap contributors",
+        maxZoom: 19,
       }).addTo(mapInstanceRef.current);
 
-      markersGroupRef.current = L.layerGroup().addTo(mapInstanceRef.current);
+      markersGroupRef.current = L.markerClusterGroup({
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        zoomToBoundsOnClick: true,
+        maxClusterRadius: 72,
+        removeOutsideVisibleBounds: true,
+      }).addTo(mapInstanceRef.current);
 
       if (!cancelled) setMapReady(true);
     })();
@@ -88,6 +103,50 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
       leafletRef.current = null;
     };
   }, []);
+
+  /** После скрытия вкладки / bfcache / смены роута контейнер может иметь 0×0 — пересчитываем размер и кластеры */
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!mapReady || !el) return;
+
+    let rafId = 0;
+
+    const sync = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        const m = mapInstanceRef.current;
+        const container = mapContainerRef.current;
+        if (!m || !container?.isConnected) return;
+
+        try {
+          const pane = m.getContainer?.();
+          if (!pane?.isConnected) return;
+          m.invalidateSize({ animate: false });
+          markersGroupRef.current?.refreshClusters();
+        } catch {
+          /* карта уже remove() или панели не готовы */
+        }
+      });
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") sync();
+    };
+
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => sync()) : null;
+    ro?.observe(el);
+
+    window.addEventListener("pageshow", sync);
+    document.addEventListener("visibilitychange", onVisible);
+    sync();
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener("pageshow", sync);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [mapReady]);
 
   useEffect(() => {
     if (!mapReady || !mapInstanceRef.current || !markersGroupRef.current || !markerIconRef.current) return;
@@ -106,13 +165,14 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
           continue;
         }
 
+        const venueLine = [club.city, club.address].filter(Boolean).join(", ") || "Адрес не указан";
         const popupHTML = `
                         <div style="font-family: sans-serif; min-width: 160px;">
                             <b style="font-size: 14px; color: #1e293b; display: block; margin-bottom: 8px;">${club.name}</b>
                             
                             <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; color: #64748b; font-size: 12px;">
                                 <span style="color: #258e15; flex-shrink: 0;">${PinIconSvg}</span>
-                                <span>${club.address || club.city}</span>
+                                <span>${venueLine}</span>
                             </div>
 
                             ${club.contactPhone ? `
@@ -134,11 +194,14 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         marker.on("click", (e: LeafletEvent) => {
           L.DomEvent.stopPropagation(e);
           if (selectedIdRef.current === club.id) {
-            router.push(`/club/${club.slug || club.id}`);
+            router.push(`/club/${club.slug ?? club.clubId}`);
             onClubClick?.(club);
           } else {
             selectedIdRef.current = club.id;
-            mapInstanceRef.current?.flyTo([lat, lng], 15, { duration: 1.2 });
+            const map = mapInstanceRef.current;
+            if (map) {
+              map.flyTo([lat, lng], map.getMaxZoom(), { duration: 0.75 });
+            }
             marker.openPopup();
           }
         });

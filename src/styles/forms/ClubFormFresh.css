@@ -28,6 +28,22 @@
   line-height: 1.45;
 }
 
+.club-form-fresh__coord-hint--tight {
+  margin-top: 6px;
+}
+
+.club-form-fresh__main-branch-head {
+  gap: 4px;
+}
+
+.club-form-fresh__block-title {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-neutral-300);
+  letter-spacing: 0.02em;
+}
+
 .club-form-fresh__field > span {
   color: var(--color-neutral-350);
   font-size: var(--fs-sm);
@@ -231,9 +247,88 @@
   border-top: 1px solid var(--alpha-white-08);
 }
 
+.club-form-fresh__branches {
+  padding-top: 8px;
+  border-top: 1px solid var(--alpha-white-08);
+}
+
+.club-form-fresh__branches-title {
+  display: block;
+  color: var(--color-neutral-350);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+.club-form-fresh__branch-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.club-form-fresh__branch-fields {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.club-form-fresh__branch-fields > *:last-child {
+  grid-column: 1 / -1;
+}
+
+.club-form-fresh__branch-remove {
+  flex-shrink: 0;
+  margin-top: 28px;
+  padding: 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  line-height: 0;
+}
+
+.club-form-fresh__branch-remove:hover {
+  color: var(--color-danger);
+  background: var(--alpha-white-06);
+}
+
+.club-form-fresh__branch-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin-top: 4px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-neutral-350);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.club-form-fresh__branch-add:hover {
+  border-color: var(--alpha-primary-60);
+  color: var(--color-white);
+}
+
 @media (max-width: 760px) {
   .club-form-fresh__grid {
     grid-template-columns: 1fr;
+  }
+
+  .club-form-fresh__branch-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .club-form-fresh__branch-remove {
+    margin-top: 0;
+    align-self: center;
   }
 
   .club-form-fresh__actions {

@@ -17,7 +17,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Calendar, Edit, Network, Save, Scale, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -32,6 +32,8 @@ export default function UpdateTournamentPage() {
     parsedId,
     form,
     clubOptions,
+    branchOptions,
+    branchesLoading,
     saveError,
     loadingError,
     validationError,
@@ -44,6 +46,7 @@ export default function UpdateTournamentPage() {
     handleUpdateTournament,
     handleMatchesRuleChange,
     handleBracketTypeChange,
+    handleClubIdChange,
   } = useUpdateTournamentForm();
   const isFormBusy = isSaving || isCoverUploading;
 
@@ -143,10 +146,23 @@ export default function UpdateTournamentPage() {
                     required
                     value={form.clubId}
                     options={clubOptions}
-                    onChange={(value) => updateField("clubId", value)}
+                    onChange={handleClubIdChange}
                     ariaLabel="Клуб"
                     leadingIcon={<Building2 size={14} />}
                   />
+                </div>
+                <div className="tournament-create-form__field tournament-create-form__field--full">
+                  <SelectDropdown
+                    label="Филиал (площадка)"
+                    value={form.branchId}
+                    options={branchOptions}
+                    onChange={(value) => updateField("branchId", value)}
+                    ariaLabel="Филиал"
+                    leadingIcon={<MapPin size={14} />}
+                  />
+                  {branchesLoading ? (
+                    <p className="text-xs text-muted-foreground mt-1">Загрузка списка филиалов…</p>
+                  ) : null}
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full">
                   <Input

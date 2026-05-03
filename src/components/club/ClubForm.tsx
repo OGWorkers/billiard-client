@@ -6,25 +6,65 @@ import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import Image from "next/image";
-import type { CreateClubRequest, UpdateClubRequest } from "@/types/club";
-import { isValidContactPhone } from "@/utils/contactPhone";
+import type {
+  CreateClubBranchRequest,
+  CreateClubRequest,
+  UpdateClubRequest,
+} from "@/types/club";
+import { formatPhoneNumber, isValidContactPhone } from "@/utils/contactPhone";
 import { geoService } from "@/services/geoService";
 import { uploadService } from "@/services/uploadService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
-import { Building2, Edit, Globe, Hash, Image as ImageIcon, MapPin, Phone, Plus, Save, X } from "lucide-react";
+import {
+  Building2,
+  Edit,
+  Globe,
+  Image as ImageIcon,
+  MapPin,
+  Phone,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 
 import "@/styles/forms/ClubFormFresh.css";
+
+export type ClubFormSubmitMeta = {
+  /** Филиалы, создаются через POST после успешного создания клуба */
+  initialBranches?: CreateClubBranchRequest[];
+};
+
+type BranchDraft = {
+  key: string;
+  city: string;
+  address: string;
+  contactPhone: string;
+};
+
+function newBranchDraft(): BranchDraft {
+  const key =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
+  return { key, city: "", address: "", contactPhone: "" };
+}
 
 type ClubFormProps = {
   className?: string;
   /** Данные для режима редактирования; без него — пустая форма (создание). */
   initialData?: CreateClubRequest | UpdateClubRequest;
-  onSubmit: (payload: CreateClubRequest | UpdateClubRequest) => Promise<void> | void;
+  onSubmit: (
+    payload: CreateClubRequest | UpdateClubRequest,
+    meta?: ClubFormSubmitMeta,
+  ) => Promise<void> | void;
   onCancel?: () => void;
   extraAction?: ReactNode;
   submitButtonText: string;
   cancelButtonText?: string;
   showPhotoUrlField?: boolean;
+  /** Только при создании клуба: блок дополнительных филиалов (основной адрес — поля выше). */
+  allowBranchesOnCreate?: boolean;
   onValidationError?: (message: string) => void;
 };
 
@@ -36,7 +76,6 @@ type FieldInvalid = {
   address: boolean;
   latitude: boolean;
   longitude: boolean;
-  tablesCount: boolean;
   contactPhone: boolean;
   photoUrl: boolean;
 };
@@ -50,37 +89,9 @@ function emptyFormState() {
     address: "",
     latitude: "",
     longitude: "",
-    tablesCount: "",
     contactPhone: "",
     photoUrl: "",
   };
-}
-
-function formatPhoneNumber(value: string): string {
-  const digits = value.replace(/\D/g, "");
-  if (!digits) return "";
-
-  let normalized = digits;
-  if (normalized[0] === "8") {
-    normalized = `7${normalized.slice(1)}`;
-  } else if (normalized[0] !== "7") {
-    normalized = `7${normalized}`;
-  }
-
-  const phoneDigits = normalized.slice(1, 11);
-  const part1 = phoneDigits.slice(0, 3);
-  const part2 = phoneDigits.slice(3, 6);
-  const part3 = phoneDigits.slice(6, 8);
-  const part4 = phoneDigits.slice(8, 10);
-
-  let result = "+7";
-
-  if (part1) result += ` ${part1}`;
-  if (part2) result += ` ${part2}`;
-  if (part3) result += `-${part3}`;
-  if (part4) result += `-${part4}`;
-
-  return result;
 }
 
 function stateFromInitial(initial: CreateClubRequest | UpdateClubRequest) {
@@ -97,10 +108,6 @@ function stateFromInitial(initial: CreateClubRequest | UpdateClubRequest) {
     longitude:
       initial.longitude !== undefined && initial.longitude !== null
         ? String(initial.longitude)
-        : "",
-    tablesCount:
-      initial.tablesCount !== undefined && initial.tablesCount !== null
-        ? String(initial.tablesCount)
         : "",
     contactPhone: initial.contactPhone?.trim() ?? "",
     photoUrl: initial.photoUrl?.trim() ?? "",
@@ -126,7 +133,6 @@ function buildClubUpdateDiff(
     address: string;
     latitude: string;
     longitude: string;
-    tablesCount: string;
     contactPhone: string;
   },
   nextPhotoUrl: string,
@@ -141,12 +147,6 @@ function buildClubUpdateDiff(
   if (state.country.trim() !== baseline.country.trim()) changes.country = state.country.trim();
   if (state.city.trim() !== baseline.city.trim()) changes.city = state.city.trim();
   if (state.address.trim() !== baseline.address.trim()) changes.address = state.address.trim();
-
-  const tablesN = Number(state.tablesCount);
-  const baseTables =
-    baseline.tablesCount.trim() === "" ? NaN : Math.max(1, Math.floor(Number(baseline.tablesCount)));
-  const newTables = Math.max(1, Math.floor(tablesN));
-  if (newTables !== baseTables) changes.tablesCount = newTables;
 
   if (state.contactPhone.trim() !== baseline.contactPhone.trim()) {
     changes.contactPhone = state.contactPhone.trim();
@@ -194,6 +194,7 @@ export default function ClubForm({
   submitButtonText,
   cancelButtonText = "Отмена",
   showPhotoUrlField = true,
+  allowBranchesOnCreate = false,
   onValidationError,
 }: ClubFormProps) {
   const isCreateMode = !initialData;
@@ -210,7 +211,6 @@ export default function ClubForm({
   const [address, setAddress] = useState(initial.address);
   const [latitude, setLatitude] = useState(initial.latitude);
   const [longitude, setLongitude] = useState(initial.longitude);
-  const [tablesCount, setTablesCount] = useState(initial.tablesCount);
   const [contactPhone, setContactPhone] = useState(initial.contactPhone);
   const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(initial.photoUrl || null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
@@ -218,6 +218,7 @@ export default function ClubForm({
   const [countryCode, setCountryCode] = useState("");
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
+  const [branchDrafts, setBranchDrafts] = useState<BranchDraft[]>([]);
 
   // useEffect(() => {
   //   if (initialData) {
@@ -285,6 +286,20 @@ export default function ClubForm({
     loadCities();
   }, [countryCode]);
 
+  /** Города доп. филиалов: те же города страны + произвольное значение строки, если его ещё нет в списке */
+  const extraBranchCityItems = useMemo(() => {
+    const base = cities.map((c) => ({ ...c }));
+    const seen = new Set(base.map((x) => x.value));
+    for (const d of branchDrafts) {
+      const v = d.city.trim();
+      if (v && !seen.has(v)) {
+        seen.add(v);
+        base.unshift({ value: v, label: v });
+      }
+    }
+    return base;
+  }, [cities, branchDrafts]);
+
   const addressChangedFromBaseline = useMemo(() => {
     if (!baseline) return false;
     return (
@@ -297,7 +312,6 @@ export default function ClubForm({
   const invalid = useMemo((): FieldInvalid => {
     const latN = Number(latitude.replace(",", "."));
     const lonN = Number(longitude.replace(",", "."));
-    const tablesN = Number(tablesCount);
     const phone = contactPhone.trim();
     const photo = uploadedPhoto?.trim() || "";
 
@@ -339,7 +353,6 @@ export default function ClubForm({
       address: !address.trim(),
       latitude: latitudeInvalid,
       longitude: longitudeInvalid,
-      tablesCount: tablesCount.trim() === "" || Number.isNaN(tablesN) || tablesN < 1,
       contactPhone: !phone || !isValidContactPhone(phone),
       photoUrl: photoInvalid,
     };
@@ -351,7 +364,6 @@ export default function ClubForm({
     address,
     latitude,
     longitude,
-    tablesCount,
     contactPhone,
     uploadedPhoto,
     isCreateMode,
@@ -371,7 +383,6 @@ export default function ClubForm({
       if (!latitude.trim() || !longitude.trim()) return "Укажите и широту, и долготу, либо очистите оба поля.";
       return "Широта и долгота должны быть числами в допустимых диапазонах.";
     }
-    if (invalid.tablesCount) return "Количество столов должно быть больше 0.";
     if (invalid.contactPhone) return "Введите корректный контактный телефон.";
     if (invalid.photoUrl) return "Фото должно быть валидным изображением.";
     return "Проверьте заполнение формы.";
@@ -387,7 +398,6 @@ export default function ClubForm({
     }
     setValidationError(null);
 
-    const tablesN = Number(tablesCount);
     const uploadedClubPhotoUrl = showPhotoUrlField && uploadedPhoto?.trim()
       ? (await uploadService.resolveImageSourcesToUrls("clubs", [uploadedPhoto.trim()]))[0]
       : "";
@@ -401,7 +411,6 @@ export default function ClubForm({
         country: country.trim(),
         city: city.trim(),
         address: address.trim(),
-        tablesCount: Math.max(1, Math.floor(tablesN)),
         contactPhone: contactPhone.trim(),
         ...(showPhotoUrlField ? { photoUrl: uploadedClubPhotoUrl } : {}),
       };
@@ -409,7 +418,21 @@ export default function ClubForm({
         payload.latitude = latN;
         payload.longitude = lonN;
       }
-      await onSubmit(payload);
+      const branchesPayload: CreateClubBranchRequest[] = branchDrafts
+        .map((d) => {
+          const city = d.city.trim();
+          const address = d.address.trim();
+          const phone = d.contactPhone.trim();
+          const row: CreateClubBranchRequest = { city, address };
+          if (phone) row.contactPhone = formatPhoneNumber(phone);
+          return row;
+        })
+        .filter((b) => b.city.length > 0 && b.address.length > 0);
+
+      await onSubmit(
+        payload,
+        allowBranchesOnCreate ? { initialBranches: branchesPayload } : undefined,
+      );
       return;
     }
 
@@ -425,7 +448,6 @@ export default function ClubForm({
         address,
         latitude,
         longitude,
-        tablesCount,
         contactPhone,
       },
       uploadedClubPhotoUrl ?? "",
@@ -439,7 +461,7 @@ export default function ClubForm({
       return;
     }
 
-    await onSubmit(diff);
+    await onSubmit(diff, undefined);
   }
 
   return (
@@ -471,6 +493,15 @@ export default function ClubForm({
             />
           </div>
         </label>
+
+        <div className="club-form-fresh__field club-form-fresh__field--full club-form-fresh__main-branch-head">
+          <span className="club-form-fresh__block-title">Главный филиал</span>
+          <p className="club-form-fresh__coord-hint club-form-fresh__coord-hint--tight">
+            {allowBranchesOnCreate && isCreateMode
+              ? "Страна, город, адрес и телефон основной площадки — это главный филиал клуба. Ниже можно сразу добавить дополнительные филиалы."
+              : "Страна, город, адрес и телефон главного филиала — на странице клуба это же показывается в блоке «Контактная информация»."}
+          </p>
+        </div>
 
         <label className="club-form-fresh__field">
           <ComboboxComponent
@@ -518,25 +549,6 @@ export default function ClubForm({
           />
         </label>
 
-        <p className="club-form-fresh__field club-form-fresh__field--full club-form-fresh__coord-hint">
-          {addressChangedFromBaseline && !isCreateMode
-            ? "Адрес изменён — координаты точки пересчитаются по новому адресу при сохранении."
-            : "Координаты на карте подставляет сервер по стране, городу и адресу при сохранении."}
-        </p>
-
-        <label className="club-form-fresh__field">
-          <Input
-            label="Количество столов"
-            required
-            type="number"
-            value={tablesCount}
-            onChange={setTablesCount}
-            placeholder="Введите количество"
-            invalid={show && invalid.tablesCount}
-            leadingIcon={<Hash size={14} />}
-          />
-        </label>
-
         <label className="club-form-fresh__field">
           <Input
             label="Контактный телефон"
@@ -549,6 +561,84 @@ export default function ClubForm({
             leadingIcon={<Phone size={14} />}
           />
         </label>
+
+        {isCreateMode && allowBranchesOnCreate ? (
+          <div className="club-form-fresh__field club-form-fresh__field--full club-form-fresh__branches">
+            <span className="club-form-fresh__branches-title">Дополнительные филиалы</span>
+            <p className="club-form-fresh__coord-hint">
+              У каждой строки укажите город и адрес. После успешного создания клуба они будут добавлены
+              как отдельные филиалы.
+            </p>
+            {branchDrafts.map((draft) => (
+              <div key={draft.key} className="club-form-fresh__branch-row">
+                <div className="club-form-fresh__branch-fields">
+                  <ComboboxComponent
+                    items={extraBranchCityItems}
+                    label="Выберите город"
+                    value={draft.city}
+                    placeholder={
+                      countryCode ? "Город" : "Сначала выберите страну выше"
+                    }
+                    disabled={!countryCode}
+                    emptyText={countryCode ? "Не найдено" : "Выберите страну в блоке выше"}
+                    getKey={(item) => item.value}
+                    getValue={(item) => item.label}
+                    onChange={(_, value) =>
+                      setBranchDrafts((rows) =>
+                        rows.map((r) => (r.key === draft.key ? { ...r, city: value } : r)),
+                      )
+                    }
+                  />
+                  <Input
+                    label="Адрес"
+                    value={draft.address}
+                    onChange={(value) =>
+                      setBranchDrafts((rows) =>
+                        rows.map((r) => (r.key === draft.key ? { ...r, address: value } : r)),
+                      )
+                    }
+                    placeholder="Улица, дом"
+                    leadingIcon={<MapPin size={14} />}
+                  />
+                  <Input
+                    label="Телефон филиала"
+                    type="tel"
+                    value={draft.contactPhone}
+                    onChange={(value) =>
+                      setBranchDrafts((rows) =>
+                        rows.map((r) =>
+                          r.key === draft.key
+                            ? { ...r, contactPhone: formatPhoneNumber(value) }
+                            : r,
+                        ),
+                      )
+                    }
+                    placeholder="+7 000 000-00-00"
+                    leadingIcon={<Phone size={14} />}
+                  />
+                </div>
+                <button
+                  type="button"
+                  className="club-form-fresh__branch-remove"
+                  onClick={() =>
+                    setBranchDrafts((rows) => rows.filter((r) => r.key !== draft.key))
+                  }
+                  aria-label="Убрать строку филиала"
+                >
+                  <Trash2 size={18} />
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              className="club-form-fresh__branch-add"
+              onClick={() => setBranchDrafts((rows) => [...rows, newBranchDraft()])}
+            >
+              <Plus size={16} />
+              Добавить филиал
+            </button>
+          </div>
+        ) : null}
 
         {showPhotoUrlField ? (
           <div className="club-form-fresh__photo-upload club-form-fresh__field--full">

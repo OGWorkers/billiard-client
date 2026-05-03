@@ -21,11 +21,12 @@ import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
 import JuridicalManagerInviteField from "@/components/club/JuridicalManagerInviteField";
+import ClubBranchesPanel from "@/components/club/ClubBranchesPanel";
 import type { JuridicalSearchUser, ManagerInvitation } from "@/types/managerInvitation";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isUserClubManager } from "@/utils/clubManager";
-import { Building2, Info, MapPin, Pen, Phone, Plus, Trophy } from "lucide-react";
+import { Info, MapPin, Pen, Phone, Plus, Trophy } from "lucide-react";
 
 const CLUB_LIST_PATH = "/club";
 
@@ -219,10 +220,6 @@ function ClubDetailView({ club }: { club: Club }) {
                     {localClub.city}
                   </span>
                   <span className="club-profile__meta-item">
-                    <Building2 size={14} />
-                    {club.tablesCount} столов
-                  </span>
-                  <span className="club-profile__meta-item">
                     <Trophy size={14} />
                     {clubTournaments.length} турниров
                   </span>
@@ -371,6 +368,7 @@ function ClubDetailView({ club }: { club: Club }) {
             <h2 id="club-contact-heading" className="club-profile__section-title">
               Контактная информация
             </h2>
+            <p className="club-profile__contact-lead">Главный филиал</p>
             <div className="club-profile__contact-list">
               <p className="club-profile__contact-row">
                 <span className="club-profile__contact-icon" aria-hidden>
@@ -386,6 +384,12 @@ function ClubDetailView({ club }: { club: Club }) {
               </p>
             </div>
           </section>
+
+          <ClubBranchesPanel
+            clubId={localClub.id}
+            canManage={canEditClub}
+            clubCountryName={localClub.country}
+          />
         </div>
       </div>
     </div>

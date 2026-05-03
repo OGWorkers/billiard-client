@@ -4,7 +4,7 @@ import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
 import { useEffect, useState } from "react";
-import { Building2, Calendar, Edit, Plus, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Edit, MapPin, Plus, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -31,6 +31,9 @@ import {
 } from "@/hooks/useUpdateTournamentForm";
 import type { BracketType, MatchRule } from "@/types/tournament";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
+import { clubService } from "@/services/clubService";
+import type { ClubBranch } from "@/types/club";
+import { formatBranchSelectLabel } from "@/utils/branchLabel";
 
 export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
@@ -38,6 +41,9 @@ export default function CreateTournamentPage() {
   const [coverUrl, setCoverUrl] = useState("");
   const [isCoverUploading, setIsCoverUploading] = useState(false);
   const [clubId, setClubId] = useState("");
+  const [branchId, setBranchId] = useState("");
+  const [branches, setBranches] = useState<ClubBranch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(false);
   const [startDate, setStartDate] = useState("");
   const [startTime, setStartTime] = useState(DEFAULT_TOURNAMENT_START_TIME);
   const [matchesRule, setMatchesRule] = useState<MatchRule | "">("");
@@ -55,6 +61,33 @@ export default function CreateTournamentPage() {
   );
 
   useEffect(() => {
+    const cid = Number(clubId);
+    if (!Number.isFinite(cid) || cid <= 0) {
+      setBranches([]);
+      setBranchId("");
+      return;
+    }
+    let cancelled = false;
+    setBranchesLoading(true);
+    void clubService
+      .getBranches(cid)
+      .then((list) => {
+        if (!cancelled) setBranches(list);
+      })
+      .catch(() => {
+        if (!cancelled) setBranches([]);
+      })
+      .finally(() => {
+        if (!cancelled) setBranchesLoading(false);
+      });
+    setBranchId("");
+
+    return () => {
+      cancelled = true;
+    };
+  }, [clubId]);
+
+  useEffect(() => {
     if (!initialized) return;
     if (user?.type === "physical") {
       router.replace("/tournaments");
@@ -66,6 +99,17 @@ export default function CreateTournamentPage() {
     ...clubs.map((club) => ({
       value: String(club.id),
       label: `${club.name} (${club.city})`,
+    })),
+  ];
+
+  const branchOptions: SelectOption[] = [
+    {
+      value: "",
+      label: branchesLoading ? "Загрузка филиалов…" : "Выберите филиал",
+    },
+    ...branches.map((b) => ({
+      value: String(b.id),
+      label: formatBranchSelectLabel(b),
     })),
   ];
 
@@ -99,6 +143,8 @@ export default function CreateTournamentPage() {
     setTitle("");
     setDescription("");
     setClubId("");
+    setBranchId("");
+    setBranches([]);
     setStartDate("");
     setStartTime(DEFAULT_TOURNAMENT_START_TIME);
     setMatchesRule("");
@@ -112,6 +158,7 @@ export default function CreateTournamentPage() {
 
   const isTitleValid = title.trim().length > 0;
   const isClubValid = Number.isFinite(Number(clubId)) && Number(clubId) > 0;
+  const isBranchValid = Number.isFinite(Number(branchId)) && Number(branchId) > 0;
   const isStartDateValid = startDate.trim().length > 0;
   const isStartTimeValid = startTime.trim().length > 0;
   const isBracketTypeValid = bracketType.length > 0;
@@ -127,6 +174,7 @@ export default function CreateTournamentPage() {
   function getValidationMessage(): string {
     if (!isTitleValid) return "Укажите название турнира.";
     if (!isClubValid) return "Выберите клуб организатора.";
+    if (!isBranchValid) return "Выберите филиал, где пройдёт турнир.";
     if (!isStartDateValid) return "Укажите дату начала турнира.";
     if (!isStartTimeValid) return "Укажите время начала турнира.";
     if (!isBracketTypeValid) return "Выберите тип сетки.";
@@ -162,8 +210,8 @@ export default function CreateTournamentPage() {
                   Создание турнира
                 </h1>
                 <p className="tournament-create-page__lead">
-                  Заполните основные данные о турнире и выберите клуб, в котором
-                  пройдет соревнование.
+                  Заполните основные данные, выберите клуб и филиал — площадку
+                  проведения.
                 </p>
               </div>
             </div>
@@ -218,6 +266,19 @@ export default function CreateTournamentPage() {
                   ariaLabel="Клуб"
                   invalid={attemptedSubmit && !isClubValid}
                   leadingIcon={<Building2 size={14} />}
+                />
+              </div>
+
+              <div className="tournament-create-form__field tournament-create-form__field--full">
+                <SelectDropdown
+                  label="Филиал (площадка)"
+                  required
+                  value={branchId}
+                  options={branchOptions}
+                  onChange={setBranchId}
+                  ariaLabel="Филиал"
+                  invalid={attemptedSubmit && !isBranchValid}
+                  leadingIcon={<MapPin size={14} />}
                 />
               </div>
 
@@ -353,6 +414,7 @@ export default function CreateTournamentPage() {
                   const hasInvalid =
                     !isTitleValid ||
                     !isClubValid ||
+                    !isBranchValid ||
                     !isStartDateValid ||
                     !isStartTimeValid ||
                     !isBracketTypeValid ||
@@ -377,6 +439,7 @@ export default function CreateTournamentPage() {
                       description,
                       ...(coverUrl.trim() ? { coverUrl: coverUrl.trim() } : {}),
                       clubId: Number(clubId),
+                      branchId: Number(branchId),
                       startDate: combineStartDateTimeToIso(startDate, startTime),
                       bracket: {
                         type: normalizedBracketType,

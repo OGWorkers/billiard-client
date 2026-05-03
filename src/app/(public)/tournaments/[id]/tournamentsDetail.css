@@ -498,6 +498,15 @@
   text-align: right;
 }
 
+.details__value .tournament-detail__tel-link {
+  color: var(--color-neutral-200);
+  text-decoration: underline;
+}
+
+.details__value .tournament-detail__tel-link:hover {
+  color: var(--color-neutral-100);
+}
+
 /* Progress */
 .progress__header {
   display: flex;

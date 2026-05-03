@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
-import ClubForm from "@/components/club/ClubForm";
+import ClubForm, { type ClubFormSubmitMeta } from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -34,31 +34,52 @@ export default function CreateClubPage() {
   }, [initialized, router, user?.type]);
 
   const handleSubmit = useCallback(
-    async (payload: CreateClubRequest) => {
+    async (payload: CreateClubRequest, meta?: ClubFormSubmitMeta) => {
       setSaveError(null);
       try {
-        await clubService.create(payload);
+        const club = await clubService.create(payload);
         try {
           const freshUser = await authService.me();
           setUser(freshUser);
         } catch {
           /* список клубов в профиле обновится после следующего запроса /users/me */
         }
+
+        const branches = meta?.initialBranches ?? [];
+        if (club?.id && branches.length > 0) {
+          try {
+            for (const b of branches) {
+              await clubService.createBranch(club.id, b);
+            }
+          } catch (branchErr) {
+            showToast({
+              variant: "warning",
+              title: "Клуб создан",
+              message: getUserErrorMessage(
+                branchErr,
+                "Клуб создан; филиалы не удалось сохранить — добавьте их позже в карточке клуба.",
+              ),
+            });
+            router.push(CLUB_LIST_PATH);
+            return;
+          }
+        }
+
         showToast({
           variant: "success",
-          title: "Заявка отправлена",
-          message: "Заявка на создание клуба отправлена в админ-панель на рассмотрение.",
+          title: "Клуб создан",
+          message: "Данные сохранены; клуб появится у вас в профиле среди управляемых площадок.",
         });
         router.push(CLUB_LIST_PATH);
       } catch (err) {
         const message = getUserErrorMessage(
           err,
-          "Не удалось отправить заявку на создание клуба. Проверьте поля формы и попробуйте снова.",
+          "Не удалось создать клуб. Проверьте поля формы и попробуйте снова.",
         );
         setSaveError(message);
         showToast({
           variant: "error",
-          title: "Ошибка отправки заявки",
+          title: "Не удалось создать клуб",
           message,
         });
       }
@@ -77,7 +98,7 @@ export default function CreateClubPage() {
   const breadcrumbsItems = [
     { label: "Главная", href: "/" },
     { label: "Клубы", href: CLUB_LIST_PATH },
-    { label: "Заявка на клуб" },
+    { label: "Создание клуба" },
   ];
 
   return (
@@ -95,12 +116,12 @@ export default function CreateClubPage() {
               <div className="club-form-fresh-page__hero-copy">
                 <span className="app-section-band__subtitle">
                   <Building2 size={18} />
-                  Заявка на создание
+                  Новый клуб
                 </span>
-                <h1 className="club-form-fresh-page__title">Отправить заявку на клуб</h1>
+                <h1 className="club-form-fresh-page__title">Создать клуб</h1>
                 <p className="club-form-fresh-page__lead">
-                  Заполните форму и отправьте заявку — она поступит в админ-панель на модерацию. Позицию на карте
-                  подставит сервер по адресу.
+                  Укажите название, описание и данные главного филиала (страна, город, адрес, телефон). При необходимости
+                  добавьте дополнительные филиалы — они будут созданы сразу после сохранения клуба.
                 </p>
               </div>
             </div>
@@ -119,9 +140,10 @@ export default function CreateClubPage() {
             <ClubForm
               onSubmit={handleSubmit}
               onCancel={() => router.push(CLUB_LIST_PATH)}
-              submitButtonText="Отправить заявку"
+              submitButtonText="Создать клуб"
               cancelButtonText="Отмена"
               showPhotoUrlField={false}
+              allowBranchesOnCreate
               onValidationError={(message) =>
                 showToast({
                   variant: "error",

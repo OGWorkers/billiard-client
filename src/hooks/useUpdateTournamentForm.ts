@@ -4,7 +4,7 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { clubService } from "@/services/clubService";
 import { tournamentService } from "@/services/tournamentsService";
-import type { Club } from "@/types/club";
+import type { Club, ClubBranch } from "@/types/club";
 import { getUserErrorMessage } from "@/utils/userError";
 import type {
   BracketType,
@@ -14,11 +14,13 @@ import type {
 } from "@/types/tournament";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { formatBranchSelectLabel } from "@/utils/branchLabel";
 
 export type TournamentForm = {
   title: string;
   description: string;
   clubId: string;
+  branchId: string;
   startDate: string;
   startTime: string;
   coverUrl: string;
@@ -43,6 +45,7 @@ const EMPTY_FORM: TournamentForm = {
   title: "",
   description: "",
   clubId: "",
+  branchId: "",
   startDate: "",
   startTime: DEFAULT_TOURNAMENT_START_TIME,
   coverUrl: "",
@@ -146,10 +149,14 @@ function buildFormState(tournamentData: Tournament, bracketData: BracketApiRespo
     tournamentData.startDate,
   );
 
+  const resolvedBranchId =
+    tournamentData.branchId ?? tournamentData.branch?.id ?? null;
+
   return {
     title: tournamentData.title ?? "",
     description: tournamentData.description ?? "",
     clubId: String(tournamentData.clubId ?? ""),
+    branchId: resolvedBranchId != null ? String(resolvedBranchId) : "",
     startDate: loadedStartDate,
     startTime: loadedStartTime,
     coverUrl: typeof tournamentData.coverUrl === "string" ? tournamentData.coverUrl : "",
@@ -167,6 +174,7 @@ function isFormChanged(form: TournamentForm, initialForm: TournamentForm | null)
     form.title !== initialForm.title ||
     form.description !== initialForm.description ||
     form.clubId !== initialForm.clubId ||
+    form.branchId !== initialForm.branchId ||
     form.startDate !== initialForm.startDate ||
     form.startTime !== initialForm.startTime ||
     form.coverUrl !== initialForm.coverUrl ||
@@ -185,6 +193,8 @@ export function sanitizeRaceToInput(value: string): string {
 
 export function useUpdateTournamentForm() {
   const [clubs, setClubs] = useState<Club[]>([]);
+  const [branches, setBranches] = useState<ClubBranch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(false);
   const [form, setForm] = useState<TournamentForm>(EMPTY_FORM);
   const [initialForm, setInitialForm] = useState<TournamentForm | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -213,6 +223,20 @@ export function useUpdateTournamentForm() {
       })),
     ],
     [clubs],
+  );
+
+  const branchOptions = useMemo(
+    () => [
+      {
+        value: "",
+        label: branchesLoading ? "Загрузка филиалов…" : "Филиал (без смены)",
+      },
+      ...branches.map((b) => ({
+        value: String(b.id),
+        label: formatBranchSelectLabel(b),
+      })),
+    ],
+    [branches, branchesLoading],
   );
 
   const isChanged = useMemo(() => isFormChanged(form, initialForm), [form, initialForm]);
@@ -252,8 +276,41 @@ export function useUpdateTournamentForm() {
     void loadData();
   }, [parsedId, user]);
 
+  useEffect(() => {
+    const cid = Number(form.clubId);
+    if (!Number.isFinite(cid) || cid <= 0) {
+      setBranches([]);
+      return;
+    }
+    let cancelled = false;
+    setBranchesLoading(true);
+    void clubService
+      .getBranches(cid)
+      .then((list) => {
+        if (!cancelled) setBranches(list);
+      })
+      .catch(() => {
+        if (!cancelled) setBranches([]);
+      })
+      .finally(() => {
+        if (!cancelled) setBranchesLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [form.clubId]);
+
   const updateField = <K extends keyof TournamentForm>(key: K, value: TournamentForm[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const handleClubIdChange = (value: string) => {
+    setForm((prev) => ({
+      ...prev,
+      clubId: value,
+      branchId: "",
+    }));
   };
 
   const handleMatchesRuleChange = (value: string) => {
@@ -327,11 +384,17 @@ export function useUpdateTournamentForm() {
     try {
       const normalizedMatchesRule = form.matchesRule as MatchRule;
       const normalizedBracketType = form.bracketType as BracketType;
+      const branchPayload =
+        form.branchId.trim() !== "" && Number.isFinite(Number(form.branchId))
+          ? { branchId: Number(form.branchId) }
+          : {};
+
       await tournamentService.update(parsedId, {
         title: form.title,
         description: form.description,
         coverUrl: form.coverUrl.trim(),
         clubId: Number(form.clubId),
+        ...branchPayload,
         startDate: combineStartDateTimeToIso(form.startDate, form.startTime),
         bracket: {
           type: normalizedBracketType,
@@ -370,6 +433,8 @@ export function useUpdateTournamentForm() {
     parsedId,
     form,
     clubOptions,
+    branchOptions,
+    branchesLoading,
     saveError,
     loadingError,
     isLoading,
@@ -382,5 +447,6 @@ export function useUpdateTournamentForm() {
     handleUpdateTournament,
     handleMatchesRuleChange,
     handleBracketTypeChange,
+    handleClubIdChange,
   };
 }

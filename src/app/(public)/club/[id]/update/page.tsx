@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"; // Removed useMemo
 import { useParams, useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
-import ClubForm from "@/components/club/ClubForm";
+import ClubForm, { type ClubFormSubmitMeta } from "@/components/club/ClubForm";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { clubService } from "@/services/clubService";
 import type { Club, UpdateClubRequest } from "@/types/club";
@@ -146,7 +146,7 @@ export default function EditClubPage() {
   }, [isLoading, club, user, router, clubId, initialized]); 
 
   const handleSubmit = useCallback(
-    async (payload: UpdateClubRequest) => {
+    async (payload: UpdateClubRequest, _meta?: ClubFormSubmitMeta) => {
       setSaveError(null);
       setDeleteError(null);
       try {
@@ -243,7 +243,7 @@ export default function EditClubPage() {
                 </span>
                 <h1 className="club-form-fresh-page__title">Редактировать клуб</h1>
                 <p className="club-form-fresh-page__lead">
-                  Обновите описание, адрес, количество столов и контакты площадки. Координаты на карте обновляются при смене адреса.
+                  Обновите описание, данные главного филиала и контакты. Остальные адреса управляются в блоке филиалов на странице клуба.
                 </p>
               </div>
             </div>

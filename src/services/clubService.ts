@@ -1,10 +1,13 @@
 import { api } from "@/lib/api";
 import type {
   Club,
+  ClubBranch,
   ClubInvitation,
   ClubMapMarker,
+  CreateClubBranchRequest,
   CreateClubRequest,
   InvitationStatus,
+  UpdateClubBranchRequest,
   UpdateClubRequest,
 } from "@/types/club";
 
@@ -74,11 +77,30 @@ class ClubService {
     return res.json();
   }
 
-  /** Публичная карта маркеров (без JWT). */
+  /** Публичная карта маркеров — точки филиалов (без JWT). */
   async getMap(): Promise<ClubMapMarker[]> {
     const res = await fetch(`${API_URL}/map`, { method: "GET" });
     if (!res.ok) throw new Error("Не удалось загрузить данные карты клубов");
     return res.json();
+  }
+
+  async getBranches(clubId: number): Promise<ClubBranch[]> {
+    const { data } = await api.get<ClubBranch[]>(`/clubs/${clubId}/branches`);
+    return data;
+  }
+
+  async createBranch(clubId: number, body: CreateClubBranchRequest): Promise<ClubBranch> {
+    const { data } = await api.post<ClubBranch>(`/clubs/${clubId}/branches`, body);
+    return data;
+  }
+
+  async updateBranch(branchId: number, body: UpdateClubBranchRequest): Promise<ClubBranch> {
+    const { data } = await api.put<ClubBranch>(`/branches/${branchId}`, body);
+    return data;
+  }
+
+  async deleteBranch(branchId: number): Promise<void> {
+    await api.delete(`/branches/${branchId}`);
   }
 
   /** Превью координат по строке адреса (требуется JWT). */

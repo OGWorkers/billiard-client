@@ -82,26 +82,32 @@ export default function ClubsListPage() {
     );
   }, [clubs, searchQuery]);
 
-  /** Маркеры с GET /clubs/map + данные из списка для попапа (адрес, телефон). */
+  /** Маркеры = филиалы: GET /clubs/map; slug подмешиваем из каталога при отсутствии в ответе. */
   const mapClubsForView = useMemo(() => {
-    const q = searchQuery.toLowerCase();
+    const q = searchQuery.toLowerCase().trim();
     return mapMarkers
       .filter((m) => {
-        const full = clubs.find((c) => c.id === m.id);
-        const nameOk = m.name.toLowerCase().includes(q);
-        const cityOk = full?.city?.toLowerCase().includes(q) ?? false;
-        return nameOk || cityOk;
+        if (!q) return true;
+        const full = clubs.find((c) => c.id === m.clubId);
+        const nameOk = m.clubName.toLowerCase().includes(q);
+        const cityOk = m.city.toLowerCase().includes(q);
+        const addrOk = m.address.toLowerCase().includes(q);
+        const listNameOk = (full?.name ?? "").toLowerCase().includes(q);
+        return nameOk || cityOk || addrOk || listNameOk;
       })
       .map((m) => {
-        const full = clubs.find((c) => c.id === m.id);
+        const full = clubs.find((c) => c.id === m.clubId);
+        const phone = m.contactPhone?.trim() || full?.contactPhone;
         return {
           id: m.id,
-          name: m.name,
+          clubId: m.clubId,
+          slug: m.clubSlug ?? full?.slug,
+          name: m.clubName,
           latitude: m.latitude,
           longitude: m.longitude,
-          address: full?.address,
-          city: full?.city,
-          contactPhone: full?.contactPhone,
+          address: m.address,
+          city: m.city,
+          contactPhone: phone,
         };
       });
   }, [mapMarkers, clubs, searchQuery]);
@@ -187,12 +193,7 @@ export default function ClubsListPage() {
             </>
           ) : (
             <div className="clubs-map-container card-surface">
-              <GeocodeMap
-                clubs={mapClubsForView}
-                onClubClick={(club) => {
-                  window.location.href = `${CLUB_LIST_PATH}/${club.id}`;
-                }}
-              />
+              <GeocodeMap clubs={mapClubsForView} />
             </div>
           )}
         </section>

@@ -12,6 +12,32 @@
   flex-direction: column;
 }
 
+/* Кластеры маркеров (leaflet.markercluster) — в тон бренда #258e15 */
+.geocode-map .marker-cluster-small {
+  background-color: rgba(34, 197, 94, 0.45);
+}
+.geocode-map .marker-cluster-small div {
+  background-color: rgba(37, 142, 21, 0.88);
+  color: #fff;
+}
+.geocode-map .marker-cluster-medium {
+  background-color: rgba(34, 197, 94, 0.4);
+}
+.geocode-map .marker-cluster-medium div {
+  background-color: rgba(30, 120, 15, 0.92);
+  color: #fff;
+}
+.geocode-map .marker-cluster-large {
+  background-color: rgba(22, 163, 74, 0.38);
+}
+.geocode-map .marker-cluster-large div {
+  background-color: rgba(22, 101, 52, 0.95);
+  color: #fff;
+}
+.geocode-map .marker-cluster span {
+  font-weight: 600;
+}
+
 .geocode-map__placeholder {
   width: 100%;
   height: 100%;

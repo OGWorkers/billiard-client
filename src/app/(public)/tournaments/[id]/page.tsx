@@ -33,6 +33,10 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
+import {
+  getTournamentVenueLocation,
+  getTournamentVenuePhone,
+} from "@/utils/tournamentVenue";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
@@ -699,23 +703,42 @@ export default function TournamentDetailsPage() {
                 </h3>
 
                 <div className="details">
-                  {[
-                    { label: "Организатор", value: tournament.club.name },
-                    {
-                      label: "Страна",
-                      value: `${tournament.club.city}, ${tournament.club.country}`,
-                    },
-                    { label: "Адрес", value: tournament.club.address?.trim() || "—" },
-                    {
-                      label: "Дата начала",
-                      value: formatDateTime(tournament.startDate),
-                    },
-                  ].map(({ label, value }) => (
-                    <div key={label} className="details__row">
-                      <span className="details__label">{label}</span>
-                      <span className="details__value">{value}</span>
-                    </div>
-                  ))}
+                  <div className="details__row">
+                    <span className="details__label">Организатор</span>
+                    <span className="details__value">{tournament.club.name}</span>
+                  </div>
+                  <div className="details__row">
+                    <span className="details__label">Где играем</span>
+                    <span className="details__value">
+                      {getTournamentVenueLocation(tournament)}
+                    </span>
+                  </div>
+                  <div className="details__row">
+                    <span className="details__label">Страна</span>
+                    <span className="details__value">
+                      {tournament.club.country?.trim() || "—"}
+                    </span>
+                  </div>
+                  <div className="details__row">
+                    <span className="details__label">Телефон</span>
+                    <span className="details__value">
+                      {(() => {
+                        const phone = getTournamentVenuePhone(tournament);
+                        if (!phone) return "—";
+                        return (
+                          <a href={`tel:${phone.replace(/\s/g, "")}`} className="tournament-detail__tel-link">
+                            {phone}
+                          </a>
+                        );
+                      })()}
+                    </span>
+                  </div>
+                  <div className="details__row">
+                    <span className="details__label">Дата начала</span>
+                    <span className="details__value">
+                      {formatDateTime(tournament.startDate)}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>

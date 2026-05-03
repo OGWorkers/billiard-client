@@ -1,12 +1,21 @@
-import type { Club } from "@/types/club";
+import type { Club, ClubBranch } from "@/types/club";
 import { Match } from "./match";
 //import type { Bracket } from "@/types/bracket";
+
+/** Площадка турнира (филиал); старые записи могли прийти без branch */
+export type TournamentBranch = Pick<
+  ClubBranch,
+  "id" | "clubId" | "city" | "address" | "contactPhone"
+>;
 
 export type Tournament = {
   id: number;
   slug: string;
 
   clubId: number;
+  /** После миграции обычно заполнен */
+  branchId?: number | null;
+  branch?: TournamentBranch | null;
   club: Club;
   bracket: Bracket;
 
@@ -59,6 +68,9 @@ export type TournamentListItem = {
   id: number;
   slug: string;
 
+  clubId?: number;
+  branchId?: number | null;
+  branch?: TournamentBranch | null;
   club: Club;
 
   title: string;
@@ -137,6 +149,7 @@ export type CreateTournamentRequest = {
   managerId?: number;
 
   clubId: number;
+  branchId: number;
 
   startDate?: string;
 
@@ -149,6 +162,8 @@ export type UpdateTournamentRequest = {
   coverUrl?: string;
 
   clubId: number;
+  /** При смене клуба бэк может подставить основной филиал, если не передать */
+  branchId?: number;
 
   startDate?: string;
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
+import { getTournamentVenueLocation } from "@/utils/tournamentVenue";
 import { formatDateTime } from "@/utils/formatDate";
 import { MapPin, Calendar, Users } from "lucide-react";
 import AppImage from "@/components/media/AppImage";
@@ -88,7 +89,10 @@ export default function TournamentListCard({
                   <div className="tournaments-page__meta-line">
                     <MapPin size={15} />
                     <span>
-                      {t.club.city}, {t.club.country}
+                      {getTournamentVenueLocation(t)}
+                      {t.club.country
+                        ? ` · ${t.club.country}`
+                        : ""}
                     </span>
                   </div>
 

@@ -15,8 +15,9 @@ export type Club = {
   /** Опционально до первого геокодинга или для старых записей */
   latitude?: number | null;
   longitude?: number | null;
-  
-  tablesCount: number;
+
+  /** Устарело: бэк может ещё отдавать; в UI не показываем */
+  tablesCount?: number;
 
   contactPhone: string;
 };
@@ -46,7 +47,6 @@ export type CreateClubRequest = {
   latitude?: number;
   longitude?: number;
 
-  tablesCount: number;
   contactPhone?: string | null;
 };
 
@@ -60,15 +60,50 @@ export type UpdateClubRequest = {
   address?: string;
   latitude?: number;
   longitude?: number;
-  tablesCount?: number;
   contactPhone?: string | null;
 };
 
-/** GET /api/clubs/map — только клубы с обеими координатами в БД */
+/** GET /api/clubs/map — маркер = филиал (один клуб — несколько точек) */
 export type ClubMapMarker = {
+  /** ID филиала */
   id: number;
-  slug: string;
-  name: string;
+  clubId: number;
+  /** Название клуба (бренд на карте) */
+  clubName: string;
+  city: string;
+  address: string;
+  contactPhone?: string | null;
   latitude: number;
   longitude: number;
+  /** если бэк отдаёт — удобно для ссылок без merge со списком клубов */
+  clubSlug?: string;
+};
+
+/** Филиал клуба: GET/POST /api/clubs/{clubId}/branches, PUT/DELETE /api/branches/{id} */
+export type ClubBranch = {
+  id: number;
+  clubId: number;
+  city: string;
+  address: string;
+  contactPhone?: string | null;
+  isPrimary?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+export type CreateClubBranchRequest = {
+  city: string;
+  address: string;
+  contactPhone?: string | null;
+  latitude?: number;
+  longitude?: number;
+};
+
+export type UpdateClubBranchRequest = {
+  city?: string;
+  address?: string;
+  contactPhone?: string | null;
+  latitude?: number;
+  longitude?: number;
+  isPrimary?: boolean;
 };

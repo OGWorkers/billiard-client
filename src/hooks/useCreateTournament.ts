@@ -33,6 +33,7 @@ export function useCreateTournament(userId?: number) {
     title: string;
     description: string;
     clubId: number;
+    branchId: number;
     startDate?: string;
     coverUrl?: string;
     bracket: {
