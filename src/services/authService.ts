@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { refreshAccessTokenSingleFlight } from "@/lib/api/refreshSession";
 import { tokenService } from "@/lib/tokenService";
 import { ChangePasswordRequest, LoginRequest, RegisterRequest, User } from "@/types/user";
 
@@ -51,8 +52,15 @@ export const authService = {
     return data;
   },
 
-  logout() {
-    tokenService.clear();
-    api.post("/auth/logout");
+  async refreshAccessToken(): Promise<string> {
+    return refreshAccessTokenSingleFlight();
+  },
+
+  async logout(): Promise<void> {
+    try {
+      await api.post("/auth/logout");
+    } finally {
+      tokenService.clear();
+    }
   },
 };

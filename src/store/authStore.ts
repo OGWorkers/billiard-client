@@ -31,23 +31,25 @@ export const useAuth = create<AuthState>((set) => ({
   },
 
   logout: () => {
-    authService.logout();
+    void authService.logout();
     set({ user: null });
   },
 
   init: async () => {
     const token = tokenService.get();
-    if (!token) {
-      set({ user: null, loading: false, initialized: true });
-      return;
-    }
 
     set({ loading: true });
+
     try {
+      if (!token) {
+        await authService.refreshAccessToken();
+      }
+
       const user = await authService.me();
       set({ user, loading: false, initialized: true });
     } catch (error: unknown) {
       if ((error as { response?: { status?: number } })?.response?.status === 401) {
+        tokenService.clear();
         set({ user: null });
       }
       set({ loading: false, initialized: true });

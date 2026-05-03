@@ -7,6 +7,7 @@ import Input from "@/components/form/InputComponent";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import Image from "next/image";
 import type {
+  Club,
   CreateClubBranchRequest,
   CreateClubRequest,
   UpdateClubRequest,
@@ -53,11 +54,6 @@ function newBranchDraft(): BranchDraft {
 type ClubFormProps = {
   className?: string;
   /** Данные для режима редактирования; без него — пустая форма (создание). */
-  initialData?: CreateClubRequest | UpdateClubRequest;
-  onSubmit: (
-    payload: CreateClubRequest | UpdateClubRequest,
-    meta?: ClubFormSubmitMeta,
-  ) => Promise<void> | void;
   onCancel?: () => void;
   extraAction?: ReactNode;
   submitButtonText: string;
@@ -67,6 +63,18 @@ type ClubFormProps = {
   allowBranchesOnCreate?: boolean;
   onValidationError?: (message: string) => void;
 };
+
+type ClubFormCreateProps = ClubFormProps & {
+  initialData?: undefined;
+  onSubmit: (payload: CreateClubRequest, meta?: ClubFormSubmitMeta) => Promise<void> | void;
+};
+
+type ClubFormUpdateProps = ClubFormProps & {
+  initialData: Club | UpdateClubRequest;
+  onSubmit: (payload: UpdateClubRequest, meta?: ClubFormSubmitMeta) => Promise<void> | void;
+};
+
+type ClubFormAllProps = ClubFormCreateProps | ClubFormUpdateProps;
 
 type FieldInvalid = {
   name: boolean;
@@ -85,6 +93,7 @@ function emptyFormState() {
     name: "",
     description: "",
     country: "",
+    countryCode: "",
     city: "",
     address: "",
     latitude: "",
@@ -94,11 +103,14 @@ function emptyFormState() {
   };
 }
 
-function stateFromInitial(initial: CreateClubRequest | UpdateClubRequest) {
+function stateFromInitial(initial: Club | UpdateClubRequest) {
+  const withCountryCode = initial as { countryCode?: string };
+
   return {
     name: initial.name ?? "",
     description: initial.description ?? "",
     country: initial.country ?? "",
+    countryCode: withCountryCode.countryCode ?? "",
     city: initial.city ?? "",
     address: initial.address ?? "",
     latitude:
@@ -129,6 +141,7 @@ function buildClubUpdateDiff(
     name: string;
     description: string;
     country: string;
+    countryCode: string;
     city: string;
     address: string;
     latitude: string;
@@ -144,7 +157,9 @@ function buildClubUpdateDiff(
   if (state.description.trim() !== baseline.description.trim()) {
     changes.description = state.description.trim();
   }
-  if (state.country.trim() !== baseline.country.trim()) changes.country = state.country.trim();
+  if (state.country.trim() !== baseline.country.trim()) {
+    changes.countryCode = state.countryCode.trim();
+  }
   if (state.city.trim() !== baseline.city.trim()) changes.city = state.city.trim();
   if (state.address.trim() !== baseline.address.trim()) changes.address = state.address.trim();
 
@@ -159,7 +174,7 @@ function buildClubUpdateDiff(
   }
 
   const addrChanged =
-    changes.country !== undefined || changes.city !== undefined || changes.address !== undefined;
+    changes.countryCode !== undefined || changes.city !== undefined || changes.address !== undefined;
 
   if (addrChanged) {
     return changes;
@@ -196,7 +211,7 @@ export default function ClubForm({
   showPhotoUrlField = true,
   allowBranchesOnCreate = false,
   onValidationError,
-}: ClubFormProps) {
+}: ClubFormAllProps) {
   const isCreateMode = !initialData;
   const initial = initialData ? stateFromInitial(initialData) : emptyFormState();
   const baseline = useMemo((): FormStringsState | null => {
@@ -215,7 +230,7 @@ export default function ClubForm({
   const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(initial.photoUrl || null);
   const [submitAttempted, setSubmitAttempted] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [countryCode, setCountryCode] = useState("");
+  const [countryCode, setCountryCode] = useState(initial.countryCode);
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
   const [branchDrafts, setBranchDrafts] = useState<BranchDraft[]>([]);
@@ -267,12 +282,25 @@ export default function ClubForm({
     loadCountries();
   }, []);
 
+  const effectiveCountryCode = useMemo(() => {
+    const selected = countryCode.trim();
+    if (selected) return selected;
+
+    const normalizedCountry = country.trim().toLowerCase();
+    if (!normalizedCountry || countries.length === 0) return "";
+
+    const matched = countries.find(
+      (item) => item.label.trim().toLowerCase() === normalizedCountry,
+    );
+    return matched?.value ?? "";
+  }, [countries, country, countryCode]);
+
   useEffect(() => {
-    if (!countryCode) return;
+    if (!effectiveCountryCode) return;
 
     const loadCities = async () => {
       try {
-        const data = await geoService.getCities(countryCode);
+        const data = await geoService.getCities(effectiveCountryCode);
         const normalized = data.map((city) => ({
           value: city,
           label: city,
@@ -284,7 +312,7 @@ export default function ClubForm({
     };
 
     loadCities();
-  }, [countryCode]);
+  }, [effectiveCountryCode]);
 
   /** Города доп. филиалов: те же города страны + произвольное значение строки, если его ещё нет в списке */
   const extraBranchCityItems = useMemo(() => {
@@ -405,10 +433,18 @@ export default function ClubForm({
     if (isCreateMode) {
       const latN = normalizeCoordString(latitude);
       const lonN = normalizeCoordString(longitude);
+      const selectedCountryCode = effectiveCountryCode.trim();
+      if (!selectedCountryCode) {
+        const message = "Укажите страну.";
+        setValidationError(message);
+        onValidationError?.(message);
+        return;
+      }
+
       const payload: CreateClubRequest = {
         name: name.trim(),
         description: description.trim(),
-        country: country.trim(),
+        countryCode: selectedCountryCode,
         city: city.trim(),
         address: address.trim(),
         contactPhone: contactPhone.trim(),
@@ -438,12 +474,21 @@ export default function ClubForm({
 
     if (!baseline) return;
 
+    const isCountryChanged = country.trim() !== baseline.country.trim();
+    if (isCountryChanged && !effectiveCountryCode.trim()) {
+      const message = "Укажите страну.";
+      setValidationError(message);
+      onValidationError?.(message);
+      return;
+    }
+
     const diff = buildClubUpdateDiff(
       baseline,
       {
         name,
         description,
         country,
+        countryCode: effectiveCountryCode,
         city,
         address,
         latitude,
@@ -577,10 +622,10 @@ export default function ClubForm({
                     label="Выберите город"
                     value={draft.city}
                     placeholder={
-                      countryCode ? "Город" : "Сначала выберите страну выше"
+                      effectiveCountryCode ? "Город" : "Сначала выберите страну выше"
                     }
-                    disabled={!countryCode}
-                    emptyText={countryCode ? "Не найдено" : "Выберите страну в блоке выше"}
+                    disabled={!effectiveCountryCode}
+                    emptyText={effectiveCountryCode ? "Не найдено" : "Выберите страну в блоке выше"}
                     getKey={(item) => item.value}
                     getValue={(item) => item.label}
                     onChange={(_, value) =>

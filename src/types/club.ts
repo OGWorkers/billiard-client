@@ -45,6 +45,7 @@ export type Club = {
 
   managers: ClubManagerResponse[];
   
+  countryCode?: string;
   country: string;
   city: string;
   address: string;
@@ -76,7 +77,7 @@ export type CreateClubRequest = {
 
   photoUrl?: string;
 
-  country: string;
+  countryCode: string;
   city: string;
   address: string;
   /** Не передавать — геокодинг на бэке; либо оба числа для ручной точки */
@@ -91,6 +92,8 @@ export type UpdateClubRequest = {
   name?: string;
   description?: string;
   photoUrl?: string;
+  countryCode?: string;
+  /** Legacy/read-only compatibility for existing responses. */
   country?: string;
   city?: string;
   address?: string;

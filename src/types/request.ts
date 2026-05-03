@@ -71,7 +71,7 @@ export type CreateClubRequestData = {
 
     photoUrl?: string;
 
-    country: string;
+    countryCode: string;
     city: string;
     address: string;
     latitude?: number;

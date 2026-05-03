@@ -1,6 +1,7 @@
 import { api } from "../api";
 import { tokenService } from "../tokenService";
 import { isAdminApiPath } from "./interceptors";
+import { refreshAccessTokenSingleFlight } from "./refreshSession";
 
 let isSetup = false;
 
@@ -38,11 +39,7 @@ export function setupRefreshInterceptor() {
         original._retry = true;
 
         try {
-          const res = await api.post("/auth/refresh");
-
-          const token = res.data.accessToken;
-
-          tokenService.set(token);
+          const token = await refreshAccessTokenSingleFlight();
 
           original.headers = original.headers ?? {};
           original.headers.Authorization = `Bearer ${token}`;
