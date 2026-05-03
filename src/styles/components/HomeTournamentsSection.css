@@ -32,7 +32,8 @@
   flex-direction: column;
   padding: 16px;
   gap: 12px;
-  height: 550px;
+  height: 100%;
+  max-height: 550px;
   width: 25%;
 }
 
@@ -41,12 +42,6 @@
 }
 
 @media (max-width: 1380px) {
-  .home-section__content_tournaments
-    .tournaments-page__card
-    .tournaments-page__card-media
-    .tournament-image-wrapper {
-    margin-top: 20%;
-  }
   .home-section__support {
     width: 35%;
   }
@@ -78,13 +73,6 @@
     .tournaments-page__card-media {
     width: 30%;
     overflow: visible;
-  }
-
-  .home-section__content_tournaments
-    .tournaments-page__card
-    .tournaments-page__card-media
-    .tournament-image-wrapper {
-    margin-top: 20%;
   }
 }
 

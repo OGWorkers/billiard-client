@@ -52,7 +52,11 @@ export default function FooterComponent() {
               <ul className="footer__list">
                 {column.items.map((item) => (
                   <li key={`${column.title}-${item.label}`}>
-                    <Link href={item.href} className="footer__link">
+                    <Link
+                      href={item.href}
+                      prefetch={!item.href.startsWith("/profile")}
+                      className="footer__link"
+                    >
                       {item.label}
                     </Link>
                   </li>
