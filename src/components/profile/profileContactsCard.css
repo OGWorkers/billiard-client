@@ -1,5 +1,3 @@
-/* Карточка «Контакты профиля» + iOS-стиль переключатели */
-
 .profile-contacts-card {
   width: 100%;
 }
@@ -25,13 +23,15 @@
   color: var(--color-neutral-500);
 }
 
-/* Строка: контакт слева, toggle справа */
 .profile-contact-row {
   display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 14px 16px;
+  gap: 10px 12px;
+  min-width: 0;
+  padding: 12px 14px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--color-surface-neutral-900) 65%, transparent);
   border: 1px solid var(--alpha-white-06);
@@ -39,17 +39,17 @@
 
 .profile-contact-row__info {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
-  flex: 1;
 }
 
 .profile-contact-row__icon {
   flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  margin-top: 2px;
+  width: 20px;
+  height: 20px;
+  display: block;
   color: color-mix(in srgb, hsl(152 51% 48%) 85%, var(--color-neutral-400));
 }
 
@@ -73,6 +73,17 @@
   font-weight: 700;
   color: var(--color-neutral-100);
   word-break: break-word;
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .profile-contact-row__value {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    word-break: break-word;
+  }
 }
 
 .profile-contact-row__value--hidden {
@@ -80,7 +91,6 @@
   color: var(--color-neutral-500);
 }
 
-/* Переключатель */
 .profile-contact-switch {
   position: relative;
   flex-shrink: 0;
@@ -129,7 +139,6 @@
   transform: translateX(20px);
 }
 
-/* Превью для других пользователей */
 .profile-contacts-card__preview {
   margin-top: 20px;
   padding: 14px 16px;
@@ -191,13 +200,68 @@
   word-break: break-word;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 640px) {
+  .profile-contacts-card__head {
+    padding-bottom: 12px;
+  }
+
+  .profile-contacts-card__rows {
+    gap: 12px;
+  }
+
   .profile-contact-row {
+    gap: 8px 10px;
+    padding: 10px 12px;
+  }
+
+  .profile-contact-row__info {
+    gap: 8px;
+  }
+
+  .profile-contacts-card__preview {
+    margin-top: 16px;
+    padding: 12px 14px;
+  }
+
+  .profile-contacts-card__preview-kind {
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .profile-contacts-card__preview-list li {
     flex-direction: column;
-    align-items: stretch;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .profile-contact-row {
+    padding: 8px 10px;
+  }
+
+  .profile-contact-row__label {
+    font-size: 0.65rem;
+  }
+
+  .profile-contact-row__value {
+    font-size: var(--fs-sm);
   }
 
   .profile-contact-switch {
-    align-self: flex-end;
+    width: 46px;
+    height: 28px;
+    flex-shrink: 0;
+  }
+
+  .profile-contact-switch__thumb {
+    width: 22px;
+    height: 22px;
+    top: 3px;
+    left: 3px;
+  }
+
+  .profile-contact-switch--on .profile-contact-switch__thumb {
+    transform: translateX(18px);
   }
 }

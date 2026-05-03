@@ -59,7 +59,12 @@ export default function ProfileContactsVisibilityCard({
       <div className="profile-contacts-card__rows">
         <div className="profile-contact-row">
           <div className="profile-contact-row__info">
-            <Mail className="profile-contact-row__icon" strokeWidth={1.75} aria-hidden />
+            <Mail
+              className="profile-contact-row__icon"
+              size={20}
+              strokeWidth={1.75}
+              aria-hidden
+            />
             <div className="profile-contact-row__text">
               <span className="profile-contact-row__label">Email</span>
               <span
@@ -83,7 +88,12 @@ export default function ProfileContactsVisibilityCard({
 
         <div className="profile-contact-row">
           <div className="profile-contact-row__info">
-            <Phone className="profile-contact-row__icon" strokeWidth={1.75} aria-hidden />
+            <Phone
+              className="profile-contact-row__icon"
+              size={20}
+              strokeWidth={1.75}
+              aria-hidden
+            />
             <div className="profile-contact-row__text">
               <span className="profile-contact-row__label">Телефон</span>
               <span

@@ -25,9 +25,22 @@
 .profile-editor-form__section-heading h4 {
   margin: 0;
   font-size: var(--fs-sm);
+  font-weight: 600;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--color-text-muted);
+}
+
+@media (max-width: 480px) {
+  .profile-editor-form__section-heading {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .profile-editor-form__section-heading h4 {
+    width: 100%;
+    text-align: center;
+  }
 }
 
 .profile-editor-form__field > span {

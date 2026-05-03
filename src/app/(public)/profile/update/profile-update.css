@@ -357,3 +357,24 @@
     width: 100%;
   }
 }
+
+@media (max-width: 480px) {
+  .profile-update-page__avatar-row {
+    align-items: center;
+    width: 100%;
+  }
+
+  .profile-update-page__avatar-preview-wrap {
+    margin-inline: auto;
+  }
+
+  .profile-update-page__upload-field {
+    align-items: center;
+    text-align: center;
+    max-width: 100%;
+  }
+
+  .profile-update-page__upload-field input[type="file"] {
+    text-align: center;
+  }
+}
