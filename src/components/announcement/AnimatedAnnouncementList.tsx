@@ -33,19 +33,20 @@ export default function AnimatedAnnouncementList({
         gap: viewMode === "cards" ? "20px" : "16px",
       }}
     >
-      {announcements.map((item) => (
-        <div
-          key={item.id}
-          className={
-            viewMode === "cards"
-              ? "announcement-card"
-              : "announcement-card-horizontal"
-          }
-        >
-            {(() => {
-              const imageSrc = toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/320/220`;
+      {announcements.map((item) => {
+        const imageSrc =
+          toApiAssetUrl(item.imageUrl) ||
+          `https://picsum.photos/seed/announcement-${item.id}/320/220`;
 
-              return (
+        return (
+          <div
+            key={item.id}
+            className={
+              viewMode === "cards"
+                ? "announcement-card"
+                : "announcement-card-horizontal"
+            }
+          >
             {/* Карточка для grid view */}
             {viewMode === "cards" && (
               <div className="announcement-card__content">
@@ -66,9 +67,9 @@ export default function AnimatedAnnouncementList({
                       favoriteIds.includes(item.id) ? "is-favorite" : ""
                     }`}
                     onMouseDown={(e) => {
-                    e.preventDefault();
-                  }}
-                  onClick={() => onToggleFavorite(item.id)}
+                      e.preventDefault();
+                    }}
+                    onClick={() => onToggleFavorite(item.id)}
                   >
                     <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
                   </button>
@@ -91,8 +92,8 @@ export default function AnimatedAnnouncementList({
 
             {/* Горизонтальная карточка для list view */}
             {viewMode === "list" && (
-              <a 
-                className="announcement-card-horizontal__content" 
+              <a
+                className="announcement-card-horizontal__content"
                 href={`/announcement/${item.slug ?? item.id}`}
               >
                 <div className="announcement-card-horizontal__image-container">
@@ -122,15 +123,13 @@ export default function AnimatedAnnouncementList({
                     <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
                   </div>
                 </div>
-                
-                {/* 🏷 STATUS */}
+
                 {item.condition && (
                   <span className="announcement-card-horizontal__status">
                     {item.condition === "used" ? "Б/У" : "Новое"}
                   </span>
                 )}
-                
-                {/* ❤️ FAVORITE */}
+
                 <button
                   type="button"
                   className={`announcement-card-horizontal__favorite ${
@@ -149,10 +148,9 @@ export default function AnimatedAnnouncementList({
                 </button>
               </a>
             )}
-              );
-            })()}
-        </div>
-      ))}
+          </div>
+        );
+      })}
     </div>
   );
 }
