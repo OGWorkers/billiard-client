@@ -181,12 +181,36 @@ class TournamentService {
     return data;
   }
 
-  async toggleApplicationStatus(applicationId: number, status: string): Promise<void> {
-    await api.patch(`/tournaments/applications/${applicationId}/status`, { status })
+  async toggleApplicationStatus(
+    applicationId: number,
+    status: "approved" | "rejected",
+  ): Promise<void> {
+    await api.patch(`/tournaments/applications/${applicationId}/status`, { status });
+  }
+
+  /** Отзыв своей заявки участником: только pending, турнир upcoming (DELETE). */
+  async cancelApplication(applicationId: number): Promise<void> {
+    await api.delete(`/tournaments/applications/${applicationId}`);
   }
 
   async createApplication(requestData: CreateTournamentApplicationRequest): Promise<unknown> {
-    const { data } = await api.post(`/tournaments/applications`, requestData);
+    const payload: Record<string, unknown> = {
+      tournamentId: requestData.tournamentId,
+      firstName: requestData.firstName,
+      lastName: requestData.lastName,
+      birthDate: requestData.birthDate,
+      phone: requestData.phone,
+      gender: requestData.gender,
+      countryCode: requestData.countryCode,
+      city: requestData.city,
+      bio: requestData.bio,
+    };
+    const middle = requestData.middleName?.trim();
+    if (middle) payload.middleName = middle;
+    const email = requestData.email?.trim();
+    if (email) payload.email = email;
+
+    const { data } = await api.post(`/tournaments/applications`, payload);
     return data;
   }
 

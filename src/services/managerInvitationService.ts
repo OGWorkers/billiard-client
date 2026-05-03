@@ -10,11 +10,13 @@ class ManagerInvitationService {
     return data;
   }
 
-  async respond(
-    invitationId: number,
-    status: "accepted" | "rejected",
-  ): Promise<void> {
+  async respond(invitationId: number, status: "approved" | "rejected"): Promise<void> {
     await api.patch(`/manager-invitations/${invitationId}`, { status });
+  }
+
+  /** Отзыв исходящего приглашения отправителем (только pending → cancelled). */
+  async cancelOutgoing(invitationId: number): Promise<void> {
+    await api.delete(`/manager-invitations/${invitationId}`);
   }
 
   async getIncoming(): Promise<ManagerInvitation[]> {

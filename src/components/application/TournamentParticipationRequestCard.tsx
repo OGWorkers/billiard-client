@@ -1,16 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import SecondaryButton from "@/components/button/SecondaryButton";
 import { Check, ChevronDown, Mail, MapPin, Phone } from "lucide-react";
 import { tournamentService } from "@/services/tournamentsService";
 import { toast } from "sonner";
-import type { TournamentApplication } from "@/types/tournament";
+import { getUserErrorMessage } from "@/utils/userError";
+import type {
+  Tournament,
+  TournamentApplication,
+  TournamentApplicationStatus,
+} from "@/types/tournament";
 import "@/styles/application/cards.css";
 
 type Props = {
   application: TournamentApplication;
+  /** Статус турнира: для отзыва одобрения только при upcoming. */
+  tournamentStatus: Tournament["status"];
   onStatusChange?: (id: number, status: "approved" | "rejected") => void;
 };
 
@@ -19,10 +28,33 @@ const genderLabel: Record<string, string> = {
   female: "Женский",
 };
 
-export default function TournamentParticipationRequestCard({ application, onStatusChange }: Props) {
+const chipClass = (s: TournamentApplicationStatus) => {
+  if (s === "approved") return "application-card__status-chip--approved";
+  if (s === "rejected") return "application-card__status-chip--rejected";
+  if (s === "cancelled") return "application-card__status-chip--cancelled";
+  return "application-card__status-chip--pending";
+};
+
+const chipText = (s: TournamentApplicationStatus) => {
+  if (s === "approved") return "Одобрено";
+  if (s === "rejected") return "Отказано";
+  if (s === "cancelled") return "Отменено";
+  return "Ожидание";
+};
+
+export default function TournamentParticipationRequestCard({
+  application,
+  tournamentStatus,
+  onStatusChange,
+}: Props) {
   const [expanded, setExpanded] = useState(false);
-  const [status, setStatus] = useState<TournamentApplication["status"]>(application.status);
+  const [status, setStatus] = useState<TournamentApplicationStatus>(application.status);
   const [loading, setLoading] = useState(false);
+  const [revokeDialogOpen, setRevokeDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setStatus(application.status);
+  }, [application.id, application.status]);
 
   const applicantName = [application.lastName, application.firstName, application.middleName]
     .filter(Boolean)
@@ -36,20 +68,45 @@ export default function TournamentParticipationRequestCard({ application, onStat
       .map((part) => part[0]?.toUpperCase())
       .join("") || "U";
 
-  const handleToggle = async (nextStatus: "approved" | "rejected") => {
+  const runToggle = async (nextStatus: "approved" | "rejected") => {
     setLoading(true);
     try {
       await tournamentService.toggleApplicationStatus(application.id, nextStatus);
       setStatus(nextStatus);
       onStatusChange?.(application.id, nextStatus);
-    } catch {
-      toast.error("Не удалось изменить статус заявки");
+    } catch (e) {
+      toast.error(getUserErrorMessage(e, "Не удалось изменить статус заявки"));
     } finally {
       setLoading(false);
     }
   };
 
+  const handleToggle = (nextStatus: "approved" | "rejected") => {
+    void runToggle(nextStatus);
+  };
+
+  const confirmRevokeAfterApproval = async () => {
+    setLoading(true);
+    try {
+      await tournamentService.toggleApplicationStatus(application.id, "rejected");
+      setStatus("rejected");
+      onStatusChange?.(application.id, "rejected");
+      setRevokeDialogOpen(false);
+    } catch (e) {
+      toast.error(getUserErrorMessage(e, "Не удалось изменить статус заявки"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const canRevokeAfterApproval = status === "approved" && tournamentStatus === "upcoming";
+  const isFinalWithoutActions =
+    status === "rejected" ||
+    status === "cancelled" ||
+    (status === "approved" && tournamentStatus !== "upcoming");
+
   return (
+    <Fragment>
     <article className="application-card">
       <button
         type="button"
@@ -67,17 +124,7 @@ export default function TournamentParticipationRequestCard({ application, onStat
           </span>
         </div>
         <div className="application-card__right-section">
-          <span
-            className={`application-card__status-chip ${
-              status === "approved"
-                ? "application-card__status-chip--approved"
-                : status === "rejected"
-                ? "application-card__status-chip--rejected"
-                : "application-card__status-chip--pending"
-            }`}
-          >
-            {status === "approved" ? "Одобрено" : status === "rejected" ? "Отказано" : "Ожидание"}
-          </span>
+          <span className={`application-card__status-chip ${chipClass(status)}`}>{chipText(status)}</span>
           <ChevronDown
             size={18}
             className={`application-card__toggle-icon ${expanded ? "is-open" : ""}`}
@@ -164,24 +211,58 @@ export default function TournamentParticipationRequestCard({ application, onStat
               Отказано
             </span>
           )}
+          {status === "cancelled" && (
+            <span className="application-card__status-text application-card__status-text--pending">
+              Отменено участником
+            </span>
+          )}
         </div>
 
-        <div className="application-card__actions">
-          <PrimaryButton
-            text="Отказать"
-            className="application-card__button application-card__button--decline"
-            onClick={() => handleToggle("rejected")}
-            disabled={loading || status === "rejected"}
-          />
-          <PrimaryIconButton
-            text="Подтвердить"
-            icon={Check}
-            className="application-card__button application-card__button--approve"
-            onClick={() => handleToggle("approved")}
-            disabled={loading || status === "approved"}
-          />
-        </div>
+        {!isFinalWithoutActions && status === "pending" ? (
+          <div className="application-card__actions">
+            <PrimaryButton
+              text="Отказать"
+              className="application-card__button application-card__button--decline"
+              onClick={() => handleToggle("rejected")}
+              disabled={loading}
+            />
+            <PrimaryIconButton
+              text="Подтвердить"
+              icon={Check}
+              className="application-card__button application-card__button--approve"
+              onClick={() => handleToggle("approved")}
+              disabled={loading}
+            />
+          </div>
+        ) : null}
+
+        {canRevokeAfterApproval ? (
+          <div className="application-card__actions application-card__actions--revoke">
+            <SecondaryButton
+              text="Отклонить после одобрения"
+              className="application-card__button application-card__button--decline"
+              onClick={() => setRevokeDialogOpen(true)}
+              disabled={loading}
+            />
+          </div>
+        ) : null}
       </div>
     </article>
+
+    <ConfirmDialog
+      isOpen={revokeDialogOpen}
+      title="Отклонить после одобрения?"
+      description="Участник будет снят с турнира, заявка получит статус «Отказано». Сетка пересоберётся, если не залочена."
+      confirmText="Отклонить"
+      cancelText="Закрыть"
+      pendingConfirmText="Отклоняем…"
+      isConfirming={loading && revokeDialogOpen}
+      onCancel={() => {
+        if (loading) return;
+        setRevokeDialogOpen(false);
+      }}
+      onConfirm={() => void confirmRevokeAfterApproval()}
+    />
+    </Fragment>
   );
 }

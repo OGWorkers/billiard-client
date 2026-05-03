@@ -10,6 +10,7 @@ import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
 import { geoService } from "@/services/geoService";
 import { tournamentService } from "@/services/tournamentsService";
+import { getUserErrorMessage } from "@/utils/userError";
 import { toast } from "sonner";
 import { Calendar, Edit, Mail, MapPin, PencilLine, Phone, SendHorizontal, User, X } from "lucide-react";
 import "@/styles/layout/AppSectionBand.css";
@@ -185,6 +186,11 @@ export default function TournamentRegistrationWaitingPage() {
       toast.error("Заполните все обязательные поля");
       return;
     }
+    const emailTrim = form.email.trim();
+    if (emailTrim && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrim)) {
+      toast.error("Укажите корректный email или оставьте поле пустым.");
+      return;
+    }
     if (form.description.trim().length < 10) {
       toast.error("Описание должно содержать минимум 10 символов");
       return;
@@ -200,9 +206,9 @@ export default function TournamentRegistrationWaitingPage() {
         tournamentId: tournamentMeta.id,
         firstName: form.firstName,
         lastName: form.lastName,
-        middleName: form.middleName,
+        ...(form.middleName.trim() ? { middleName: form.middleName.trim() } : {}),
         birthDate: form.birthDate ? `${form.birthDate}T00:00:00Z` : "",
-        email: form.email,
+        ...(emailTrim ? { email: emailTrim } : {}),
         phone: form.phone,
         gender: form.gender,
         countryCode,
@@ -211,8 +217,8 @@ export default function TournamentRegistrationWaitingPage() {
       });
       toast.success("Заявка отправлена");
       router.push(`/tournaments/${tournamentMeta.slug || routeSlug}`);
-    } catch {
-      toast.error("Не удалось отправить заявку");
+    } catch (e) {
+      toast.error(getUserErrorMessage(e, "Не удалось отправить заявку"));
     } finally {
       setSubmitting(false);
     }

@@ -13,11 +13,13 @@ import { toApiAssetUrl } from "@/lib/apiAsset";
 import BackLink, { NAV_FROM, withNavigationFrom } from "@/components/layout/BackLink";
 import Link from "next/link";
 import PrimaryButton from "@/components/button/PrimaryButton";
+import SecondaryButton from "@/components/button/SecondaryButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import Tooltip from "@/components/tooltip/Tooltip";
 
 import { useTournament } from "@/hooks/useTournament";
 import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
+import { useApplicationUnread } from "@/hooks/useApplicationUnread";
 import { realtimeClient } from "@/lib/realtime/wsClient";
 
 import { formatDateTime } from "@/utils/formatDate";
@@ -256,7 +258,10 @@ export default function TournamentDetailsPage() {
   const [finishResult, setFinishResult] = useState<FinishTournamentResponse | null>(null);
   const [applications, setApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
-  const [hasUserApplied, setHasUserApplied] = useState(false);
+  /** Заявка текущего пользователя на этот турнир (для CTA и отмены). */
+  const [userTournamentApplication, setUserTournamentApplication] = useState<TournamentApplication | null>(
+    null,
+  );
   const routeSlug = useMemo(() => {
     const value = params?.id?.trim();
     return value ? value : null;
@@ -281,6 +286,13 @@ export default function TournamentDetailsPage() {
         false),
     [user, tournament],
   );
+
+  const applicationUnreadEnabled = Boolean(user && canEditTournament && tournament?.id);
+  const {
+    organizerUnreadFor,
+    refresh: refreshApplicationUnread,
+    markTournamentApplicationsSeen,
+  } = useApplicationUnread(applicationUnreadEnabled);
 
   const activeTab = useMemo<Tab>(() => {
     const tabParam = searchParams.get("tab");
@@ -310,15 +322,29 @@ export default function TournamentDetailsPage() {
   }, [tournament]);
 
   useEffect(() => {
-    if (!user || !tournament?.id || canEditTournament) return;
+    if (!user || !tournament?.id) return;
+
+    if (canEditTournament) {
+      setUserTournamentApplication(null);
+      return;
+    }
 
     let cancelled = false;
 
-    tournamentService.getApplicationsByUser().then((data) => {
-      if (!cancelled) setHasUserApplied(data.some((a) => a.tournamentId === tournament.id));
-    }).catch(() => {});
+    tournamentService
+      .getApplicationsByUser()
+      .then((data) => {
+        if (cancelled) return;
+        const mine = data.find((a) => a.tournamentId === tournament.id) ?? null;
+        setUserTournamentApplication(mine);
+      })
+      .catch(() => {
+        if (!cancelled) setUserTournamentApplication(null);
+      });
 
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [user, tournament?.id, canEditTournament]);
 
   useEffect(() => {
@@ -342,6 +368,29 @@ export default function TournamentDetailsPage() {
     void loadApplications();
     return () => { cancelled = true; };
   }, [activeTab, canEditTournament, tournament?.id]);
+
+  useEffect(() => {
+    if (activeTab !== "applications" || !canEditTournament || !tournament?.id) return;
+    let cancelled = false;
+    const tid = tournament.id;
+    void (async () => {
+      try {
+        await markTournamentApplicationsSeen(tid);
+      } catch {
+        /* mark-seen недоступен — всё равно обновим сводку */
+      }
+      if (!cancelled) await refreshApplicationUnread();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activeTab,
+    canEditTournament,
+    tournament?.id,
+    markTournamentApplicationsSeen,
+    refreshApplicationUnread,
+  ]);
 
   useEffect(() => {
     if (!tournament?.id) return;
@@ -532,6 +581,22 @@ export default function TournamentDetailsPage() {
     router.push(`/tournaments/${publicSlug}/registration`);
   };
 
+  const handleCancelApplication = async () => {
+    if (!userTournamentApplication || !tournament) return;
+    try {
+      await tournamentService.cancelApplication(userTournamentApplication.id);
+      setUserTournamentApplication(null);
+      showToast({ variant: "success", message: "Заявка отменена. При желании можно подать новую." });
+      const refreshed = await tournamentService.getById(tournament.id);
+      if (refreshed) setTournament(refreshed);
+    } catch (e) {
+      showToast({
+        variant: "error",
+        message: getUserErrorMessage(e, "Не удалось отменить заявку"),
+      });
+    }
+  };
+
   const handleUnRegisterTournament = async () => {
     if (!tournament) return;
     await tournamentService.unRegisterUser(tournament.id);
@@ -550,6 +615,17 @@ export default function TournamentDetailsPage() {
       : `/tournaments/${tournament.slug}`;
     router.replace(destination);
   }, [routeSlug, tournament?.slug, searchParams, router]);
+
+  const registrationBlocked = useMemo(() => {
+    const app = userTournamentApplication;
+    if (!app) return false;
+    return (
+      app.status === "pending" || app.status === "approved" || app.status === "rejected"
+    );
+  }, [userTournamentApplication]);
+
+  const canCancelPendingApplication =
+    userTournamentApplication?.status === "pending" && tournament?.status === "upcoming";
 
   if (routeSlug === null) {
     return (
@@ -710,16 +786,42 @@ export default function TournamentDetailsPage() {
           <div className="registration-cta">
             <div className="registration-cta__info">
               <p className="registration-cta__title">Регистрация на турнир открыта</p>
+              {userTournamentApplication?.status === "pending" ? (
+                <p className="registration-cta__hint">Заявка на рассмотрении у организаторов.</p>
+              ) : null}
+              {userTournamentApplication?.status === "rejected" ? (
+                <p className="registration-cta__hint">
+                  Организатор отклонил заявку. Повторная подача недоступна.
+                </p>
+              ) : null}
+              {userTournamentApplication?.status === "approved" && !isUserRegistered ? (
+                <p className="registration-cta__hint">Заявка одобрена. Ожидайте появления в списке участников.</p>
+              ) : null}
             </div>
 
             {!isUserRegistered ? (
-              <PrimaryArrowButton
-                text={hasUserApplied ? "Вы уже отправляли заявку" : "Зарегистрироваться"}
-                onClick={handleRegisterTournament}
-                className="registration-cta__button"
-                arrow={MoveRight}
-                disabled={hasUserApplied}
-              />
+              <div className="registration-cta__buttons">
+                {canCancelPendingApplication ? (
+                  <SecondaryButton
+                    text="Отменить заявку"
+                    onClick={() => void handleCancelApplication()}
+                    className="registration-cta__button registration-cta__button--secondary"
+                  />
+                ) : null}
+                <PrimaryArrowButton
+                  text={
+                    userTournamentApplication?.status === "rejected"
+                      ? "Подача заявки недоступна"
+                      : registrationBlocked
+                        ? "Вы уже отправляли заявку"
+                        : "Зарегистрироваться"
+                  }
+                  onClick={handleRegisterTournament}
+                  className="registration-cta__button"
+                  arrow={MoveRight}
+                  disabled={registrationBlocked}
+                />
+              </div>
             ) : (
               <PrimaryButton
                 text="Отменить регистрацию"
@@ -735,6 +837,7 @@ export default function TournamentDetailsPage() {
             setActiveTab={handleTabChange}
             playersCount={tournament.players?.length ?? 0}
             showApplicationsTab={canEditTournament}
+            applicationsUnreadCount={organizerUnreadFor(tournament.id)}
           />
           {user && canEditTournament && (
             <div className="tournament-detail__actions-manager-buttons">
@@ -953,11 +1056,13 @@ export default function TournamentDetailsPage() {
                 <TournamentParticipationRequestCard
                   key={app.id}
                   application={app}
-                  onStatusChange={(id, status) =>
+                  tournamentStatus={tournament.status}
+                  onStatusChange={(id, status) => {
                     setApplications((prev) =>
-                      prev.map((a) => (a.id === id ? { ...a, status } : a))
-                    )
-                  }
+                      prev.map((a) => (a.id === id ? { ...a, status } : a)),
+                    );
+                    void refreshApplicationUnread();
+                  }}
                 />
               ))
             )}

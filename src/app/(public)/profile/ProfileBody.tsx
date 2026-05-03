@@ -40,7 +40,10 @@ import {
   toggleAnnouncementFavoriteId,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
+import { formatApplicationProfileDate } from "@/utils/formatDate";
 import { formatRatingPoints } from "@/utils/formatRating";
+import { useApplicationUnread } from "@/hooks/useApplicationUnread";
+import "@/styles/components/UnreadTabBadge.css";
 
 type RatingRow = {
   system: string;
@@ -238,20 +241,6 @@ function normalizeNotification(raw: Record<string, unknown>): ProfileNotificatio
 }
 
 /** Дата уведомления для строки внизу карточки (ISO с бэка). */
-function formatNotificationFooterDate(iso: string): string | null {
-  const raw = iso?.trim();
-  if (!raw) return null;
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return null;
-  return d.toLocaleString("ru-RU", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
   const title = notification.title.toLowerCase();
   if (title.includes("одобрена")) return "approved";
@@ -369,6 +358,12 @@ export default function ProfileBody({
   const showFavoritesTab = showEditProfileButton;
   const showApplicationsTab = showEditProfileButton;
   const showCreatedTournamentsTab = isJuridicalProfile;
+  const {
+    applicationsTabUnreadCount,
+    refresh: refreshApplicationsUnread,
+    markMyApplicationsSeen,
+    markManagerInvitationsSeen,
+  } = useApplicationUnread(showApplicationsTab);
   const tabParam = searchParams.get("tab");
   const announcementTabParam = searchParams.get("announcementTab");
 
@@ -495,6 +490,28 @@ export default function ProfileBody({
       cancelled = true;
     };
   }, [activePageTab, showApplicationsTab]);
+
+  useEffect(() => {
+    if (activePageTab !== "applications" || !showApplicationsTab) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        await Promise.all([markMyApplicationsSeen(), markManagerInvitationsSeen()]);
+      } catch {
+        /* 401/сеть — обновим сводку с сервера */
+      }
+      if (!cancelled) await refreshApplicationsUnread();
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    activePageTab,
+    showApplicationsTab,
+    markMyApplicationsSeen,
+    markManagerInvitationsSeen,
+    refreshApplicationsUnread,
+  ]);
 
   useEffect(() => {
     if (activePageTab === "favorites" && !showFavoritesTab) {
@@ -646,6 +663,11 @@ export default function ProfileBody({
             onClick={() => setActivePageTab("applications")}
           >
             Мои заявки
+            {applicationsTabUnreadCount > 0 ? (
+              <span className="app-unread-tab-badge" aria-label={`Непросмотренные обновления: ${applicationsTabUnreadCount}`}>
+                {applicationsTabUnreadCount > 99 ? "99+" : applicationsTabUnreadCount}
+              </span>
+            ) : null}
           </button>
         ) : null}
         {showAnnouncementsTab ? (
@@ -835,12 +857,14 @@ export default function ProfileBody({
                       : decision === "rejected"
                         ? "Отказано"
                         : "Ожидание";
-                  const legalNoticeDate = formatNotificationFooterDate(notification.createdAt);
+                  const legalNoticeDate = formatApplicationProfileDate(notification.createdAt);
                   return (
                     <article key={`legal-status-${notification.id}`} className="application-card profile-legal-status-card">
-                      <div className="application-card__result-head">
+                      <div className="application-card__result-head profile-application-card-head">
                         <h3 className="application-card__title">Смена статуса на юридическое лицо</h3>
-                        <span className={`application-card__status-chip ${statusChipClass}`}>
+                        <span
+                          className={`application-card__status-chip application-card__status-chip--corner ${statusChipClass}`}
+                        >
                           {statusText}
                         </span>
                       </div>
@@ -863,6 +887,8 @@ export default function ProfileBody({
                     tournamentSlug={applicationTournamentSlugs[app.tournamentId]}
                     tournamentName={applicationTournamentNames[app.tournamentId]}
                     status={app.status}
+                    createdAt={app.createdAt}
+                    updatedAt={app.updatedAt}
                   />
                 ))}
 

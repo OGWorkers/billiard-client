@@ -5,10 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { managerInvitationService } from "@/services/managerInvitationService";
 import type { ManagerInvitation } from "@/types/managerInvitation";
 import PrimaryButton from "@/components/button/PrimaryButton";
-import SecondaryButton from "@/components/button/SecondaryButton";
+import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
+import "@/styles/application/cards.css";
 import "@/styles/profile/ManagerInvitationsPanel.css";
 
 function formatPerson(inv: ManagerInvitation, role: "sender" | "recipient"): string {
@@ -37,6 +38,10 @@ function formatDateShort(iso: string): string {
   });
 }
 
+function isInvitationApproved(status: ManagerInvitation["status"]): boolean {
+  return status === "accepted" || status === "approved";
+}
+
 /** Одна строка, удобно читать слева направо в правом нижнем углу карточки. */
 function formatExpiresLine(iso: string, expired: boolean): string {
   const main = formatDateShort(iso);
@@ -51,6 +56,11 @@ export default function ManagerInvitationsPanel() {
   const [outgoing, setOutgoing] = useState<ManagerInvitation[]>([]);
   const [loading, setLoading] = useState(true);
   const [actingId, setActingId] = useState<number | null>(null);
+  const [cancelInviteId, setCancelInviteId] = useState<number | null>(null);
+  const [respondDialog, setRespondDialog] = useState<{
+    id: number;
+    action: "approved" | "rejected";
+  } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,22 +104,47 @@ export default function ManagerInvitationsPanel() {
   const hasAny =
     incoming.length > 0 || outgoing.length > 0;
 
-  const handleRespond = async (id: number, status: "accepted" | "rejected") => {
+  const confirmInvitationResponse = async () => {
+    if (!respondDialog) return;
+    const { id, action } = respondDialog;
     setActingId(id);
     try {
-      await managerInvitationService.respond(id, status);
+      await managerInvitationService.respond(id, action);
       showToast({
         variant: "success",
         message:
-          status === "accepted"
+          action === "approved"
             ? "Вы приняли приглашение стать руководителем клуба."
             : "Приглашение отклонено.",
       });
       await load();
+      setRespondDialog(null);
     } catch (e) {
       showToast({
         variant: "error",
         message: getUserErrorMessage(e, "Не удалось обработать приглашение."),
+      });
+    } finally {
+      setActingId(null);
+    }
+  };
+
+  const confirmCancelOutgoing = async () => {
+    if (cancelInviteId == null) return;
+    const id = cancelInviteId;
+    setActingId(id);
+    try {
+      await managerInvitationService.cancelOutgoing(id);
+      showToast({
+        variant: "success",
+        message: "Приглашение отозвано.",
+      });
+      await load();
+      setCancelInviteId(null);
+    } catch (e) {
+      showToast({
+        variant: "error",
+        message: getUserErrorMessage(e, "Не удалось отменить приглашение."),
       });
     } finally {
       setActingId(null);
@@ -151,16 +186,21 @@ export default function ManagerInvitationsPanel() {
                     <p className="manager-invitations-panel__line">От: {formatPerson(inv, "sender")}</p>
                   </div>
                   <div className="manager-invitations-panel__rail">
+                    <span className="application-card__status-chip application-card__status-chip--pending">
+                      Ожидание
+                    </span>
                     <div className="manager-invitations-panel__actions">
                       <PrimaryButton
-                        text={busy ? "…" : "Принять"}
-                        onClick={() => void handleRespond(inv.id, "accepted")}
-                        disabled={expired || busy}
-                      />
-                      <SecondaryButton
                         text={busy ? "…" : "Отклонить"}
-                        onClick={() => void handleRespond(inv.id, "rejected")}
+                        onClick={() => setRespondDialog({ id: inv.id, action: "rejected" })}
                         disabled={busy}
+                        className="application-card__button application-card__button--decline"
+                      />
+                      <PrimaryButton
+                        text={busy ? "…" : "Принять"}
+                        onClick={() => setRespondDialog({ id: inv.id, action: "approved" })}
+                        disabled={expired || busy}
+                        className="application-card__button application-card__button--approve"
                       />
                     </div>
                   </div>
@@ -178,34 +218,45 @@ export default function ManagerInvitationsPanel() {
           );
         })}
 
-        {outgoingPending.map((inv) => (
-          <li key={`out-p-${inv.id}`}>
-            <article className="application-card manager-invitations-panel__card">
-              <div className="manager-invitations-panel__top">
-                <div className="manager-invitations-panel__main">
-                  <h4 className="manager-invitations-panel__card-title">Приглашение руководителю</h4>
-                  <p className="manager-invitations-panel__line">
-                    Клуб:{" "}
-                    <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
-                      {inv.clubName}
-                    </Link>
-                  </p>
-                  <p className="manager-invitations-panel__line">
-                    Кому: {formatPerson(inv, "recipient")}
-                  </p>
+        {outgoingPending.map((inv) => {
+          const busy = actingId === inv.id;
+          return (
+            <li key={`out-p-${inv.id}`}>
+              <article className="application-card manager-invitations-panel__card">
+                <div className="manager-invitations-panel__top">
+                  <div className="manager-invitations-panel__main">
+                    <h4 className="manager-invitations-panel__card-title">Приглашение руководителю</h4>
+                    <p className="manager-invitations-panel__line">
+                      Клуб:{" "}
+                      <Link href={`/club/${inv.clubSlug || inv.clubId}`} className="manager-invitations-panel__link">
+                        {inv.clubName}
+                      </Link>
+                    </p>
+                    <p className="manager-invitations-panel__line">
+                      Кому: {formatPerson(inv, "recipient")}
+                    </p>
+                  </div>
+                  <div className="manager-invitations-panel__rail">
+                    <span className="application-card__status-chip application-card__status-chip--pending">
+                      Ожидание
+                    </span>
+                    <div className="manager-invitations-panel__actions">
+                      <PrimaryButton
+                        text={busy ? "…" : "Отменить"}
+                        onClick={() => setCancelInviteId(inv.id)}
+                        disabled={busy}
+                        className="application-card__button application-card__button--decline manager-invitations-panel__cancel-invite"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="manager-invitations-panel__rail">
-                  <span className="application-card__status-chip application-card__status-chip--pending">
-                    Ожидание
-                  </span>
+                <div className="manager-invitations-panel__footer">
+                  <time dateTime={inv.expiresAt}>{formatExpiresLine(inv.expiresAt, false)}</time>
                 </div>
-              </div>
-              <div className="manager-invitations-panel__footer">
-                <time dateTime={inv.expiresAt}>{formatExpiresLine(inv.expiresAt, false)}</time>
-              </div>
-            </article>
-          </li>
-        ))}
+              </article>
+            </li>
+          );
+        })}
 
         {incomingResolved.map((inv) => (
           <li key={`in-done-${inv.id}`}>
@@ -224,12 +275,12 @@ export default function ManagerInvitationsPanel() {
                 <div className="manager-invitations-panel__rail">
                   <span
                     className={`application-card__status-chip ${
-                      inv.status === "accepted"
+                      isInvitationApproved(inv.status)
                         ? "application-card__status-chip--approved"
                         : "application-card__status-chip--rejected"
                     }`}
                   >
-                    {inv.status === "accepted" ? "Принято" : "Отклонено"}
+                    {isInvitationApproved(inv.status) ? "Принято" : "Отклонено"}
                   </span>
                 </div>
               </div>
@@ -261,14 +312,18 @@ export default function ManagerInvitationsPanel() {
                 <div className="manager-invitations-panel__rail">
                   <span
                     className={`application-card__status-chip ${
-                      inv.status === "accepted"
+                      isInvitationApproved(inv.status)
                         ? "application-card__status-chip--approved"
-                        : "application-card__status-chip--rejected"
+                        : inv.status === "cancelled"
+                          ? "application-card__status-chip--cancelled"
+                          : "application-card__status-chip--rejected"
                     }`}
                   >
-                    {inv.status === "accepted"
+                    {isInvitationApproved(inv.status)
                       ? "Принято получателем"
-                      : "Отклонено получателем"}
+                      : inv.status === "cancelled"
+                        ? "Отменено"
+                        : "Отклонено получателем"}
                   </span>
                 </div>
               </div>
@@ -281,6 +336,48 @@ export default function ManagerInvitationsPanel() {
           </li>
         ))}
       </ul>
+
+      <ConfirmDialog
+        isOpen={respondDialog != null}
+        title={
+          respondDialog?.action === "approved"
+            ? "Принять приглашение?"
+            : "Отклонить приглашение?"
+        }
+        description={
+          respondDialog?.action === "approved"
+            ? "Вы станете совместным руководителем этого клуба в приложении."
+            : "Приглашение будет отклонено. Отправитель увидит статус в исходящих приглашениях."
+        }
+        confirmText={respondDialog?.action === "approved" ? "Принять" : "Отклонить"}
+        cancelText="Закрыть"
+        pendingConfirmText={
+          respondDialog?.action === "approved" ? "Принимаем…" : "Отклоняем…"
+        }
+        isConfirming={
+          respondDialog != null && actingId !== null && actingId === respondDialog.id
+        }
+        onCancel={() => {
+          if (actingId !== null) return;
+          setRespondDialog(null);
+        }}
+        onConfirm={() => void confirmInvitationResponse()}
+      />
+
+      <ConfirmDialog
+        isOpen={cancelInviteId != null}
+        title="Отозвать приглашение?"
+        description="Получатель больше не увидит это приглашение во входящих."
+        confirmText="Отозвать"
+        cancelText="Закрыть"
+        pendingConfirmText="Отзываем…"
+        isConfirming={actingId !== null && actingId === cancelInviteId}
+        onCancel={() => {
+          if (actingId !== null) return;
+          setCancelInviteId(null);
+        }}
+        onConfirm={() => void confirmCancelOutgoing()}
+      />
     </section>
   );
 }

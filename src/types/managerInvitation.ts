@@ -1,4 +1,10 @@
-export type ManagerInvitationStatus = "pending" | "accepted" | "rejected";
+/** accepted — устаревший синоним approved (миграция на бэке); в PATCH по-прежнему можно принять accepted. */
+export type ManagerInvitationStatus =
+  | "pending"
+  | "accepted"
+  | "approved"
+  | "rejected"
+  | "cancelled";
 
 export type ManagerInvitationPerson = {
   id: number;

@@ -251,6 +251,22 @@
   color: var(--color-white);
 }
 
+.registration-cta__hint {
+  margin: 0.35rem 0 0;
+  max-width: 36rem;
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-text-muted);
+}
+
+.registration-cta__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 /* Кнопка база */
 .registration-cta__button {
   flex-shrink: 0;
@@ -281,6 +297,18 @@
     var(--color-danger-500) 88%,
     var(--color-white)
   );
+}
+
+/* Вторичная кнопка на зелёном CTA-фоне (как «Отменить заявку» на турнире) */
+.registration-cta__button--secondary.secondary-button {
+  color: var(--color-neutral-100);
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+}
+
+.registration-cta__button--secondary.secondary-button:hover {
+  background: color-mix(in srgb, var(--color-surface-neutral-900) 40%, transparent);
+  border-color: color-mix(in srgb, var(--color-white) 30%, transparent);
 }
 
 /* Layout */

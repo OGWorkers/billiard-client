@@ -133,6 +133,62 @@
   gap: var(--space-md);
 }
 
+/**
+ * Шапка карточек заявок в профиле (турнир / юр. статус): статус закреплён в правом верхнем углу карточки,
+ * заголовок не заезжает под чип (в т.ч. при max-width 760px, где обычный result-head становится колонкой).
+ */
+.profile-application-card-head {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding-right: 7.75rem;
+  justify-content: flex-start;
+}
+
+.profile-application-card-head .application-card__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-application-card-head .application-card__link {
+  display: block;
+  min-width: 0;
+}
+
+/* Карточка «моя заявка на турнир» в профиле: заголовок → статус → текст; дата внизу */
+.profile-tournament-application-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+}
+
+.profile-tournament-application-card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px 10px;
+}
+
+.profile-tournament-application-card__footer-label {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-500);
+  margin-right: auto;
+}
+
+@media (max-width: 560px) {
+  .profile-tournament-application-card__footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-tournament-application-card__footer-label {
+    margin-right: 0;
+  }
+}
+
 .application-card__status-chip {
   display: inline-flex;
   align-items: center;
@@ -170,6 +226,12 @@
   color: var(--color-status-pending-text);
   border-color: color-mix(in srgb, var(--color-status-pending) 45%, transparent);
   background: color-mix(in srgb, var(--color-status-pending) 12%, transparent);
+}
+
+.application-card__status-chip--cancelled {
+  color: var(--color-status-cancelled-text);
+  border-color: color-mix(in srgb, var(--color-status-cancelled) 45%, transparent);
+  background: color-mix(in srgb, var(--color-status-cancelled) 12%, transparent);
 }
 
 .application-card__status-text {
@@ -425,8 +487,13 @@
     max-width: 100%;
   }
 
-  .application-card__result-head {
+  .application-card__result-head:not(.profile-application-card-head) {
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .profile-application-card-head.application-card__result-head {
+    flex-direction: row;
     align-items: flex-start;
   }
 }

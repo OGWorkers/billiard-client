@@ -10,6 +10,8 @@ type ConfirmDialogProps = {
   description: string;
   confirmText: string;
   cancelText?: string;
+  /** Текст на кнопке подтверждения во время запроса (по умолчанию «Удаляем…»). */
+  pendingConfirmText?: string;
   isConfirming?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -21,6 +23,7 @@ export default function ConfirmDialog({
   description,
   confirmText,
   cancelText = "Отмена",
+  pendingConfirmText = "Удаляем…",
   isConfirming = false,
   onCancel,
   onConfirm,
@@ -58,7 +61,7 @@ export default function ConfirmDialog({
         <div className="confirm-dialog__actions">
           <PrimaryButton text={cancelText} onClick={onCancel} />
           <PrimaryButton
-            text={isConfirming ? "Удаляем..." : confirmText}
+            text={isConfirming ? pendingConfirmText : confirmText}
             onClick={onConfirm}
             disabled={isConfirming}
           />

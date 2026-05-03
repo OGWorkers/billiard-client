@@ -1,4 +1,5 @@
 import "@/styles/tournaments/TournamentDetailTabs.css";
+import "@/styles/components/UnreadTabBadge.css";
 
 export type Tab = "info" | "players" | "bracket" | "applications";
 
@@ -7,6 +8,13 @@ interface TournamentTabsProps {
   setActiveTab: (tab: Tab) => void;
   playersCount: number;
   showApplicationsTab?: boolean;
+  /** Непросмотренные входящие заявки (организатор); см. GET /users/me/application-unread */
+  applicationsUnreadCount?: number;
+}
+
+function formatUnreadBadge(n: number): string {
+  if (n <= 0) return "";
+  return n > 99 ? "99+" : String(n);
 }
 
 export default function TournamentTabs({
@@ -14,6 +22,7 @@ export default function TournamentTabs({
   setActiveTab,
   playersCount,
   showApplicationsTab = false,
+  applicationsUnreadCount = 0,
 }: TournamentTabsProps) {
   const tabs: Tab[] = showApplicationsTab
     ? ["info", "players", "bracket", "applications"]
@@ -45,7 +54,16 @@ export default function TournamentTabs({
               activeTab === tab ? "is-active" : "is-inactive"
             } ${disabled ? "is-disabled" : ""}`}
           >
-            {labels[tab]}
+            {tab === "applications" && applicationsUnreadCount > 0 ? (
+              <>
+                {labels[tab]}
+                <span className="app-unread-tab-badge" aria-label={`Непросмотренные заявки: ${applicationsUnreadCount}`}>
+                  {formatUnreadBadge(applicationsUnreadCount)}
+                </span>
+              </>
+            ) : (
+              labels[tab]
+            )}
           </button>
         );
       })}

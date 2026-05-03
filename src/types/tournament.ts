@@ -109,37 +109,46 @@ export type PaginatedTournamentResponse<T> = {
   };
 };
 
+/** Статусы заявки на турнир (согласовано с API). */
+export type TournamentApplicationStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "cancelled";
+
 export type TournamentApplication = {
-  id: number
-  tournamentId: number
-  userId: number
-  firstName: string
-  lastName: string
-  middleName: string
-  birthDate: string
-  email: string
-  phone: string
-  gender: string
-  countryCode: string
-  city: string
-  bio: string
-  status: "pending" | "approved" | "rejected"
-  createdAt: string
-}
+  id: number;
+  tournamentId: number;
+  userId: number;
+  firstName: string;
+  lastName: string;
+  middleName?: string;
+  birthDate: string | null;
+  email?: string;
+  phone: string;
+  gender: string;
+  countryCode: string;
+  city: string;
+  bio: string;
+  status: TournamentApplicationStatus;
+  createdAt: string;
+  /** Время последнего изменения записи; для даты решения при approved/rejected. */
+  updatedAt?: string;
+};
 
 export type CreateTournamentApplicationRequest = {
-  tournamentId: number
-  firstName: string
-  lastName: string
-  middleName: string
-  birthDate: string
-  email: string
-  phone: string
-  gender: string
-  countryCode: string
-  city: string
-  bio: string
-}
+  tournamentId: number;
+  firstName: string;
+  lastName: string;
+  middleName?: string;
+  birthDate: string;
+  email?: string;
+  phone: string;
+  gender: string;
+  countryCode: string;
+  city: string;
+  bio: string;
+};
 
 export type CreateTournamentRequest = {
   title: string;
