@@ -12,14 +12,25 @@ type Props = {
   settings: UserMeSettings | null;
   privacySaving: Field | null;
   onToggle: (field: Field, checked: boolean) => void;
+  loadError?: string | null;
 };
 
 export default function ProfileContactsVisibilityCard({
   settings,
   privacySaving,
   onToggle,
+  loadError = null,
 }: Props) {
   if (!settings) {
+    if (loadError) {
+      return (
+        <article className="profile-contacts-card profile-update-page__settings-card">
+          <div className="auth-alert auth-alert--error" role="alert">
+            {loadError}
+          </div>
+        </article>
+      );
+    }
     return (
       <article className="profile-contacts-card profile-update-page__settings-card">
         <p className="profile-contacts-card__loading">Загрузка контактов…</p>

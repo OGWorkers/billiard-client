@@ -1,6 +1,7 @@
   import { api } from "@/lib/api";
   import type { JuridicalSearchUser } from "@/types/managerInvitation";
   import {
+    JuridicalApplicationRequest,
     User,
     UserMeSettings,
     UserPrivacyPatchRequest,
@@ -97,6 +98,12 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
 
       const { data } = await api.patch<User>(`/users/me`, payload);
       return data;
+    }
+
+    async submitJuridicalApplication(
+      body: JuridicalApplicationRequest,
+    ): Promise<void> {
+      await api.post("/users/me/application", body);
     }
   }
 
