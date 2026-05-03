@@ -2,6 +2,7 @@ import Link from "next/link";
 import { formatApplicationProfileDate } from "@/utils/formatDate";
 import type { TournamentApplicationStatus } from "@/types/tournament";
 import "@/styles/application/cards.css";
+import "@/styles/profile/ManagerInvitationsPanel.css";
 
 type TournamentApplicationResultCardProps = {
   tournamentId: number;
@@ -58,17 +59,19 @@ export default function TournamentApplicationResultCard({
   return (
     <article className="application-card profile-tournament-application-card">
       <div className="profile-tournament-application-card__body">
-        <div className="application-card__result-head profile-application-card-head">
-          <h3 className="application-card__title">
-            <Link href={`/tournaments/${tournamentSlug || tournamentId}`} className="application-card__link">
-              {title}
-            </Link>
-          </h3>
-          <span
-            className={`application-card__status-chip application-card__status-chip--corner ${statusChipClass[status]}`}
-          >
-            {statusLabel[status]}
-          </span>
+        <div className="manager-invitations-panel__top">
+          <div className="manager-invitations-panel__main">
+            <h3 className="application-card__title">
+              <Link href={`/tournaments/${tournamentSlug || tournamentId}`} className="application-card__link">
+                {title}
+              </Link>
+            </h3>
+          </div>
+          <div className="manager-invitations-panel__rail">
+            <span className={`application-card__status-chip ${statusChipClass[status]}`}>
+              {statusLabel[status]}
+            </span>
+          </div>
         </div>
         {status === "pending" ? (
           <p className="application-card__text">

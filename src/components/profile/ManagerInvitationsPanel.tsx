@@ -38,8 +38,14 @@ function formatDateShort(iso: string): string {
   });
 }
 
+/** Регистр/формат статуса с API может отличаться от литералов типа. */
+function invitationStatusNorm(status: ManagerInvitation["status"]): string {
+  return String(status).toLowerCase();
+}
+
 function isInvitationApproved(status: ManagerInvitation["status"]): boolean {
-  return status === "accepted" || status === "approved";
+  const s = invitationStatusNorm(status);
+  return s === "accepted" || s === "approved";
 }
 
 /** Одна строка, удобно читать слева направо в правом нижнем углу карточки. */
@@ -314,16 +320,10 @@ export default function ManagerInvitationsPanel() {
                     className={`application-card__status-chip ${
                       isInvitationApproved(inv.status)
                         ? "application-card__status-chip--approved"
-                        : inv.status === "cancelled"
-                          ? "application-card__status-chip--cancelled"
-                          : "application-card__status-chip--rejected"
+                        : "application-card__status-chip--rejected"
                     }`}
                   >
-                    {isInvitationApproved(inv.status)
-                      ? "Принято получателем"
-                      : inv.status === "cancelled"
-                        ? "Отменено"
-                        : "Отклонено получателем"}
+                    {isInvitationApproved(inv.status) ? "Принято" : "Отменено"}
                   </span>
                 </div>
               </div>

@@ -34,6 +34,7 @@ import ProfileHeaderBlock from "./ProfileHeaderBlock";
 import "./profile.css";
 import "@/styles/announcement/cards.css";
 import "@/styles/application/cards.css";
+import "@/styles/profile/ManagerInvitationsPanel.css";
 import {
   ANNOUNCEMENT_FAVORITES_KEY,
   readAnnouncementFavoriteIds,
@@ -859,21 +860,25 @@ export default function ProfileBody({
                         : "Ожидание";
                   const legalNoticeDate = formatApplicationProfileDate(notification.createdAt);
                   return (
-                    <article key={`legal-status-${notification.id}`} className="application-card profile-legal-status-card">
-                      <div className="application-card__result-head profile-application-card-head">
-                        <h3 className="application-card__title">Смена статуса на юридическое лицо</h3>
-                        <span
-                          className={`application-card__status-chip application-card__status-chip--corner ${statusChipClass}`}
-                        >
+                    <article
+                      key={`legal-status-${notification.id}`}
+                      className="application-card profile-legal-status-card profile-tournament-application-card"
+                    >
+                      <div className="profile-tournament-application-card__body profile-legal-status-card__stack">
+                        <h3 className="manager-invitations-panel__card-title profile-legal-status-card__title">
+                          Смена статуса на юридическое лицо
+                        </h3>
+                        <p className="application-card__text profile-legal-status-card__text">
+                          Сообщение от администрации проекта: <br />{" "}
+                          {notification.message || "Заявка обработана администратором."}
+                        </p>
+                        <span className={`application-card__status-chip ${statusChipClass}`}>
                           {statusText}
                         </span>
                       </div>
-                      <p className="application-card__text">
-                        Сообщение от администрации проекта: <br /> {notification.message || "Заявка обработана администратором."}
-                      </p>
                       {legalNoticeDate ? (
-                        <div className="profile-legal-status-card__footer">
-                          <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
+                        <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
+                          <time dateTime={notification.createdAt}>Ответ: {legalNoticeDate}</time>
                         </div>
                       ) : null}
                     </article>

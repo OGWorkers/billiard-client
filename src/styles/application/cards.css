@@ -201,6 +201,7 @@
   border: 1px solid transparent;
   flex-shrink: 0;
   white-space: nowrap;
+  width: 100%;
 }
 
 .application-card__status {
@@ -228,10 +229,11 @@
   background: color-mix(in srgb, var(--color-status-pending) 12%, transparent);
 }
 
+/* Единый «неуспех» с rejected (отмена заявки / отказ и т.п.) */
 .application-card__status-chip--cancelled {
-  color: var(--color-status-cancelled-text);
-  border-color: color-mix(in srgb, var(--color-status-cancelled) 45%, transparent);
-  background: color-mix(in srgb, var(--color-status-cancelled) 12%, transparent);
+  color: var(--color-status-rejected-text);
+  border-color: color-mix(in srgb, var(--color-status-rejected) 45%, transparent);
+  background: color-mix(in srgb, var(--color-status-rejected) 12%, transparent);
 }
 
 .application-card__status-text {
