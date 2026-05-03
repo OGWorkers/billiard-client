@@ -23,6 +23,7 @@ import ManagerInvitationsPanel from "@/components/profile/ManagerInvitationsPane
 import { clubService } from "@/services/clubService";
 import { announcementService } from "@/services/announcementService";
 import { api } from "@/lib/api";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { Tournament, TournamentApplication } from "@/types/tournament";
 import type {
   Announcement,
@@ -440,7 +441,7 @@ export default function ProfileBody({
 
     let cancelled = false;
 
-    async function loadApplications() {
+    void (async () => {
       setApplicationsLoading(true);
       try {
         const [data, notificationsRes] = await Promise.all([
@@ -488,10 +489,11 @@ export default function ProfileBody({
       } finally {
         if (!cancelled) setApplicationsLoading(false);
       }
-    }
+    })();
 
-    void loadApplications();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [activePageTab, showApplicationsTab]);
 
   useEffect(() => {
@@ -792,11 +794,11 @@ export default function ProfileBody({
                         {/* Исправлено: замена img на Image */}
                         <Image
                           className="player-profile__club-card-avatar"
-                          src={club.photoUrl || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
+                          src={toApiAssetUrl(club.photoUrl) || `https://picsum.photos/seed/avatar-${club.id + 1}/640/640`}
                           alt={club.name}
                           width={64}
                           height={64}
-                          unoptimized // Т.к. используются внешние рандомные ссылкиpicsum.photos
+                          unoptimized
                         />
                       </div>
                       <div className="player-profile__club-card-body">

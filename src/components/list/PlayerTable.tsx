@@ -10,6 +10,7 @@ import "@/styles/tables/PlayerTable.css";
 import { CircleUser } from "lucide-react";
 import { formatRatingPoints } from "@/utils/formatRating";
 import { RatingDeltaBadge } from "@/utils/ratingDelta";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 // Создаем общий тип для всех возможных данных в таблице
 type TableRowData = User | TournamentPlayer | { id: string; [key: string]: unknown };
@@ -71,7 +72,7 @@ export default function PlayerTable({
       header: "Игрок",
       render: (item: User) => {
         const name = `${item.lastName} ${item.firstName}`.trim();
-        const photo = item.photoUrl?.trim();
+        const photo = toApiAssetUrl(item.photoUrl);
 
         return (
           <div className="player-table__user">
@@ -150,7 +151,7 @@ export default function PlayerTable({
           <div className="player-table__user">
             {item.photoUrl ? (
               <Image
-                src={item.photoUrl}
+                src={toApiAssetUrl(item.photoUrl)}
                 alt={name}
                 className="player-table__avatar"
                 width={34}

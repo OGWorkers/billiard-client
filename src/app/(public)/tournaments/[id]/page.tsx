@@ -18,6 +18,7 @@ import Tooltip from "@/components/tooltip/Tooltip";
 
 import { useTournament } from "@/hooks/useTournament";
 import { useTournamentPlayers } from "@/hooks/useTournamentPlayers";
+import { realtimeClient } from "@/lib/realtime/wsClient";
 
 import { formatDateTime } from "@/utils/formatDate";
 
@@ -62,6 +63,114 @@ type WinnerDisplayRow = {
   lastName: string;
   photoUrl: string | null;
 };
+
+type TournamentMatchPatch = {
+  id: number;
+  score1?: number;
+  score2?: number;
+  status?: string;
+  winnerId?: number | null;
+};
+
+type TournamentRealtimePayload = {
+  tournamentId?: number;
+  status?: string;
+  match?: TournamentMatchPatch;
+};
+
+function applyMatchPatch(match: Match, patch: TournamentMatchPatch): Match {
+  let next = match;
+  if (typeof patch.status === "string") {
+    next = { ...next, status: patch.status };
+  }
+  if (typeof patch.score1 === "number") {
+    next = { ...next, score1: patch.score1 };
+  }
+  if (typeof patch.score2 === "number") {
+    next = { ...next, score2: patch.score2 };
+  }
+  if ("winnerId" in patch) {
+    next = { ...next, winnerId: patch.winnerId ?? null };
+  }
+  return next;
+}
+
+function patchMatches(matches: Match[] | undefined, patch: TournamentMatchPatch): [Match[] | undefined, boolean] {
+  if (!matches || matches.length === 0) return [matches, false];
+
+  let changed = false;
+  const next = matches.map((match) => {
+    if (match.id !== patch.id) return match;
+    changed = true;
+    return applyMatchPatch(match, patch);
+  });
+
+  return [next, changed];
+}
+
+function patchBracketMatch(bracket: Bracket | null, patch: TournamentMatchPatch): Bracket | null {
+  if (!bracket) return bracket;
+
+  let changed = false;
+
+  const rounds = bracket.rounds?.map((round) => {
+    const [matches, hasChanged] = patchMatches(round.matches, patch);
+    if (hasChanged) changed = true;
+    return hasChanged ? { ...round, matches: matches ?? round.matches } : round;
+  });
+
+  const winnersRounds = bracket.winnersRounds?.map((round) => {
+    const [matches, hasChanged] = patchMatches(round.matches, patch);
+    if (hasChanged) changed = true;
+    return hasChanged ? { ...round, matches: matches ?? round.matches } : round;
+  });
+
+  const losersRounds = bracket.losersRounds?.map((round) => {
+    const [matches, hasChanged] = patchMatches(round.matches, patch);
+    if (hasChanged) changed = true;
+    return hasChanged ? { ...round, matches: matches ?? round.matches } : round;
+  });
+
+  let thirdPlace = bracket.thirdPlace;
+  if (thirdPlace) {
+    const [matches, hasChanged] = patchMatches(thirdPlace.matches, patch);
+    if (hasChanged) {
+      changed = true;
+      thirdPlace = { ...thirdPlace, matches: matches ?? thirdPlace.matches };
+    }
+  }
+
+  let final = bracket.final;
+  if (final?.id === patch.id) {
+    changed = true;
+    final = applyMatchPatch(final, patch);
+  }
+
+  let grandFinal = bracket.grandFinal;
+  if (grandFinal?.id === patch.id) {
+    changed = true;
+    grandFinal = applyMatchPatch(grandFinal, patch);
+  }
+
+  let grandFinalReset = bracket.grandFinalReset;
+  if (grandFinalReset?.id === patch.id) {
+    changed = true;
+    grandFinalReset = applyMatchPatch(grandFinalReset, patch);
+  }
+
+  if (!changed) return bracket;
+
+  return {
+    ...bracket,
+    rounds,
+    winnersRounds,
+    losersRounds,
+    thirdPlace,
+    final,
+    grandFinal,
+    grandFinalReset,
+  };
+}
 
 /** Матч, в котором зафиксирован победитель турнира (для вычисления 2-го места без ответа /finish). */
 function getChampionDecidingMatch(
@@ -233,6 +342,79 @@ export default function TournamentDetailsPage() {
     void loadApplications();
     return () => { cancelled = true; };
   }, [activeTab, canEditTournament, tournament?.id]);
+
+  useEffect(() => {
+    if (!tournament?.id) return;
+
+    const tournamentId = tournament.id;
+    const roomName = `tournament:${tournamentId}`;
+
+    const unsubscribe = realtimeClient.subscribe([roomName], (incoming) => {
+      const payload =
+        incoming.payload && typeof incoming.payload === "object"
+          ? (incoming.payload as TournamentRealtimePayload)
+          : null;
+
+      if (
+        payload &&
+        typeof payload.tournamentId === "number" &&
+        payload.tournamentId !== tournamentId
+      ) {
+        return;
+      }
+
+      if (incoming.event === "tournament.updated") {
+        if (typeof payload?.status === "string") {
+          setTournament((current) =>
+            current ? { ...current, status: payload.status ?? current.status } : current,
+          );
+        } else {
+          void (async () => {
+            const refreshed = await tournamentService.getById(tournamentId);
+            if (refreshed) setTournament(refreshed);
+          })();
+        }
+        return;
+      }
+
+      if (incoming.event === "tournament.participants.updated") {
+        void (async () => {
+          const refreshed = await tournamentService.getById(tournamentId);
+          if (refreshed) setTournament(refreshed);
+
+          if (activeTab === "applications" && canEditTournament) {
+            const nextApplications = await tournamentService.getApplications(tournamentId);
+            setApplications(nextApplications);
+          }
+        })();
+        return;
+      }
+
+      if (incoming.event === "tournament.bracket.updated") {
+        void (async () => {
+          const refreshedBracket = await tournamentService.getBracket(tournamentId);
+          setTourBracket(refreshedBracket);
+        })();
+        return;
+      }
+
+      if (incoming.event === "tournament.match.updated") {
+        if (payload?.match?.id) {
+          setTourBracket((current) => patchBracketMatch(current, payload.match!));
+          return;
+        }
+
+        void (async () => {
+          const refreshedBracket = await tournamentService.getBracket(tournamentId);
+          setTourBracket(refreshedBracket);
+        })();
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [activeTab, canEditTournament, tournament?.id, setTournament]);
 
   const finalWinnerId = useMemo(() => {
     if (!tourBracket) return null;
@@ -492,8 +674,8 @@ export default function TournamentDetailsPage() {
             <AppImage
               src={toApiAssetUrl(tournament.coverUrl)}
               alt=""
-              width={1400}
-              height={288}
+              fill
+              sizes="100vw"
               className="tournament-hero__image"
               unoptimized
             />

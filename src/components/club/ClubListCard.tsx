@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import AppImage from "@/components/media/AppImage";
 import Link from "next/link";
 import { Building2, MapPin } from "lucide-react";
 import type { Club } from "@/types/club";
@@ -18,7 +18,7 @@ export default function ClubListCard({ club, hrefBasePath }: ClubListCardProps) 
     <article className="club-list-card">
       <Link href={`${hrefBasePath}/${club.slug || club.id}`} className="club-list-card__link">
         <div className="club-list-card__media">
-          <Image
+          <AppImage
             className="club-list-card__image"
             src={photoSrc}
             alt={club.name}

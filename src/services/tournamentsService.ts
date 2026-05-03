@@ -13,7 +13,7 @@ import type {
   UpdateTournamentRequest,
 } from "@/types/tournament";
 
-const API_URL = "/api/tournament";
+const API_URL = "/api/tournaments";
 const LEGACY_API_URL = "/api/tournaments";
 
 class TournamentService {
@@ -49,23 +49,12 @@ class TournamentService {
     }
 
     const suffix = queryParams.toString() ? `?${queryParams.toString()}` : "";
-    const singularUrl = `/tournament${suffix}`;
-    const legacyUrl = `/tournaments${suffix}`;
+    const url = `/tournaments${suffix}`;
 
-    try {
-      const { data } = await api.get<
-        PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]
-      >(singularUrl);
-      return data;
-    } catch (error) {
-      if (axios.isAxiosError(error) && error.response?.status === 404) {
-        const { data } = await api.get<
-          PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]
-        >(legacyUrl);
-        return data;
-      }
-      throw error;
-    }
+    const { data } = await api.get<
+      PaginatedTournamentResponse<TournamentListItem> | TournamentListItem[]
+    >(url);
+    return data;
   }
 
   private normalizeTournamentListResponse(

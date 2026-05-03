@@ -57,6 +57,7 @@ export default function AnimatedAnnouncementList({
                       fill
                       className="announcement-card__image"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                      unoptimized
                     />
                   </div>
                   <button
@@ -101,6 +102,7 @@ export default function AnimatedAnnouncementList({
                     fill
                     className="announcement-card-horizontal__image"
                     sizes="(max-width: 768px) 100vw, 120px"
+                    unoptimized
                   />
                 </div>
                 <div className="announcement-card-horizontal__info">

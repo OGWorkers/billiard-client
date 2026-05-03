@@ -25,9 +25,7 @@ export type User = {
 
     photoUrl?: string;
 
-    /** В профиле по API есть только если включён показ в настройках */
     email?: string | null;
-    /** В профиле по API есть только если включён показ в настройках */
     phone?: string | null;
     clubs: ManagedClub[];
 
@@ -40,9 +38,7 @@ export type User = {
     matches: number;
     winsProcent: number;
 
-    /** Сумма изменений в окне «последних» событий; вместе с lastRatingChangeAt задаёт бейдж в топе. */
     recentRatingDelta?: number | null;
-    /** ISO-время последнего учтённого изменения рейтинга (окно на бэке). */
     lastRatingChangeAt?: string | null;
 
     birthDate: string;
@@ -118,7 +114,6 @@ export type UserUpdateRequest = {
     city: string;
 };
 
-/** POST /users/me/application — снимок данных заявки на юрлицо (физлицо → юрлицо). */
 export type JuridicalApplicationRequest = {
     organizationName: string;
     organizationCode: string;
@@ -220,6 +215,7 @@ export type ClubManagerResponse = {
 
 export type ManagedClub = {
     id: number;
+    slug?: string;
     name: string;
     photoUrl?: string;
 }
