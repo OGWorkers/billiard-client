@@ -787,3 +787,17 @@
     text-align: left;
   }
 }
+
+/* Вкладка «Заявки»: юр. карточка — бейдж «на всю ширину» только на узком экране (rail см. ManagerInvitationsPanel.css) */
+@media (max-width: 560px) {
+  .profile-applications-list .application-card__status-chip {
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .profile-applications-list .profile-legal-status-card__stack > .application-card__status-chip {
+    align-self: stretch;
+  }
+}

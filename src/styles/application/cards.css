@@ -201,7 +201,9 @@
   border: 1px solid transparent;
   flex-shrink: 0;
   white-space: nowrap;
-  width: 100%;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .application-card__status {

@@ -24,7 +24,10 @@ import {
   ratingColumns,
   resolveLegalDecision,
 } from "@/services/profileBodyMapper";
-import { formatApplicationProfileDate } from "@/utils/formatDate";
+import {
+  APPLICATION_DATE_LABEL,
+  formatApplicationProfileDate,
+} from "@/utils/formatDate";
 import "./profile.css";
 import "@/styles/announcement/cards.css";
 import "@/styles/application/cards.css";
@@ -325,7 +328,10 @@ export default function ProfileBody({
                       </div>
                       {legalNoticeDate ? (
                         <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
-                          <time dateTime={notification.createdAt}>Ответ: {legalNoticeDate}</time>
+                          <span className="profile-tournament-application-card__footer-label">
+                            {APPLICATION_DATE_LABEL.decision}
+                          </span>
+                          <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
                         </div>
                       ) : null}
                     </article>

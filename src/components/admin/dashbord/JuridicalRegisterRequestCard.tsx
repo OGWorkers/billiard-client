@@ -7,6 +7,7 @@ import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import type { JuridicalRegisterRequestData } from "@/types/request";
 import { adminService } from "@/services/admin/adminService";
+import { formatApplicationProfileDateOrDash } from "@/utils/formatDate";
 
 import "@/styles/application/cards.css";
 
@@ -151,7 +152,7 @@ export default function JuridicalRegisterRequestCard({
             <div className="application-card__row">
               <span className="application-card__label">Дата подачи</span>
               <span className="application-card__value">
-                {createdAt ? new Date(createdAt).toLocaleString("ru-RU") : "—"}
+                {createdAt ? formatApplicationProfileDateOrDash(createdAt) : "—"}
               </span>
             </div>
           </div>

@@ -9,6 +9,10 @@ import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
+import {
+  APPLICATION_DATE_LABEL,
+  formatApplicationProfileDateOrDash,
+} from "@/utils/formatDate";
 import "@/styles/application/cards.css";
 import "@/styles/profile/ManagerInvitationsPanel.css";
 
@@ -26,18 +30,6 @@ function isExpired(iso: string): boolean {
   return Number.isFinite(t) ? t < Date.now() : false;
 }
 
-function formatDateShort(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "—";
-  return d.toLocaleString("ru-RU", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /** Регистр/формат статуса с API может отличаться от литералов типа. */
 function invitationStatusNorm(status: ManagerInvitation["status"]): string {
   return String(status).toLowerCase();
@@ -46,14 +38,6 @@ function invitationStatusNorm(status: ManagerInvitation["status"]): string {
 function isInvitationApproved(status: ManagerInvitation["status"]): boolean {
   const s = invitationStatusNorm(status);
   return s === "accepted" || s === "approved";
-}
-
-/** Одна строка, удобно читать слева направо в правом нижнем углу карточки. */
-function formatExpiresLine(iso: string, expired: boolean): string {
-  const main = formatDateShort(iso);
-  return expired
-    ? `Действительно до: ${main} (срок истёк)`
-    : `Действительно до: ${main}`;
 }
 
 export default function ManagerInvitationsPanel() {
@@ -212,12 +196,18 @@ export default function ManagerInvitationsPanel() {
                   </div>
                 </div>
                 <div className="manager-invitations-panel__footer">
-                  <time
-                    className={expired ? "manager-invitations-panel__footer--expired" : undefined}
-                    dateTime={inv.expiresAt}
-                  >
-                    {formatExpiresLine(inv.expiresAt, expired)}
-                  </time>
+                  <div className="profile-tournament-application-card__footer">
+                    <span className="profile-tournament-application-card__footer-label">
+                      {APPLICATION_DATE_LABEL.validUntil}
+                      {expired ? " (срок истёк)" : ""}
+                    </span>
+                    <time
+                      className={expired ? "manager-invitations-panel__footer--expired" : undefined}
+                      dateTime={inv.expiresAt}
+                    >
+                      {formatApplicationProfileDateOrDash(inv.expiresAt)}
+                    </time>
+                  </div>
                 </div>
               </article>
             </li>
@@ -257,7 +247,14 @@ export default function ManagerInvitationsPanel() {
                   </div>
                 </div>
                 <div className="manager-invitations-panel__footer">
-                  <time dateTime={inv.expiresAt}>{formatExpiresLine(inv.expiresAt, false)}</time>
+                  <div className="profile-tournament-application-card__footer">
+                    <span className="profile-tournament-application-card__footer-label">
+                      {APPLICATION_DATE_LABEL.validUntil}
+                    </span>
+                    <time dateTime={inv.expiresAt}>
+                      {formatApplicationProfileDateOrDash(inv.expiresAt)}
+                    </time>
+                  </div>
                 </div>
               </article>
             </li>
@@ -291,9 +288,14 @@ export default function ManagerInvitationsPanel() {
                 </div>
               </div>
               <div className="manager-invitations-panel__footer">
-                <time dateTime={inv.updatedAt}>
-                  Решение: {formatDateShort(inv.updatedAt)}
-                </time>
+                <div className="profile-tournament-application-card__footer">
+                  <span className="profile-tournament-application-card__footer-label">
+                    {APPLICATION_DATE_LABEL.decision}
+                  </span>
+                  <time dateTime={inv.updatedAt}>
+                    {formatApplicationProfileDateOrDash(inv.updatedAt)}
+                  </time>
+                </div>
               </div>
             </article>
           </li>
@@ -328,9 +330,14 @@ export default function ManagerInvitationsPanel() {
                 </div>
               </div>
               <div className="manager-invitations-panel__footer">
-                <time dateTime={inv.updatedAt}>
-                  Ответ: {formatDateShort(inv.updatedAt)}
-                </time>
+                <div className="profile-tournament-application-card__footer">
+                  <span className="profile-tournament-application-card__footer-label">
+                    {APPLICATION_DATE_LABEL.decision}
+                  </span>
+                  <time dateTime={inv.updatedAt}>
+                    {formatApplicationProfileDateOrDash(inv.updatedAt)}
+                  </time>
+                </div>
               </div>
             </article>
           </li>

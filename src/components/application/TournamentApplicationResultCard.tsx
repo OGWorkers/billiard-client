@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { formatApplicationProfileDate } from "@/utils/formatDate";
+import {
+  APPLICATION_DATE_LABEL,
+  formatApplicationProfileDate,
+} from "@/utils/formatDate";
 import type { TournamentApplicationStatus } from "@/types/tournament";
 import "@/styles/application/cards.css";
 import "@/styles/profile/ManagerInvitationsPanel.css";
@@ -34,15 +37,15 @@ function resolveFooterDate(
 ): { iso: string; label: string } | null {
   if (status === "pending") {
     if (!formatApplicationProfileDate(createdAt)) return null;
-    return { iso: createdAt, label: "Подача заявки" };
+    return { iso: createdAt, label: APPLICATION_DATE_LABEL.submitted };
   }
   if (status === "cancelled") {
     if (!formatApplicationProfileDate(createdAt)) return null;
-    return { iso: createdAt, label: "Отправлено" };
+    return { iso: createdAt, label: APPLICATION_DATE_LABEL.sent };
   }
   const decisionIso = updatedAt?.trim() ? updatedAt : createdAt;
   if (!formatApplicationProfileDate(decisionIso)) return null;
-  return { iso: decisionIso, label: "Решение" };
+  return { iso: decisionIso, label: APPLICATION_DATE_LABEL.decision };
 }
 
 export default function TournamentApplicationResultCard({

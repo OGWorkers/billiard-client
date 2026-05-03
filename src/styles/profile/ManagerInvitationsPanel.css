@@ -50,6 +50,10 @@
   gap: 10px;
 }
 
+.manager-invitations-panel__rail > .application-card__status-chip {
+  align-self: flex-end;
+}
+
 .manager-invitations-panel__card-title {
   margin: 0 0 10px;
   font-size: var(--fs-body);
@@ -78,6 +82,10 @@
 .manager-invitations-panel__footer time {
   display: inline-block;
   unicode-bidi: plaintext;
+}
+
+.manager-invitations-panel__footer .profile-tournament-application-card__footer {
+  width: 100%;
 }
 
 .manager-invitations-panel__footer--expired {
@@ -109,6 +117,15 @@
 
   .manager-invitations-panel__rail {
     align-items: stretch;
+    width: 100%;
+  }
+
+  .manager-invitations-panel__rail > .application-card__status-chip {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
   }
 
   .manager-invitations-panel__actions {
