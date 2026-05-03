@@ -114,7 +114,7 @@ export default function LoginPage() {
     } catch (e: unknown) { // 4. Заменяем any на unknown
       const message = getUserErrorMessage(
         e,
-        "Не удалось войти. Проверьте email и пароль.",
+        "Не удалось войти. Проверьте телефон и пароль.",
       );
       setError(message);
       showToast({
@@ -140,25 +140,25 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
         >
-          <p className="auth-showcase__kicker">Официальная платформа</p>
+          <p className="auth-showcase__kicker">Сервис для игроков и клубов</p>
           <h2>
-            Экосистема <span>бильярдного</span> сообщества
+            Турниры, <span>рейтинг</span> и клубы онлайн
           </h2>
           <p className="auth-showcase__desc">
-            Официальная платформа для турниров, рейтингов и клубов. Войдите в
-            аккаунт, чтобы видеть личный профиль, историю матчей и динамику
-            рейтинга.
+            Здесь проходят турниры, ведётся рейтинг и собираются клубы на карте.
+            Войдите по телефону и паролю — откроется профиль, заявки на события и
+            участие в таблицах.
           </p>
           <p className="auth-showcase__desc">
-            Для организаторов доступны инструменты управления турнирами и
-            быстрый доступ к заявкам.
+            Для представителей клубов и организаций — отдельный сценарий:
+            площадки, заявки участников и управление турнирами после регистрации.
           </p>
           <div className="auth-showcase__features">
             {[
-              "Национальный рейтинг игроков",
-              "Регистрация на турниры",
-              "Каталог клубов и тренеров",
-              "Статистика и достижения",
+              "Рейтинг игроков",
+              "Запись на турниры",
+              "Клубы и карта филиалов",
+              "Профиль и статистика",
             ].map((item) => (
               <div key={item} className="auth-feature">
                 <CheckCircle2 size={15} />
@@ -196,9 +196,9 @@ export default function LoginPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
-            <h1 className="auth-card__title">Вход в аккаунт</h1>
+            <h1 className="auth-card__title">Вход</h1>
             <p className="auth-card__subtitle">
-              Войдите, чтобы открыть профиль и турниры
+              Телефон и пароль — как при регистрации
             </p>
           </motion.div>
 

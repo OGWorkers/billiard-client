@@ -260,6 +260,26 @@
   margin: 0;
 }
 
+.support-payment__placeholder {
+  margin: 0;
+  font-size: var(--fs-base, 15px);
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+
+.support-payment__intro {
+  margin: 0 0 4px;
+  font-size: var(--fs-sm, 14px);
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.payment-form__field--empty {
+  color: var(--muted-foreground);
+  font-style: italic;
+  font-family: inherit;
+}
+
 .payment-form {
   display: flex;
   flex-direction: column;

@@ -163,45 +163,98 @@ export default function SupportPage() {
 
               <div className="payment-form">
                 <div className="payment-form__company">
-                  <label>Компания: ООО &quot;БИЛЬЯРД-СЕРВИС&quot;</label>
+                  <div className="payment-form__group">
+                    <label htmlFor="payment-req-company">Компания</label>
+                    <div
+                      id="payment-req-company"
+                      className="payment-form__field payment-form__field--empty"
+                    >
+                      Пока не указано
+                    </div>
+                  </div>
                 </div>
 
                 <div className="payment-form__row">
                   <div className="payment-form__group">
-                    <label>ИНН: 7712345678</label>
+                    <label htmlFor="payment-req-inn">ИНН</label>
+                    <div
+                      id="payment-req-inn"
+                      className="payment-form__field payment-form__field--empty"
+                    >
+                      Пока не указано
+                    </div>
                   </div>
                   <div className="payment-form__group">
-                    <label>КПП: 771001001</label>
+                    <label htmlFor="payment-req-kpp">КПП</label>
+                    <div
+                      id="payment-req-kpp"
+                      className="payment-form__field payment-form__field--empty"
+                    >
+                      Пока не указано
+                    </div>
                   </div>
                 </div>
 
                 <div className="payment-form__group">
-                  <label>ОГРН: 1237700123456</label>
+                  <label htmlFor="payment-req-ogrn">ОГРН</label>
+                  <div
+                    id="payment-req-ogrn"
+                    className="payment-form__field payment-form__field--empty"
+                  >
+                    Пока не указано
+                  </div>
                 </div>
 
                 <div className="payment-form__group">
-                  <label>
-                    Юридический адрес: 125009, г. Москва, Пресненская набережная, д. 12, офис 501
-                  </label>
+                  <label htmlFor="payment-req-addr">Юридический адрес</label>
+                  <div
+                    id="payment-req-addr"
+                    className="payment-form__field payment-form__field--empty"
+                  >
+                    Пока не указано
+                  </div>
                 </div>
 
                 <div className="payment-form__group">
-                  <label>Банк: ПАО СБЕРБАНК</label>
+                  <label htmlFor="payment-req-bank">Банк</label>
+                  <div
+                    id="payment-req-bank"
+                    className="payment-form__field payment-form__field--empty"
+                  >
+                    Пока не указано
+                  </div>
                 </div>
 
                 <div className="payment-form__row">
                   <div className="payment-form__group">
-                    <label>БИК: 044525225</label>
+                    <label htmlFor="payment-req-bik">БИК</label>
+                    <div
+                      id="payment-req-bik"
+                      className="payment-form__field payment-form__field--empty"
+                    >
+                      Пока не указано
+                    </div>
                   </div>
                   <div className="payment-form__group">
-                    <label>К/с: 30101810400000000225</label>
+                    <label htmlFor="payment-req-ks">К/с</label>
+                    <div
+                      id="payment-req-ks"
+                      className="payment-form__field payment-form__field--empty"
+                    >
+                      Пока не указано
+                    </div>
                   </div>
                 </div>
 
                 <div className="payment-form__group">
-                  <label>Р/с: 40702810000000123456</label>
+                  <label htmlFor="payment-req-rs">Р/с</label>
+                  <div
+                    id="payment-req-rs"
+                    className="payment-form__field payment-form__field--empty"
+                  >
+                    Пока не указано
+                  </div>
                 </div>
-
               </div>
             </div>
           </motion.div>

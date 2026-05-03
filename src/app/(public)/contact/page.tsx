@@ -266,7 +266,7 @@ export default function ContactPage() {
             </li>
             <li>
               <MapPin size={16} aria-hidden />
-              <span>Алматы, ул. Абая 150/230, офис 5</span>
+              <span>Адрес не указан</span>
             </li>
           </ul>
         </article>

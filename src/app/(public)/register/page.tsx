@@ -259,10 +259,10 @@ export default function RegisterPage() {
 
       showToast({
         variant: "success",
-        title: userType === "juridical" ? "Заявка отправлена" : "Аккаунт создан",
+        title: userType === "juridical" ? "Заявка отправлена" : "Готово",
         message: userType === "juridical"
-          ? "Ваша заявка на регистрацию отправлена и будет рассмотрена администратором."
-          : "Регистрация выполнена успешно.",
+          ? "Данные юрлица переданы. Когда заявку примут, откроется полный доступ."
+          : "Аккаунт создан, вы вошли в систему.",
       });
 
       // Перенаправление в профиль
@@ -280,16 +280,16 @@ export default function RegisterPage() {
   const userTypeCapabilities =
     userType === "physical"
       ? [
-        "Просмотр национального рейтинга",
-        "Регистрация на турниры",
-        "Личная статистика игрока",
-        "Связь с клубами и тренерами",
+        "Рейтинг и запись на турниры",
+        "Профиль и уведомления",
+        "Клубы и карта площадок",
+        "Статистика в личном кабинете",
       ]
       : [
-        "Управление клубом/организацией",
-        "Публикация и ведение турниров",
-        "Управление составами и заявками",
-        "Доступ к инструментам платформы",
+        "Карточка клуба и филиалы",
+        "Создание и ведение турниров",
+        "Заявки и состав участников",
+        "Анонсы и рассылки по площадке",
       ];
 
   const handleUserTypeChange = (type: "physical" | "juridical") => {
@@ -321,25 +321,26 @@ export default function RegisterPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, ease: "easeOut" }}
         >
-          <p className="register-showcase__kicker">Регистрация игрока</p>
+          <p className="register-showcase__kicker">Новый аккаунт</p>
           <h2>
-            Создайте <span>личный кабинет</span>
+            Регистрация <span>на платформе</span>
           </h2>
           <p className="register-showcase__desc">
-            Заполните профиль для доступа к турнирам, рейтингу и клубам
-            платформы. После регистрации вы получите персональный кабинет
-            игрока, историю матчей.
+            Игрок указывает контакты, город и пароль: так вы попадёте в рейтинг,
+            сможете подавать заходы на турниры и привязать клуб, если он уже в
+            каталоге.
           </p>
           <p className="register-showcase__desc">
-            Для организаций доступны инструменты управления клубом, публикации
-            турниров и работа с составами участников в едином интерфейсе.
+            Юрлицу нужен БИН/ИИН и реквизиты: это сценарий для клуба или
+            организатора — после проверки открываются инструменты турниров и
+            площадки.
           </p>
           <div className="register-showcase__features">
             {[
-              "Национальный рейтинг игроков",
-              "Регистрация на турниры",
-              "Каталог клубов и тренеров",
-              "Статистика и достижения",
+              "Рейтинг игроков",
+              "Запись на турниры",
+              "Клубы и карта филиалов",
+              "Профиль и статистика",
             ].map((item) => (
               <div key={item} className="register-showcase__feature">
                 <CheckCircle2 size={15} />
@@ -379,12 +380,12 @@ export default function RegisterPage() {
           >
             <div>
               <h1 className="register-card__title">
-                {registerStep === 1 ? "Создание аккаунта" : "Личные данные"}
+                {registerStep === 1 ? "Тип аккаунта" : "Данные для входа"}
               </h1>
               <p className="register-card__subtitle">
                 {registerStep === 1
-                  ? "Выберите тип аккаунта для начала"
-                  : "Заполните данные ниже"}
+                  ? "Игрок или организация — разные поля ниже"
+                  : "Телефон понадобится для входа, как в форме логина"}
               </p>
             </div>
             <div className="register-steps" aria-hidden>
@@ -418,7 +419,7 @@ export default function RegisterPage() {
                         Физическое лицо
                       </p>
                       <p className="register-user-type-card__desc">
-                        Игрок, любитель или болельщик
+                        Участие в турнирах и рейтинге
                       </p>
                     </div>
                   </button>
@@ -437,7 +438,7 @@ export default function RegisterPage() {
                         Юридическое лицо
                       </p>
                       <p className="register-user-type-card__desc">
-                        Клуб, объединение или площадка
+                        ТОО, ИП или юрлицо клуба
                       </p>
                     </div>
                   </button>
@@ -446,8 +447,8 @@ export default function RegisterPage() {
                 <div className="register-capabilities">
                   <p className="register-capabilities__title">
                     {userType === "physical"
-                      ? "Возможности для игрока"
-                      : "Возможности для организации"}
+                      ? "Что будет в кабинете"
+                      : "Что откроется организации"}
                   </p>
                   <div className="register-capabilities__list">
                     {userTypeCapabilities.map((item) => (
@@ -460,7 +461,11 @@ export default function RegisterPage() {
                 </div>
 
                 <PrimaryArrowButton
-                  text={`Продолжить как ${userType === "physical" ? "физическое лицо" : "юридическое лицо"}`}
+                  text={
+                    userType === "physical"
+                      ? "Дальше — контакты игрока"
+                      : "Дальше — реквизиты организации"
+                  }
                   onClick={() => setRegisterStep(2)}
                   className="register-submit"
                   arrow={ArrowRight}
@@ -539,23 +544,40 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
-                  <label className="register-field">
-                    <Input
-                      label="Номер телефона"
-                      required
-                      type="tel"
-                      value={form.phone}
-                      onChange={(value) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          phone: formatPhoneNumber(value),
-                        }))
-                      }
-                      placeholder="+7 000 000-00-00"
-                      invalid={attemptedSubmit && !fieldOk.phone}
-                      leadingIcon={<Phone size={14} />}
-                    />
-                  </label>
+                  {userType === "physical" ? (
+                    <label className="register-field">
+                      <Input
+                        label="Номер телефона"
+                        required
+                        type="tel"
+                        value={form.phone}
+                        onChange={(value) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            phone: formatPhoneNumber(value),
+                          }))
+                        }
+                        placeholder="+7 000 000-00-00"
+                        invalid={attemptedSubmit && !fieldOk.phone}
+                        leadingIcon={<Phone size={14} />}
+                      />
+                    </label>
+                  ) : (
+                    <div className="register-field">
+                      <SelectDropdown
+                        label="Пол"
+                        required
+                        value={form.gender}
+                        options={genderOptions}
+                        onChange={(value) =>
+                          setForm((prev) => ({ ...prev, gender: value }))
+                        }
+                        ariaLabel="Пол"
+                        invalid={attemptedSubmit && !fieldOk.gender}
+                        leadingIcon={<User size={14} />}
+                      />
+                    </div>
+                  )}
 
                   {userType === "juridical" ? (
                     <>
@@ -651,50 +673,72 @@ export default function RegisterPage() {
                       </label>
                     </>
                   ) : null}
-                  <label className="register-field register-field--full">
-                    <Input
-                      label={
-                        userType === "juridical"
-                          ? "Электронная почта"
-                          : "Электронная почта (необязательная)"
-                      }
-                      required={userType === "juridical"}
-                      type="email"
-                      value={form.email}
-                      onChange={(value) =>
-                        setForm((prev) => ({ ...prev, email: value }))
-                      }
-                      placeholder="Введите почту"
-                      invalid={attemptedSubmit && !fieldOk.email}
-                      leadingIcon={<Mail size={14} />}
-                    />
-                  </label>
-                  {/* <label className="register-field">
-                    <Input
-                      label="Дата рождения"
-                      required
-                      type="date"
-                      value={form.birthDate}
-                      onChange={(value) =>
-                        setForm((prev) => ({ ...prev, birthDate: value }))
-                      }
-                      leadingIcon={<Calendar size={14} />}
-                    />
-                  </label> */}
-                  <div className="register-field">
-                    <SelectDropdown
-                      label="Пол"
-                      required
-                      value={form.gender}
-                      options={genderOptions}
-                      onChange={(value) =>
-                        setForm((prev) => ({ ...prev, gender: value }))
-                      }
-                      ariaLabel="Пол"
-                      invalid={attemptedSubmit && !fieldOk.gender}
-                      leadingIcon={<User size={14} />}
-                    />
-                  </div>
+                  {userType === "juridical" ? (
+                    <>
+                      <label className="register-field">
+                        <Input
+                          label="Электронная почта"
+                          required
+                          type="email"
+                          value={form.email}
+                          onChange={(value) =>
+                            setForm((prev) => ({ ...prev, email: value }))
+                          }
+                          placeholder="Введите почту"
+                          invalid={attemptedSubmit && !fieldOk.email}
+                          leadingIcon={<Mail size={14} />}
+                        />
+                      </label>
+                      <label className="register-field">
+                        <Input
+                          label="Номер телефона"
+                          required
+                          type="tel"
+                          value={form.phone}
+                          onChange={(value) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              phone: formatPhoneNumber(value),
+                            }))
+                          }
+                          placeholder="+7 000 000-00-00"
+                          invalid={attemptedSubmit && !fieldOk.phone}
+                          leadingIcon={<Phone size={14} />}
+                        />
+                      </label>
+                    </>
+                  ) : (
+                    <>
+                      <label className="register-field register-field--full">
+                        <Input
+                          label="Электронная почта (необязательная)"
+                          required={false}
+                          type="email"
+                          value={form.email}
+                          onChange={(value) =>
+                            setForm((prev) => ({ ...prev, email: value }))
+                          }
+                          placeholder="Введите почту"
+                          invalid={attemptedSubmit && !fieldOk.email}
+                          leadingIcon={<Mail size={14} />}
+                        />
+                      </label>
+                      <div className="register-field">
+                        <SelectDropdown
+                          label="Пол"
+                          required
+                          value={form.gender}
+                          options={genderOptions}
+                          onChange={(value) =>
+                            setForm((prev) => ({ ...prev, gender: value }))
+                          }
+                          ariaLabel="Пол"
+                          invalid={attemptedSubmit && !fieldOk.gender}
+                          leadingIcon={<User size={14} />}
+                        />
+                      </div>
+                    </>
+                  )}
 
                   <div className="register-field">
                     <ComboboxComponent

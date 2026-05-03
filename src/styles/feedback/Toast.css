@@ -1,6 +1,16 @@
+/**
+ * Sonner сам задаёт [data-sonner-toast] position:absolute и transform через --y.
+ * Нельзя переопределять position/transform на карточке — иначе стек «прыгает» и уезжает вверх.
+ */
+
+/* Якорь: один контейнер, низ справа (и на десктопе тоже явно) */
+[data-sonner-toaster][data-y-position="bottom"][data-x-position="right"] {
+  top: auto !important;
+  left: auto !important;
+}
+
 .app-sonner-toast {
   font-family: var(--font-sans) !important;
-  position: relative !important;
   padding-right: 44px !important;
   border-radius: 14px !important;
   border: 1px solid color-mix(in srgb, var(--color-neutral-700) 70%, transparent) !important;
@@ -14,17 +24,6 @@
     0 12px 30px color-mix(in srgb, var(--alpha-black-34) 80%, transparent),
     inset 0 1px 0 color-mix(in srgb, var(--alpha-white-10) 26%, transparent) !important;
   backdrop-filter: blur(3px);
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  transition:
-    opacity 0.22s ease,
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-.app-sonner-toast[data-visible="false"],
-.app-sonner-toast[data-removed="true"] {
-  opacity: 0 !important;
-  transform: translateY(-6px) scale(0.98) !important;
 }
 
 .app-sonner-toast__title {

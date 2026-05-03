@@ -97,6 +97,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         position="bottom-right"
         closeButton={true}
         richColors={false}
+        expand={false}
+        visibleToasts={5}
+        gap={12}
+        offset={{ bottom: 24, right: 24 }}
+        mobileOffset={{ bottom: 16, left: 16, right: 16 }}
         toastOptions={{
           classNames: {
             toast: "app-sonner-toast",
