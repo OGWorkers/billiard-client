@@ -3,15 +3,45 @@ import type {
   Club,
   ClubBranch,
   ClubInvitation,
+  ClubListItem,
   ClubMapMarker,
+  ClubsListResponse,
   CreateClubBranchRequest,
   CreateClubRequest,
+  GetClubsListParams,
   InvitationStatus,
   UpdateClubBranchRequest,
   UpdateClubRequest,
 } from "@/types/club";
 
 const API_URL = "/api/clubs";
+
+const MANAGER_CLUBS_PAGE_LIMIT = 500;
+
+function buildClubsQuery(params: GetClubsListParams): string {
+  const searchParams = new URLSearchParams();
+  if (params.page != null) searchParams.set("page", String(params.page));
+  if (params.limit != null) searchParams.set("limit", String(params.limit));
+  if (params.q?.trim()) searchParams.set("q", params.q.trim());
+  if (params.city?.trim()) searchParams.set("city", params.city.trim());
+  if (params.country?.trim()) searchParams.set("country", params.country.trim());
+  if (params.managerId != null) searchParams.set("managerId", String(params.managerId));
+  if (params.active === true) searchParams.set("active", "true");
+  const qs = searchParams.toString();
+  return qs ? `?${qs}` : "";
+}
+
+function parseClubsListResponse(json: unknown, fallbackLimit: number): ClubsListResponse {
+  if (!json || typeof json !== "object" || !("items" in json)) {
+    return { items: [], total: 0, page: 1, limit: fallbackLimit };
+  }
+  const o = json as Record<string, unknown>;
+  const items = (Array.isArray(o.items) ? o.items : []) as ClubListItem[];
+  const total = typeof o.total === "number" ? o.total : items.length;
+  const page = typeof o.page === "number" ? o.page : 1;
+  const limit = typeof o.limit === "number" ? o.limit : fallbackLimit;
+  return { items, total, page, limit };
+}
 
 function normalizeClubPayload(payload: unknown): Club {
   const source = payload as Record<string, unknown> | null | undefined;
@@ -38,35 +68,40 @@ class ClubService {
     return data;
   }
 
-  async getAll(userId?: number): Promise<Club[]> {
-    let url = API_URL;
-
-    if (userId !== undefined) {
-      url += `?managerId=${userId}`;
-    }
-    const res = await fetch(url, {
+  /**
+   * Каталог с пагинацией и фильтрами на бэке.
+   */
+  async getList(params: GetClubsListParams = {}): Promise<ClubsListResponse> {
+    const limit = params.limit ?? 40;
+    const res = await fetch(`${API_URL}${buildClubsQuery(params)}`, {
       method: "GET",
     });
+    if (!res.ok) {
+      throw new Error("Не удалось загрузить список клубов");
+    }
     const data = await res.json();
-    return data;
+    return parseClubsListResponse(data, limit);
   }
 
-  async getHomePageClubs(limit = 4): Promise<Club[]> {
-    const params = new URLSearchParams({
-      active: "true", // Показывать только активные клубы
-      limit: String(limit),
+  /**
+   * Клубы менеджера (селекты, профиль). Одна страница с увеличенным limit.
+   */
+  async getAll(userId?: number): Promise<ClubListItem[]> {
+    const res = await this.getList({
+      page: 1,
+      limit: MANAGER_CLUBS_PAGE_LIMIT,
+      ...(userId !== undefined ? { managerId: userId } : {}),
     });
+    return res.items;
+  }
 
-    const res = await fetch(`${API_URL}?${params.toString()}`, {
-      method: "GET",
+  async getHomePageClubs(limit = 4): Promise<ClubListItem[]> {
+    const res = await this.getList({
+      page: 1,
+      limit,
+      active: true,
     });
-
-    if (!res.ok) {
-      throw new Error("Не удалось загрузить клубы для главной страницы");
-    }
-
-    const data = await res.json();
-    return data;
+    return res.items;
   }
 
   async getById(idOrSlug: number | string): Promise<Club | null> {

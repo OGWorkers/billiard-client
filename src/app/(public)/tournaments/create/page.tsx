@@ -98,7 +98,7 @@ export default function CreateTournamentPage() {
     { value: "", label: "Выберите клуб" },
     ...clubs.map((club) => ({
       value: String(club.id),
-      label: `${club.name} (${club.city})`,
+      label: `${club.name} (${club.displayCity})`,
     })),
   ];
 

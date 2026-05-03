@@ -17,7 +17,7 @@ import { isValidEmail } from "@/utils/email";
 import { formatPhoneNumber, isValidContactPhone } from "@/utils/contactPhone";
 import { getUserErrorMessage } from "@/utils/userError";
 import { clubService } from "@/services/clubService";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 import {
   ArrowLeft,
   ArrowRight,
@@ -73,7 +73,7 @@ export default function RegisterPage() {
     { value: "female", label: "Женский" },
   ];
 
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [selectedClubId, setSelectedClubId] = useState<string>("");
 
   const [countries, setCountries] = useState<

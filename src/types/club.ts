@@ -1,5 +1,41 @@
 import type { ClubManagerResponse } from "@/types/user";
 
+/** Элемент каталога GET /api/clubs (витрина: адрес и город с учётом фильтров на бэке) */
+export type ClubListItem = {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  photoUrl: string;
+  country: string;
+  displayCity: string;
+  displayAddress: string;
+  branchCount: number;
+  latitude?: number | null;
+  longitude?: number | null;
+  contactPhone?: string | null;
+  managers?: ClubManagerResponse[];
+};
+
+/** Ответ GET /api/clubs с пагинацией */
+export type ClubsListResponse = {
+  items: ClubListItem[];
+  total: number;
+  page: number;
+  limit: number;
+};
+
+export type GetClubsListParams = {
+  page?: number;
+  limit?: number;
+  /** Поисковая строка */
+  q?: string;
+  city?: string;
+  country?: string;
+  managerId?: number;
+  active?: boolean;
+};
+
 export type Club = {
   id: number; 
   slug: string;

@@ -200,7 +200,7 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
             selectedIdRef.current = club.id;
             const map = mapInstanceRef.current;
             if (map) {
-              map.flyTo([lat, lng], map.getMaxZoom(), { duration: 0.75 });
+              map.flyTo([lat, lng], map.getMaxZoom(), { duration: 0.3 });
             }
             marker.openPopup();
           }

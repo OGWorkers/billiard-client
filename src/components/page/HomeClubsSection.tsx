@@ -5,11 +5,11 @@ import { ArrowRight } from "lucide-react";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import ClubListCard from "@/components/club/ClubListCard";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 import "@/app/(public)/club/clubs.css";
 
 type HomeClubsSectionProps = {
-  clubs: Club[];
+  clubs: ClubListItem[];
   isLoading: boolean;
   error: string | null;
 };

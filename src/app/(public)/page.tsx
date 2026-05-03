@@ -12,13 +12,13 @@ import { clubService } from "@/services/clubService";
 import { ratingService } from "@/services/ratingService";
 import { sponsorService } from "@/services/sponsorService";
 import type { TournamentListItem } from "@/types/tournament";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 import type { User } from "@/types/user";
 import type { Sponsor } from "@/types/sponsor";
 
 export default function MainPage() {
   const [tournaments, setTournaments] = useState<TournamentListItem[]>([]);
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [topPlayers, setTopPlayers] = useState<User[]>([]);
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [featuredSponsors, setFeaturedSponsors] = useState<Sponsor[]>([]);

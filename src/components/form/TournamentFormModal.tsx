@@ -6,7 +6,7 @@ import Input from "@/components/form/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Modal from "@/components/modal/Modal";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 
 type TournamentFormValues = {
   title: string;
@@ -23,7 +23,7 @@ type TournamentFormModalProps = {
     clubId: number;
   }) => Promise<void> | void;
 
-  clubs: Club[];
+  clubs: ClubListItem[];
 
   initialValues?: {
     title: string;
@@ -76,7 +76,7 @@ export default function TournamentFormModal({
     { value: "", label: "Выберите клуб" },
     ...clubs.map((club) => ({
       value: String(club.id),
-      label: `${club.name} (${club.city})`,
+      label: `${club.name} (${club.displayCity})`,
     })),
   ];
 

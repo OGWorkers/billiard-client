@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Pagination from "@/components/page/Pagination";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import "./clubs.css";
-import type { Club, ClubMapMarker } from "@/types/club";
+import type { ClubListItem, ClubMapMarker } from "@/types/club";
 import { clubService } from "@/services/clubService";
 import { Building2 } from "lucide-react";
 import ClubListCard from "@/components/club/ClubListCard";
@@ -20,13 +20,17 @@ const GeocodeMap = dynamic(() => import("@/components/map/GeocodeMap"), {
 
 export const CLUB_LIST_PATH = "/club";
 
+const PAGE_SIZE = 40;
+
 function formatClubsRange(start: number, end: number, total: number): string {
   if (total === 0) return "Показано 0 из 0 клубов";
   return `Показано ${start}–${end} из ${total} клубов`;
 }
 
 export default function ClubsListPage() {
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [items, setItems] = useState<ClubListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [listLimit, setListLimit] = useState(PAGE_SIZE);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -34,21 +38,41 @@ export default function ClubsListPage() {
   const [mapMarkers, setMapMarkers] = useState<ClubMapMarker[]>([]);
   const [mapLoaded, setMapLoaded] = useState(false);
 
+  const handleSearchChange = useCallback((value: string) => {
+    setSearchQuery(value);
+    setPage(1);
+  }, []);
+
   useEffect(() => {
-    async function loadData() {
+    let cancelled = false;
+
+    void (async () => {
       setIsLoading(true);
       try {
-        const clubsData = await clubService.getAll();
-        setClubs(clubsData);
+        const res = await clubService.getList({
+          page,
+          limit: PAGE_SIZE,
+          q: searchQuery.trim() || undefined,
+        });
+        if (!cancelled) {
+          setItems(res.items);
+          setTotal(res.total);
+          setListLimit(res.limit > 0 ? res.limit : PAGE_SIZE);
+        }
       } catch {
-        setClubs([]);
+        if (!cancelled) {
+          setItems([]);
+          setTotal(0);
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
-    }
+    })();
 
-    void loadData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [page, searchQuery]);
 
   useEffect(() => {
     if (activeTab !== "map" || mapLoaded) return;
@@ -74,60 +98,40 @@ export default function ClubsListPage() {
     };
   }, [activeTab, mapLoaded]);
 
-  const filteredClubs = useMemo(() => {
-    const q = searchQuery.toLowerCase();
-
-    return clubs.filter(
-      (club) => club.name.toLowerCase().includes(q) || club.city.toLowerCase().includes(q),
-    );
-  }, [clubs, searchQuery]);
-
-  /** Маркеры = филиалы: GET /clubs/map; slug подмешиваем из каталога при отсутствии в ответе. */
+  /** Маркеры только для карты; фильтр по строке поиска локально по полям маркера */
   const mapClubsForView = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     return mapMarkers
       .filter((m) => {
         if (!q) return true;
-        const full = clubs.find((c) => c.id === m.clubId);
-        const nameOk = m.clubName.toLowerCase().includes(q);
-        const cityOk = m.city.toLowerCase().includes(q);
-        const addrOk = m.address.toLowerCase().includes(q);
-        const listNameOk = (full?.name ?? "").toLowerCase().includes(q);
-        return nameOk || cityOk || addrOk || listNameOk;
+        return (
+          m.clubName.toLowerCase().includes(q) ||
+          m.city.toLowerCase().includes(q) ||
+          m.address.toLowerCase().includes(q)
+        );
       })
-      .map((m) => {
-        const full = clubs.find((c) => c.id === m.clubId);
-        const phone = m.contactPhone?.trim() || full?.contactPhone;
-        return {
-          id: m.id,
-          clubId: m.clubId,
-          slug: m.clubSlug ?? full?.slug,
-          name: m.clubName,
-          latitude: m.latitude,
-          longitude: m.longitude,
-          address: m.address,
-          city: m.city,
-          contactPhone: phone,
-        };
-      });
-  }, [mapMarkers, clubs, searchQuery]);
+      .map((m) => ({
+        id: m.id,
+        clubId: m.clubId,
+        slug: m.clubSlug,
+        name: m.clubName,
+        latitude: m.latitude,
+        longitude: m.longitude,
+        address: m.address,
+        city: m.city,
+        contactPhone: m.contactPhone ?? undefined,
+      }));
+  }, [mapMarkers, searchQuery]);
 
-  const pageSize = 40;
-  const totalPages = Math.max(1, Math.ceil(filteredClubs.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(total / listLimit));
   const effectivePage = Math.min(page, totalPages);
 
-  const paginatedClubs = useMemo(() => {
-    const start = (effectivePage - 1) * pageSize;
-    return filteredClubs.slice(start, start + pageSize);
-  }, [filteredClubs, effectivePage]);
-
   const listRange = useMemo(() => {
-    const total = filteredClubs.length;
     if (total === 0) return { start: 0, end: 0, total: 0 };
-    const start = (effectivePage - 1) * pageSize + 1;
-    const end = Math.min(effectivePage * pageSize, total);
+    const start = (effectivePage - 1) * listLimit + 1;
+    const end = Math.min(effectivePage * listLimit, total);
     return { start, end, total };
-  }, [filteredClubs.length, effectivePage]);
+  }, [total, effectivePage, listLimit]);
 
   return (
     <main className="page-shell">
@@ -138,10 +142,10 @@ export default function ClubsListPage() {
           type="clubs"
           icon={Building2}
           filters={false}
-          clubsCount={clubs.length}
+          clubsCount={total}
           manager={true} // результат проверки на менеджера сюда засунь Костя
           searchValue={searchQuery}
-          onSearchChange={setSearchQuery}
+          onSearchChange={handleSearchChange}
           clubsTab={activeTab}
           onClubsTabChange={setActiveTab}
         />
@@ -160,7 +164,7 @@ export default function ClubsListPage() {
                         </div>
                       </article>
                     ))
-                  : paginatedClubs.map((clubItem) => (
+                  : items.map((clubItem) => (
                       <ClubListCard
                         key={clubItem.id}
                         club={clubItem}

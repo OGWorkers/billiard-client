@@ -537,7 +537,7 @@ export default function ClubForm({
           />
         </label>
 
-        <label className="club-form-fresh__field club-form-fresh__field--full">
+        <label className="club-form-fresh__field">
           <Input
             label="Адрес"
             required

@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { tournamentService } from "@/services/tournamentsService";
 import { clubService } from "@/services/clubService";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 import { useRouter } from "next/navigation";
 import { getUserErrorMessage } from "@/utils/userError";
 import type { BracketType, MatchRule } from "@/types/tournament";
 
 export function useCreateTournament(userId?: number) {
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();

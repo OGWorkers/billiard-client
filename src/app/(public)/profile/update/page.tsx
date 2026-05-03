@@ -31,7 +31,7 @@ import { clubService } from "@/services/clubService";
 import { geoService } from "@/services/geoService";
 import { uploadService } from "@/services/uploadService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
-import type { Club } from "@/types/club";
+import type { ClubListItem } from "@/types/club";
 import "../profile.css";
 import "./profile-update.css";
 
@@ -143,7 +143,7 @@ export default function ProfileUpdatePage() {
     { value: "female", label: "Женский" },
   ];
 
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [selectedClubId, setSelectedClubId] = useState<string>("");
 
   const [legalCountryCode, setLegalCountryCode] = useState("");

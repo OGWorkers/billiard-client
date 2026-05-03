@@ -4,7 +4,7 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { clubService } from "@/services/clubService";
 import { tournamentService } from "@/services/tournamentsService";
-import type { Club, ClubBranch } from "@/types/club";
+import type { ClubBranch, ClubListItem } from "@/types/club";
 import { getUserErrorMessage } from "@/utils/userError";
 import type {
   BracketType,
@@ -192,7 +192,7 @@ export function sanitizeRaceToInput(value: string): string {
 }
 
 export function useUpdateTournamentForm() {
-  const [clubs, setClubs] = useState<Club[]>([]);
+  const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [branches, setBranches] = useState<ClubBranch[]>([]);
   const [branchesLoading, setBranchesLoading] = useState(false);
   const [form, setForm] = useState<TournamentForm>(EMPTY_FORM);
@@ -219,7 +219,7 @@ export function useUpdateTournamentForm() {
       { value: "", label: "Выберите клуб" },
       ...clubs.map((club) => ({
         value: String(club.id),
-        label: `${club.name} (${club.city})`,
+        label: `${club.name} (${club.displayCity})`,
       })),
     ],
     [clubs],
