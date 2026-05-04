@@ -12,17 +12,7 @@ import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import { useUserAuth } from "@/hooks/useUserAuth";
 
 const RATING_POLL_MS = 90_000;
-
-function matchesNameQuery(player: User, raw: string): boolean {
-  const q = raw.trim().toLowerCase();
-  if (!q) return true;
-  const full = [player.lastName, player.firstName, player.middleName]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  const tokens = q.split(/\s+/).filter(Boolean);
-  return tokens.every((t) => full.includes(t));
-}
+const RATING_PAGE_SIZE = 40;
 
 /** Склонения для подписи рейтинга и строки «Показано … из N …». */
 function ruPlayerPhrases(count: number): { inRating: string; afterIz: string } {
@@ -44,14 +34,14 @@ function formatListRangeRu(start: number, end: number, total: number): string {
 type LoadRatingOptions = {
   /** Не показывать полный лоадер таблицы (фоновое обновление). */
   silent?: boolean;
-  /** Сбросить пагинацию на страницу 1 (первый заход). */
-  resetPage?: boolean;
 };
 
 export default function RatingPage() {
   const [players, setPlayers] = useState<User[]>([]);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [serverOffset, setServerOffset] = useState(0);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,11 +49,11 @@ export default function RatingPage() {
   const { user, initialized } = useUserAuth();
   const loggedInPhaseRef = useRef<boolean | null>(null);
 
-  const pageSize = 30;
+  const pageSize = RATING_PAGE_SIZE;
 
   const loadRating = useCallback(async (options?: LoadRatingOptions) => {
     const silent = options?.silent === true;
-    const resetPage = options?.resetPage === true;
+    const offset = (page - 1) * pageSize;
 
     if (!silent) {
       setIsLoading(true);
@@ -71,9 +61,14 @@ export default function RatingPage() {
     }
 
     try {
-      const data = await ratingService.getTop();
-      setPlayers(data);
-      if (resetPage) setPage(1);
+      const data = await ratingService.getTopPage({
+        limit: pageSize,
+        offset,
+        query,
+      });
+      setPlayers(data.players);
+      setTotalCount(data.totalCount);
+      setServerOffset(data.offset);
     } catch (err) {
       if (!silent) {
         setError(err instanceof Error ? err.message : "Ошибка загрузки");
@@ -81,10 +76,10 @@ export default function RatingPage() {
     } finally {
       if (!silent) setIsLoading(false);
     }
-  }, []);
+  }, [page, pageSize, query]);
 
   useEffect(() => {
-    void loadRating({ resetPage: true });
+    void loadRating();
   }, [loadRating]);
 
   useEffect(() => {
@@ -118,32 +113,18 @@ export default function RatingPage() {
     loggedInPhaseRef.current = logged;
   }, [initialized, user, loadRating]);
 
-  const filteredPlayers = useMemo(
-    () => players.filter((p) => matchesNameQuery(p, query)),
-    [players, query],
-  );
-
   const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(filteredPlayers.length / pageSize)),
-    [filteredPlayers.length, pageSize],
-  );
-
-  const pagedPlayers = useMemo(
-    () => filteredPlayers.slice((page - 1) * pageSize, page * pageSize),
-    [filteredPlayers, page, pageSize],
+    () => Math.max(1, Math.ceil(totalCount / pageSize)),
+    [totalCount, pageSize],
   );
 
   const listRange = useMemo(() => {
-    const total = filteredPlayers.length;
+    const total = totalCount;
     if (total === 0) return { start: 0, end: 0, total: 0 };
-    const start = (page - 1) * pageSize + 1;
-    const end = Math.min(page * pageSize, total);
+    const start = serverOffset + 1;
+    const end = Math.min(serverOffset + players.length, total);
     return { start, end, total };
-  }, [filteredPlayers.length, page, pageSize]);
-
-  useEffect(() => {
-    setPage(1);
-  }, [query]);
+  }, [players.length, serverOffset, totalCount]);
 
   useEffect(() => {
     if (page > totalPages) {
@@ -151,7 +132,7 @@ export default function RatingPage() {
     }
   }, [page, totalPages]);
 
-  const playerCount = players.length;
+  const playerCount = totalCount;
   // Удалено: playerPhrases
 
   return (
@@ -164,7 +145,10 @@ export default function RatingPage() {
           type="rating"
           playersCount={playerCount}
           searchValue={query}
-          onSearchChange={setQuery}
+          onSearchChange={(nextQuery) => {
+            setQuery(nextQuery);
+            setPage(1);
+          }}
           onRatingRefresh={async () => {
             await loadRating();
           }}
@@ -183,8 +167,8 @@ export default function RatingPage() {
 
             <div className="player-table-scroll">
               <PlayerTable
-                players={pagedPlayers}
-                offset={(page - 1) * pageSize}
+                players={players}
+                offset={serverOffset}
                 loading={isLoading && !error}
               />
             </div>
