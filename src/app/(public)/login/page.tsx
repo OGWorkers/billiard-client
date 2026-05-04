@@ -230,6 +230,14 @@ export default function LoginPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, ease: "easeOut" }}
           >
+            <form
+              className="auth-card__body-form"
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleLogin();
+              }}
+            >
             {/* <label className="auth-field">
               <Input
                 label="Электронная почта"
@@ -293,11 +301,12 @@ export default function LoginPage() {
 
             <PrimaryArrowButton
               text="Войти"
-              onClick={handleLogin}
+              htmlType="submit"
               className="auth-submit"
               arrow={ArrowRight}
               width="100%"
             />
+            </form>
           </motion.div>
 
           <p className="auth-card__footer">

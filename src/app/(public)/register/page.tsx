@@ -174,8 +174,8 @@ export default function RegisterPage() {
   );
 
   const getRegisterValidationMessage = useCallback((): string => {
-    if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.lastName) return "Введите фамилию.";
+    if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.middleName)
       return "Для юридического лица отчество обязательно.";
     if (!fieldOk.organizationName)
@@ -444,6 +444,13 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
               >
+                <form
+                  className="register-step-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setRegisterStep(2);
+                  }}
+                >
                 <div className="register-user-type-grid">
                   <button
                     type="button"
@@ -506,11 +513,12 @@ export default function RegisterPage() {
                       ? "Дальше — контакты игрока"
                       : "Дальше — реквизиты организации"
                   }
-                  onClick={() => setRegisterStep(2)}
+                  htmlType="submit"
                   className="register-submit"
                   arrow={ArrowRight}
                   width="100%"
                 />
+                </form>
               </motion.div>
             ) : (
               <motion.div
@@ -520,6 +528,14 @@ export default function RegisterPage() {
                 exit={{ opacity: 0, y: -5 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
               >
+                <form
+                  className="register-step-form"
+                  noValidate
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleRegister();
+                  }}
+                >
                 <div className="register-top-row">
                   <button
                     type="button"
@@ -543,19 +559,6 @@ export default function RegisterPage() {
                 <div className="register-card__grid">
                   <label className="register-field">
                     <Input
-                      label="Имя"
-                      required
-                      value={form.firstName}
-                      onChange={(value) =>
-                        setForm((prev) => ({ ...prev, firstName: value }))
-                      }
-                      placeholder="Введите имя"
-                      invalid={attemptedSubmit && !fieldOk.firstName}
-                      leadingIcon={<User size={14} />}
-                    />
-                  </label>
-                  <label className="register-field">
-                    <Input
                       label="Фамилия"
                       required
                       value={form.lastName}
@@ -564,6 +567,19 @@ export default function RegisterPage() {
                       }
                       placeholder="Введите фамилию"
                       invalid={attemptedSubmit && !fieldOk.lastName}
+                      leadingIcon={<User size={14} />}
+                    />
+                  </label>
+                  <label className="register-field">
+                    <Input
+                      label="Имя"
+                      required
+                      value={form.firstName}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, firstName: value }))
+                      }
+                      placeholder="Введите имя"
+                      invalid={attemptedSubmit && !fieldOk.firstName}
                       leadingIcon={<User size={14} />}
                     />
                   </label>
@@ -584,40 +600,20 @@ export default function RegisterPage() {
                       leadingIcon={<User size={14} />}
                     />
                   </label>
-                  {userType === "physical" ? (
-                    <label className="register-field">
-                      <Input
-                        label="Номер телефона"
-                        required
-                        type="tel"
-                        value={form.phone}
-                        onChange={(value) =>
-                          setForm((prev) => ({
-                            ...prev,
-                            phone: formatPhoneNumber(value),
-                          }))
-                        }
-                        placeholder="+7 000 000-00-00"
-                        invalid={attemptedSubmit && !fieldOk.phone}
-                        leadingIcon={<Phone size={14} />}
-                      />
-                    </label>
-                  ) : (
-                    <div className="register-field">
-                      <SelectDropdown
-                        label="Пол"
-                        required
-                        value={form.gender}
-                        options={genderOptions}
-                        onChange={(value) =>
-                          setForm((prev) => ({ ...prev, gender: value }))
-                        }
-                        ariaLabel="Пол"
-                        invalid={attemptedSubmit && !fieldOk.gender}
-                        leadingIcon={<User size={14} />}
-                      />
-                    </div>
-                  )}
+                  <div className="register-field">
+                    <SelectDropdown
+                      label="Пол"
+                      required
+                      value={form.gender}
+                      options={genderOptions}
+                      onChange={(value) =>
+                        setForm((prev) => ({ ...prev, gender: value }))
+                      }
+                      ariaLabel="Пол"
+                      invalid={attemptedSubmit && !fieldOk.gender}
+                      leadingIcon={<User size={14} />}
+                    />
+                  </div>
 
                   {userType === "juridical" ? (
                     <>
@@ -772,20 +768,23 @@ export default function RegisterPage() {
                           leadingIcon={<Mail size={14} />}
                         />
                       </label>
-                      <div className="register-field">
-                        <SelectDropdown
-                          label="Пол"
+                      <label className="register-field register-field--full">
+                        <Input
+                          label="Номер телефона"
                           required
-                          value={form.gender}
-                          options={genderOptions}
+                          type="tel"
+                          value={form.phone}
                           onChange={(value) =>
-                            setForm((prev) => ({ ...prev, gender: value }))
+                            setForm((prev) => ({
+                              ...prev,
+                              phone: formatPhoneNumber(value),
+                            }))
                           }
-                          ariaLabel="Пол"
-                          invalid={attemptedSubmit && !fieldOk.gender}
-                          leadingIcon={<User size={14} />}
+                          placeholder="+7 000 000-00-00"
+                          invalid={attemptedSubmit && !fieldOk.phone}
+                          leadingIcon={<Phone size={14} />}
                         />
-                      </div>
+                      </label>
                     </>
                   )}
 
@@ -920,11 +919,12 @@ export default function RegisterPage() {
                       ? "Отправить заявку"
                       : "Создать аккаунт"
                   }
-                  onClick={handleRegister}
+                  htmlType="submit"
                   className="register-submit"
                   arrow={ArrowRight}
                   width="100%"
                 />
+                </form>
               </motion.div>
             )}
           </AnimatePresence>

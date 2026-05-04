@@ -98,12 +98,7 @@ export default function ContactPage() {
     }
     setValidationError(null);
 
-    console.log("Contact form submit:", {
-      name: name.trim(),
-      email: email.trim(),
-      subject: subject.trim(),
-      message: message.trim(),
-    });
+
 
     setName("");
     setEmail("");

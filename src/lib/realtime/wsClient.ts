@@ -102,7 +102,7 @@ class RealtimeClient {
     url.searchParams.set("token", token);
 
     if (process.env.NODE_ENV !== "production") {
-      console.info("[ws] connecting", url.toString());
+      console.info("[ws] connecting", baseUrl);
     }
 
     this.setState("connecting");

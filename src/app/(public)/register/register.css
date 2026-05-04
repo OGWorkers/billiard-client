@@ -212,6 +212,13 @@ body main.register-layout {
   gap: 14px;
 }
 
+.register-step-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
 .register-user-type-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -161,6 +161,13 @@ body main.auth-layout {
   gap: 14px;
 }
 
+.auth-card__body-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
 .auth-field {
   display: flex;
   flex-direction: column;

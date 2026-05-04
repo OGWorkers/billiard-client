@@ -13,6 +13,7 @@ interface PrimaryArrowButtonProps {
   glowEffect?: boolean;
   href?: string;
   busySettleMs?: number;
+  htmlType?: "button" | "submit";
 }
 
 export default function PrimaryArrowButton({
@@ -25,6 +26,7 @@ export default function PrimaryArrowButton({
   glowEffect = false,
   href,
   busySettleMs = 0,
+  htmlType = "button",
 }: PrimaryArrowButtonProps) {
   const Arrow = arrow;
   const mergedClassName = `custom-button primary-button ${glowEffect ? "glow" : ""} ${className ?? ""}`.trim();
@@ -46,6 +48,7 @@ export default function PrimaryArrowButton({
       disabled={disabled}
       variantClassName={`custom-button primary-button ${glowEffect ? "glow" : ""}`.trim()}
       busySettleMs={busySettleMs}
+      htmlType={htmlType}
     >
       {text}
       <Arrow size={14} />

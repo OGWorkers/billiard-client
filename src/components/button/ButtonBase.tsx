@@ -13,6 +13,8 @@ type ButtonBaseProps = {
   disabled?: boolean;
   variantClassName: string;
   busySettleMs?: number;
+  /** Для отправки через `<form>` (иначе остаётся `button`) */
+  htmlType?: "button" | "submit";
 };
 
 function isPromiseLike(value: unknown): value is Promise<unknown> {
@@ -32,6 +34,7 @@ export default function ButtonBase({
   disabled = false,
   variantClassName,
   busySettleMs = 0,
+  htmlType = "button",
 }: ButtonBaseProps) {
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
@@ -70,7 +73,7 @@ export default function ButtonBase({
 
   return (
     <button
-      type="button"
+      type={htmlType}
       className={`${variantClassName} ${className ?? ""}`.trim()}
       style={width ? { width } : undefined}
       onClick={handleClick}
