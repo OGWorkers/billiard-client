@@ -288,9 +288,11 @@ export default function LoginPage() {
             </label>
 
             <div className="auth-forgot-password">
-              <Link href="/forgot-password" className="auth-card__link auth-card__link--small">
+            {/* <Link href="/forgot-password" className="auth-card__link auth-card__link--small"> */}
+              <span className="auth-card__link auth-card__link--small auth-card__link--disabled" aria-disabled="true">
                 Забыли пароль?
-              </Link>
+              </span>
+              {/* </Link> */}
             </div>
 
             {loginAlertMessage ? (

@@ -248,6 +248,12 @@ body main.auth-layout {
   font-size: var(--fs-sm);
 }
 
+.auth-card__link--disabled {
+  color: var(--color-neutral-500);
+  pointer-events: none;
+  cursor: default;
+}
+
 .auth-forgot-password {
   text-align: left;
 
