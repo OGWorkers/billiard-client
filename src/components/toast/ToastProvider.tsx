@@ -1,7 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { Toaster, toast } from "sonner";
 import "@/styles/feedback/Toast.css";
 
@@ -43,6 +52,23 @@ type ToastContextValue = {
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
+/** Планшеты и уже — тост снизу по центру; совпадает с основными layout-брейкпоинтами */
+const NARROW_TOAST_QUERY = "(max-width: 1024px)";
+
+function subscribeNarrowViewport(onChange: () => void) {
+  const mq = window.matchMedia(NARROW_TOAST_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function useNarrowToastViewport(): boolean {
+  return useSyncExternalStore(
+    subscribeNarrowViewport,
+    () => window.matchMedia(NARROW_TOAST_QUERY).matches,
+    () => false,
+  );
+}
+
 function toastDefaultTitle(variant: ToastVariant): string {
   if (variant === "success") return "Успешно";
   if (variant === "error") return "Ошибка";
@@ -51,6 +77,13 @@ function toastDefaultTitle(variant: ToastVariant): string {
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const narrowViewport = useNarrowToastViewport();
+  const [toastPortalReady, setToastPortalReady] = useState(false);
+
+  useEffect(() => {
+    setToastPortalReady(true);
+  }, []);
+
   const showToast = useCallback((input: ToastInput) => {
     const variant: ToastVariant = input.variant ?? "info";
     const durationMs = input.durationMs ?? defaultToastDurationMs(variant);
@@ -90,32 +123,36 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [showToast],
   );
 
+  const toaster = (
+    <Toaster
+      position={narrowViewport ? "bottom-center" : "bottom-right"}
+      closeButton={true}
+      richColors={false}
+      expand
+      visibleToasts={5}
+      gap={12}
+      offset={{ bottom: 24, right: 24 }}
+      mobileOffset={{ bottom: 16, left: 16, right: 16 }}
+      toastOptions={{
+        classNames: {
+          toast: "app-sonner-toast",
+          title: "app-sonner-toast__title",
+          description: "app-sonner-toast__description",
+          icon: "app-sonner-toast__icon",
+          closeButton: "app-sonner-toast__close",
+          success: "app-sonner-toast--success",
+          error: "app-sonner-toast--error",
+          warning: "app-sonner-toast--warning",
+          info: "app-sonner-toast--info",
+        },
+      }}
+    />
+  );
+
   return (
     <ToastContext.Provider value={contextValue}>
       {children}
-      <Toaster
-        position="bottom-right"
-        closeButton={true}
-        richColors={false}
-        expand={false}
-        visibleToasts={5}
-        gap={12}
-        offset={{ bottom: 24, right: 24 }}
-        mobileOffset={{ bottom: 16, left: 16, right: 16 }}
-        toastOptions={{
-          classNames: {
-            toast: "app-sonner-toast",
-            title: "app-sonner-toast__title",
-            description: "app-sonner-toast__description",
-            icon: "app-sonner-toast__icon",
-            closeButton: "app-sonner-toast__close",
-            success: "app-sonner-toast--success",
-            error: "app-sonner-toast--error",
-            warning: "app-sonner-toast--warning",
-            info: "app-sonner-toast--info",
-          },
-        }}
-      />
+      {toastPortalReady ? createPortal(toaster, document.body) : null}
     </ToastContext.Provider>
   );
 }

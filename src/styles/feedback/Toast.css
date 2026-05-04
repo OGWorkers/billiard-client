@@ -3,13 +3,27 @@
  * Нельзя переопределять position/transform на карточке — иначе стек «прыгает» и уезжает вверх.
  */
 
-/* Якорь: один контейнер, низ справа (и на десктопе тоже явно) */
+/* Якорь: низ справа или по центру — не трогаем transform у карточек */
 [data-sonner-toaster][data-y-position="bottom"][data-x-position="right"] {
   top: auto !important;
   left: auto !important;
 }
 
+[data-sonner-toaster][data-y-position="bottom"][data-x-position="center"] {
+  top: auto !important;
+}
+
+/*
+ * Sonner задаёт ширину через --width; при частых пересчётках/контейнере ширина может
+ * схлопнуться до ~0 → текст по одной букве. Жёсткий min-width это блокирует.
+ */
+[data-sonner-toaster] {
+  min-width: min(356px, calc(100vw - 32px));
+}
+
 .app-sonner-toast {
+  min-width: min(280px, calc(100vw - 48px)) !important;
+  flex-shrink: 0 !important;
   font-family: var(--font-sans) !important;
   padding-right: 44px !important;
   border-radius: 14px !important;
@@ -37,7 +51,8 @@
   font-size: var(--fs-sm);
   line-height: 1.45 !important;
   color: var(--color-neutral-400) !important;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .app-sonner-toast__icon {
@@ -92,20 +107,41 @@
   border-color: color-mix(in srgb, var(--color-status-upcoming-text) 45%, transparent) !important;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
+  /*
+   * ToastProvider: bottom-center + портал в body.
+   * Контейнер на всю ширину экрана с полями; каждый тост — на всю ширину контейнера.
+   */
   [data-sonner-toaster] {
-    right: 12px !important;
-    left: 12px !important;
-    bottom: 12px !important;
-    width: auto !important;
+    min-width: 0 !important;
   }
 
-  [data-sonner-toaster] [data-sonner-toast] {
-    width: 100% !important;
+  [data-sonner-toaster][data-x-position="center"] {
+    left: 16px !important;
+    right: 16px !important;
+    bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
     max-width: none !important;
+    transform: none !important;
+    box-sizing: border-box !important;
+  }
+
+  [data-sonner-toaster][data-x-position="center"] [data-sonner-toast] {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    box-sizing: border-box !important;
   }
 
   .app-sonner-toast {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    flex-shrink: 1 !important;
     padding: 10px 42px 10px 12px !important;
     border-radius: 12px !important;
   }
