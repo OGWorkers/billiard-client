@@ -27,17 +27,50 @@
   background: var(--color-surface-neutral-900);
 }
 
-@media (max-width: 605px) {
-  .tournament-cover-form__photo-upload {
+.tournament-cover-form__upload-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: var(--space-sm);
+  width: 100%;
+}
+
+@media (max-width: 761px) {
+  .tournament-cover-form__upload-controls {
     flex-direction: column;
     align-items: stretch;
+    width: 100%;
+    margin-top: 0;
   }
 
+  .tournament-cover-form__photo-upload {
+    justify-content: space-between;
+  }
+
+  .tournament-cover-form__photo-preview {
+    width: 150px !important;
+    height: 150px !important;
+  }
+}
+
+@media (max-width: 625px) {
+  .tournament-cover-form__photo-preview {
+    width: 100px !important;
+    height: 100px !important;
+  }
+}
+
+@media (max-width: 575px) {
+  .tournament-cover-form__photo-upload {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 
 .tournament-cover-form__photo-preview {
-  width: 80px;
-  height: 80px;
+  width: 100px;
+  height: 100px;
   border-radius: var(--radius-sm);
   overflow: hidden;
   border: 1px solid var(--alpha-white-10);
@@ -105,26 +138,8 @@
 }
 
 .tournament-cover-form__remove-photo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
   height: 42px;
-  width: 42px;
-  padding: 0;
-  margin: 0;
-  appearance: none;
-  border: 1px solid var(--alpha-neutral-700-60);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-neutral-900);
-  color: var(--color-neutral-300);
-  cursor: pointer;
-  box-sizing: border-box;
-  transition:
-    border-color 0.18s ease,
-    color 0.18s ease,
-    background-color 0.18s ease;
-  vertical-align: middle;
+  font-size: var(--fs-sm) !important;
 }
 
 .tournament-cover-form__remove-photo:hover {

@@ -14,7 +14,7 @@ import { toApiAssetUrl } from "@/lib/apiAsset";
 import type { AdvertisementBanner, UpdateAdvertisementRequest } from "@/types/advertisement";
 import "@/styles/admin/AdminDashboard.css";
 import "@/styles/admin/AdminAdvertisements.css";
-import "@/styles/forms/ClubFormFresh.css";
+import "@/styles/admin/AdminAdvertisementsForm.css";
 
 const LIMIT = 20;
 
@@ -249,25 +249,25 @@ export default function AdminAdvertisementsPage() {
                 <span style={{ fontSize: "var(--fs-sm)", color: "var(--color-text)", display: "block", marginBottom: 6 }}>
                   Изображение баннера
                 </span>
-                <div className="club-form-fresh__photo-upload">
-                  <div className="club-form-fresh__photo-preview" style={{ width: 120, height: 68 }}>
+                <div className="admin-advertisements__photo-upload">
+                  <div className="admin-advertisements__photo-preview">
                     {form.imageUrl ? (
                       <Image
                         src={toApiAssetUrl(form.imageUrl)}
                         alt=""
-                        className="club-form-fresh__photo-img"
+                        className="admin-advertisements__photo-img"
                         width={120}
                         height={68}
                         unoptimized
                       />
                     ) : (
-                      <div className="club-form-fresh__photo-placeholder">
+                      <div className="admin-advertisements__photo-placeholder">
                         <ImageIcon size={24} strokeWidth={1.5} />
                         <span>Баннер</span>
                       </div>
                     )}
                   </div>
-                  <label className="club-form-fresh__upload-field">
+                  <label className="admin-advertisements__upload-field">
                     {uploading ? "Загрузка..." : form.imageUrl ? "Заменить" : "Выбрать фото"}
                     <input
                       type="file"
@@ -279,7 +279,7 @@ export default function AdminAdvertisementsPage() {
                   {form.imageUrl && (
                     <button
                       type="button"
-                      className="club-form-fresh__remove-photo"
+                      className="admin-advertisements__remove-photo"
                       onClick={() => { setForm((prev) => ({ ...prev, imageUrl: "" })); setUploadError(null); }}
                       disabled={uploading || saving}
                       aria-label="Убрать изображение"

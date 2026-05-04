@@ -10,6 +10,7 @@ export type AdminNavItem = {
   href: string;
   roles: string[];
   icon?: LucideIcon;
+  disabled?: boolean;
 };
 
 type AdminSidebarProps = {
@@ -52,6 +53,27 @@ export default function AdminSidebar({
           .map((item) => {
             const isActive = pathname === item.href;
             const Icon = item.icon;
+            const className = `admin-layout__nav-link${isActive ? " admin-layout__nav-link--active" : ""}${item.disabled ? " admin-layout__nav-link--disabled" : ""}`;
+
+            if (item.disabled) {
+              return (
+                <span
+                  key={item.href}
+                  title={item.label}
+                  aria-disabled="true"
+                  className={className}
+                >
+                  {Icon && (
+                    <span className="admin-layout__nav-link-icon">
+                      <Icon size={20} />
+                    </span>
+                  )}
+                  {!collapsed && (
+                    <span className="admin-layout__nav-link-label">{item.label}</span>
+                  )}
+                </span>
+              );
+            }
 
             return (
               <Link
@@ -59,7 +81,7 @@ export default function AdminSidebar({
                 href={item.href}
                 title={collapsed ? item.label : undefined}
                 onClick={onCloseMobile}
-                className={`admin-layout__nav-link${isActive ? " admin-layout__nav-link--active" : ""}`}
+                className={className}
               >
                 {Icon && (
                   <span className="admin-layout__nav-link-icon">

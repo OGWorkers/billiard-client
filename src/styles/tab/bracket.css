@@ -89,7 +89,6 @@
   padding: 7px 0;
   width: 100%;
   min-width: 0;
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -138,7 +137,7 @@
 
   display: flex;
   gap: 6px;
-  flex-direction: row;
+  flex-direction: column;
   z-index: 2;
 
   opacity: 0;
@@ -294,4 +293,51 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+.bracket-score-dialog {
+  width: min(92vw, 34rem);
+  max-width: 34rem;
+  max-height: min(88vh, 42rem);
+  overflow-y: auto;
+}
+
+.bracket-score-dialog__description {
+  line-height: 1.5;
+}
+
+.bracket-score-dialog__form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.bracket-score-dialog__footer {
+  width: 100%;
+}
+
+.bracket-score-dialog__submit {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .bracket-score-dialog__submit {
+    width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .bracket-score-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 16px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+
+  .bracket-score-dialog__form {
+    gap: 12px;
+  }
 }

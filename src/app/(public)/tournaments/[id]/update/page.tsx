@@ -17,7 +17,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Calendar, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
+import { Building2, Calendar, Clock4, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -176,14 +176,14 @@ export default function UpdateTournamentPage() {
                     leadingIcon={<Calendar size={14} />}
                   />
                 </div>
-                <div className="tournament-create-form__field tournament-create-form__field--full">
+                <div className="tournament-create-form__field tournament-create-form__field--full tournament-update__start-time">
                   <Input
                     type="time"
                     label="Время начала турнира"
                     required
                     value={form.startTime || DEFAULT_TOURNAMENT_START_TIME}
                     onChange={(value) => updateField("startTime", value)}
-                    leadingIcon={<Calendar size={14} />}
+                    leadingIcon={<Clock4 size={14} />}
                   />
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full">

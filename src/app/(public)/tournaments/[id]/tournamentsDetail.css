@@ -318,6 +318,41 @@
   border-color: color-mix(in srgb, var(--color-white) 30%, transparent);
 }
 
+.tournament-start-dialog {
+  width: min(92vw, 30rem);
+  max-width: 30rem;
+  max-height: min(88vh, 32rem);
+  overflow-y: auto;
+}
+
+.tournament-start-dialog__description {
+  line-height: 1.5;
+}
+
+.tournament-start-dialog__footer {
+  width: 100%;
+}
+
+.tournament-start-dialog__submit {
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .tournament-start-dialog__submit {
+    width: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .tournament-start-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+    padding: 16px;
+    gap: 14px;
+    border-radius: 14px;
+  }
+}
+
 /* Layout */
 .tournament-info {
   display: grid;

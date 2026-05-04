@@ -854,17 +854,18 @@ export default function TournamentDetailsPage() {
                     <DialogTrigger asChild>
                       <SecondaryIconButton text="Начать турнир" icon={Play} />
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="tournament-start-dialog">
                       <DialogHeader>
                         <DialogTitle>Вы уверены?</DialogTitle>
-                        <DialogDescription>
+                        <DialogDescription className="tournament-start-dialog__description">
                           После того как вы начнете турнир, редактировать его
                           будет невозможно.
                         </DialogDescription>
                       </DialogHeader>
-                      <DialogFooter showCloseButton>
+                      <DialogFooter showCloseButton className="tournament-start-dialog__footer">
                         <PrimaryButton
                           text="Начать турнир"
+                          className="tournament-start-dialog__submit"
                           onClick={handleStartTournament}
                         />
                       </DialogFooter>

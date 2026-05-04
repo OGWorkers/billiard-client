@@ -281,10 +281,10 @@ export function MatchActions({
         )}
       </div>
       <Dialog open={isScoreModalOpen} onOpenChange={setIsScoreModalOpen}>
-        <DialogContent>
+        <DialogContent className="bracket-score-dialog">
           <DialogHeader>
             <DialogTitle>Результаты матча</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="bracket-score-dialog__description">
               {matchesRule === "best_of" && targetValue ? (
                 <>
                   Серия до {targetValue} партий (BO{targetValue}). Для победы в матче нужно{" "}
@@ -305,8 +305,7 @@ export function MatchActions({
               event.preventDefault();
               void handleEditScore();
             }}
-            className="flex col"
-            style={{ gap: "16px", minWidth: "320px" }}
+            className="bracket-score-dialog__form"
           >
             <Input
               label={player1ScoreLabel}
@@ -327,9 +326,10 @@ export function MatchActions({
               max={matchScoreMaxPerPlayer(matchesRule, targetValue)}
             />
           </form>
-          <DialogFooter showCloseButton>
+          <DialogFooter showCloseButton className="bracket-score-dialog__footer">
             <PrimaryButton
               text={isSavingScore ? "Сохранение..." : "Сохранить"}
+              className="bracket-score-dialog__submit"
               onClick={() => void handleEditScore()}
               disabled={isSavingScore}
             />
@@ -503,7 +503,7 @@ export default function TournamentBracketTab({
                       <div
                         className={`bracket-match bracket-match--${match.status} flex row`}
                       >
-                        <div className="flex col w-100">
+                        <div className="flex col w-100 overflow-hidden">
                           <BracketRow
                             player={p1}
                             score={match.score1 ?? 0}

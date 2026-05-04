@@ -1,6 +1,31 @@
-.admin-login__tab-label {
-  display: inline-flex;
+.admin-login-layout {
+  min-height: 100vh;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-xs);
+  background: var(--color-surface-hero-core);
+  padding: 24px;
+}
+
+.admin-login-card {
+  width: min(100%, 460px);
+  background: var(--color-surface-panel);
+  border: 1px solid var(--color-neutral-800);
+  border-radius: var(--radius-md);
+  padding: 40px 40px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.admin-login-card__header {
+  text-align: center;
+}
+
+.admin-login-card__title {
+  margin: 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--color-white);
+  line-height: 1.2;
 }

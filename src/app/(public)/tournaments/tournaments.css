@@ -242,6 +242,18 @@
   grid-column: 1 / -1;
 }
 
+.tournament-create-form__actions {
+  margin-top: calc(var(--space-md) + 2px);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  justify-content: center;
+  align-items: center;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--alpha-white-08);
+}
+
 .tournament-update__adress button {
   overflow: hidden;
 }
@@ -256,18 +268,6 @@
   .tournament-update__adress button {
     height: 70px;
   }
-}
-
-.tournament-create-form__actions {
-  margin-top: calc(var(--space-md) + 2px);
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: var(--space-sm);
-  justify-content: center;
-  align-items: center;
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--alpha-white-08);
 }
 
 @media (max-width: 401px) {

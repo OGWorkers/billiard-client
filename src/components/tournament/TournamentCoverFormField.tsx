@@ -8,6 +8,7 @@ import { uploadService } from "@/services/uploadService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import "@/styles/forms/TournamentCoverFormField.css";
 import "@/components/tournament/tournamentCover.css";
+import SecondaryIconButton from "../button/SecondaryIconButton";
 
 const ACCEPT_IMAGES = "image/jpeg,image/png,image/webp,image/gif";
 
@@ -86,7 +87,7 @@ export default function TournamentCoverFormField({
             </div>
           )}
         </div>
-        <div className="flex row items-end gap-2 w-full">
+        <div className="tournament-cover-form__upload-controls">
           <label className="tournament-cover-form__upload-field">
             {uploading
               ? "Загрузка..."
@@ -101,15 +102,14 @@ export default function TournamentCoverFormField({
             />
           </label>
           {showPreviewImage ? (
-            <button
-              type="button"
-              className="tournament-cover-form__remove-photo"
+            <SecondaryIconButton
+              icon={X}
               onClick={handleClear}
               disabled={disabled || uploading}
               aria-label="Убрать обложку"
-            >
-              <X size={16} />
-            </button>
+              text="Убрать обложку"
+              className="tournament-cover-form__remove-photo"
+            />
           ) : null}
         </div>
       </div>
