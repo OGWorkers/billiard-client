@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LayoutDashboard, Trophy, Building2, Users, FileText, HandCoins, Megaphone } from "lucide-react";
 import AdminHeader from "@/components/admin/AdminHeader";
@@ -13,28 +13,27 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [authChecked, setAuthChecked] = useState(false);
-  const [hasToken, setHasToken] = useState(false);
 
   const isLogin = pathname === "/admin/login";
 
-  useEffect(() => {
-    setHasToken(Boolean(tokenService.get()));
-    setAuthChecked(true);
-  }, []);
+  const hasToken = useSyncExternalStore(
+    tokenService.subscribe,
+    () => Boolean(tokenService.get()),
+    () => false,
+  );
 
   useEffect(() => {
-    if (!authChecked || isLogin) return;
+    if (isLogin) return;
     if (!hasToken) {
       router.replace("/admin/login");
     }
-  }, [authChecked, hasToken, isLogin, router]);
+  }, [hasToken, isLogin, router]);
 
   if (isLogin) {
     return <>{children}</>;
   }
 
-  if (!authChecked || !hasToken) {
+  if (!hasToken) {
     return (
       <div className="admin-layout__auth-pending" role="status" aria-live="polite">
         Проверка доступа…

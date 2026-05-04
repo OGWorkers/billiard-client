@@ -62,9 +62,9 @@ export default function DashboardRequestsSection() {
         ) : requests.length === 0 ? (
           <p className="dashboard-empty-state">Заявок пока нет.</p>
         ) : (
-          requests.map((request, index) => (
+          requests.map((request) => (
             <JuridicalRegisterRequestCard
-              key={`jur-req-${request.id}-${request.userId}-${request.createdAt}-${index}`}
+              key={`jur-req-${request.id}-${request.status ?? ""}-${String(request.comment ?? "")}`}
               requestId={request.id}
               data={request.data}
               createdAt={request.createdAt}

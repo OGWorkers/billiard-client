@@ -252,10 +252,13 @@ export default function AdminAdvertisementsPage() {
                 <div className="club-form-fresh__photo-upload">
                   <div className="club-form-fresh__photo-preview" style={{ width: 120, height: 68 }}>
                     {form.imageUrl ? (
-                      <img
+                      <Image
                         src={toApiAssetUrl(form.imageUrl)}
                         alt=""
                         className="club-form-fresh__photo-img"
+                        width={120}
+                        height={68}
+                        unoptimized
                       />
                     ) : (
                       <div className="club-form-fresh__photo-placeholder">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -58,10 +58,6 @@ export default function JuridicalRegisterRequestCard({
   const [expanded, setExpanded] = useState(false);
   const [adminMessage, setAdminMessage] = useState(initialAdminMessage ?? "");
   const isPending = status === "pending";
-
-  useEffect(() => {
-    setAdminMessage(initialAdminMessage ?? "");
-  }, [initialAdminMessage]);
 
   const handleApprove = async () => {
     try {
