@@ -1,7 +1,7 @@
 "use client";
 
 import "@/app/(public)/tournaments/tournaments.css";
-import { ReactNode, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, type ReactNode } from "react";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import Input from "@/components/form/InputComponent";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -9,13 +9,10 @@ import Image from "next/image";
 import { ClubLogo } from "@/components/club/ClubLogo";
 import type {
   Club,
-  CreateClubBranchRequest,
   CreateClubRequest,
   UpdateClubRequest,
 } from "@/types/club";
-import { formatPhoneNumber, isValidContactPhone } from "@/utils/contactPhone";
-import { geoService } from "@/services/geoService";
-import { uploadService } from "@/services/uploadService";
+import { formatPhoneNumber } from "@/utils/contactPhone";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import {
   Building2,
@@ -28,38 +25,31 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import {
+  type BranchDraft,
+  type ClubFormSubmitMeta,
+  type GeoOption,
+  geoOptionKey,
+  geoOptionLabel,
+} from "@/lib/clubForm";
+import { useClubForm } from "@/hooks/useClubForm";
 
 import "@/styles/forms/ClubFormFresh.css";
 
-export type ClubFormSubmitMeta = {
-  /** Филиалы, создаются через POST после успешного создания клуба */
-  initialBranches?: CreateClubBranchRequest[];
-};
+export type { ClubFormSubmitMeta };
 
-type BranchDraft = {
-  key: string;
-  city: string;
-  address: string;
-  contactPhone: string;
-};
-
-function newBranchDraft(): BranchDraft {
-  const key =
-    typeof crypto !== "undefined" && "randomUUID" in crypto
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
-  return { key, city: "", address: "", contactPhone: "" };
-}
+const ICON_BUILDING = <Building2 size={14} />;
+const ICON_GLOBE = <Globe size={14} />;
+const ICON_MAP = <MapPin size={14} />;
+const ICON_PHONE = <Phone size={14} />;
 
 type ClubFormProps = {
   className?: string;
-  /** Данные для режима редактирования; без него — пустая форма (создание). */
   onCancel?: () => void;
   extraAction?: ReactNode;
   submitButtonText: string;
   cancelButtonText?: string;
   showPhotoUrlField?: boolean;
-  /** Только при создании клуба: блок дополнительных филиалов (основной адрес — поля выше). */
   allowBranchesOnCreate?: boolean;
   onValidationError?: (message: string) => void;
 };
@@ -74,443 +64,179 @@ type ClubFormUpdateProps = ClubFormProps & {
   onSubmit: (payload: UpdateClubRequest, meta?: ClubFormSubmitMeta) => Promise<void> | void;
 };
 
-type ClubFormAllProps = ClubFormCreateProps | ClubFormUpdateProps;
+export type ClubFormAllProps = ClubFormCreateProps | ClubFormUpdateProps;
 
-type FieldInvalid = {
-  name: boolean;
-  description: boolean;
-  country: boolean;
-  city: boolean;
-  address: boolean;
-  latitude: boolean;
-  longitude: boolean;
-  contactPhone: boolean;
-  photoUrl: boolean;
+type BranchRowProps = {
+  draft: BranchDraft;
+  items: GeoOption[];
+  effectiveCountryCode: string;
+  onPatch: (key: string, patch: Partial<BranchDraft>) => void;
+  onRemove: (key: string) => void;
 };
 
-function emptyFormState() {
-  return {
-    name: "",
-    description: "",
-    country: "",
-    countryCode: "",
-    city: "",
-    address: "",
-    latitude: "",
-    longitude: "",
-    contactPhone: "",
-    photoUrl: "",
-  };
-}
+const BranchDraftRow = memo(function BranchDraftRow({
+  draft,
+  items,
+  effectiveCountryCode,
+  onPatch,
+  onRemove,
+}: BranchRowProps) {
+  const onCityChange = useCallback(
+    (_key: string, value: string) => {
+      onPatch(draft.key, { city: value });
+    },
+    [draft.key, onPatch],
+  );
 
-function stateFromInitial(initial: Club | UpdateClubRequest) {
-  const withCountryCode = initial as { countryCode?: string };
+  const onAddressChange = useCallback(
+    (value: string) => {
+      onPatch(draft.key, { address: value });
+    },
+    [draft.key, onPatch],
+  );
 
-  return {
-    name: initial.name ?? "",
-    description: initial.description ?? "",
-    country: initial.country ?? "",
-    countryCode: withCountryCode.countryCode ?? "",
-    city: initial.city ?? "",
-    address: initial.address ?? "",
-    latitude:
-      initial.latitude !== undefined && initial.latitude !== null
-        ? String(initial.latitude)
-        : "",
-    longitude:
-      initial.longitude !== undefined && initial.longitude !== null
-        ? String(initial.longitude)
-        : "",
-    contactPhone: initial.contactPhone?.trim() ?? "",
-    photoUrl: initial.photoUrl?.trim() ?? "",
-  };
-}
+  const onBranchPhoneChange = useCallback(
+    (value: string) => {
+      onPatch(draft.key, { contactPhone: formatPhoneNumber(value) });
+    },
+    [draft.key, onPatch],
+  );
 
-function normalizeCoordString(s: string): number | null {
-  const t = s.trim();
-  if (!t) return null;
-  const n = Number(t.replace(",", "."));
-  return Number.isFinite(n) ? n : null;
-}
+  const onRemoveClick = useCallback(() => {
+    onRemove(draft.key);
+  }, [draft.key, onRemove]);
 
-type FormStringsState = ReturnType<typeof stateFromInitial>;
+  return (
+    <div className="club-form-fresh__branch-row">
+      <div className="club-form-fresh__branch-fields">
+        <ComboboxComponent
+          items={items}
+          label="Выберите город"
+          value={draft.city}
+          placeholder={effectiveCountryCode ? "Город" : "Сначала выберите страну выше"}
+          disabled={!effectiveCountryCode}
+          emptyText={effectiveCountryCode ? "Не найдено" : "Выберите страну в блоке выше"}
+          getKey={geoOptionKey}
+          getValue={geoOptionLabel}
+          onChange={onCityChange}
+        />
+        <Input
+          label="Адрес"
+          value={draft.address}
+          onChange={onAddressChange}
+          placeholder="Улица, дом"
+          leadingIcon={ICON_MAP}
+        />
+        <Input
+          label="Телефон филиала"
+          type="tel"
+          value={draft.contactPhone}
+          onChange={onBranchPhoneChange}
+          placeholder="+7 000 000-00-00"
+          leadingIcon={ICON_PHONE}
+        />
+      </div>
+      <button
+        type="button"
+        className="club-form-fresh__branch-remove"
+        onClick={onRemoveClick}
+        aria-label="Убрать строку филиала"
+      >
+        <Trash2 size={18} />
+      </button>
+    </div>
+  );
+});
 
-function buildClubUpdateDiff(
-  baseline: FormStringsState,
-  state: {
-    name: string;
-    description: string;
-    country: string;
-    countryCode: string;
-    city: string;
-    address: string;
-    latitude: string;
-    longitude: string;
-    contactPhone: string;
-  },
-  nextPhotoUrl: string,
-  showPhotoUrlField: boolean,
-): UpdateClubRequest {
-  const changes: UpdateClubRequest = {};
+export default function ClubForm(props: ClubFormAllProps) {
+  const {
+    className,
+    onCancel,
+    extraAction,
+    submitButtonText,
+    cancelButtonText = "Отмена",
+    showPhotoUrlField = true,
+    allowBranchesOnCreate = false,
+    onValidationError,
+  } = props;
 
-  if (state.name.trim() !== baseline.name.trim()) changes.name = state.name.trim();
-  if (state.description.trim() !== baseline.description.trim()) {
-    changes.description = state.description.trim();
-  }
-  if (state.country.trim() !== baseline.country.trim()) {
-    changes.countryCode = state.countryCode.trim();
-  }
-  if (state.city.trim() !== baseline.city.trim()) changes.city = state.city.trim();
-  if (state.address.trim() !== baseline.address.trim()) changes.address = state.address.trim();
-
-  if (state.contactPhone.trim() !== baseline.contactPhone.trim()) {
-    changes.contactPhone = state.contactPhone.trim();
-  }
-
-  if (showPhotoUrlField) {
-    const next = nextPhotoUrl.trim();
-    const prev = baseline.photoUrl?.trim() ?? "";
-    if (next !== prev) changes.photoUrl = next || undefined;
-  }
-
-  const addrChanged =
-    changes.countryCode !== undefined || changes.city !== undefined || changes.address !== undefined;
-
-  if (addrChanged) {
-    return changes;
-  }
-
-  const latN = normalizeCoordString(state.latitude);
-  const lonN = normalizeCoordString(state.longitude);
-  const baseLat = normalizeCoordString(baseline.latitude);
-  const baseLon = normalizeCoordString(baseline.longitude);
-
-  const hasCoords = latN !== null && lonN !== null;
-  if (!hasCoords) {
-    return changes;
-  }
-
-  const coordsChanged =
-    baseLat === null || baseLon === null || latN !== baseLat || lonN !== baseLon;
-  if (coordsChanged) {
-    changes.latitude = latN;
-    changes.longitude = lonN;
-  }
-
-  return changes;
-}
-
-export default function ClubForm({
-  className,
-  initialData,
-  onSubmit,
-  onCancel,
-  extraAction,
-  submitButtonText,
-  cancelButtonText = "Отмена",
-  showPhotoUrlField = true,
-  allowBranchesOnCreate = false,
-  onValidationError,
-}: ClubFormAllProps) {
-  const isCreateMode = !initialData;
-  const initial = initialData ? stateFromInitial(initialData) : emptyFormState();
-  const baseline = useMemo((): FormStringsState | null => {
-    if (!initialData) return null;
-    return stateFromInitial(initialData);
-  }, [initialData]);
-
-  const [name, setName] = useState(initial.name);
-  const [description, setDescription] = useState(initial.description);
-  const [country, setCountry] = useState(initial.country);
-  const [city, setCity] = useState(initial.city);
-  const [address, setAddress] = useState(initial.address);
-  const [latitude] = useState(initial.latitude);
-  const [longitude] = useState(initial.longitude);
-  const [contactPhone, setContactPhone] = useState(initial.contactPhone);
-  const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(initial.photoUrl || null);
-  const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-  const [countryCode, setCountryCode] = useState(initial.countryCode);
-  const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
-  const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
-  const [branchDrafts, setBranchDrafts] = useState<BranchDraft[]>([]);
-
-  // useEffect(() => {
-  //   if (initialData) {
-  //     const s = stateFromInitial(initialData);
-  //     setName(s.name);
-  //     setDescription(s.description);
-  //     setCountry(s.country);
-  //     setCity(s.city);
-  //     setAddress(s.address);
-  //     setLatitude(s.latitude);
-  //     setLongitude(s.longitude);
-  //     setTablesCount(s.tablesCount);
-  //     setContactPhone(s.contactPhone);
-  //     setPhotoUrl(s.photoUrl);
-  //   } else {
-  //     const s = emptyFormState();
-  //     setName(s.name);
-  //     setDescription(s.description);
-  //     setCountry(s.country);
-  //     setCity(s.city);
-  //     setAddress(s.address);
-  //     setLatitude(s.latitude);
-  //     setLongitude(s.longitude);
-  //     setTablesCount(s.tablesCount);
-  //     setContactPhone(s.contactPhone);
-  //     setPhotoUrl(s.photoUrl);
-  //   }
-  //   setSubmitAttempted(false);
-  //   setValidationError(null);
-  // }, [initialData]);
-
-  useEffect(() => {
-    const loadCountries = async () => {
-      try {
-        const data = await geoService.getCountries();
-        const normalized = data.map((country) => ({
-          value: country.code,
-          label: country.name,
-        }));
-        setCountries(normalized);
-      } catch (error) {
-        console.error("Failed to load countries:", error);
-      }
-    };
-
-    loadCountries();
-  }, []);
-
-  const effectiveCountryCode = useMemo(() => {
-    const selected = countryCode.trim();
-    if (selected) return selected;
-
-    const normalizedCountry = country.trim().toLowerCase();
-    if (!normalizedCountry || countries.length === 0) return "";
-
-    const matched = countries.find(
-      (item) => item.label.trim().toLowerCase() === normalizedCountry,
-    );
-    return matched?.value ?? "";
-  }, [countries, country, countryCode]);
-
-  useEffect(() => {
-    if (!effectiveCountryCode) return;
-
-    const loadCities = async () => {
-      try {
-        const data = await geoService.getCities(effectiveCountryCode);
-        const normalized = data.map((city) => ({
-          value: city,
-          label: city,
-        }));
-        setCities(normalized);
-      } catch (error) {
-        console.error("Failed to load cities:", error);
-      }
-    };
-
-    loadCities();
-  }, [effectiveCountryCode]);
-
-  /** Города доп. филиалов: те же города страны + произвольное значение строки, если его ещё нет в списке */
-  const extraBranchCityItems = useMemo(() => {
-    const base = cities.map((c) => ({ ...c }));
-    const seen = new Set(base.map((x) => x.value));
-    for (const d of branchDrafts) {
-      const v = d.city.trim();
-      if (v && !seen.has(v)) {
-        seen.add(v);
-        base.unshift({ value: v, label: v });
-      }
-    }
-    return base;
-  }, [cities, branchDrafts]);
-
-  const addressChangedFromBaseline = useMemo(() => {
-    if (!baseline) return false;
-    return (
-      country.trim() !== baseline.country.trim() ||
-      city.trim() !== baseline.city.trim() ||
-      address.trim() !== baseline.address.trim()
-    );
-  }, [baseline, country, city, address]);
-
-  const invalid = useMemo((): FieldInvalid => {
-    const latN = Number(latitude.replace(",", "."));
-    const lonN = Number(longitude.replace(",", "."));
-    const phone = contactPhone.trim();
-    const photo = uploadedPhoto?.trim() || "";
-
-    let photoInvalid = false;
-    if (photo) {
-      if (photo.startsWith("data:")) {
-        photoInvalid = false;
-      } else {
-        try {
-          const parsed = new URL(photo);
-          photoInvalid = parsed.protocol !== "http:" && parsed.protocol !== "https:";
-        } catch {
-          photoInvalid = true;
+  const isUpdate = props.initialData != null;
+  const form = useClubForm(
+    isUpdate
+      ? {
+          initialData: props.initialData,
+          isCreate: false,
+          onSubmit: props.onSubmit,
+          showPhotoUrlField,
+          allowBranchesOnCreate,
+          onValidationError,
         }
-      }
-    }
+      : {
+          initialData: undefined,
+          isCreate: true,
+          onSubmit: props.onSubmit,
+          showPhotoUrlField,
+          allowBranchesOnCreate,
+          onValidationError,
+        },
+  );
 
-    const enforceCoordRules = isCreateMode || !addressChangedFromBaseline;
-    const latEmpty = !latitude.trim();
-    const lonEmpty = !longitude.trim();
-    let latitudeInvalid = false;
-    let longitudeInvalid = false;
-
-    if (enforceCoordRules) {
-      if (latEmpty !== lonEmpty) {
-        latitudeInvalid = true;
-        longitudeInvalid = true;
-      } else if (!latEmpty && !lonEmpty) {
-        latitudeInvalid = !Number.isFinite(latN) || latN < -90 || latN > 90;
-        longitudeInvalid = !Number.isFinite(lonN) || lonN < -180 || lonN > 180;
-      }
-    }
-
-    return {
-      name: !name.trim(),
-      description: !description.trim(),
-      country: !country.trim(),
-      city: !city.trim(),
-      address: !address.trim(),
-      latitude: latitudeInvalid,
-      longitude: longitudeInvalid,
-      contactPhone: !phone || !isValidContactPhone(phone),
-      photoUrl: photoInvalid,
-    };
-  }, [
+  const {
     name,
+    setName,
     description,
     country,
     city,
     address,
-    latitude,
-    longitude,
+    setAddress,
     contactPhone,
     uploadedPhoto,
+    countries,
+    cities,
+    countriesLoading,
+    countriesError,
+    citiesLoading,
+    citiesError,
+    geoEmptyCountries,
+    geoEmptyCities,
+    effectiveCountryCode,
+    branchDrafts,
+    extraBranchCityItems,
+    invalid,
+    showValidation,
+    validationError,
     isCreateMode,
-    addressChangedFromBaseline,
-  ]);
+    handleSubmit,
+    isSubmitting,
+    patchBranch,
+    removeBranch,
+    addBranch,
+    onCountryComboChange,
+    onCityComboChange,
+    onDescriptionChange,
+    onContactPhoneChange,
+    onPhotoFileChange,
+    clearPhoto,
+  } = form;
 
-  const show = submitAttempted;
-
-  function getValidationMessage(): string {
-    if (invalid.name) return "Укажите название клуба.";
-    if (invalid.description) return "Добавьте описание клуба.";
-    if (invalid.country) return "Укажите страну.";
-    if (invalid.city) return "Укажите город.";
-    if (invalid.address) return "Укажите адрес клуба.";
-    if (invalid.latitude || invalid.longitude) {
-      if (!latitude.trim() && !longitude.trim()) return "Укажите обе координаты для ручной точки или оставьте оба поля пустыми для геокодинга по адресу.";
-      if (!latitude.trim() || !longitude.trim()) return "Укажите и широту, и долготу, либо очистите оба поля.";
-      return "Широта и долгота должны быть числами в допустимых диапазонах.";
-    }
-    if (invalid.contactPhone) return "Введите корректный контактный телефон.";
-    if (invalid.photoUrl) return "Фото должно быть валидным изображением.";
-    return "Проверьте заполнение формы.";
-  }
-
-  async function handleSubmit() {
-    setSubmitAttempted(true);
-    if (Object.values(invalid).some(Boolean)) {
-      const message = getValidationMessage();
-      setValidationError(message);
-      onValidationError?.(message);
-      return;
-    }
-    setValidationError(null);
-
-    const uploadedClubPhotoUrl = showPhotoUrlField && uploadedPhoto?.trim()
-      ? (await uploadService.resolveImageSourcesToUrls("clubs", [uploadedPhoto.trim()]))[0]
-      : "";
-
-    if (isCreateMode) {
-      const latN = normalizeCoordString(latitude);
-      const lonN = normalizeCoordString(longitude);
-      const selectedCountryCode = effectiveCountryCode.trim();
-      if (!selectedCountryCode) {
-        const message = "Укажите страну.";
-        setValidationError(message);
-        onValidationError?.(message);
-        return;
-      }
-
-      const payload: CreateClubRequest = {
-        name: name.trim(),
-        description: description.trim(),
-        countryCode: selectedCountryCode,
-        city: city.trim(),
-        address: address.trim(),
-        contactPhone: contactPhone.trim(),
-        ...(showPhotoUrlField ? { photoUrl: uploadedClubPhotoUrl } : {}),
-      };
-      if (latN !== null && lonN !== null) {
-        payload.latitude = latN;
-        payload.longitude = lonN;
-      }
-      const branchesPayload: CreateClubBranchRequest[] = branchDrafts
-        .map((d) => {
-          const city = d.city.trim();
-          const address = d.address.trim();
-          const phone = d.contactPhone.trim();
-          const row: CreateClubBranchRequest = { city, address };
-          if (phone) row.contactPhone = formatPhoneNumber(phone);
-          return row;
-        })
-        .filter((b) => b.city.length > 0 && b.address.length > 0);
-
-      await onSubmit(
-        payload,
-        allowBranchesOnCreate ? { initialBranches: branchesPayload } : undefined,
-      );
-      return;
-    }
-
-    if (!baseline) return;
-
-    const isCountryChanged = country.trim() !== baseline.country.trim();
-    if (isCountryChanged && !effectiveCountryCode.trim()) {
-      const message = "Укажите страну.";
-      setValidationError(message);
-      onValidationError?.(message);
-      return;
-    }
-
-    const diff = buildClubUpdateDiff(
-      baseline,
-      {
-        name,
-        description,
-        country,
-        countryCode: effectiveCountryCode,
-        city,
-        address,
-        latitude,
-        longitude,
-        contactPhone,
-      },
-      uploadedClubPhotoUrl ?? "",
-      showPhotoUrlField,
-    );
-
-    if (Object.keys(diff).length === 0) {
-      const message = "Нет изменений для сохранения.";
-      setValidationError(message);
-      onValidationError?.(message);
-      return;
-    }
-
-    await onSubmit(diff, undefined);
-  }
+  const submitIcon = isCreateMode ? Plus : Save;
+  const countryComboDisabled = countriesLoading || !!countriesError || geoEmptyCountries;
+  const cityComboDisabled =
+    countryComboDisabled || !effectiveCountryCode || (citiesLoading && cities.length === 0);
 
   return (
     <div className={["club-form-fresh", className].filter(Boolean).join(" ")}>
+      {countriesError ? (
+        <div className="auth-alert auth-alert--error" role="alert">
+          {countriesError}
+        </div>
+      ) : null}
+      {citiesError && effectiveCountryCode ? (
+        <div className="club-form-fresh__coord-hint" role="status">
+          {citiesError}
+        </div>
+      ) : null}
+
       <div className="club-form-fresh__grid">
         <label className="club-form-fresh__field club-form-fresh__field--full">
           <Input
@@ -518,9 +244,9 @@ export default function ClubForm({
             required
             value={name}
             onChange={setName}
-            placeholder="Например: Night Club"
-            invalid={show && invalid.name}
-            leadingIcon={<Building2 size={14} />}
+            placeholder="Например: Клуб на Тверской"
+            invalid={showValidation && invalid.name}
+            leadingIcon={ICON_BUILDING}
           />
         </label>
 
@@ -533,8 +259,10 @@ export default function ClubForm({
             <textarea
               value={description}
               placeholder="Краткое описание клуба"
-              onChange={(event) => setDescription(event.target.value)}
-              className={show && invalid.description ? "club-form-fresh__control--invalid" : ""}
+              onChange={onDescriptionChange}
+              className={
+                showValidation && invalid.description ? "club-form-fresh__control--invalid" : ""
+              }
             />
           </div>
         </label>
@@ -549,37 +277,49 @@ export default function ClubForm({
         </div>
 
         <label className="club-form-fresh__field">
+          {countriesLoading && countries.length === 0 ? (
+            <span className="club-form-fresh__coord-hint">Загрузка списка стран…</span>
+          ) : null}
           <ComboboxComponent
             items={countries}
             label="Выберите страну"
             required
             value={country}
             placeholder="Страна"
-            invalid={show && invalid.country}
-            getKey={(item) => item.value}
-            getValue={(item) => item.label}
-            onChange={(key, value) => {
-              setCountryCode(key);
-              setCountry(value);
-              setCity(""); // Reset city when country changes
-            }}
-            leadingIcon={<Globe size={14} />}
+            disabled={countryComboDisabled}
+            invalid={showValidation && invalid.country}
+            getKey={geoOptionKey}
+            getValue={geoOptionLabel}
+            onChange={onCountryComboChange}
+            leadingIcon={ICON_GLOBE}
           />
+          {geoEmptyCountries ? (
+            <span className="club-form-fresh__coord-hint">Список стран пуст.</span>
+          ) : null}
         </label>
 
         <label className="club-form-fresh__field">
+          {citiesLoading && effectiveCountryCode ? (
+            <span className="club-form-fresh__coord-hint">Загрузка городов…</span>
+          ) : null}
           <ComboboxComponent
             items={cities}
             label="Выберите город"
             required
             value={city}
             placeholder="Город"
-            invalid={show && invalid.city}
-            getKey={(item) => item.value}
-            getValue={(item) => item.label}
-            onChange={(_, value) => setCity(value)}
-            leadingIcon={<MapPin size={14} />}
+            disabled={cityComboDisabled}
+            invalid={showValidation && invalid.city}
+            getKey={geoOptionKey}
+            getValue={geoOptionLabel}
+            onChange={onCityComboChange}
+            leadingIcon={ICON_MAP}
           />
+          {geoEmptyCities ? (
+            <span className="club-form-fresh__coord-hint">
+              Города не найдены — введите название вручную в поле выше.
+            </span>
+          ) : null}
         </label>
 
         <label className="club-form-fresh__field">
@@ -589,8 +329,8 @@ export default function ClubForm({
             value={address}
             onChange={setAddress}
             placeholder="ул. Тверская, д. 1"
-            invalid={show && invalid.address}
-            leadingIcon={<MapPin size={14} />}
+            invalid={showValidation && invalid.address}
+            leadingIcon={ICON_MAP}
           />
         </label>
 
@@ -600,10 +340,10 @@ export default function ClubForm({
             required
             type="tel"
             value={contactPhone}
-            onChange={(value) => setContactPhone(formatPhoneNumber(value))}
+            onChange={onContactPhoneChange}
             placeholder="+7 000 000-00-00"
-            invalid={show && invalid.contactPhone}
-            leadingIcon={<Phone size={14} />}
+            invalid={showValidation && invalid.contactPhone}
+            leadingIcon={ICON_PHONE}
           />
         </label>
 
@@ -615,70 +355,16 @@ export default function ClubForm({
               как отдельные филиалы.
             </p>
             {branchDrafts.map((draft) => (
-              <div key={draft.key} className="club-form-fresh__branch-row">
-                <div className="club-form-fresh__branch-fields">
-                  <ComboboxComponent
-                    items={extraBranchCityItems}
-                    label="Выберите город"
-                    value={draft.city}
-                    placeholder={
-                      effectiveCountryCode ? "Город" : "Сначала выберите страну выше"
-                    }
-                    disabled={!effectiveCountryCode}
-                    emptyText={effectiveCountryCode ? "Не найдено" : "Выберите страну в блоке выше"}
-                    getKey={(item) => item.value}
-                    getValue={(item) => item.label}
-                    onChange={(_, value) =>
-                      setBranchDrafts((rows) =>
-                        rows.map((r) => (r.key === draft.key ? { ...r, city: value } : r)),
-                      )
-                    }
-                  />
-                  <Input
-                    label="Адрес"
-                    value={draft.address}
-                    onChange={(value) =>
-                      setBranchDrafts((rows) =>
-                        rows.map((r) => (r.key === draft.key ? { ...r, address: value } : r)),
-                      )
-                    }
-                    placeholder="Улица, дом"
-                    leadingIcon={<MapPin size={14} />}
-                  />
-                  <Input
-                    label="Телефон филиала"
-                    type="tel"
-                    value={draft.contactPhone}
-                    onChange={(value) =>
-                      setBranchDrafts((rows) =>
-                        rows.map((r) =>
-                          r.key === draft.key
-                            ? { ...r, contactPhone: formatPhoneNumber(value) }
-                            : r,
-                        ),
-                      )
-                    }
-                    placeholder="+7 000 000-00-00"
-                    leadingIcon={<Phone size={14} />}
-                  />
-                </div>
-                <button
-                  type="button"
-                  className="club-form-fresh__branch-remove"
-                  onClick={() =>
-                    setBranchDrafts((rows) => rows.filter((r) => r.key !== draft.key))
-                  }
-                  aria-label="Убрать строку филиала"
-                >
-                  <Trash2 size={18} />
-                </button>
-              </div>
+              <BranchDraftRow
+                key={draft.key}
+                draft={draft}
+                items={extraBranchCityItems}
+                effectiveCountryCode={effectiveCountryCode}
+                onPatch={patchBranch}
+                onRemove={removeBranch}
+              />
             ))}
-            <button
-              type="button"
-              className="club-form-fresh__branch-add"
-              onClick={() => setBranchDrafts((rows) => [...rows, newBranchDraft()])}
-            >
+            <button type="button" className="club-form-fresh__branch-add" onClick={addBranch}>
               <Plus size={16} />
               Добавить филиал
             </button>
@@ -693,10 +379,10 @@ export default function ClubForm({
                   src={toApiAssetUrl(uploadedPhoto)}
                   alt="Фото клуба"
                   className="club-form-fresh__photo-img"
-                  width={400} // Укажите примерную ширину или используйте fill
-                  height={300} // Укажите примерную высоту
-                  unoptimized // Обязательно для Base64/Data URL
-                  style={{ objectFit: 'cover' }} // Чтобы фото не искажалось в контейнере
+                  width={400}
+                  height={300}
+                  unoptimized
+                  style={{ objectFit: "cover" }}
                 />
               ) : (
                 <ClubLogo variant="form" photoUrl={null} alt="Фото клуба" />
@@ -704,26 +390,13 @@ export default function ClubForm({
             </div>
             <label className="club-form-fresh__upload-field">
               {uploadedPhoto ? "Заменить фото" : "Выбрать фото"}
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (!file) return;
-                  const reader = new FileReader();
-                  reader.onload = () => {
-                    const result = typeof reader.result === "string" ? reader.result : null;
-                    setUploadedPhoto(result);
-                  };
-                  reader.readAsDataURL(file);
-                }}
-              />
+              <input type="file" accept="image/*" onChange={onPhotoFileChange} />
             </label>
             {uploadedPhoto ? (
               <button
                 type="button"
                 className="club-form-fresh__remove-photo"
-                onClick={() => setUploadedPhoto(null)}
+                onClick={clearPhoto}
                 aria-label="Удалить фото"
               >
                 <X size={16} />
@@ -741,13 +414,25 @@ export default function ClubForm({
 
       <div className="club-form-fresh__actions">
         {onCancel ? (
-          <PrimaryIconButton text={cancelButtonText} onClick={onCancel} icon={X} />
+          <PrimaryIconButton
+            text={cancelButtonText}
+            onClick={onCancel}
+            icon={X}
+            disabled={isSubmitting}
+          />
         ) : null}
         {extraAction}
         <PrimaryIconButton
-          text={submitButtonText}
+          text={isSubmitting ? "Сохранение…" : submitButtonText}
           onClick={handleSubmit}
-          icon={isCreateMode ? Plus : Save}
+          icon={submitIcon}
+          disabled={
+            isSubmitting ||
+            countriesLoading ||
+            !!countriesError ||
+            geoEmptyCountries ||
+            (Boolean(effectiveCountryCode) && citiesLoading && cities.length === 0)
+          }
         />
       </div>
     </div>
