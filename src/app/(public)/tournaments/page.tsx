@@ -39,6 +39,7 @@ export default function TournamentsPage() {
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <AppSectionBandFresh
+          className="tournament-band"
           greenTitle="Мероприятия"
           title="Турниры"
           type="tournaments"

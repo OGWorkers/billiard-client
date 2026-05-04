@@ -113,13 +113,8 @@
   
   .app-section-band__filters-actions {
     width: 100%;
-    flex-wrap: wrap;
+    flex-wrap: wrap-reverse;
     gap: 8px;
-  }
-  
-  .app-section-band__filters-actions > * {
-    flex: 1;
-    min-width: 140px;
   }
   
   .announcement-price-filter {
@@ -134,10 +129,6 @@
   
   .app-section-band__filters-actions {
     gap: 6px;
-  }
-  
-  .app-section-band__filters-actions > * {
-    min-width: 100%;
   }
 }
 

@@ -95,7 +95,8 @@ export default function AppSectionBandFresh({
   const router = useRouter();
   const pathname = usePathname();
   const isCalendarPlanPage =
-    pathname === "/tournaments/calendar" || pathname.startsWith("/tournaments/calendar/");
+    pathname === "/tournaments/calendar" ||
+    pathname.startsWith("/tournaments/calendar/");
   const canManagePlatform = user?.type === "juridical";
 
   const Icon = icon;
@@ -129,20 +130,34 @@ export default function AppSectionBandFresh({
 
   const action = type ? actionConfig[type] : undefined;
   const announcementDetailMatch = pathname.match(/^\/announcement\/([^/]+)$/);
-  const isAnnouncementCreatePage = type === "announcement" && /^\/announcement\/create\/?$/.test(pathname);
-  const isAnnouncementUpdatePage = type === "announcement" && /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
-  const isAnnouncementDetailPage = type === "announcement" && Boolean(announcementDetailMatch);
+  const isAnnouncementCreatePage =
+    type === "announcement" && /^\/announcement\/create\/?$/.test(pathname);
+  const isAnnouncementUpdatePage =
+    type === "announcement" &&
+    /^\/announcement\/[^/]+\/update\/?$/.test(pathname);
+  const isAnnouncementDetailPage =
+    type === "announcement" && Boolean(announcementDetailMatch);
   // const hideAnnouncementSearch = isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
   const hideAnnouncementAction =
-    isAnnouncementCreatePage || isAnnouncementUpdatePage || isAnnouncementDetailPage;
+    isAnnouncementCreatePage ||
+    isAnnouncementUpdatePage ||
+    isAnnouncementDetailPage;
   const announcementAction = action;
-  const hasAnnouncementAction = type === "announcement" && !hideAnnouncementAction && Boolean(announcementAction);
+  const hasAnnouncementAction =
+    type === "announcement" &&
+    !hideAnnouncementAction &&
+    Boolean(announcementAction);
   const hasDefaultAction = type !== "announcement" && Boolean(action);
   const shouldRenderManagerActions =
-    user && canManagePlatform && manager && (hasAnnouncementAction || hasDefaultAction);
+    user &&
+    canManagePlatform &&
+    manager &&
+    (hasAnnouncementAction || hasDefaultAction);
 
   return (
-    <section className={`app-section-band ${className} ${type === "announcement" ? "app-section-band--announcement" : ""}`}>
+    <section
+      className={`app-section-band ${className} ${type === "announcement" ? "app-section-band--announcement" : ""}`}
+    >
       <div className="app-section-band__bg" />
       <div className="app-section-band__container">
         <AppBreadcrumbs items={breadcrumbItems} />
@@ -161,7 +176,8 @@ export default function AppSectionBandFresh({
               </p>
             ) : type === "support" ? (
               <p>
-                Мы благодарим всех, кто нам помогает, от всей души желаем вам больших профессиональных успехов и олимпийских достижений!
+                Мы благодарим всех, кто нам помогает, от всей души желаем вам
+                больших профессиональных успехов и олимпийских достижений!
               </p>
             ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
@@ -172,7 +188,7 @@ export default function AppSectionBandFresh({
               <p>{clubsCount} официально зарегистрированных клуба</p>
             ) : null}
           </div>
-          
+
           {/* Кнопка "Создать объявление" для объявлений */}
           {type === "announcement" && hasAnnouncementAction && (
             <div className="app-section-band__header-action">
@@ -186,7 +202,8 @@ export default function AppSectionBandFresh({
                   announcementAction?.onClick
                     ? announcementAction?.onClick
                     : () => {
-                        if (announcementAction?.path) router.push(announcementAction.path);
+                        if (announcementAction?.path)
+                          router.push(announcementAction.path);
                       }
                 }
                 className="band-button"
@@ -195,8 +212,7 @@ export default function AppSectionBandFresh({
               />
             </div>
           )}
-          
-          
+
           {type !== "announcement" &&
           type !== "support" &&
           !(hideSearch && type === "tournaments") ? (
@@ -211,10 +227,10 @@ export default function AppSectionBandFresh({
                   type === "tournaments"
                     ? "Название турнира"
                     : type === "clubs"
-                        ? "Название клуба, города"
-                        : type === "rating"
-                          ? "Введите ФИО"
-                          : ""
+                      ? "Название клуба, города"
+                      : type === "rating"
+                        ? "Введите ФИО"
+                        : ""
                 }
               />
             </div>
@@ -272,20 +288,26 @@ export default function AppSectionBandFresh({
                   ariaLabel="Все"
                   leadingIcon={<Filter size={14} />}
                 />
-                <Input
-                  type="date"
-                  value={tournamentDateFrom}
-                  onChange={(value) => onTournamentDateFromChange?.(value)}
-                  placeholder="Дата с"
-                  leadingIcon={<CalendarDays size={14} />}
-                />
-                <Input
-                  type="date"
-                  value={tournamentDateTo}
-                  onChange={(value) => onTournamentDateToChange?.(value)}
-                  placeholder="Дата по"
-                  leadingIcon={<CalendarDays size={14} />}
-                />
+                <div className="tournament-band__filters-date-range">
+                  <div className="flex row items-center gap-3 flex-nowrap w-full">
+                    с
+                    <Input
+                      type="date"
+                      value={tournamentDateFrom}
+                      onChange={(value) => onTournamentDateFromChange?.(value)}
+                      placeholder="Дата с"
+                    />
+                  </div>
+                  <div className="flex row items-center gap-3 flex-nowrap w-full">
+                    по
+                    <Input
+                      type="date"
+                      value={tournamentDateTo}
+                      onChange={(value) => onTournamentDateToChange?.(value)}
+                      placeholder="Дата по"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -368,12 +390,21 @@ export default function AppSectionBandFresh({
                 </div>
                 <div className="app-section-band__filters-actions">
                   {/* View mode switcher */}
-                  <div className="announcement-page__view-switch" role="tablist" aria-label="Режим отображения объявлений">
+                  <div
+                    className="announcement-page__view-switch"
+                    role="tablist"
+                    aria-label="Режим отображения объявлений"
+                  >
                     <button
                       type="button"
                       role="tab"
                       aria-selected={viewMode === "cards"}
-                      className={["announcement-page__view-btn", viewMode === "cards" ? "is-active" : ""].filter(Boolean).join(" ")}
+                      className={[
+                        "announcement-page__view-btn",
+                        viewMode === "cards" ? "is-active" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       onClick={() => onViewModeChange?.("cards")}
                     >
                       <LayoutGrid size={14} />
@@ -382,35 +413,49 @@ export default function AppSectionBandFresh({
                       type="button"
                       role="tab"
                       aria-selected={viewMode === "list"}
-                      className={["announcement-page__view-btn", viewMode === "list" ? "is-active" : ""].filter(Boolean).join(" ")}
+                      className={[
+                        "announcement-page__view-btn",
+                        viewMode === "list" ? "is-active" : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
                       onClick={() => onViewModeChange?.("list")}
                     >
                       <List size={14} />
                     </button>
                   </div>
-                  
+
                   {/* Category filter */}
                   <SelectDropdown
                     value=""
-                    options={[{ value: "", label: "Категория" }, ...(announcementFilters?.categories || [])]}
+                    options={[
+                      { value: "", label: "Категория" },
+                      ...(announcementFilters?.categories || []),
+                    ]}
                     onChange={() => {}}
                     ariaLabel="Категория"
                     leadingIcon={<Filter size={14} />}
                   />
-                  
+
                   {/* City filter */}
                   <SelectDropdown
                     value=""
-                    options={[{ value: "", label: "Город" }, ...(announcementFilters?.cities || [])]}
+                    options={[
+                      { value: "", label: "Город" },
+                      ...(announcementFilters?.cities || []),
+                    ]}
                     onChange={() => {}}
                     ariaLabel="Город"
                     leadingIcon={<Filter size={14} />}
                   />
-                  
+
                   {/* Price type filter */}
                   <SelectDropdown
                     value=""
-                    options={[{ value: "", label: "Тип цены" }, ...(announcementFilters?.priceTypes || [])]}
+                    options={[
+                      { value: "", label: "Тип цены" },
+                      ...(announcementFilters?.priceTypes || []),
+                    ]}
                     onChange={() => {}}
                     ariaLabel="Тип цены"
                     leadingIcon={<Filter size={14} />}
@@ -418,8 +463,7 @@ export default function AppSectionBandFresh({
                   />
                 </div>
               </div>
-
-                          </>
+            </>
           ) : type !== "announcement" && shouldRenderManagerActions ? (
             <div className="app-section-band__actions">
               <div className="app-section-band__actions-text">

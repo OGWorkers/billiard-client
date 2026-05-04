@@ -6,7 +6,7 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { uploadService } from "@/services/uploadService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
-import "@/styles/forms/ClubFormFresh.css";
+import "@/styles/forms/TournamentCoverFormField.css";
 import "@/components/tournament/tournamentCover.css";
 
 const ACCEPT_IMAGES = "image/jpeg,image/png,image/webp,image/gif";
@@ -32,7 +32,9 @@ export default function TournamentCoverFormField({
   const previewSrc = toApiAssetUrl(trimmed);
   const showPreviewImage = trimmed.length > 0;
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || disabled) return;
@@ -67,47 +69,53 @@ export default function TournamentCoverFormField({
   };
 
   return (
-    <div className="club-form-fresh__field club-form-fresh__field--full tournament-create-form__field tournament-create-form__field--full">
-      <span>Обложка турнира</span>
-      <div className="club-form-fresh__photo-upload">
-        <div className="club-form-fresh__photo-preview">
+    <div className="tournament-cover-form__field tournament-cover-form__field--full tournament-create-form__field tournament-create-form__field--full">
+      <span className="tournament-cover-form__label">Обложка турнира</span>
+      <div className="tournament-cover-form__photo-upload">
+        <div className="tournament-cover-form__photo-preview">
           {showPreviewImage ? (
             <img
               src={previewSrc}
               alt=""
-              className="club-form-fresh__photo-img"
+              className="tournament-cover-form__photo-img"
             />
           ) : (
-            <div className="club-form-fresh__photo-placeholder">
+            <div className="tournament-cover-form__photo-placeholder">
               <ImageIcon size={24} strokeWidth={1.5} />
               <span>Обложка турнира</span>
             </div>
           )}
         </div>
-        <label className="club-form-fresh__upload-field">
-          {uploading ? "Загрузка..." : showPreviewImage ? "Заменить фото" : "Выбрать фото"}
-          <input
-            type="file"
-            accept={ACCEPT_IMAGES}
-            disabled={disabled || uploading}
-            onChange={(e) => void handleFileChange(e)}
-          />
-        </label>
-        {showPreviewImage ? (
-          <button
-            type="button"
-            className="club-form-fresh__remove-photo"
-            onClick={handleClear}
-            disabled={disabled || uploading}
-            aria-label="Убрать обложку"
-          >
-            <X size={16} />
-          </button>
-        ) : null}
+        <div className="flex row items-end gap-2 w-full">
+          <label className="tournament-cover-form__upload-field">
+            {uploading
+              ? "Загрузка..."
+              : showPreviewImage
+                ? "Заменить фото"
+                : "Выбрать фото"}
+            <input
+              type="file"
+              accept={ACCEPT_IMAGES}
+              disabled={disabled || uploading}
+              onChange={(e) => void handleFileChange(e)}
+            />
+          </label>
+          {showPreviewImage ? (
+            <button
+              type="button"
+              className="tournament-cover-form__remove-photo"
+              onClick={handleClear}
+              disabled={disabled || uploading}
+              aria-label="Убрать обложку"
+            >
+              <X size={16} />
+            </button>
+          ) : null}
+        </div>
       </div>
       <p className="tournament-cover-form__hint">
-        JPEG, PNG, WebP или GIF. После выбора файла он отправится на сервер, в турнир
-        подставится ссылка.
+        JPEG, PNG, WebP или GIF. После выбора файла изображение будет
+        автоматически загружено и установлено в качестве обложки турнира.
       </p>
       {localError ? (
         <p className="tournament-cover-form__error" role="alert">

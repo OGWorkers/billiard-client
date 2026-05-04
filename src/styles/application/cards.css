@@ -29,6 +29,12 @@
   flex-shrink: 0;
 }
 
+@media (max-width: 540px) {
+  .application-card__right-section {
+    display: none;
+  }
+}
+
 .application-card__toggle {
   display: flex;
   align-items: center;
@@ -66,6 +72,12 @@
     color-mix(in srgb, hsl(var(--rgb-ui-primary)) 82%, var(--color-white)),
     color-mix(in srgb, hsl(var(--rgb-ui-primary)) 58%, var(--color-black))
   );
+}
+
+@media (max-width: 635px) {
+  .application-card__avatar {
+    display: none;
+  }
 }
 
 .application-card__identity-content {
@@ -108,7 +120,6 @@
   font-weight: 700;
   line-height: 1.2;
   color: var(--color-text);
-  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }

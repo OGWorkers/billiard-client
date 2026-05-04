@@ -85,7 +85,7 @@ export default function UpdateTournamentPage() {
                 </h1>
                 <p className="tournament-create-page__lead">
                   Обновите данные турнира, чтобы участники видели актуальные
-                  описание, клуб и дату проведения.
+                  данные.
                 </p>
               </div>
             </div>
@@ -149,6 +149,7 @@ export default function UpdateTournamentPage() {
                     onChange={handleClubIdChange}
                     ariaLabel="Клуб"
                     leadingIcon={<Building2 size={14} />}
+                    className="tournament-update__adress"
                   />
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full">
@@ -159,6 +160,7 @@ export default function UpdateTournamentPage() {
                     onChange={(value) => updateField("branchId", value)}
                     ariaLabel="Филиал"
                     leadingIcon={<MapPin size={14} />}
+                    className="tournament-update__adress"
                   />
                   {branchesLoading ? (
                     <p className="text-xs text-muted-foreground mt-1">Загрузка списка филиалов…</p>
@@ -229,6 +231,7 @@ export default function UpdateTournamentPage() {
                     onChange={handleBracketTypeChange}
                     ariaLabel="Тип сетки"
                     leadingIcon={<Network size={14}/>}
+                    className="tournament-update__adress"
                   />
                 </div>
 

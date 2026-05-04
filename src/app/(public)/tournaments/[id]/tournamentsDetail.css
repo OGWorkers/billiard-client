@@ -265,6 +265,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+  justify-content: flex-end;
+}
+
+@media (max-width: 584px) {
+  .registration-cta__buttons .registration-cta__button {
+    width: 100%;
+  }
 }
 
 /* Кнопка база */

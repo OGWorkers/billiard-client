@@ -242,6 +242,22 @@
   grid-column: 1 / -1;
 }
 
+.tournament-update__adress button {
+  overflow: hidden;
+}
+
+@media (max-width: 350px) {
+  .tournament-update__adress button {
+    height: 50px;
+  }
+}
+
+@media (max-width: 335px) {
+  .tournament-update__adress button {
+    height: 70px;
+  }
+}
+
 .tournament-create-form__actions {
   margin-top: calc(var(--space-md) + 2px);
   display: flex;
@@ -259,7 +275,7 @@
     width: 100%;
   }
 
-    .tournament-create-form__actions button {
+  .tournament-create-form__actions button {
     width: 100%;
   }
 }
@@ -494,24 +510,64 @@
   border-top: 1px solid var(--bracket-match-divider);
 }
 
-/* Растягиваем фильтры на странице турниров для больших экранов */
-.tournaments-filters--stretched {
-  width: 100%;
+.tournament-band__filters-date-range {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
 }
 
-.tournaments-filters--stretched > * {
-  flex: 1;
-  min-width: 200px;
+.tournament-band__filters-date-range label {
+  width: 150px;
 }
 
-@media (min-width: 769px) {
-  .tournaments-filters--stretched {
+.tournament-band__filters-date-range label span {
+  text-align: center;
+}
+
+.tournament-band .app-section-band__filters-actions button {
+  width: 170px;
+}
+
+@media (max-width: 1400px) {
+  .tournament-band .app-section-band__actions-container {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .tournament-band .app-section-band__actions {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 578px) {
+  .tournament-band .app-section-band__filters-actions {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .tournament-band .app-section-band__filters-actions .app-select button {
     width: 100%;
   }
-  
-  .tournaments-filters--stretched > * {
-    flex: 1;
-    min-width: 200px;
+}
+
+@media (max-width: 410px) {
+  .tournament-band .app-section-band__filters-actions {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+
+  .tournament-band .app-section-band__filters-actions .app-select button {
+    width: 100%;
+  }
+
+  .tournament-band__filters-date-range div label {
+    width: 100%;
+  }
+
+  .tournament-band__filters-date-range {
+    flex-wrap: wrap;
   }
 }
 
