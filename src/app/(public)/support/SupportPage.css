@@ -16,10 +16,10 @@
 
 .support-header {
   text-align: center;
-  background: linear-gradient(135deg, var(--primary/10), var(--primary/5));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, transparent), color-mix(in srgb, var(--primary) 5%, transparent));
   border-radius: 20px;
   padding: 60px 40px;
-  border: 1px solid var(--primary/20);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .support-header__content {
@@ -34,7 +34,7 @@
 .support-header__icon {
   width: 80px;
   height: 80px;
-  background: linear-gradient(135deg, var(--primary), var(--primary/80));
+  background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 80%, transparent));
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -143,7 +143,7 @@
 }
 
 .support-sponsor-card {
-  background: linear-gradient(135deg, var(--card), var(--muted/30));
+  background: linear-gradient(135deg, var(--card), color-mix(in srgb, var(--muted) 30%, transparent));
   border: 1px solid var(--border);
   padding: 24px;
   transition: all 0.3s ease;
@@ -167,7 +167,7 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, var(--primary), var(--primary/60));
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 60%, transparent));
   opacity: 0;
 }
 
@@ -181,7 +181,7 @@
   align-items: center;
   gap: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border/50);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
 }
 
 .support-sponsor__name {
@@ -201,10 +201,10 @@
   color: var(--primary);
   margin: 0;
   white-space: nowrap;
-  background: linear-gradient(135deg, var(--primary/20), var(--primary/10));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 20%, transparent), color-mix(in srgb, var(--primary) 10%, transparent));
   padding: 6px 12px;
   border-radius: 12px;
-  border: 1px solid var(--primary/30);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .support-sponsor__comment {
@@ -214,9 +214,9 @@
   margin: 0;
   line-height: 1.5;
   padding: 12px;
-  background: var(--muted/20);
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
   border-radius: 8px;
-  border-left: 3px solid var(--primary/40);
+  border-left: 3px solid color-mix(in srgb, var(--primary) 40%, transparent);
 }
 
 .support-payment {
@@ -343,7 +343,7 @@
 }
 
 .payment-form__copy:hover {
-  background: var(--primary/90);
+  background: color-mix(in srgb, var(--primary) 90%, transparent);
   transform: translateY(-1px);
 }
 

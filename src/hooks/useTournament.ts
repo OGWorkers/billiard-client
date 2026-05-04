@@ -25,8 +25,9 @@ export const useTournament = (idOrSlug: number | string | null) => {
   }, [idOrSlug]);
 
   useEffect(() => {
+    // This hook intentionally loads data when id changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load]);
 
   return { tournament, setTournament, error, reload: load };

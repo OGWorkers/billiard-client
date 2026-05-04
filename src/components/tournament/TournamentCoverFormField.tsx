@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { ImageIcon, X } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -75,9 +76,11 @@ export default function TournamentCoverFormField({
       <div className="tournament-cover-form__photo-upload">
         <div className="tournament-cover-form__photo-preview">
           {showPreviewImage ? (
-            <img
+            <Image
               src={previewSrc}
-              alt=""
+              alt="Обложка турнира"
+              fill
+              sizes="(max-width: 761px) 150px, 100px"
               className="tournament-cover-form__photo-img"
             />
           ) : (

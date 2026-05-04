@@ -3,7 +3,7 @@
 import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Building2, Calendar, Edit, MapPin, Plus, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
@@ -52,6 +52,7 @@ export default function CreateTournamentPage() {
   const [hasThirdPlace, setHasThirdPlace] = useState(false);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
+  const branchRequestSeqRef = useRef(0);
   const router = useRouter();
   const { showToast } = useToast();
 
@@ -60,32 +61,34 @@ export default function CreateTournamentPage() {
     user?.id,
   );
 
-  useEffect(() => {
-    const cid = Number(clubId);
-    if (!Number.isFinite(cid) || cid <= 0) {
-      setBranches([]);
-      setBranchId("");
-      return;
-    }
-    let cancelled = false;
-    setBranchesLoading(true);
-    void clubService
-      .getBranches(cid)
-      .then((list) => {
-        if (!cancelled) setBranches(list);
-      })
-      .catch(() => {
-        if (!cancelled) setBranches([]);
-      })
-      .finally(() => {
-        if (!cancelled) setBranchesLoading(false);
-      });
+  async function handleClubChange(nextClubId: string) {
+    setClubId(nextClubId);
     setBranchId("");
 
-    return () => {
-      cancelled = true;
-    };
-  }, [clubId]);
+    const cid = Number(nextClubId);
+    if (!Number.isFinite(cid) || cid <= 0) {
+      setBranches([]);
+      setBranchesLoading(false);
+      return;
+    }
+
+    const requestSeq = branchRequestSeqRef.current + 1;
+    branchRequestSeqRef.current = requestSeq;
+    setBranchesLoading(true);
+
+    try {
+      const list = await clubService.getBranches(cid);
+      if (branchRequestSeqRef.current !== requestSeq) return;
+      setBranches(list);
+    } catch {
+      if (branchRequestSeqRef.current !== requestSeq) return;
+      setBranches([]);
+    } finally {
+      if (branchRequestSeqRef.current === requestSeq) {
+        setBranchesLoading(false);
+      }
+    }
+  }
 
   useEffect(() => {
     if (!initialized) return;
@@ -262,7 +265,7 @@ export default function CreateTournamentPage() {
                   required
                   value={clubId}
                   options={clubOptions}
-                  onChange={setClubId}
+                  onChange={handleClubChange}
                   ariaLabel="Клуб"
                   invalid={attemptedSubmit && !isClubValid}
                   leadingIcon={<Building2 size={14} />}

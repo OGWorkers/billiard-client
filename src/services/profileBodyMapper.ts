@@ -100,8 +100,15 @@ export function normalizeFromDto(
 
 export function normalizeFromDetail(dto: Announcement): ProfileAnnouncementItem {
   const createdAt = new Date(dto.createdAt);
+  const categoryRaw = resolveCategoryStr(dto.category as AnnouncementListItemDto["category"]);
+  const normalizedCategory: "equipment" | "coach" | "master" =
+    categoryRaw === "equipment" || EQUIPMENT_SUBCATEGORIES.has(String(dto.subcategory ?? ""))
+      ? "equipment"
+      : categoryRaw === "coach" || dto.subcategory === "coach"
+        ? "coach"
+        : "master";
   const categoryLabel =
-    dto.category.category === "equipment"
+    normalizedCategory === "equipment"
       ? `Оборудование / ${dto.subcategory}`
       : dto.subcategory === "coach"
         ? "Услуги / Тренер"
@@ -125,12 +132,7 @@ export function normalizeFromDetail(dto: Announcement): ProfileAnnouncementItem 
       : createdAt.toLocaleDateString("ru-RU", { day: "numeric", month: "short" }),
     imageUrl: dto.images[0] ?? undefined,
     condition: dto.condition,
-    category:
-      dto.category.category === "equipment"
-        ? "equipment"
-        : dto.subcategory === "coach"
-          ? "coach"
-          : "master",
+    category: normalizedCategory,
     subcategory: dto.subcategory,
     price_type: dto.priceType,
     price: dto.price,

@@ -288,8 +288,6 @@ export default function RegisterPage() {
       // Gender обязателен для всех типов пользователей
       payload.gender = form.gender;
 
-      console.log("Register payload:", payload);
-
       // Вызов API
       await authService.register(payload);
 

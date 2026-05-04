@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
 import { usePathname } from "next/navigation";
 
 import HeaderComponent from "@/components/layout/HeaderComponent";
@@ -54,7 +54,9 @@ export default function LayoutChrome({ children }: LayoutChromeProps) {
 
   return (
     <>
-      <HeaderComponent />
+      <Suspense fallback={null}>
+        <HeaderComponent />
+      </Suspense>
       {children}
       <FooterComponent />
     </>

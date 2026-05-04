@@ -1,12 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Mail, MapPin, MessageCircle, Phone, ChevronDown, User, Edit } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, ChevronDown } from "lucide-react";
 import "./contact.css";
-import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
-import Input from "@/components/form/InputComponent";
-import { useToast } from "@/components/toast/ToastProvider";
 import "@/styles/layout/AppSectionBand.css";
 import "@/styles/buttons/PrimaryButton.css";
 import "@/styles/forms/Input.css";
@@ -50,69 +46,7 @@ const FAQ_ITEMS = [
   },
 ];
 
-function isValidEmail(value: string) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-}
-
 export default function ContactPage() {
-  const { showToast } = useToast();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [subject, setSubject] = useState("");
-  const [message, setMessage] = useState("");
-  const [submitAttempted, setSubmitAttempted] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
-
-  const messageLength = useMemo(() => message.trim().length, [message]);
-
-  const invalid = useMemo(() => ({
-    name: !name.trim(),
-    email: !email.trim() || !isValidEmail(email.trim()),
-    subject: !subject.trim(),
-    message: !message.trim() || message.trim().length < 20
-  }), [name, email, subject, message]);
-
-  const show = submitAttempted;
-
-  function getValidationMessage(): string {
-    if (!name.trim()) return "Введите ваше имя.";
-    if (!email.trim()) return "Введите email.";
-    if (!isValidEmail(email.trim())) return "Введите корректный email.";
-    if (!subject.trim()) return "Укажите тему обращения.";
-    if (!message.trim()) return "Введите сообщение.";
-    if (message.trim().length < 20) return "Минимум 20 символов в сообщении.";
-    return "Проверьте заполнение формы.";
-  }
-
-  async function handleSubmit() {
-    setSubmitAttempted(true);
-    if (Object.values(invalid).some(Boolean)) {
-      const message = getValidationMessage();
-      setValidationError(message);
-      showToast({
-        title: "Ошибка валидации",
-        message: message,
-        variant: "error"
-      });
-      return;
-    }
-    setValidationError(null);
-
-
-
-    setName("");
-    setEmail("");
-    setSubject("");
-    setMessage("");
-    setSubmitAttempted(false);
-    
-    showToast({
-      title: "Сообщение отправлено",
-      message: "Ваше сообщение успешно отправлено. Мы свяжемся с вами в ближайшее время.",
-      variant: "success"
-    });
-  }
-
   return (
       <main className="page-shell contact-page">
         <div className="page-shell__wrap max-w w-full">
@@ -140,87 +74,6 @@ export default function ContactPage() {
               </div>
             </div>
           </section>
-
-      <section className="contact-form" aria-label="Форма обратной связи">
-        <h2>Отправить сообщение</h2>
-        <form>
-          <label className="contact-field">
-            <Input
-              label="Имя"
-              required
-              value={name}
-              onChange={setName}
-              placeholder="Ваше имя"
-              invalid={show && invalid.name}
-              leadingIcon={<User size={14} />}
-            />
-          </label>
-
-          <label className="contact-field">
-            <Input
-              label="Email"
-              required
-              type="email"
-              value={email}
-              onChange={setEmail}
-              placeholder="you@example.com"
-              invalid={show && invalid.email}
-              leadingIcon={<Mail size={14} />}
-            />
-          </label>
-
-          <label className="contact-field">
-            <Input
-              label="Тема"
-              required
-              value={subject}
-              onChange={setSubject}
-              placeholder="Тема обращения"
-              invalid={show && invalid.subject}
-              leadingIcon={<Edit size={14} />}
-            />
-          </label>
-
-          <label className={`contact-field contact-field--textarea ${show && invalid.message ? "contact-field--invalid" : ""}`}>
-            <span className="app-input__label">
-              Сообщение
-              <span className="app-input__label-star" aria-hidden="true">
-                *
-              </span>
-            </span>
-            <div className="contact-field__textarea-wrap">
-              <Edit size={14} />
-              <textarea
-                value={message}
-                placeholder="Опишите ваш вопрос"
-                onChange={(event) => setMessage(event.target.value)}
-                className={show && invalid.message ? "contact-field__control--invalid" : ""}
-                rows={6}
-              />
-            </div>
-            <div className="contact-field__meta">
-              <small>Минимум 20 символов</small>
-              <small>{messageLength}/20</small>
-            </div>
-          </label>
-
-          {validationError ? (
-            <div className="auth-alert auth-alert--error" role="alert">
-              {validationError}
-            </div>
-          ) : null}
-
-          <PrimaryIconButton
-            text="Отправить"
-            onClick={handleSubmit}
-            icon={MessageCircle}
-          />
-        </form>
-      </section>
-
-      <div className="contact-or-divider">
-        <span>ИЛИ</span>
-      </div>
 
       <section className="contact-page__grid">
         <article className="contact-card card-surface" aria-label="Контактная информация">

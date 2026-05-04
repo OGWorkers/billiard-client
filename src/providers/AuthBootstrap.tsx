@@ -13,7 +13,7 @@ export function AuthBootstrap({ children }: { children: React.ReactNode }) {
     setupInterceptors();
     setupRefreshInterceptor();
     init();
-  }, []);
+  }, [init]);
 
   useEffect(() => {
     if (!initialized) return;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
@@ -18,7 +19,7 @@ import "./profile-update.css";
 
 const ICON_PASSWORD = <KeyRound size={14} />;
 
-export default function ProfileUpdatePage() {
+function ProfileUpdatePageContent() {
   const vm = useProfileUpdatePage();
 
   if (!vm.initialized) {
@@ -261,5 +262,21 @@ export default function ProfileUpdatePage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function ProfileUpdatePage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="page-shell profile-update-page">
+          <div className="page-shell__wrap max-w w-full">
+            <ProfileUpdateSkeleton />
+          </div>
+        </main>
+      }
+    >
+      <ProfileUpdatePageContent />
+    </Suspense>
   );
 }
