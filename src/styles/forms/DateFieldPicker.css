@@ -1,0 +1,137 @@
+.app-date-field__trigger {
+  width: 100%;
+  min-height: 45px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-white);
+  font-size: var(--fs-base);
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+  touch-action: manipulation;
+}
+
+.app-date-field__trigger:focus-visible {
+  outline: none;
+  border-color: var(--alpha-primary-60);
+}
+
+.app-date-field__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.app-date-field__trigger--invalid {
+  border-color: var(--alpha-danger-80);
+}
+
+.app-date-field__trigger--invalid:focus-visible {
+  border-color: var(--alpha-danger-80);
+}
+
+.app-date-field__leading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-neutral-500);
+  flex: 0 0 auto;
+}
+
+.app-date-field__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.app-date-field__value--placeholder {
+  color: var(--color-neutral-500);
+}
+
+.app-date-field__chevron {
+  color: var(--color-neutral-500);
+  flex: 0 0 auto;
+}
+
+.app-date-field__popover {
+  width: auto;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-neutral-900);
+  z-index: 1500;
+}
+
+.app-date-field__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid color-mix(in srgb, var(--color-border-strong) 70%, transparent);
+}
+
+.app-date-field__action {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 7px 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.app-date-field__action:hover {
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.app-date-field__action:focus-visible {
+  outline: none;
+  border-color: var(--alpha-primary-60);
+}
+
+.app-date-field__action:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.app-date-field__action--muted {
+  color: var(--color-neutral-300);
+  background: color-mix(in srgb, var(--color-neutral-600) 18%, transparent);
+}
+
+.app-date-field__action--muted:hover {
+  background: color-mix(in srgb, var(--color-neutral-600) 24%, transparent);
+}
+
+/* Highlight current day with a circle in month grid. */
+.app-date-field__calendar [aria-current="date"]:not([aria-selected="true"]) {
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 65%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+
+@media (max-width: 768px) {
+  .app-date-field__trigger {
+    min-height: 42px;
+    padding: 8px 10px;
+  }
+
+
+  .app-date-field__actions {
+    padding: 8px;
+  }
+}

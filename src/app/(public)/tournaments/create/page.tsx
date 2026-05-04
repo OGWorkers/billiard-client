@@ -12,6 +12,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useRouter } from "next/navigation";
 
 import Input from "@/components/form/InputComponent";
+import DateFieldPicker from "@/components/form/DateFieldPicker";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import { SelectOption } from "@/components/form/SelectDropdown";
@@ -286,15 +287,19 @@ export default function CreateTournamentPage() {
               </div>
 
               <div className="tournament-create-form__field tournament-create-form__field--full">
-                <Input
-                  type="date"
-                  label="Дата начала турнира"
-                  required
-                  value={startDate}
-                  onChange={setStartDate}
-                  invalid={attemptedSubmit && !isStartDateValid}
-                  leadingIcon={<Calendar size={14} />}
-                />
+                <div className="app-input">
+                  <span className="app-input__label">
+                    Дата начала турнира
+                    <span className="app-input__label-star" aria-hidden="true"> *</span>
+                  </span>
+                  <DateFieldPicker
+                    value={startDate}
+                    onChange={setStartDate}
+                    placeholder="Дата начала турнира"
+                    ariaLabel="Дата начала турнира"
+                    className={attemptedSubmit && !isStartDateValid ? "app-date-field__trigger--invalid" : ""}
+                  />
+                </div>
               </div>
 
               <div className="tournament-create-form__field tournament-create-form__field--full">

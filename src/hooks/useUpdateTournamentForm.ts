@@ -71,7 +71,7 @@ export const TARGET_VALUE_BEST_OF_OPTIONS = [
 export const BRACKET_TYPE_OPTIONS = [
   { value: "", label: "Тип сетки" },
   { value: "single_elimination", label: "Одиночная (Single Elimination)" },
-  { value: "double_elimination", label: "Двойная (Double Elimination)" },
+  { value: "double_elimination", label: "Двойная (Double Elimination) — в разработке", disabled: true },
 ];
 
 function clampRaceToValue(value: string): string {

@@ -18,6 +18,7 @@ import PrimaryArrowButton from "../button/PrimaryArrowButton";
 import { ratingService } from "@/services/ratingService";
 import type { TournamentStatusFilter } from "@/types/tournamentFilters";
 import PrimaryIconButton from "../button/PrimaryIconButton";
+import DateFieldPicker from "../form/DateFieldPicker";
 
 type ActionConfigItem = {
   text: string;
@@ -291,20 +292,20 @@ export default function AppSectionBandFresh({
                 <div className="tournament-band__filters-date-range">
                   <div className="flex row items-center gap-3 flex-nowrap w-full">
                     с
-                    <Input
-                      type="date"
+                    <DateFieldPicker
                       value={tournamentDateFrom}
                       onChange={(value) => onTournamentDateFromChange?.(value)}
                       placeholder="Дата с"
+                      ariaLabel="Дата начала турнира"
                     />
                   </div>
                   <div className="flex row items-center gap-3 flex-nowrap w-full">
                     по
-                    <Input
-                      type="date"
+                    <DateFieldPicker
                       value={tournamentDateTo}
                       onChange={(value) => onTournamentDateToChange?.(value)}
                       placeholder="Дата по"
+                      ariaLabel="Дата окончания турнира"
                     />
                   </div>
                 </div>

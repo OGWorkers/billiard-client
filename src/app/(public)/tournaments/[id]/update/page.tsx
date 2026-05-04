@@ -3,6 +3,7 @@
 import "@/app/(public)/tournaments/tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 import Input from "@/components/form/InputComponent";
+import DateFieldPicker from "@/components/form/DateFieldPicker";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
@@ -167,14 +168,18 @@ export default function UpdateTournamentPage() {
                   ) : null}
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full">
-                  <Input
-                    type="date"
-                    label="Дата начала турнира"
-                    required
-                    value={form.startDate}
-                    onChange={(value) => updateField("startDate", value)}
-                    leadingIcon={<Calendar size={14} />}
-                  />
+                  <div className="app-input">
+                    <span className="app-input__label">
+                      Дата начала турнира
+                      <span className="app-input__label-star" aria-hidden="true"> *</span>
+                    </span>
+                    <DateFieldPicker
+                      value={form.startDate}
+                      onChange={(value) => updateField("startDate", value)}
+                      placeholder="Дата начала турнира"
+                      ariaLabel="Дата начала турнира"
+                    />
+                  </div>
                 </div>
                 <div className="tournament-create-form__field tournament-create-form__field--full tournament-update__start-time">
                   <Input

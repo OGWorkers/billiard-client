@@ -552,7 +552,7 @@
   }
 }
 
-@media (max-width: 410px) {
+@media (max-width: 450px) {
   .tournament-band .app-section-band__filters-actions {
     flex-direction: column-reverse;
     align-items: flex-start;
@@ -562,8 +562,13 @@
     width: 100%;
   }
 
-  .tournament-band__filters-date-range div label {
-    width: 100%;
+  
+  .tournament-band__filters-date-range {
+    width: 100% !important;
+  }
+
+  .tournament-band__filters-date-range div button {
+    width: 100% !important;
   }
 
   .tournament-band__filters-date-range {
