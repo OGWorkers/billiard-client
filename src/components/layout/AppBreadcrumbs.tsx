@@ -5,13 +5,13 @@ import { ChevronRight } from "lucide-react";
 import { usePathname } from "next/navigation";
 import "@/styles/layout/AppBreadcrumbs.css";
 
-type BreadcrumbItem = {
+export type BreadcrumbItem = {
   label: string;
   href?: string;
 };
 
 type AppBreadcrumbsProps = {
-  /** Зарезервировано; крошки строятся по текущему pathname */
+  /** Если передано — подписи и порядок задаются явно; URL не меняется */
   items?: BreadcrumbItem[];
   ariaLabel?: string;
   className?: string;
@@ -38,6 +38,7 @@ function getLabel(segment: string) {
 }
 
 export default function AppBreadcrumbs({
+  items: itemsFromProps,
   ariaLabel = "Хлебные крошки",
   className,
 }: AppBreadcrumbsProps) {
@@ -45,7 +46,7 @@ export default function AppBreadcrumbs({
 
   const segments = pathname.split("/").filter(Boolean);
 
-  const items = [
+  const itemsFromPath = [
     { label: "Главная", href: "/" },
     ...segments.map((segment, index) => {
       const href = "/" + segments.slice(0, index + 1).join("/");
@@ -56,6 +57,9 @@ export default function AppBreadcrumbs({
       };
     }),
   ];
+
+  const items =
+    itemsFromProps && itemsFromProps.length > 0 ? itemsFromProps : itemsFromPath;
 
   return (
     <nav

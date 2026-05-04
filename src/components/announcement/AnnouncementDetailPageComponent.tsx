@@ -28,6 +28,7 @@ import {
   Weight,
 } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
+import type { BreadcrumbItem } from "@/components/layout/AppBreadcrumbs";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
@@ -559,6 +560,16 @@ export default function AnnouncementDetailPageComponent() {
   }, [listing]);
   const canManageAnnouncement = user?.type === "juridical";
 
+  const announcementBreadcrumbItems = useMemo((): BreadcrumbItem[] => {
+    const titleLabel =
+      listing.title.trim().length > 0 ? listing.title.trim() : "Объявление";
+    return [
+      { label: "Главная", href: "/" },
+      { label: "Объявления", href: "/announcement" },
+      { label: titleLabel },
+    ];
+  }, [listing.title]);
+
   function toggleFavorite() {
     if (!canToggleFavorite) return;
     setFavoriteIds((current) =>
@@ -578,6 +589,7 @@ export default function AnnouncementDetailPageComponent() {
           icon={Megaphone}
           filters={false}
           manager={true}
+          breadcrumbItems={announcementBreadcrumbItems}
         />
         <section className="announcement-page">
           <article className="announcement-detail">

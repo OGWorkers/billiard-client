@@ -33,6 +33,7 @@ import {
   X,
 } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
+import type { BreadcrumbItem } from "@/components/layout/AppBreadcrumbs";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -809,6 +810,17 @@ export default function AnnouncementUpdatePageComponent() {
     };
   }, [announcementId]);
 
+  const announcementEditBreadcrumbs = useMemo((): BreadcrumbItem[] => {
+    const detailHref = `/announcement/${announcementId}`;
+    const titleLabel = title.trim() || "Объявление";
+    return [
+      { label: "Главная", href: "/" },
+      { label: "Объявления", href: "/announcement" },
+      { label: titleLabel, href: detailHref },
+      { label: "Редактирование" },
+    ];
+  }, [announcementId, title]);
+
   if (!announcementId) {
     router.push("/announcement");
     return null;
@@ -825,7 +837,15 @@ export default function AnnouncementUpdatePageComponent() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <AppSectionBandFresh greenTitle="Лента платформы" title="Редактировать объявление" type="announcement" icon={Megaphone} filters={false} manager={true} />
+        <AppSectionBandFresh
+          greenTitle="Лента платформы"
+          title="Редактировать объявление"
+          type="announcement"
+          icon={Megaphone}
+          filters={false}
+          manager={true}
+          breadcrumbItems={announcementEditBreadcrumbs}
+        />
         <section className="announcement-page_update">
           <div className="announcement-card card-surface announcement-form">
             <h2 className="announcement-card__title announcement-form__title">

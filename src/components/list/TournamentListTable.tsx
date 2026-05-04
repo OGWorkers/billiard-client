@@ -1,7 +1,10 @@
 import Link from "next/link";
-import { CalendarDays, Trophy, Users } from "lucide-react";
+import { CalendarDays, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import AppImage from "@/components/media/AppImage";
+import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
+import { toApiAssetUrl } from "@/lib/apiAsset";
 
 import type { TournamentListItem } from "@/types/tournament";
 import { tournamentStatusLabel } from "@/utils/tournamentStatus";
@@ -44,6 +47,7 @@ export default function TournamentListTable({
       ) : (
         sortedTournaments.map((tournament) => {
         const statusClass = `tournament-list-table__status tournament-list-table__status--${tournament.status.toLowerCase()}`;
+        const coverSrc = toApiAssetUrl(tournament.coverUrl?.trim());
         return (
           <Link
             key={tournament.id}
@@ -52,7 +56,21 @@ export default function TournamentListTable({
             aria-label={`Открыть турнир ${tournament.title}`}
           >
             <div className="tournament-list-table__icon-wrap" aria-hidden>
-              <Trophy size={16} />
+              {coverSrc ? (
+                <>
+                  <AppImage
+                    src={coverSrc}
+                    alt=""
+                    fill
+                    sizes="42px"
+                    className="tournament-list-table__icon-image"
+                    unoptimized
+                  />
+                  <div className="tournament-list-table__icon-overlay" aria-hidden />
+                </>
+              ) : (
+                <TournamentCoverPlaceholder variant="list" className="tournament-list-table__icon-placeholder" />
+              )}
             </div>
 
             <div className="tournament-list-table__content">

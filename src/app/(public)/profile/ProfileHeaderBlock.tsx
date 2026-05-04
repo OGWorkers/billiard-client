@@ -1,7 +1,9 @@
 "use client";
 
-import { memo } from "react";
+import { memo, useMemo } from "react";
+import { usePathname } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import type { BreadcrumbItem } from "@/components/layout/AppBreadcrumbs";
 import AppSectionBand from "@/components/layout/AppSectionBand";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import { UserAvatar } from "@/components/user/UserAvatar";
@@ -110,7 +112,17 @@ function ProfileHeaderBlockInner({
   isLoading = false,
   errorMessage = null,
 }: ProfileHeaderBlockProps) {
+  const pathname = usePathname();
   const model = useProfileHeaderViewModel(player, fullName);
+
+  const profileBreadcrumbItems = useMemo((): BreadcrumbItem[] | undefined => {
+    if (!/^\/profile\/\d+\/?$/.test(pathname)) return undefined;
+    return [
+      { label: "Главная", href: "/" },
+      { label: "Рейтинг", href: "/rating" },
+      { label: model.displayName },
+    ];
+  }, [pathname, model.displayName]);
 
   if (isLoading) {
     return <ProfileHeaderBandSkeleton />;
@@ -122,6 +134,7 @@ function ProfileHeaderBlockInner({
       innerClassName="app-section-band__inner--profile"
     >
       <AppBreadcrumbs
+        items={profileBreadcrumbItems}
         ariaLabel="Навигация по профилю"
         className="profile-header-block__breadcrumbs"
       />

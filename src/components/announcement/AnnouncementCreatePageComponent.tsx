@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
+import type { BreadcrumbItem } from "@/components/layout/AppBreadcrumbs";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown, { type SelectOption } from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -74,6 +75,12 @@ const CURRENCY_OPTIONS: SelectOption[] = [
   { value: "KZT", label: "Тенге (KZT)" },
   { value: "USD", label: "Доллар США (USD)", disabled: true },
   { value: "RUB", label: "Российский рубль (RUB)", disabled: true },
+];
+
+const ANNOUNCEMENT_CREATE_BREADCRUMBS: BreadcrumbItem[] = [
+  { label: "Главная", href: "/" },
+  { label: "Объявления", href: "/announcement" },
+  { label: "Создать объявление" },
 ];
 
 type AnnouncementDictionaries = {
@@ -661,7 +668,15 @@ export default function AnnouncementCreatePageComponent() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <AppSectionBandFresh greenTitle="Лента платформы" title="Создать объявление" type="announcement" icon={Megaphone} filters={false} manager={true} />
+        <AppSectionBandFresh
+          greenTitle="Лента платформы"
+          title="Создать объявление"
+          type="announcement"
+          icon={Megaphone}
+          filters={false}
+          manager={true}
+          breadcrumbItems={ANNOUNCEMENT_CREATE_BREADCRUMBS}
+        />
         <section className="announcement-page_update">
           <div className="announcement-card card-surface announcement-form">
             <h2 className="announcement-card__title announcement-form__title">

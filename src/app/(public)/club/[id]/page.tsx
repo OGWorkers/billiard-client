@@ -3,7 +3,7 @@
 import Link from "next/link";
 import "@/styles/buttons/PrimaryButton.css";
 import { useEffect, useState, useMemo } from "react";
-import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import AppBreadcrumbs, { type BreadcrumbItem } from "@/components/layout/AppBreadcrumbs";
 import { useParams, useRouter } from "next/navigation";
 import { clubService } from "@/services/clubService";
 import { managerInvitationService } from "@/services/managerInvitationService";
@@ -181,6 +181,14 @@ function ClubDetailView({ club }: { club: Club }) {
     void loadData();
   }, [localClub.id]);
 
+  const clubBreadcrumbItems = useMemo((): BreadcrumbItem[] => {
+    return [
+      { label: "Главная", href: "/" },
+      { label: "Клубы", href: CLUB_LIST_PATH },
+      { label: localClub.name },
+    ];
+  }, [localClub.name]);
+
   // Удалено: countryLabel, tournamentsCount (не использовались)
 
   return (
@@ -192,7 +200,7 @@ function ClubDetailView({ club }: { club: Club }) {
 
       <section className="club-profile__header-band">
         <div className="club-profile__header-inner">
-          <AppBreadcrumbs className="club-profile__breadcrumbs" />
+          <AppBreadcrumbs items={clubBreadcrumbItems} className="club-profile__breadcrumbs" />
 
           <div className="club-profile__header-row">
             <div className="club-profile__identity">

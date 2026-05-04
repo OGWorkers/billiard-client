@@ -83,15 +83,31 @@
 
 .tournament-list-table__icon-wrap {
   grid-area: icon;
-  display: grid;
-  place-items: center;
+  position: relative;
+  overflow: hidden;
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  color: var(--color-neutral-400);
-  background: color-mix(in srgb, var(--color-neutral-800) 70%, transparent);
   border: 1px solid var(--alpha-white-06);
   flex: 0 0 auto;
+  background: var(--color-neutral-800);
+}
+
+.tournament-list-table__icon-placeholder {
+  border-radius: inherit;
+}
+
+.tournament-list-table__icon-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--alpha-black-40);
+}
+
+/* слой с fill — внутри обёртки AppImage; размер задаётся родителем */
+.tournament-list-table__icon-wrap .tournament-list-table__icon-image {
+  z-index: 0;
 }
 
 .tournament-list-table__content {

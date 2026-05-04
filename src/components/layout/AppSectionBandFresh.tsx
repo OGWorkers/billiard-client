@@ -1,5 +1,5 @@
 import "@/styles/layout/AppSectionBand.css";
-import AppBreadcrumbs from "./AppBreadcrumbs";
+import AppBreadcrumbs, { type BreadcrumbItem } from "./AppBreadcrumbs";
 import Input from "../form/InputComponent";
 import {
   ChefHat,
@@ -58,6 +58,8 @@ type AppSectionBandProps = {
   };
   /** Скрыть поле поиска (например, на странице календарного плана) */
   hideSearch?: boolean;
+  /** Явные подписи крошек (без смены URL) */
+  breadcrumbItems?: BreadcrumbItem[];
 };
 
 export default function AppSectionBandFresh({
@@ -87,6 +89,7 @@ export default function AppSectionBandFresh({
   onViewModeChange,
   announcementFilters,
   hideSearch = false,
+  breadcrumbItems,
 }: AppSectionBandProps) {
   const { user } = useUserAuth();
   const router = useRouter();
@@ -142,7 +145,7 @@ export default function AppSectionBandFresh({
     <section className={`app-section-band ${className} ${type === "announcement" ? "app-section-band--announcement" : ""}`}>
       <div className="app-section-band__bg" />
       <div className="app-section-band__container">
-        <AppBreadcrumbs />
+        <AppBreadcrumbs items={breadcrumbItems} />
 
         <div className="app-section-band__content">
           <div className="app-section-band__content-text">

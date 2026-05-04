@@ -4,7 +4,7 @@ import { Trophy } from "lucide-react";
 import "@/components/tournament/tournamentCover.css";
 
 type Props = {
-  variant?: "card" | "hero";
+  variant?: "card" | "hero" | "list";
   className?: string;
 };
 
@@ -18,7 +18,9 @@ export default function TournamentCoverPlaceholder({
         "tournament-cover-placeholder",
         variant === "hero"
           ? "tournament-cover-placeholder--hero"
-          : "tournament-cover-placeholder--card",
+          : variant === "list"
+            ? "tournament-cover-placeholder--list"
+            : "tournament-cover-placeholder--card",
         className,
       ]
         .filter(Boolean)

@@ -12,6 +12,7 @@ import ProfileContactsVisibilityCard from "@/components/profile/ProfileContactsV
 import { UserAvatar } from "@/components/user/UserAvatar";
 import ProfileLegalStatusPanel from "@/components/profile/ProfileLegalStatusPanel";
 import ProfileUpdateSkeleton from "@/components/profile/ProfileUpdateSkeleton";
+import { formatFullName } from "@/services/profileBodyMapper";
 import "../profile.css";
 import "./profile-update.css";
 
@@ -49,6 +50,12 @@ export default function ProfileUpdatePage() {
   }
 
   const user = vm.user;
+  const profileEditBreadcrumbs = [
+    { label: "Главная", href: "/" },
+    { label: "Профиль", href: "/profile" },
+    { label: formatFullName(user) },
+    { label: "Редактирование" },
+  ];
 
   return (
     <main className="page-shell profile-update-page">
@@ -57,6 +64,7 @@ export default function ProfileUpdatePage() {
           <div className="app-section-band__bg" />
           <div className="app-section-band__container profile-update-page__band-container">
             <AppBreadcrumbs
+              items={profileEditBreadcrumbs}
               className="profile-update-page__breadcrumbs"
               ariaLabel="Навигация по редактированию профиля"
             />
