@@ -308,6 +308,44 @@
   border-radius: var(--radius-sm);
 }
 
+/*
+ * Планшет / узкое окно (761–1100px): «десктопная» двухколоночная сетка при width: 75%
+ * даёт слишком узкую основную колонку и ломает поля формы. Одна колонка карточек и
+ * полная ширина блока совпадают с ожиданиями для iPad и небольших ноутбуков.
+ */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .profile-update-page__card {
+    width: 100%;
+    max-width: none;
+  }
+
+  .profile-update-page__dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .profile-update-page__settings-card--security {
+    position: static;
+    top: auto;
+  }
+
+  .profile-update-page__title {
+    font-size: var(--fs-fluid-title);
+  }
+
+  /* Герой в одну колонку на узких планшетах — кнопка не сжимает заголовок */
+  .profile-update-page__hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-md);
+  }
+
+  .profile-update-page__hero-action {
+    align-self: stretch;
+    max-width: 360px;
+  }
+}
+
 @media (max-width: 760px) {
   .profile-update-page__hero {
     flex-direction: column;
@@ -316,6 +354,7 @@
 
   .profile-update-page__hero-action {
     width: 100%;
+    max-width: none;
   }
 
   .profile-update-page__card {
