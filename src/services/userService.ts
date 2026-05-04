@@ -1,5 +1,5 @@
   import { api } from "@/lib/api";
-  import type { JuridicalSearchUser, ManagerInviteCandidate } from "@/types/managerInvitation";
+  import type { ManagerInviteCandidate, UserSearchItem } from "@/types/managerInvitation";
   import {
     JuridicalApplicationRequest,
     User,
@@ -27,74 +27,32 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
   return parsed.toISOString();
 }
 
+function inferAccountType(value: unknown): "physical" | "juridical" {
+  const s = String(value ?? "").toLowerCase();
+  if (s.includes("jurid")) return "juridical";
+  if (s.includes("phys")) return "physical";
+  return "physical";
+}
 
   class UserService {
-    /**
-     * Поиск кандидатов в руководители (только юрлица). Требует JWT.
-     * Пустой запрос — пустой массив (не вызывайте с пустой строкой).
-     */
-    async searchJuridical(q: string): Promise<JuridicalSearchUser[]> {
-      const trimmed = q.trim();
-      if (!trimmed) return [];
-      const { data } = await api.get<JuridicalSearchUser[]>(`/users/search/juridical`, {
-        params: { q: trimmed },
-      });
-      return Array.isArray(data) ? data : [];
-    }
-
-    /**
-     * Поиск физлиц для приглашения в руководители (симметрично searchJuridical). Требует JWT.
-     */
-    async searchPhysical(q: string): Promise<JuridicalSearchUser[]> {
-      const trimmed = q.trim();
-      if (!trimmed) return [];
-      const { data } = await api.get<JuridicalSearchUser[]>(`/users/search/physical`, {
-        params: { q: trimmed },
-      });
-      return Array.isArray(data) ? data : [];
-    }
-
-    /**
-     * Кандидаты в руководители: юрлица и физлица (два запроса, дубликаты по id отбрасываются).
-     */
+    /** Единый поиск кандидатов в руководители: GET /users/search?q=. */
     async searchClubManagerCandidates(q: string): Promise<ManagerInviteCandidate[]> {
       const trimmed = q.trim();
       if (!trimmed) return [];
-
-      const [juridicalResult, physicalResult] = await Promise.allSettled([
-        this.searchJuridical(trimmed),
-        this.searchPhysical(trimmed),
-      ]);
-
-      const juridicalRows =
-        juridicalResult.status === "fulfilled" ? juridicalResult.value : [];
-      const physicalRows =
-        physicalResult.status === "fulfilled" ? physicalResult.value : [];
-
-      const map = new Map<number, ManagerInviteCandidate>();
-      for (const u of juridicalRows) {
-        if (u?.id) {
-          map.set(u.id, {
-            id: u.id,
-            firstName: u.firstName,
-            lastName: u.lastName,
-            photoUrl: u.photoUrl,
-            accountType: "juridical",
-          });
-        }
-      }
-      for (const u of physicalRows) {
-        if (u?.id && !map.has(u.id)) {
-          map.set(u.id, {
-            id: u.id,
-            firstName: u.firstName,
-            lastName: u.lastName,
-            photoUrl: u.photoUrl,
-            accountType: "physical",
-          });
-        }
-      }
-      return [...map.values()];
+      const { data } = await api.get<UserSearchItem[]>(`/users/search`, {
+        params: { q: trimmed },
+      });
+      const rows = Array.isArray(data) ? data : [];
+      return rows
+        .filter((u) => u?.id)
+        .map((u) => ({
+          id: u.id,
+          firstName: u.firstName,
+          lastName: u.lastName,
+          photoUrl: u.photoUrl ?? null,
+          accountType: inferAccountType(u.type),
+          type: u.type,
+        }));
     }
 
     async getByType(type: "physical" | "juridical") {

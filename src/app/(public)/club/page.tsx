@@ -18,7 +18,7 @@ const GeocodeMap = dynamic(() => import("@/components/map/GeocodeMap"), {
   ),
 });
 
-export const CLUB_LIST_PATH = "/club";
+const CLUB_LIST_PATH = "/club";
 
 const PAGE_SIZE = 40;
 

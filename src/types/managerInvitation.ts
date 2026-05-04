@@ -29,15 +29,19 @@ export type ManagerInvitation = {
   recipient?: ManagerInvitationPerson | null;
 };
 
-/** GET /users/search/juridical | GET /users/search/physical */
-export type JuridicalSearchUser = {
+/** GET /users/search — единый поиск пользователей */
+export type UserSearchItem = {
   id: number;
   firstName: string;
   lastName: string;
   photoUrl: string | null;
+  type?: "physical" | "juridical" | string;
 };
 
+/** Backward-compat alias (старое имя типа). */
+export type JuridicalSearchUser = UserSearchItem;
+
 /** Кандидат в руководители клуба после объединения результатов поиска */
-export type ManagerInviteCandidate = JuridicalSearchUser & {
+export type ManagerInviteCandidate = UserSearchItem & {
   accountType: "physical" | "juridical";
 };
