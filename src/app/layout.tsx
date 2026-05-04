@@ -26,14 +26,14 @@ const unbounded = Unbounded({
 
 export const metadata: Metadata = {
   title: {
-    default: "Billiard",
-    template: "%s | Billiard",
+    default: "BilliardFlow",
+    template: "%s | BilliardFlow",
   },
-  description: "Billiard - платформа для игроков: турниры, рейтинги, клубы и маркет.",
+  description: "BilliardFlow - платформа для игроков: турниры, рейтинги, клубы и маркет.",
   icons: {
-    icon: "/logo.svg",
-    shortcut: "/logo.svg",
-    apple: "/logo.svg",
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
   },
 };
 

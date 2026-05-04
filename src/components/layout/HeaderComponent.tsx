@@ -206,7 +206,7 @@ export default function Header2() {
             <Image src="/logo.png" alt="" width={40} height={40} className="header__brand-logo" />
           </span>
           <span className="header__brand-text">
-            <span className="header__brand-name">Billiard </span>
+            <span className="header__brand-name">BilliardFlow </span>
             <span className="header__brand-tag">турниры и рейтинг</span>
           </span>
         </Link>

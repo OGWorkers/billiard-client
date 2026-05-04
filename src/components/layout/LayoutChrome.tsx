@@ -36,7 +36,7 @@ function resolvePageTitle(pathname: string | null): string {
   if (pathname === "/register") return "Регистрация";
   if (pathname === "/contact") return "Контакты";
   if (pathname === "/terms") return "Условия использования";
-  return "Billiard";
+  return "BilliardFlow";
 }
 
 export default function LayoutChrome({ children }: LayoutChromeProps) {
@@ -45,7 +45,7 @@ export default function LayoutChrome({ children }: LayoutChromeProps) {
 
   useEffect(() => {
     const pageTitle = resolvePageTitle(pathname);
-    document.title = pageTitle === "Billiard" ? "Billiard" : `${pageTitle} | Billiard`;
+    document.title = pageTitle === "BilliardFlow" ? "BilliardFlow" : `${pageTitle} | BilliardFlow`;
   }, [pathname]);
 
   if (shouldHideChrome) {

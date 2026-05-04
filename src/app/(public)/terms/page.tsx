@@ -9,7 +9,7 @@ import "./terms.css";
 export const metadata: Metadata = {
   title: "Условия использования",
   description:
-    "Правила использования платформы Billiard: регистрация, обязанности пользователей и ограничение ответственности.",
+    "Правила использования платформы BilliardFlow: регистрация, обязанности пользователей и ограничение ответственности.",
 };
 
 export default function TermsOfUsePage() {

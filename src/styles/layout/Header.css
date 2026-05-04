@@ -79,9 +79,6 @@
   border-radius: 50%;
   display: block;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-border-strong) 76%, var(--alpha-primary-25));
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--alpha-black-35) 75%, transparent);
-  background: var(--color-surface-neutral-900);
 }
 
 .header__brand-logo {

@@ -38,7 +38,7 @@ export default function FooterComponent() {
           <section className="footer__brand">
             <div className="footer__logo-wrap">
               <span className="footer__logo-text">
-                Billiard
+                BilliardFlow
               </span>
             </div>
             <p className="footer__desc">
@@ -67,7 +67,7 @@ export default function FooterComponent() {
         </div>
 
         <div className="footer__bottom">
-          <p>© 2026 Billiard. Все права защищены.</p>
+          <p>© 2026 BilliardFlow. Все права защищены.</p>
         </div>
       </div>
     </footer>
