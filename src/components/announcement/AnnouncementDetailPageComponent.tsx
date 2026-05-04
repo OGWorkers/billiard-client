@@ -649,18 +649,20 @@ export default function AnnouncementDetailPageComponent() {
               </div>
               <aside className="announcement-detail__side">
                 <div className="announcement-detail__panel">
+                  {userId != null || canManageAnnouncement ? (
                   <div className="announcement-detail__actions" ref={actionsRef}>
-                    <button
-                      type="button"
-                      className={`announcement-detail__favorite ${isFavorite ? "is-active" : ""}`}
-                      aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
-                      aria-pressed={isFavorite}
-                      onClick={toggleFavorite}
-                      disabled={!canToggleFavorite}
-                      title={userId == null ? "Войдите, чтобы добавить в избранное" : undefined}
-                    >
-                      <Heart size={17} />
-                    </button>
+                    {userId != null ? (
+                      <button
+                        type="button"
+                        className={`announcement-detail__favorite ${isFavorite ? "is-active" : ""}`}
+                        aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+                        aria-pressed={isFavorite}
+                        onClick={toggleFavorite}
+                        disabled={!canToggleFavorite}
+                      >
+                        <Heart size={17} />
+                      </button>
+                    ) : null}
                     {canManageAnnouncement ? (
                       <>
                         <button
@@ -692,6 +694,7 @@ export default function AnnouncementDetailPageComponent() {
                       </>
                     ) : null}
                   </div>
+                  ) : null}
                   <div className="announcement-detail__chips">
                     <span>{translateCategory(listing.category)}</span>
                     {detailSecondChipText ? <span>{detailSecondChipText}</span> : null}

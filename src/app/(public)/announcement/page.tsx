@@ -340,6 +340,7 @@ export default function AnnouncementPage() {
                     <div key={item.id}>
                       <AnnouncementListCard
                         item={item}
+                        showFavoriteButton={userId != null}
                         isFavorite={favoriteIds.includes(item.id)}
                         onToggleFavorite={toggleFavorite}
                       />
@@ -352,27 +353,29 @@ export default function AnnouncementPage() {
                     const listThumbSrc = toApiAssetUrl(item.imageUrl);
                     return (
                     <div key={item.id} className="announcement-card-horizontal">
-                      <button
-                        type="button"
-                        className={`announcement-card-horizontal__favorite ${
-                          favoriteIds.includes(item.id) ? "is-favorite" : ""
-                        }`}
-                        aria-label={
-                          favoriteIds.includes(item.id)
-                            ? "Убрать из избранного"
-                            : "Добавить в избранное"
-                        }
-                        onMouseDown={(e) => {
-                          e.preventDefault();
-                        }}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          toggleFavorite(item.id);
-                        }}
-                      >
-                        <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
-                      </button>
+                      {userId != null ? (
+                        <button
+                          type="button"
+                          className={`announcement-card-horizontal__favorite ${
+                            favoriteIds.includes(item.id) ? "is-favorite" : ""
+                          }`}
+                          aria-label={
+                            favoriteIds.includes(item.id)
+                              ? "Убрать из избранного"
+                              : "Добавить в избранное"
+                          }
+                          onMouseDown={(e) => {
+                            e.preventDefault();
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            toggleFavorite(item.id);
+                          }}
+                        >
+                          <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
+                        </button>
+                      ) : null}
                       <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-card-horizontal__content">
                         <div className="announcement-card-horizontal__image-container">
                           {listThumbSrc ? (

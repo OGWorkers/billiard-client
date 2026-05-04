@@ -47,6 +47,8 @@ export type AnnouncementItem = {
 
 type AnnouncementListCardProps = {
   item: AnnouncementItem;
+  /** Скрывать кнопку избранного (например для гостей) */
+  showFavoriteButton?: boolean;
   isFavorite?: boolean;
   onToggleFavorite?: (id: number) => void;
   actionsMode?: "favorite" | "manage";
@@ -80,6 +82,7 @@ function translateCategory(category: string): string {
 
 export default function AnnouncementListCard({
   item,
+  showFavoriteButton = true,
   isFavorite = false,
   onToggleFavorite,
   actionsMode = "favorite",
@@ -210,7 +213,7 @@ export default function AnnouncementListCard({
             </div>
           ) : null}
         </div>
-      ) : (
+      ) : showFavoriteButton ? (
         <button
           type="button"
           className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
@@ -223,7 +226,7 @@ export default function AnnouncementListCard({
         >
           <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
         </button>
-      )}
+      ) : null}
 
       <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">
