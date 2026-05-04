@@ -238,7 +238,7 @@ export default function AppSectionBandFresh({
         </div>
         <div className="app-section-band__actions-container">
           {type === "clubs" ? (
-            <div className="app-section-band__tabs">
+            <div className="app-section-band__tabs app-section-band__tabs--clubs">
               <button
                 type="button"
                 onClick={() => onClubsTabChange?.("list")}

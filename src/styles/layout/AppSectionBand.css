@@ -324,6 +324,9 @@
     width: 100%;
     overflow-x: auto;
   }
+  .app-section-band__tabs--clubs {
+    margin-bottom: var(--space-sm);
+  }
   .app-section-band__actions {
     margin-left: 0;
     width: 100%;
