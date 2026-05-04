@@ -4,17 +4,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AppImage from "@/components/media/AppImage";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import { userService } from "@/services/userService";
-import type { JuridicalSearchUser } from "@/types/managerInvitation";
+import type { ManagerInviteCandidate } from "@/types/managerInvitation";
 import "@/styles/club/JuridicalManagerInviteField.css";
 
-function formatUserLabel(u: JuridicalSearchUser): string {
+function formatUserLabel(u: ManagerInviteCandidate): string {
   return [u.lastName, u.firstName].filter(Boolean).join(" ").trim() || `Пользователь #${u.id}`;
+}
+
+function accountTypeLabel(type: ManagerInviteCandidate["accountType"]): string {
+  return type === "juridical" ? "Юридическое лицо" : "Физическое лицо";
 }
 
 type Props = {
   excludedUserIds: ReadonlySet<number>;
-  value: JuridicalSearchUser | null;
-  onChange: (user: JuridicalSearchUser | null) => void;
+  value: ManagerInviteCandidate | null;
+  onChange: (user: ManagerInviteCandidate | null) => void;
   disabled?: boolean;
 };
 
@@ -26,7 +30,7 @@ export default function JuridicalManagerInviteField({
 }: Props) {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [results, setResults] = useState<JuridicalSearchUser[]>([]);
+  const [results, setResults] = useState<ManagerInviteCandidate[]>([]);
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -45,7 +49,7 @@ export default function JuridicalManagerInviteField({
       if (cancelled) return;
       setLoading(true);
       userService
-        .searchJuridical(debouncedQuery)
+        .searchClubManagerCandidates(debouncedQuery)
         .then((rows) => {
           if (cancelled) return;
           const filtered = rows.filter((u) => !excludedUserIds.has(u.id));
@@ -78,7 +82,7 @@ export default function JuridicalManagerInviteField({
   }, []);
 
   const handlePick = useCallback(
-    (user: JuridicalSearchUser) => {
+    (user: ManagerInviteCandidate) => {
       onChange(user);
       setQuery("");
       setDebouncedQuery("");
@@ -137,7 +141,7 @@ export default function JuridicalManagerInviteField({
           enterKeyHint="search"
           autoComplete="off"
           className="juridical-invite__input"
-          placeholder="Имя или фамилия юрлица…"
+          placeholder="Имя или фамилия…"
           value={query}
           disabled={disabled}
           onChange={(e) => {
@@ -186,7 +190,7 @@ export default function JuridicalManagerInviteField({
                     )}
                     <span className="juridical-invite__option-text">
                       <span className="juridical-invite__option-name">{formatUserLabel(u)}</span>
-                      <span className="juridical-invite__option-meta">Юридическое лицо</span>
+                      <span className="juridical-invite__option-meta">{accountTypeLabel(u.accountType)}</span>
                     </span>
                   </button>
                 );
@@ -196,7 +200,7 @@ export default function JuridicalManagerInviteField({
         ) : null}
       </div>
       <p className="juridical-invite__input-hint">
-        Доступны только пользователи с типом «юридическое лицо».
+        Можно пригласить физическое или юридическое лицо.
       </p>
     </div>
   );

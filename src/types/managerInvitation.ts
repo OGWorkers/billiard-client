@@ -29,10 +29,15 @@ export type ManagerInvitation = {
   recipient?: ManagerInvitationPerson | null;
 };
 
-/** GET /users/search/juridical */
+/** GET /users/search/juridical | GET /users/search/physical */
 export type JuridicalSearchUser = {
   id: number;
   firstName: string;
   lastName: string;
   photoUrl: string | null;
+};
+
+/** Кандидат в руководители клуба после объединения результатов поиска */
+export type ManagerInviteCandidate = JuridicalSearchUser & {
+  accountType: "physical" | "juridical";
 };

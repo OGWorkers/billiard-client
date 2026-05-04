@@ -1,5 +1,5 @@
   import { api } from "@/lib/api";
-  import type { JuridicalSearchUser } from "@/types/managerInvitation";
+  import type { JuridicalSearchUser, ManagerInviteCandidate } from "@/types/managerInvitation";
   import {
     JuridicalApplicationRequest,
     User,
@@ -40,6 +40,61 @@ function toRfc3339BirthDate(birthDate?: string): string | undefined {
         params: { q: trimmed },
       });
       return Array.isArray(data) ? data : [];
+    }
+
+    /**
+     * Поиск физлиц для приглашения в руководители (симметрично searchJuridical). Требует JWT.
+     */
+    async searchPhysical(q: string): Promise<JuridicalSearchUser[]> {
+      const trimmed = q.trim();
+      if (!trimmed) return [];
+      const { data } = await api.get<JuridicalSearchUser[]>(`/users/search/physical`, {
+        params: { q: trimmed },
+      });
+      return Array.isArray(data) ? data : [];
+    }
+
+    /**
+     * Кандидаты в руководители: юрлица и физлица (два запроса, дубликаты по id отбрасываются).
+     */
+    async searchClubManagerCandidates(q: string): Promise<ManagerInviteCandidate[]> {
+      const trimmed = q.trim();
+      if (!trimmed) return [];
+
+      const [juridicalResult, physicalResult] = await Promise.allSettled([
+        this.searchJuridical(trimmed),
+        this.searchPhysical(trimmed),
+      ]);
+
+      const juridicalRows =
+        juridicalResult.status === "fulfilled" ? juridicalResult.value : [];
+      const physicalRows =
+        physicalResult.status === "fulfilled" ? physicalResult.value : [];
+
+      const map = new Map<number, ManagerInviteCandidate>();
+      for (const u of juridicalRows) {
+        if (u?.id) {
+          map.set(u.id, {
+            id: u.id,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            photoUrl: u.photoUrl,
+            accountType: "juridical",
+          });
+        }
+      }
+      for (const u of physicalRows) {
+        if (u?.id && !map.has(u.id)) {
+          map.set(u.id, {
+            id: u.id,
+            firstName: u.firstName,
+            lastName: u.lastName,
+            photoUrl: u.photoUrl,
+            accountType: "physical",
+          });
+        }
+      }
+      return [...map.values()];
     }
 
     async getByType(type: "physical" | "juridical") {

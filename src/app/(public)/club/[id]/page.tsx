@@ -22,7 +22,7 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import { TournamentListItem } from "@/types/tournament";
 import JuridicalManagerInviteField from "@/components/club/JuridicalManagerInviteField";
 import ClubBranchesPanel from "@/components/club/ClubBranchesPanel";
-import type { JuridicalSearchUser, ManagerInvitation } from "@/types/managerInvitation";
+import type { ManagerInviteCandidate, ManagerInvitation } from "@/types/managerInvitation";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import { isUserClubManager } from "@/utils/clubManager";
@@ -95,7 +95,7 @@ function ClubDetailView({ club }: { club: Club }) {
   const router = useRouter();
   const { user } = useUserAuth();
   const { showToast } = useToast();
-  const [inviteCandidate, setInviteCandidate] = useState<JuridicalSearchUser | null>(null);
+  const [inviteCandidate, setInviteCandidate] = useState<ManagerInviteCandidate | null>(null);
   const [clubOutgoingInvites, setClubOutgoingInvites] = useState<ManagerInvitation[]>([]);
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
@@ -143,7 +143,7 @@ function ClubDetailView({ club }: { club: Club }) {
 
   async function handleSendManagerInvite() {
     if (!canSubmitInvite || !inviteCandidate) {
-      setAddManagerError("Выберите пользователя с типом «юридическое лицо».");
+      setAddManagerError("Выберите пользователя из списка поиска.");
       return;
     }
 
