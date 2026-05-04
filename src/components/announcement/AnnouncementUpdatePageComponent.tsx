@@ -220,8 +220,6 @@ export default function AnnouncementUpdatePageComponent() {
   const [condition, setCondition] = useState<ConditionType>("used");
   const [priceType, setPriceType] = useState<PriceType>("");
   const [price, setPrice] = useState("");
-  const [priceMin, setPriceMin] = useState("");
-  const [priceMax, setPriceMax] = useState("");
   const [priceHourly, setPriceHourly] = useState("");
   const [currency, setCurrency] = useState<CurrencyType>(DEFAULT_CURRENCY);
   const [city, setCity] = useState("");

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react"; // Removed useMemo
 import { useParams, useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
-import ClubForm, { type ClubFormSubmitMeta } from "@/components/club/ClubForm";
+import ClubForm from "@/components/club/ClubForm";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { clubService } from "@/services/clubService";
 import type { Club, UpdateClubRequest } from "@/types/club";
@@ -146,7 +146,7 @@ export default function EditClubPage() {
   }, [isLoading, club, user, router, clubId, initialized]); 
 
   const handleSubmit = useCallback(
-    async (payload: UpdateClubRequest, _meta?: ClubFormSubmitMeta) => {
+    async (payload: UpdateClubRequest) => {
       setSaveError(null);
       setDeleteError(null);
       try {

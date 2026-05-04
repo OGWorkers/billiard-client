@@ -38,33 +38,35 @@ export default function JuridicalManagerInviteField({
 
   useEffect(() => {
     if (value != null) return;
-    if (!debouncedQuery) {
-      setResults([]);
-      setLoading(false);
-      return;
-    }
+    if (!debouncedQuery) return;
 
     let cancelled = false;
-    setLoading(true);
-
-    userService
-      .searchJuridical(debouncedQuery)
-      .then((rows) => {
-        if (cancelled) return;
-        const filtered = rows.filter((u) => !excludedUserIds.has(u.id));
-        setResults(filtered);
-      })
-      .catch(() => {
-        if (!cancelled) setResults([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+    const run = () => {
+      if (cancelled) return;
+      setLoading(true);
+      userService
+        .searchJuridical(debouncedQuery)
+        .then((rows) => {
+          if (cancelled) return;
+          const filtered = rows.filter((u) => !excludedUserIds.has(u.id));
+          setResults(filtered);
+        })
+        .catch(() => {
+          if (!cancelled) setResults([]);
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    };
+    void Promise.resolve().then(run);
 
     return () => {
       cancelled = true;
     };
   }, [debouncedQuery, excludedUserIds, value]);
+
+  const visibleResults = debouncedQuery ? results : [];
+  const visibleLoading = Boolean(debouncedQuery && loading);
 
   useEffect(() => {
     const onDocDown = (ev: MouseEvent) => {
@@ -146,20 +148,21 @@ export default function JuridicalManagerInviteField({
         />
         {showDropdown ? (
           <div className="juridical-invite__menu" role="listbox">
-            {loading ? (
+            {visibleLoading ? (
               <div className="juridical-invite__loading">Поиск…</div>
-            ) : results.length === 0 ? (
+            ) : visibleResults.length === 0 ? (
               <div className="juridical-invite__empty">
                 Никого не нашли или все уже в клубе / приглашены.
               </div>
             ) : (
-              results.map((u) => {
+              visibleResults.map((u) => {
                 const photo = u.photoUrl?.trim();
                 return (
                   <button
                     key={u.id}
                     type="button"
                     role="option"
+                    aria-selected={false}
                     className="juridical-invite__option"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => handlePick(u)}

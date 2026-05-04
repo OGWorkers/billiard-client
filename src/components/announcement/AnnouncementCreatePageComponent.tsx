@@ -242,7 +242,7 @@ export default function AnnouncementCreatePageComponent() {
   const [ballDiameter, setBallDiameter] = useState("");
   const [ballMaterial, setBallMaterial] = useState("");
   const [ballNumbering, setBallNumbering] = useState("true");
-  const [cueBallColor, setCueBallColor] = useState("");
+  const [cueBallColor] = useState("");
   const [tableSize, setTableSize] = useState("");
   const [tableMaterial, setTableMaterial] = useState("");
   const [tableSlabThickness, setTableSlabThickness] = useState("");
@@ -497,9 +497,6 @@ export default function AnnouncementCreatePageComponent() {
     if (checked) {
       setPhoneWhatsApp(phoneCall);
     }
-  }
-  function addPhotoField() {
-    setUploadedPhotos((prev) => (prev.length >= PHOTO_LIMIT ? prev : [...prev, ""]));
   }
   function removePhotoField(index: number) {
     setUploadedPhotos((prev) => (prev.length === 0 ? [] : prev.filter((_, idx) => idx !== index)));

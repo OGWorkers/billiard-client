@@ -224,8 +224,8 @@ export default function ClubForm({
   const [country, setCountry] = useState(initial.country);
   const [city, setCity] = useState(initial.city);
   const [address, setAddress] = useState(initial.address);
-  const [latitude, setLatitude] = useState(initial.latitude);
-  const [longitude, setLongitude] = useState(initial.longitude);
+  const [latitude] = useState(initial.latitude);
+  const [longitude] = useState(initial.longitude);
   const [contactPhone, setContactPhone] = useState(initial.contactPhone);
   const [uploadedPhoto, setUploadedPhoto] = useState<string | null>(initial.photoUrl || null);
   const [submitAttempted, setSubmitAttempted] = useState(false);

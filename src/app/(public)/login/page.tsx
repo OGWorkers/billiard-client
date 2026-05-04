@@ -8,7 +8,6 @@ import "./login.css";
 import Input from "@/components/form/InputComponent";
 import PrimaryArrowButton from "@/components/button/PrimaryArrowButton";
 import { useUserAuth } from "@/hooks/useUserAuth";
-import { isValidEmail } from "@/utils/email";
 import { getUserErrorMessage } from "@/utils/userError";
 import { useToast } from "@/components/toast/ToastProvider";
 import {
@@ -16,7 +15,6 @@ import {
   Eye,
   EyeOff,
   Lock,
-  Mail,
   CheckCircle2,
   Phone,
 } from "lucide-react";

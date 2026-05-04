@@ -252,7 +252,7 @@ export default function RegisterPage() {
       console.log("Register payload:", payload);
 
       // Вызов API
-      const user = await authService.register(payload);
+      await authService.register(payload);
 
       // Автоматический логин после успешной регистрации
       await login(form.phone, form.password);

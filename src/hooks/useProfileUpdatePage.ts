@@ -203,7 +203,7 @@ export function useProfileUpdatePage() {
   }, [isLegalStatusRequestMode, user, legalCountries]);
 
   useEffect(() => {
-    if (!isAuthorized || !user) return;
+    if (!isAuthorized || user?.id == null) return;
     let cancelled = false;
     void (async () => {
       setMeSettingsError(null);

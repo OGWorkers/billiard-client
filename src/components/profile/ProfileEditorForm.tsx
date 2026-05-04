@@ -106,6 +106,7 @@ export default function ProfileEditorForm({
   submitButtonClassName,
   onValidationError,
 }: ProfileEditorFormProps) {
+  const [prevInitialData, setPrevInitialData] = useState(initialData);
   const [form, setForm] = useState<UserUpdateRequest>(() => normalizeForm(initialData));
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -114,11 +115,12 @@ export default function ProfileEditorForm({
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
   const [cities, setCities] = useState<{ value: string; label: string }[]>([]);
 
-  useEffect(() => {
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData);
     setForm(normalizeForm(initialData));
     setAttemptedSubmit(false);
     setValidationError(null);
-  }, [initialData]);
+  }
 
   useEffect(() => {
     const loadCountries = async () => {

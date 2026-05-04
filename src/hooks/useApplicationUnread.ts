@@ -12,6 +12,7 @@ const empty: ApplicationUnreadSummary = {
 
 export function useApplicationUnread(enabled: boolean) {
   const [summary, setSummary] = useState<ApplicationUnreadSummary>(empty);
+  const effectiveSummary = enabled ? summary : empty;
 
   const refresh = useCallback(async () => {
     if (!enabled) return;
@@ -19,12 +20,15 @@ export function useApplicationUnread(enabled: boolean) {
   }, [enabled]);
 
   useEffect(() => {
-    if (!enabled) {
-      setSummary(empty);
-      return;
-    }
-    void refresh();
-  }, [enabled, refresh]);
+    if (!enabled) return;
+    let cancelled = false;
+    void applicationUnreadService.getSummary().then((data) => {
+      if (!cancelled) setSummary(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -52,19 +56,19 @@ export function useApplicationUnread(enabled: boolean) {
 
   const organizerUnreadFor = useCallback(
     (tournamentId: number) => {
-      const row = summary.organizer.find((x) => x.tournamentId === tournamentId);
+      const row = effectiveSummary.organizer.find((x) => x.tournamentId === tournamentId);
       const n = row?.unreadCount ?? 0;
       return n > 0 ? n : 0;
     },
-    [summary.organizer],
+    [effectiveSummary.organizer],
   );
 
   const applicationsTabUnreadCount =
-    summary.myApplicationsUnread + summary.managerInvitationsUnread;
+    effectiveSummary.myApplicationsUnread + effectiveSummary.managerInvitationsUnread;
 
   return {
-    myApplicationsUnread: summary.myApplicationsUnread,
-    managerInvitationsUnread: summary.managerInvitationsUnread,
+    myApplicationsUnread: effectiveSummary.myApplicationsUnread,
+    managerInvitationsUnread: effectiveSummary.managerInvitationsUnread,
     applicationsTabUnreadCount,
     organizerUnreadFor,
     refresh,

@@ -4,9 +4,7 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
-  useState,
   useSyncExternalStore,
 } from "react";
 import type { ReactNode } from "react";
@@ -69,6 +67,30 @@ function useNarrowToastViewport(): boolean {
   );
 }
 
+/** Портал в document.body только после гидрации: сервер и первый клиентский кадр без портала (без рассинхрона). */
+function createToastPortalReadyStore() {
+  let ready = false;
+  return {
+    subscribe(onStoreChange: () => void) {
+      queueMicrotask(() => {
+        ready = true;
+        onStoreChange();
+      });
+      return () => {
+        ready = false;
+        onStoreChange();
+      };
+    },
+    getSnapshot: () => ready,
+    getServerSnapshot: () => false,
+  };
+}
+
+function useToastPortalReady(): boolean {
+  const store = useMemo(() => createToastPortalReadyStore(), []);
+  return useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
+}
+
 function toastDefaultTitle(variant: ToastVariant): string {
   if (variant === "success") return "Успешно";
   if (variant === "error") return "Ошибка";
@@ -78,11 +100,7 @@ function toastDefaultTitle(variant: ToastVariant): string {
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const narrowViewport = useNarrowToastViewport();
-  const [toastPortalReady, setToastPortalReady] = useState(false);
-
-  useEffect(() => {
-    setToastPortalReady(true);
-  }, []);
+  const toastPortalReady = useToastPortalReady();
 
   const showToast = useCallback((input: ToastInput) => {
     const variant: ToastVariant = input.variant ?? "info";
