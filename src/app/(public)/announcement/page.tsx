@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, MapPin, Megaphone } from "lucide-react";
+import { Heart, MapPin, Megaphone, Tag } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
@@ -387,17 +387,26 @@ export default function AnnouncementPage() {
                         </div>
                         <div className="announcement-card-horizontal__info">
                           <h3 className="announcement-card-horizontal__title">{item.title}</h3>
-                          <p className="announcement-card-horizontal__description">{item.description}</p>
-                          <div className="announcement-card-horizontal__meta">
-                            <span className="announcement-card-horizontal__category">{item.categoryLabel}</span>
-                            <span className="announcement-card-horizontal__location">
-                              <MapPin size={12} />
-                              {item.city}
-                            </span>
-                            <span className="announcement-card-horizontal__price">{item.priceLabel}</span>
-                          </div>
-                          <div className="announcement-card-horizontal__footer">
-                            <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
+                          {item.description ? (
+                            <div className="announcement-card-horizontal__description-slot">
+                              <p className="announcement-card-horizontal__description">{item.description}</p>
+                            </div>
+                          ) : null}
+                          <div className="announcement-card-horizontal__tail">
+                            <div className="announcement-card-horizontal__bottom-row">
+                              <div className="announcement-card-horizontal__meta">
+                                <span className="announcement-card-horizontal__category">
+                                  <Tag size={12} className="announcement-card-horizontal__category-icon" aria-hidden />
+                                  {item.categoryLabel}
+                                </span>
+                                <span className="announcement-card-horizontal__location">
+                                  <MapPin size={12} />
+                                  {item.city}
+                                </span>
+                                <span className="announcement-card-horizontal__price">{item.priceLabel}</span>
+                              </div>
+                              <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
+                            </div>
                           </div>
                         </div>
 
