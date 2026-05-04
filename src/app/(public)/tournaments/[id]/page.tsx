@@ -813,7 +813,7 @@ export default function TournamentDetailsPage() {
                     userTournamentApplication?.status === "rejected"
                       ? "Подача заявки недоступна"
                       : registrationBlocked
-                        ? "Вы уже отправляли заявку"
+                        ? "Вы уже отправили заявку"
                         : "Зарегистрироваться"
                   }
                   onClick={handleRegisterTournament}
