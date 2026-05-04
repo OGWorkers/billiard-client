@@ -25,6 +25,8 @@ type InputBase = {
   trailingContent?: ReactNode;
   min?: number;
   max?: number;
+  /** Для `type="number"`: шаг (целые годы/мм — `1`) */
+  step?: number | string;
 };
 
 type InputDefault = InputBase & {
@@ -154,6 +156,7 @@ export default function Input(props: InputProps) {
     trailingContent,
     min,
     max,
+    step,
   } = props;
 
   const fieldId = id ?? (label ? label.replace(/\s+/g, "-").toLowerCase() : undefined);
@@ -196,6 +199,7 @@ export default function Input(props: InputProps) {
             disabled={disabled}
             min={min}
             max={max}
+            step={step}
             onChange={(event) => onChange?.(event.target.value)}
           />
           {trailingContent ? <span className="app-input__trailing">{trailingContent}</span> : null}
@@ -212,6 +216,7 @@ export default function Input(props: InputProps) {
           disabled={disabled}
           min={min}
           max={max}
+          step={step}
           onChange={(event) => onChange?.(event.target.value)}
         />
       )}

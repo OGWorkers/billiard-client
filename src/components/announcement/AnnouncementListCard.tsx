@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Clock3, Heart, MapPin, Tag } from "lucide-react";
 import { toApiAssetUrl } from "@/lib/apiAsset";
+import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
 
 export type AnnouncementItem = {
   id: number;
@@ -22,27 +23,24 @@ export type AnnouncementItem = {
   price?: number;
   created_at?: string;
   phone?: string;
-  // Equipment specific fields
+  /** Опыт / стаж (услуги) или доп. поля карточки при необходимости */
   experience?: string;
   qualification?: string;
-  action_type?: string;
+  studentSkillLevel?: string;
   // Ball specific fields
   diameter?: string;
   material?: string;
   numbering?: boolean;
-  cue_ball_color?: string;
-  cue_ball_diameter?: string;
   // Table specific fields
   manufacturer?: string;
   size?: string;
   slab_thickness?: string;
   // Cue specific fields
-  view?: string;
-  trimming?: string;
+  cueCut?: string;
   composition?: string;
   // Additional fields
-  furniture_type?: string;
-  accessory_type?: string;
+  furnitureKind?: string;
+  accessoryType?: string;
 };
 
 type AnnouncementListCardProps = {
@@ -56,10 +54,15 @@ function translateCategory(category: string): string {
     "equipment": "Оборудование",
     "coach": "Тренеры",
     "master": "Мастера",
-    "cues": "Кири",
-    "cue": "Кири",
+    "cues": "Кии",
+    "cue": "Кии",
+    "balls": "Шары",
     "ball": "Шары",
+      // "chalk": "Мел",
+      // "cases": "Кейсы",
+      // "gloves": "Перчатки",
     "table": "Столы",
+    "tables": "Столы",
     "furniture": "Мебель",
     "accessory": "Аксессуары",
     "training": "Тренировки",
@@ -73,7 +76,7 @@ export default function AnnouncementListCard({
   isFavorite = false,
   onToggleFavorite,
 }: AnnouncementListCardProps) {
-  const imageSrc = toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/800/500`;
+  const imageSrc = toApiAssetUrl(item.imageUrl);
   
   // 1. Логика отображения КАТЕГОРИИ
   // Если нет готового Label, склеиваем категорию и подкатегорию
@@ -123,14 +126,18 @@ export default function AnnouncementListCard({
 
       <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">
-          <Image
-            className="announcement-list-card__image"
-            src={imageSrc}
-            alt={item.title}
-            width={800}
-            height={500}
-            unoptimized
-          />
+          {imageSrc ? (
+            <Image
+              className="announcement-list-card__image"
+              src={imageSrc}
+              alt={item.title}
+              width={800}
+              height={500}
+              unoptimized
+            />
+          ) : (
+            <AnnouncementImagePlaceholder variant="grid" />
+          )}
         </div>
 
         <div className="announcement-list-card__body">

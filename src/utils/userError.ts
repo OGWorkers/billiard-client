@@ -1,4 +1,5 @@
 type ApiErrorPayload = {
+  code?: unknown;
   message?: unknown;
   error?: unknown;
   errors?: unknown;
@@ -68,10 +69,13 @@ export function getUserErrorMessage(error: unknown, fallback: string): string {
     typeof statusRaw === "number" && Number.isFinite(statusRaw) ? statusRaw : null;
 
   const apiPayload = source.response?.data;
-  const fromPayload =
+  let fromPayload =
     toStringValue(apiPayload?.message) ??
     toStringValue(apiPayload?.error) ??
     extractFromErrorsArray(apiPayload?.errors);
+  if (!fromPayload && apiPayload && typeof apiPayload === "object") {
+    fromPayload = toStringValue((apiPayload as ApiErrorPayload).code);
+  }
 
   if (fromPayload) return fromPayload;
 

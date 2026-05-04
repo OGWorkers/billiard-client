@@ -38,6 +38,7 @@ import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
 import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
+import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
 
 type ListingSpec = { label: string; value: string };
 
@@ -61,19 +62,18 @@ type ListingDetailModel = {
   equipmentType?: string;
   experience?: string;
   qualification?: string;
-  actionType?: string;
+  studentSkillLevel?: string;
   ballDiameter?: string;
   ballMaterial?: string;
   ballNumbering?: string;
   cueBallColor?: string;
-  cueBallDiameter?: string;
   tableManufacturer?: string;
   tableSize?: string;
   tableMaterial?: string;
   tableSlabThickness?: string;
-  furnitureType?: string;
-  cueView?: string;
-  cueTrimming?: string;
+  tableFurnitureType?: string;
+  furnitureKind?: string;
+  cueCut?: string;
   cueMaterial?: string;
   cueComposition?: string;
   cueManufacturer?: string;
@@ -85,6 +85,13 @@ function valueOrDash(value?: string): string {
   return normalized ? normalized : "—";
 }
 
+function translateServiceRole(subcategory: string): string {
+  const k = subcategory.trim().toLowerCase();
+  if (k === "coach") return "Тренер";
+  if (k === "master") return "Мастер";
+  return "";
+}
+
 function translateCategory(category: string): string {
   const translations: Record<string, string> = {
     "equipment": "Оборудование",
@@ -92,10 +99,16 @@ function translateCategory(category: string): string {
     "master": "Услуги",
     "cues": "Кии",
     "cue": "Кии",
+    "balls": "Шары",
     "ball": "Шары",
+    // "chalk": "Мел",
+    // "cases": "Кейсы",
+    // "gloves": "Перчатки",
     "table": "Столы",
+    "tables": "Столы",
     "furniture": "Мебель",
     "accessory": "Аксессуары",
+    "accessories": "Аксессуары",
     "training": "Тренировки",
     "repair": "Ремонт"
   };
@@ -138,22 +151,23 @@ function translateValue(value: string): string {
     "50mm": "50 мм",
     "57mm": "57 мм",
     "61mm": "61 мм",
-    // Цвет битка
-    "white": "Белый",
-    "yellow": "Жёлтый",
-    "red": "Красный",
-    "blue": "Синий",
-    // Вид кия
+    
     "one-piece": "Односоставной",
     "two-piece": "Двухсоставной",
+    // Состав кия (канон бэкенда, subcategory cues)
+    "two_piece": "Двухсоставной",
+    "three_piece": "Трёхсоставной",
+    "shortened": "Укороченный",
+    "one_piece": "Цельный",
+    "four_piece": "Четырёхсоставной",
     // Тип мебели
     "chair": "Стулья",
     "rack": "Стойки",
     "light": "Светильники",
     // Аксессуары
-    "chalk": "Мел",
-    "glove": "Перчатки",
-    "bridge": "Мостик",
+    // "chalk": "Мел",
+    // "glove": "Перчатки",
+    // "bridge": "Мостик",
     // Нумерация
     "true": "С нумерацией",
     "false": "Без нумерации",
@@ -162,12 +176,11 @@ function translateValue(value: string): string {
     "intermediate": "Средний уровень",
     "advanced": "Продвинутый",
     "professional": "Профессионалам",
-    // Тип услуги мастера
+    // Тип работ мастера (qualification)
     "repair": "Ремонт",
     "maintenance": "Обслуживание",
     "installation": "Установка",
     "consultation": "Консультация",
-    "custom": "На заказ",
   };
   return map[value] ?? map[value.toLowerCase()] ?? value;
 }
@@ -201,23 +214,38 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
       specs.push({ label: "Диаметр шара", value: valueOrDashTranslated(listing.ballDiameter) });
       specs.push({ label: "Материал шара", value: valueOrDashTranslated(listing.ballMaterial) });
       specs.push({ label: "Нумерация шаров", value: valueOrDashTranslated(listing.ballNumbering) });
-      specs.push({ label: "Цвет битка", value: valueOrDashTranslated(listing.cueBallColor) });
+      // specs.push({ label: "Цвет cue-шара", value: valueOrDash(listing.cueBallColor) });
     } else if (sub.includes("стол") || sub.includes("table")) {
+      specs.push({ label: "Производитель", value: valueOrDash(listing.tableManufacturer) });
       specs.push({ label: "Размер стола", value: valueOrDashTranslated(listing.tableSize) });
       specs.push({ label: "Материал", value: valueOrDashTranslated(listing.tableMaterial) });
       specs.push({ label: "Толщина плиты", value: valueOrDashTranslated(listing.tableSlabThickness) });
+      specs.push({ label: "Обивка / отделка стола", value: valueOrDash(listing.tableFurnitureType) });
+    } else if (sub.includes("мебел") || sub.includes("furniture")) {
+      specs.push({ label: "Вид мебели", value: valueOrDashTranslated(listing.furnitureKind) });
     } else if (sub.includes("кий") || sub.includes("cue")) {
-      specs.push({ label: "Вид кия", value: valueOrDashTranslated(listing.cueView) });
-      specs.push({ label: "Оплетка", value: valueOrDashTranslated(listing.cueTrimming) });
+      specs.push({ label: "Запил кия", value: valueOrDash(listing.cueCut) });
       specs.push({ label: "Материал", value: valueOrDashTranslated(listing.cueMaterial) });
       specs.push({ label: "Состав", value: valueOrDashTranslated(listing.cueComposition) });
+      specs.push({ label: "Производитель", value: valueOrDash(listing.cueManufacturer) });
     } else if (sub.includes("аксессуар") || sub.includes("accessory")) {
       specs.push({ label: "Тип", value: valueOrDashTranslated(listing.accessoryType) });
     }
   } else if (isCoach || isMaster) {
     specs.push({ label: "Опыт специалиста", value: valueOrDash(listing.experience) });
-    if (isCoach) specs.push({ label: "Квалификация", value: valueOrDash(listing.qualification) });
-    if (isMaster) specs.push({ label: "Тип услуги", value: valueOrDashTranslated(listing.actionType) });
+    if (isCoach) {
+      specs.push({ label: "Квалификация", value: valueOrDash(listing.qualification) });
+      specs.push({
+        label: "Уровень учеников",
+        value: valueOrDashTranslated(listing.studentSkillLevel),
+      });
+    }
+    if (isMaster) {
+      specs.push({
+        label: "Тип работы",
+        value: valueOrDashTranslated(listing.qualification),
+      });
+    }
   }
 
   return specs;
@@ -258,13 +286,17 @@ export default function AnnouncementDetailPageComponent() {
   const [isActionsOpen, setIsActionsOpen] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [favoritesHydrated, setFavoritesHydrated] = useState(false);
   const actionsRef = useRef<HTMLDivElement>(null);
 
-  const whatsappDigits = (listing.whatsAppPhone ?? "").replace(/\D/g, "");
-  const whatsappHref = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-    `Здравствуйте! Пишу по объявлению "${listing.title}" (#${listing.id}).`,
-  )}`;
+  const whatsappDigits = (listing.whatsAppPhone?.trim() || listing.phone || "").replace(/\D/g, "");
+  const whatsappHref =
+    whatsappDigits.length > 0
+      ? `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+          `Здравствуйте! Пишу по объявлению "${listing.title}" (#${listing.id}).`,
+        )}`
+      : "";
 
   function showPrevPhoto() {
     setActivePhoto((prev) => (prev - 1 + listing.photos.length) % listing.photos.length);
@@ -378,8 +410,14 @@ export default function AnnouncementDetailPageComponent() {
   }
 
   useEffect(() => {
+    setFavoriteIds(readAnnouncementFavoriteIds());
+    setFavoritesHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!favoritesHydrated) return;
     writeAnnouncementFavoriteIds(favoriteIds);
-  }, [favoriteIds]);
+  }, [favoriteIds, favoritesHydrated]);
 
   useEffect(() => {
     let cancelled = false;
@@ -397,21 +435,49 @@ export default function AnnouncementDetailPageComponent() {
               ? String((rawCat as { category: unknown }).category ?? "")
               : "";
 
-        const EQUIPMENT_SUBCATEGORIES = new Set(["balls", "tables", "cues", "accessories", "chalk", "cases", "gloves"]);
-        const categorySlug =
-          categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(data.subcategory)
-            ? "equipment"
-            : data.subcategory === "coach"
-              ? "coach"
-              : "master";
+        let resolvedSubcategory = String(data.subcategory ?? "").trim();
+        if (
+          !resolvedSubcategory &&
+          rawCat &&
+          typeof rawCat === "object" &&
+          "subcategory" in (rawCat as object)
+        ) {
+          resolvedSubcategory = String((rawCat as { subcategory?: unknown }).subcategory ?? "").trim();
+        }
+
+        const EQUIPMENT_SUBCATEGORIES = new Set([
+          "balls",
+          "tables",
+          "cues",
+          "chalk",
+          "cases",
+          "gloves",
+          "accessories",
+          "furniture",
+        ]);
+        let categorySlug = "master";
+        if (categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(resolvedSubcategory)) {
+          categorySlug = "equipment";
+        } else if (categoryCategory === "coach" || resolvedSubcategory === "coach") {
+          categorySlug = "coach";
+        } else if (categoryCategory === "master" || resolvedSubcategory === "master") {
+          categorySlug = "master";
+        }
 
         const equipmentTypeMap: Record<string, string> = {
           balls: "ball",
           tables: "table",
           cues: "cue",
+          chalk: "chalk",
+          cases: "cases",
+          gloves: "gloves",
           accessories: "accessory",
+          furniture: "furniture",
         };
-        const equipmentTypeSlug = equipmentTypeMap[data.subcategory] ?? data.subcategory ?? "";
+        const equipmentTypeSlug =
+          categorySlug === "equipment"
+            ? equipmentTypeMap[resolvedSubcategory] ?? ""
+            : "";
 
         const formattedPrice =
           data.priceType === "negotiable" || !data.price
@@ -437,7 +503,7 @@ export default function AnnouncementDetailPageComponent() {
           status: data.status,
           title: data.title,
           category: categorySlug,
-          subcategory: data.subcategory ?? "",
+          subcategory: resolvedSubcategory,
           equipmentType: equipmentTypeSlug,
           condition: data.condition === "used" ? "Б/у" : "Новое",
           price: formattedPrice,
@@ -453,19 +519,18 @@ export default function AnnouncementDetailPageComponent() {
             : [],
           experience: String(characteristics.experience ?? ""),
           qualification: String(characteristics.qualification ?? ""),
-          actionType: String(characteristics.actionType ?? ""),
+          studentSkillLevel: String(characteristics.studentSkillLevel ?? ""),
           ballDiameter: String(characteristics.ballDiameter ?? ""),
           ballMaterial: String(characteristics.ballMaterial ?? ""),
           ballNumbering: String(characteristics.ballNumbering ?? ""),
           cueBallColor: String(characteristics.cueBallColor ?? ""),
-          cueBallDiameter: String(characteristics.cueBallDiameter ?? ""),
           tableManufacturer: String(characteristics.tableManufacturer ?? ""),
           tableSize: String(characteristics.tableSize ?? ""),
           tableMaterial: String(characteristics.tableMaterial ?? ""),
           tableSlabThickness: String(characteristics.tableSlabThickness ?? ""),
-          furnitureType: String(characteristics.furnitureType ?? ""),
-          cueView: String(characteristics.cueView ?? ""),
-          cueTrimming: String(characteristics.cueTrimming ?? ""),
+          tableFurnitureType: String(characteristics.tableFurnitureType ?? ""),
+          furnitureKind: String(characteristics.furnitureKind ?? ""),
+          cueCut: String(characteristics.cueCut ?? ""),
           cueMaterial: String(characteristics.cueMaterial ?? ""),
           cueComposition: String(characteristics.cueComposition ?? ""),
           cueManufacturer: String(characteristics.cueManufacturer ?? ""),
@@ -474,9 +539,7 @@ export default function AnnouncementDetailPageComponent() {
         if (/^\d+$/.test(slug) && data.slug && data.slug !== slug) {
           router.replace(`/announcement/${data.slug}`);
         }
-      } catch (error) {
-        console.error("Failed to load announcement data:", error);
-      }
+      } catch {}
     }
     void bootstrapDetail();
     return () => {
@@ -488,6 +551,12 @@ export default function AnnouncementDetailPageComponent() {
   const canToggleFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0;
   const isFavorite = canToggleFavorite && favoriteIds.includes(listingNumericId);
   const listingSpecs = useMemo(() => buildListingSpecs(listing), [listing]);
+  const detailSecondChipText = useMemo(() => {
+    if (listing.category === "coach" || listing.category === "master") {
+      return translateServiceRole(listing.subcategory || listing.category);
+    }
+    return translateCategory(listing.equipmentType || listing.subcategory || "");
+  }, [listing]);
   const canManageAnnouncement = user?.type === "juridical";
 
   function toggleFavorite() {
@@ -519,43 +588,51 @@ export default function AnnouncementDetailPageComponent() {
                   onMouseEnter={() => setIsSlideshowPaused(true)}
                   onMouseLeave={() => setIsSlideshowPaused(false)}
                 >
-                  {listing.photos.map((photo, index) => (
-                    <Image
-                      key={photo}
-                      src={photo}
-                      alt={`${listing.title} - ${index + 1}`}
-                      width={1200}
-                      height={760}
-                      className={["announcement-detail__hero-image", activePhoto === index ? "announcement-detail__hero-image--active" : ""]
-                        .filter(Boolean)
-                        .join(" ")}
-                      unoptimized
-                    />
-                  ))}
-                  {listing.photos.length > 1 ? (
+                  {listing.photos.length > 0 ? (
                     <>
-                      <button type="button" className="announcement-detail__hero-nav announcement-detail__hero-nav--prev" onClick={showPrevPhoto} aria-label="Предыдущее фото">
-                        <ChevronLeft size={18} />
-                      </button>
-                      <button type="button" className="announcement-detail__hero-nav announcement-detail__hero-nav--next" onClick={showNextPhoto} aria-label="Следующее фото">
-                        <ChevronRight size={18} />
-                      </button>
+                      {listing.photos.map((photo, index) => (
+                        <Image
+                          key={photo}
+                          src={photo}
+                          alt={`${listing.title} - ${index + 1}`}
+                          width={1200}
+                          height={760}
+                          className={["announcement-detail__hero-image", activePhoto === index ? "announcement-detail__hero-image--active" : ""]
+                            .filter(Boolean)
+                            .join(" ")}
+                          unoptimized
+                        />
+                      ))}
+                      {listing.photos.length > 1 ? (
+                        <>
+                          <button type="button" className="announcement-detail__hero-nav announcement-detail__hero-nav--prev" onClick={showPrevPhoto} aria-label="Предыдущее фото">
+                            <ChevronLeft size={18} />
+                          </button>
+                          <button type="button" className="announcement-detail__hero-nav announcement-detail__hero-nav--next" onClick={showNextPhoto} aria-label="Следующее фото">
+                            <ChevronRight size={18} />
+                          </button>
+                        </>
+                      ) : null}
                     </>
-                  ) : null}
+                  ) : (
+                    <AnnouncementImagePlaceholder variant="hero" />
+                  )}
                 </div>
-                <div className="announcement-detail__thumbs">
-                  {listing.photos.map((photo, index) => (
-                    <button
-                      key={photo}
-                      type="button"
-                      className={["announcement-detail__thumb", activePhoto === index ? "announcement-detail__thumb--active" : ""].filter(Boolean).join(" ")}
-                      onClick={() => setActivePhoto(index)}
-                      aria-label={`Фото ${index + 1}`}
-                    >
-                      <Image src={photo} alt={`${listing.title} - ${index + 1}`} width={160} height={96} className="announcement-detail__thumb-image" unoptimized />
-                    </button>
-                  ))}
-                </div>
+                {listing.photos.length > 0 ? (
+                  <div className="announcement-detail__thumbs">
+                    {listing.photos.map((photo, index) => (
+                      <button
+                        key={photo}
+                        type="button"
+                        className={["announcement-detail__thumb", activePhoto === index ? "announcement-detail__thumb--active" : ""].filter(Boolean).join(" ")}
+                        onClick={() => setActivePhoto(index)}
+                        aria-label={`Фото ${index + 1}`}
+                      >
+                        <Image src={photo} alt={`${listing.title} - ${index + 1}`} width={160} height={96} className="announcement-detail__thumb-image" unoptimized />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
               <aside className="announcement-detail__side">
                 <div className="announcement-detail__panel">
@@ -603,7 +680,7 @@ export default function AnnouncementDetailPageComponent() {
                   </div>
                   <div className="announcement-detail__chips">
                     <span>{translateCategory(listing.category)}</span>
-                    <span>{translateCategory(listing.equipmentType || listing.subcategory || "")}</span>
+                    {detailSecondChipText ? <span>{detailSecondChipText}</span> : null}
                     {listing.category !== "coach" && listing.category !== "master" && (
                       <span>{listing.condition}</span>
                     )}
@@ -632,7 +709,7 @@ export default function AnnouncementDetailPageComponent() {
                     className="announcement-detail__cta announcement-detail__cta--primary"
                     onClick={() => setIsPhoneVisible((prev) => !prev)}
                   />
-                  {listing.whatsAppPhone ? (
+                  {whatsappHref ? (
                     <SecondaryIconButton
                       text="WhatsApp"
                       icon={MessageCircle}

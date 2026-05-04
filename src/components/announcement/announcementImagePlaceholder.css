@@ -1,0 +1,27 @@
+/* Фон и цвет иконки — класс `user-avatar-fallback` (как аватар в профиле / обложка турнира). */
+
+.announcement-image-placeholder {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1px solid var(--alpha-white-06);
+}
+
+.announcement-image-placeholder__icon {
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.announcement-image-placeholder--horizontal .announcement-image-placeholder__icon {
+  transform: scale(0.88);
+}
+
+.announcement-image-placeholder--hero .announcement-image-placeholder__icon {
+  transform: scale(1.15);
+  opacity: 0.9;
+}

@@ -5,12 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Award,
-  ArrowDown,
-  ArrowUp,
   CircleDot,
   Clock,
   Edit,
-  Eye,
   Factory,
   FileText,
   Gem,
@@ -33,7 +30,6 @@ import {
   TreePine,
   Type,
   UserCog,
-  Wrench,
   X,
 } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
@@ -51,20 +47,38 @@ import { isValidContactPhone } from "@/utils/contactPhone";
 import { uploadService } from "@/services/uploadService";
 import { announcementService } from "@/services/announcementService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
-import type { UpdateAnnouncementRequest, AnnouncementCategoryType, PriceType as ApiPriceType } from "@/types/announcement";
+import type { UpdateAnnouncementRequest, AnnouncementApiCategory, PriceType as ApiPriceType } from "@/types/announcement";
+import {
+  ANNOUNCEMENT_CUE_COMPOSITION_OPTIONS,
+  ANNOUNCEMENT_MASTER_WORK_TYPE_OPTIONS,
+  ANNOUNCEMENT_STUDENT_SKILL_OPTIONS,
+} from "@/constants/announcementCharacteristics";
+import { optionalWhatsAppForApi } from "@/utils/announcementWhatsApp";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/form.css";
 import "@/app/(public)/contact/contact.css";
 
 type Category = "equipment" | "coach" | "master" | "";
-type PriceType = "fixed" | "negotiable" | "hourly" | "range" | "";
+type PriceType = "fixed" | "negotiable" | "hourly" | "";
 type ConditionType = "new" | "used";
 type EquipmentType =
-  | "ball" | "table" | "furniture" | "cue" | "accessory"
-  | "beginner" | "intermediate" | "advanced" | "professional" // Уровни тренера
-  | "repair" | "maintenance" | "installation" | "consultation" // Типы работ мастера
+  | "ball"
+  | "table"
+  | "furniture"
+  | "cue"
+  | "accessory"
+  | "chalk"
+  | "cases"
+  | "gloves"
   | "";
+type CurrencyType = "KZT" | "USD" | "RUB";
 const PHOTO_LIMIT = 5;
+const DEFAULT_CURRENCY = "KZT";
+const CURRENCY_OPTIONS: SelectOption[] = [
+  { value: "KZT", label: "Тенге (KZT)" },
+  { value: "USD", label: "Доллар США (USD)", disabled: true },
+  { value: "RUB", label: "Российский рубль (RUB)", disabled: true },
+];
 const DESCRIPTION_MAX_LENGTH = 5000;
 
 type AnnouncementDictionaries = {
@@ -73,21 +87,14 @@ type AnnouncementDictionaries = {
   priceTypeOptions: SelectOption[];
   conditionOptions: SelectOption[];
   equipmentOptions: SelectOption[];
-  coachSubcategoryOptions: SelectOption[];
-  masterSubcategoryOptions: SelectOption[];
   ballDiameterOptions: SelectOption[];
   ballMaterialOptions: SelectOption[];
-  cueBallColorOptions: SelectOption[];
   tableSizeOptions: SelectOption[];
   tableMaterialOptions: SelectOption[];
   tableSlabOptions: SelectOption[];
   furnitureOptions: SelectOption[];
-  cueViewOptions: SelectOption[];
-  cueTrimmingOptions: SelectOption[];
   cueMaterialOptions: SelectOption[];
   cueCompositionOptions: SelectOption[];
-  accessoryOptions: SelectOption[];
-  masterActionOptions: SelectOption[];
 };
 
 const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
@@ -102,7 +109,6 @@ const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
     { value: "fixed", label: "Фиксированная" },
     { value: "negotiable", label: "Договорная" },
     { value: "hourly", label: "Почасовая" },
-    { value: "range", label: "Диапазон" },
   ],
   conditionOptions: [
     { value: "new", label: "Новое" },
@@ -114,21 +120,10 @@ const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
     { value: "table", label: "Столы" },
     { value: "furniture", label: "Мебель" },
     { value: "cue", label: "Кии" },
+    // { value: "chalk", label: "Мел" },
+    // { value: "cases", label: "Кейсы" },
+    // { value: "gloves", label: "Перчатки" },
     { value: "accessory", label: "Аксессуары" },
-  ],
-  coachSubcategoryOptions: [
-    { value: "", label: "Выберите уровень" },
-    { value: "beginner", label: "Начинающим" },
-    { value: "intermediate", label: "Средний уровень" },
-    { value: "advanced", label: "Продвинутый" },
-    { value: "professional", label: "Профессионалам" },
-  ],
-  masterSubcategoryOptions: [
-    { value: "", label: "Выберите тип работ" },
-    { value: "repair", label: "Ремонт" },
-    { value: "maintenance", label: "Обслуживание" },
-    { value: "installation", label: "Установка" },
-    { value: "consultation", label: "Консультация" },
   ],
   ballDiameterOptions: [
     { value: "", label: "Диаметр" },
@@ -140,13 +135,6 @@ const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
     { value: "", label: "Материал" },
     { value: "phenolic", label: "Фенол" },
     { value: "resin", label: "Смола" },
-  ],
-  cueBallColorOptions: [
-    { value: "", label: "Цвет прицельного шара" },
-    { value: "white", label: "Белый" },
-    { value: "yellow", label: "Желтый" },
-    { value: "red", label: "Красный" },
-    { value: "blue", label: "Синий" },
   ],
   tableSizeOptions: [
     { value: "", label: "Размер" },
@@ -171,38 +159,12 @@ const EMPTY_DICTIONARIES: AnnouncementDictionaries = {
     { value: "rack", label: "Стойки" },
     { value: "light", label: "Светильники" },
   ],
-  cueViewOptions: [
-    { value: "", label: "Вид" },
-    { value: "one-piece", label: "Односоставной" },
-    { value: "two-piece", label: "Двухсоставной" },
-  ],
-  cueTrimmingOptions: [
-    { value: "", label: "Отделка" },
-    { value: "leather", label: "Кожа" },
-    { value: "linen", label: "Лен" },
-  ],
   cueMaterialOptions: [
     { value: "", label: "Материал" },
     { value: "wood", label: "Дерево" },
     { value: "carbon", label: "Карбон" },
   ],
-  cueCompositionOptions: [
-    { value: "", label: "Состав" },
-    { value: "maple", label: "Клен" },
-    { value: "ash", label: "Ясень" },
-  ],
-  accessoryOptions: [
-    { value: "", label: "Тип аксессуаров" },
-    { value: "chalk", label: "Мел" },
-    { value: "glove", label: "Перчатки" },
-    { value: "bridge", label: "Мостик" },
-  ],
-  masterActionOptions: [
-    { value: "", label: "Тип работ" },
-    { value: "repair", label: "Ремонт" },
-    { value: "maintenance", label: "Обслуживание" },
-    { value: "custom", label: "На заказ" },
-  ],
+  cueCompositionOptions: ANNOUNCEMENT_CUE_COMPOSITION_OPTIONS,
 };
 
 async function loadAnnouncementDictionaries(): Promise<AnnouncementDictionaries> {
@@ -211,22 +173,24 @@ async function loadAnnouncementDictionaries(): Promise<AnnouncementDictionaries>
   return (await response.json()) as AnnouncementDictionaries;
 }
 
-function getBackendCategory(category: Category): AnnouncementCategoryType | null {
+function getBackendCategory(category: Category): AnnouncementApiCategory | null {
   if (category === "equipment") return "equipment";
-  if (category === "coach" || category === "master") return "service";
+  if (category === "coach") return "coach";
+  if (category === "master") return "master";
   return null;
 }
 
 function getBackendSubcategory(category: Category, equipmentType: EquipmentType): string | null {
-  if (category === "coach") return "coach";
-  if (category === "master") return "master";
   if (category !== "equipment") return null;
   switch (equipmentType) {
     case "ball": return "balls";
     case "table": return "tables";
     case "cue": return "cues";
-    case "furniture":
+    case "furniture": return "furniture";
     case "accessory": return "accessories";
+    case "chalk": return "chalk";
+    case "cases": return "cases";
+    case "gloves": return "gloves";
     default: return null;
   }
 }
@@ -247,6 +211,8 @@ export default function AnnouncementUpdatePageComponent() {
   const { user, initialized, isAuthorized } = useRequireAuth();
   const params = useParams<{ id: string }>();
   const announcementId = params.id ?? "";
+  /** PATCH/DELETE только по числовому id (slug в URL — только для GET). */
+  const [editorNumericId, setEditorNumericId] = useState<number | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -257,13 +223,14 @@ export default function AnnouncementUpdatePageComponent() {
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
   const [priceHourly, setPriceHourly] = useState("");
+  const [currency, setCurrency] = useState<CurrencyType>(DEFAULT_CURRENCY);
   const [city, setCity] = useState("");
   const [phoneCall, setPhoneCall] = useState("");
   const [phoneWhatsApp, setPhoneWhatsApp] = useState("");
   const [isPhoneSynced, setIsPhoneSynced] = useState(false);
   const [experience, setExperience] = useState("");
+  const [studentSkillLevel, setStudentSkillLevel] = useState("");
   const [qualification, setQualification] = useState("");
-  const [masterActionType, setMasterActionType] = useState("");
   const [country, setCountry] = useState("");
   const [countryCode, setCountryCode] = useState("");
   const [countries, setCountries] = useState<{ value: string; label: string }[]>([]);
@@ -272,15 +239,18 @@ export default function AnnouncementUpdatePageComponent() {
   const [ballDiameter, setBallDiameter] = useState("");
   const [ballMaterial, setBallMaterial] = useState("");
   const [ballNumbering, setBallNumbering] = useState("true");
+  const [cueBallColor, setCueBallColor] = useState("");
 
   const [tableSize, setTableSize] = useState("");
   const [tableMaterial, setTableMaterial] = useState("");
   const [tableSlabThickness, setTableSlabThickness] = useState("");
-  const [furnitureType, setFurnitureType] = useState("");
-  const [cueView, setCueView] = useState("");
-  const [cueTrimming, setCueTrimming] = useState("");
+  const [tableFurnitureType, setTableFurnitureType] = useState("");
+  const [tableManufacturer, setTableManufacturer] = useState("");
+  const [furnitureKind, setFurnitureKind] = useState("");
+  const [cueCut, setCueCut] = useState("");
   const [cueMaterial, setCueMaterial] = useState("");
   const [cueComposition, setCueComposition] = useState("");
+  const [cueManufacturer, setCueManufacturer] = useState("");
   const [accessoryType, setAccessoryType] = useState("");
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
@@ -432,25 +402,29 @@ export default function AnnouncementUpdatePageComponent() {
   const isCoach = category === "coach";
   const isMaster = category === "master";
   const photoCountLabel = useMemo(() => `${uploadedPhotos.filter((photo) => photo.trim().length > 0).length}/${PHOTO_LIMIT}`, [uploadedPhotos]);
-  const isTitleValid = title.trim().length > 0;
+  const isTitleValid = title.trim().length >= 3;
   const isCategoryValid = category.trim().length > 0;
   const isPriceTypeValid = priceType.trim().length > 0;
-  const isDescriptionValid = description.trim().length > 0;
+  const isDescriptionValid =
+    description.trim().length >= 10 && description.trim().length <= DESCRIPTION_MAX_LENGTH;
   const isCityValid = city.trim().length > 0;
   const isPhoneCallValid = isValidContactPhone(phoneCall);
   const isPhoneWhatsAppValid = isValidContactPhone(phoneWhatsApp);
   const isPriceValid = priceType === "negotiable" || (
     priceType === "fixed" ? (Number(price) > 0 && Number.isFinite(Number(price))) :
       priceType === "hourly" ? (Number(priceHourly) > 0 && Number.isFinite(Number(priceHourly))) :
-        priceType === "range" ? (Number(priceMin) > 0 && Number.isFinite(Number(priceMin)) && Number(priceMax) > 0 && Number.isFinite(Number(priceMax)) && Number(priceMax) >= Number(priceMin)) :
-          false
+        false
   );
+  const isCurrencyValid = priceType === "negotiable" || currency.trim().length > 0;
   const isEquipmentTypeValid = !isEquipment || equipmentType.trim().length > 0;
-  const isMasterActionValid = !isMaster || masterActionType.trim().length > 0;
   const isConditionValid = !isEquipment || condition.trim().length > 0;
+  const MASTER_WORK_TYPES = new Set(["repair", "maintenance", "installation", "consultation"]);
+  const isMasterWorkTypeValid =
+    !isMaster || (qualification.trim().length > 0 && MASTER_WORK_TYPES.has(qualification));
 
   function getValidationMessage(): string {
-    if (!isTitleValid) return "Укажите заголовок объявления.";
+    if (!isTitleValid) return "Заголовок — не менее 3 символов.";
+    if (!isDescriptionValid) return "Описание — от 10 до 5000 символов.";
     if (!isCategoryValid) return "Выберите категорию объявления.";
     if (!isPriceTypeValid) return "Выберите тип цены.";
 
@@ -459,12 +433,12 @@ export default function AnnouncementUpdatePageComponent() {
     if (!isPriceValid) {
       if (priceType === "fixed") return "Введите корректную фиксированную цену.";
       if (priceType === "hourly") return "Введите корректную почасовую цену.";
-      if (priceType === "range") return "Введите корректный диапазон цен (минимальная цена должна быть меньше или равна максимальной).";
       return "Проверьте цену.";
     }
+    if (!isCurrencyValid) return "Выберите валюту.";
     if (!isEquipmentTypeValid) return "Выберите подкатегорию оборудования.";
     if (!isConditionValid) return "Выберите состояние товара.";
-    if (!isMasterActionValid) return "Выберите тип услуги мастера.";
+    if (!isMasterWorkTypeValid) return "Выберите тип работ.";
     return "Проверьте заполнение формы.";
   }
 
@@ -541,14 +515,16 @@ export default function AnnouncementUpdatePageComponent() {
     setSaveError(null);
     const hasInvalid =
       !isTitleValid ||
+      !isDescriptionValid ||
       !isCategoryValid ||
       !isPriceTypeValid ||
       !isCityValid ||
       !isPhoneCallValid ||
       !isPriceValid ||
+      !isCurrencyValid ||
       !isEquipmentTypeValid ||
       !isConditionValid ||
-      !isMasterActionValid;
+      !isMasterWorkTypeValid;
     if (hasInvalid) {
       const message = getValidationMessage();
       setSaveError(message);
@@ -574,34 +550,44 @@ export default function AnnouncementUpdatePageComponent() {
         if (!backendCategory || !backendPriceType) {
           throw new Error("Не удалось подготовить данные для отправки.");
         }
+        if (isEquipment && !backendSubcategory) {
+          throw new Error("Для оборудования выберите подкатегорию.");
+        }
+        const patchId = editorNumericId;
+        if (patchId == null || !Number.isFinite(patchId)) {
+          throw new Error("Не удалось определить id объявления для сохранения.");
+        }
 
         const characteristics: UpdateAnnouncementRequest["characteristics"] = {
           ...(isCoach || isMaster ? { experience: nonEmpty(experience) } : {}),
-          ...(isCoach ? { qualification: nonEmpty(qualification) } : {}),
-          ...(isMaster ? { actionType: nonEmpty(masterActionType) } : {}),
+          ...(isCoach || isMaster ? { qualification: nonEmpty(qualification) } : {}),
+          ...(isCoach ? { studentSkillLevel: nonEmpty(studentSkillLevel) } : {}),
           ...(isEquipment && equipmentType === "ball"
             ? {
                 ballDiameter: nonEmpty(ballDiameter),
                 ballMaterial: nonEmpty(ballMaterial),
                 ballNumbering: nonEmpty(ballNumbering),
+                cueBallColor: nonEmpty(cueBallColor),
               }
             : {}),
           ...(isEquipment && equipmentType === "table"
             ? {
+                tableManufacturer: nonEmpty(tableManufacturer),
                 tableSize: nonEmpty(tableSize),
                 tableMaterial: nonEmpty(tableMaterial),
                 tableSlabThickness: nonEmpty(tableSlabThickness),
+                tableFurnitureType: nonEmpty(tableFurnitureType),
               }
             : {}),
           ...(isEquipment && equipmentType === "furniture"
-            ? { furnitureType: nonEmpty(furnitureType) }
+            ? { furnitureKind: nonEmpty(furnitureKind) }
             : {}),
           ...(isEquipment && equipmentType === "cue"
             ? {
-                cueView: nonEmpty(cueView),
-                cueTrimming: nonEmpty(cueTrimming),
+                cueCut: nonEmpty(cueCut),
                 cueMaterial: nonEmpty(cueMaterial),
                 cueComposition: nonEmpty(cueComposition),
+                cueManufacturer: nonEmpty(cueManufacturer),
               }
             : {}),
           ...(isEquipment && equipmentType === "accessory"
@@ -613,14 +599,23 @@ export default function AnnouncementUpdatePageComponent() {
           (value) => typeof value === "string" && value.length > 0,
         );
 
+        const rootMaterial =
+          isEquipment && equipmentType === "ball"
+            ? nonEmpty(ballMaterial)
+            : isEquipment && equipmentType === "table"
+              ? nonEmpty(tableMaterial)
+              : isEquipment && equipmentType === "cue"
+                ? nonEmpty(cueMaterial)
+                : undefined;
+
         const payload: UpdateAnnouncementRequest = {
           title: title.trim(),
           description: description.trim(),
           category: backendCategory,
-          subcategory: backendSubcategory ?? undefined,
-          condition: isEquipment ? condition : "new",
+          ...(isEquipment && backendSubcategory ? { subcategory: backendSubcategory } : {}),
+          ...(isEquipment ? { condition } : {}),
           priceType: backendPriceType,
-          currency: "KZT",
+          currency: backendPriceType === "negotiable" ? DEFAULT_CURRENCY : currency,
           price:
             backendPriceType === "fixed"
               ? Number(price || 0)
@@ -630,18 +625,19 @@ export default function AnnouncementUpdatePageComponent() {
           countryCode: countryCode || undefined,
           city,
           phone: phoneCall,
-          whatsAppPhone: phoneWhatsApp.trim() || undefined,
+          whatsAppPhone: optionalWhatsAppForApi(phoneCall, phoneWhatsApp),
           images: uploadedImageUrls,
+          ...(rootMaterial ? { material: rootMaterial } : {}),
           characteristics: hasCharacteristics ? characteristics : undefined,
         };
 
-        await announcementService.update(Number(announcementId), payload);
+        await announcementService.update(patchId, payload);
         showToast({
           variant: "success",
           title: "Объявление обновлено",
           message: "Изменения сохранены.",
         });
-        router.push(`/announcement/${announcementId}`);
+        router.push(`/announcement/${patchId}`);
       } catch (error) {
         const message = getUserErrorMessage(
           error,
@@ -665,7 +661,11 @@ export default function AnnouncementUpdatePageComponent() {
     setIsDeleting(true);
     void (async () => {
       try {
-        await announcementService.delete(Number(announcementId));
+        const delId = editorNumericId;
+        if (delId == null || !Number.isFinite(delId)) {
+          throw new Error("Не удалось определить id объявления для удаления.");
+        }
+        await announcementService.delete(delId);
         showToast({
           variant: "success",
           title: "Объявление удалено",
@@ -691,8 +691,9 @@ export default function AnnouncementUpdatePageComponent() {
     let cancelled = false;
     async function bootstrapAnnouncement() {
       try {
-        const data = await announcementService.getById(Number(announcementId));
+        const data = await announcementService.getById(announcementId.trim());
         if (cancelled) return;
+        setEditorNumericId(Number.isFinite(data.id) ? data.id : null);
         const characteristics = data.characteristics ?? {};
 
         // Backend may return category as plain string OR as {category: string} object
@@ -704,50 +705,93 @@ export default function AnnouncementUpdatePageComponent() {
               ? String((rawCat as { category: unknown }).category ?? "")
               : "";
 
-        const EQUIPMENT_SUBCATEGORIES = new Set(["balls", "tables", "cues", "accessories", "chalk", "cases", "gloves"]);
-        const categorySlug: Category =
-          categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(data.subcategory)
-            ? "equipment"
-            : data.subcategory === "coach"
-              ? "coach"
-              : "master";
+        let resolvedSubcategory = String(data.subcategory ?? "").trim();
+        if (
+          !resolvedSubcategory &&
+          rawCat &&
+          typeof rawCat === "object" &&
+          "subcategory" in (rawCat as object)
+        ) {
+          resolvedSubcategory = String((rawCat as { subcategory?: unknown }).subcategory ?? "").trim();
+        }
+
+        const EQUIPMENT_SUBCATEGORIES = new Set([
+          "balls",
+          "tables",
+          "cues",
+          "chalk",
+          "cases",
+          "gloves",
+          "accessories",
+          "furniture",
+        ]);
+        let categorySlug: Category = "master";
+        if (categoryCategory === "equipment" || EQUIPMENT_SUBCATEGORIES.has(resolvedSubcategory)) {
+          categorySlug = "equipment";
+        } else if (categoryCategory === "coach" || resolvedSubcategory === "coach") {
+          categorySlug = "coach";
+        } else if (categoryCategory === "master" || resolvedSubcategory === "master") {
+          categorySlug = "master";
+        }
 
         const equipmentTypeMap: Record<string, EquipmentType> = {
           balls: "ball",
           tables: "table",
           cues: "cue",
+          chalk: "chalk",
+          cases: "cases",
+          gloves: "gloves",
           accessories: "accessory",
+          furniture: "furniture",
         };
         const equipmentTypeSlug: EquipmentType =
           categorySlug === "equipment"
-            ? equipmentTypeMap[data.subcategory] ?? ""
+            ? equipmentTypeMap[resolvedSubcategory] ?? ""
             : "";
 
         setTitle(String(data.title ?? ""));
         setDescription(String(data.description ?? ""));
         setCategory(categorySlug);
         setCondition((data.condition as ConditionType) ?? "used");
-        setPriceType((data.priceType as PriceType) ?? "fixed");
-        setPrice(String(data.price ?? ""));
+        const normalizedPriceType = (
+          (String(data.priceType) === "range" ? "negotiable" : data.priceType) ?? "fixed"
+        ) as PriceType;
+        setPriceType(normalizedPriceType);
+        if (normalizedPriceType === "hourly") {
+          setPriceHourly(String(data.price ?? ""));
+          setPrice("");
+        } else {
+          setPrice(String(data.price ?? ""));
+          setPriceHourly("");
+        }
+        const apiCurrency = String(data.currency ?? DEFAULT_CURRENCY).toUpperCase();
+        setCurrency(
+          apiCurrency === "KZT" || apiCurrency === "USD" || apiCurrency === "RUB"
+            ? (apiCurrency as CurrencyType)
+            : DEFAULT_CURRENCY,
+        );
         setCountryCode(String(data.countryCode ?? ""));
         setCity(String(data.city ?? ""));
         setPhoneCall(String(data.phone ?? ""));
-        setPhoneWhatsApp(String(data.whatsAppPhone ?? ""));
+        setPhoneWhatsApp(String(data.whatsAppPhone ?? data.phone ?? ""));
         setEquipmentType(equipmentTypeSlug);
         setExperience(String(characteristics.experience ?? ""));
+        setStudentSkillLevel(String(characteristics.studentSkillLevel ?? ""));
         setQualification(String(characteristics.qualification ?? ""));
-        setMasterActionType(String(characteristics.actionType ?? ""));
         setBallDiameter(String(characteristics.ballDiameter ?? ""));
         setBallMaterial(String(characteristics.ballMaterial ?? ""));
         setBallNumbering(String(characteristics.ballNumbering ?? "true"));
+        setCueBallColor(String(characteristics.cueBallColor ?? ""));
         setTableSize(String(characteristics.tableSize ?? ""));
         setTableMaterial(String(characteristics.tableMaterial ?? ""));
         setTableSlabThickness(String(characteristics.tableSlabThickness ?? ""));
-        setFurnitureType(String(characteristics.furnitureType ?? ""));
-        setCueView(String(characteristics.cueView ?? ""));
-        setCueTrimming(String(characteristics.cueTrimming ?? ""));
+        setTableFurnitureType(String(characteristics.tableFurnitureType ?? ""));
+        setTableManufacturer(String(characteristics.tableManufacturer ?? ""));
+        setFurnitureKind(String(characteristics.furnitureKind ?? ""));
+        setCueCut(String(characteristics.cueCut ?? ""));
         setCueMaterial(String(characteristics.cueMaterial ?? ""));
         setCueComposition(String(characteristics.cueComposition ?? ""));
+        setCueManufacturer(String(characteristics.cueManufacturer ?? ""));
         setAccessoryType(String(characteristics.accessoryType ?? ""));
 
         if (Array.isArray(data.images) && data.images.length > 0) {
@@ -783,12 +827,12 @@ export default function AnnouncementUpdatePageComponent() {
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
-        <AppSectionBandFresh greenTitle="Лента платформы" title={`Редактировать объявление #${announcementId}`} type="announcement" icon={Megaphone} filters={false} manager={true} />
+        <AppSectionBandFresh greenTitle="Лента платформы" title="Редактировать объявление" type="announcement" icon={Megaphone} filters={false} manager={true} />
         <section className="announcement-page_update">
           <div className="announcement-card card-surface announcement-form">
             <h2 className="announcement-card__title announcement-form__title">
               <Save size={18} />
-              <span>{`Редактирование объявления #${announcementId}`}</span>
+              <span>Редактирование объявления</span>
             </h2>
             {isDictionariesLoading ? <p className="announcement-card__text">Загрузка справочников...</p> : null}
             <div className="announcement-form__grid">
@@ -818,27 +862,17 @@ export default function AnnouncementUpdatePageComponent() {
                       invalid={attemptedSubmit && !isPriceValid}
                     />
                   )}
-                  {priceType === "range" && (
-                    <>
-                      <Input
-                        label="Минимальная цена"
-                        type="number"
-                        value={priceMin}
-                        onChange={setPriceMin}
-                        placeholder="Минимальная сумма"
-                        leadingIcon={<ArrowDown size={16} />}
-                        invalid={attemptedSubmit && !isPriceValid}
-                      />
-                      <Input
-                        label="Максимальная цена"
-                        type="number"
-                        value={priceMax}
-                        onChange={setPriceMax}
-                        placeholder="Максимальная сумма"
-                        leadingIcon={<ArrowUp size={16} />}
-                        invalid={attemptedSubmit && !isPriceValid}
-                      />
-                    </>
+                  {priceType !== "negotiable" && (
+                    <SelectDropdown
+                      label="Валюта"
+                      required
+                      value={currency}
+                      options={CURRENCY_OPTIONS}
+                      onChange={(value) => setCurrency(value as CurrencyType)}
+                      ariaLabel="Валюта"
+                      leadingIcon={<ReceiptText size={16} />}
+                      invalid={attemptedSubmit && !isCurrencyValid}
+                    />
                   )}
                 </>
               )}
@@ -913,8 +947,24 @@ export default function AnnouncementUpdatePageComponent() {
               {/* Equipment-specific filters */}
               {isEquipment && equipmentType === "ball" && (
                 <>
-                  <Input label="Диаметр шаров" value={ballDiameter} onChange={setBallDiameter} placeholder="Например: 57 мм" leadingIcon={<CircleDot size={16} />} />
+                  <Input
+                    label="Диаметр шаров"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={ballDiameter}
+                    onChange={setBallDiameter}
+                    placeholder="Например: 57 (мм)"
+                    leadingIcon={<CircleDot size={16} />}
+                  />
                   <Input label="Материал шаров" value={ballMaterial} onChange={setBallMaterial} placeholder="Например: фенол" leadingIcon={<Gem size={16} />} />
+                  {/* <Input
+                    label="Цвет cue-шара"
+                    value={cueBallColor}
+                    onChange={setCueBallColor}
+                    placeholder="Например: белый / жёлтый"
+                    leadingIcon={<CircleDot size={16} />}
+                  /> */}
                   <SelectDropdown
                     label="Нумерация"
                     value={ballNumbering}
@@ -931,63 +981,119 @@ export default function AnnouncementUpdatePageComponent() {
 
               {isEquipment && equipmentType === "table" && (
                 <>
+                  <Input
+                    label="Производитель стола"
+                    value={tableManufacturer}
+                    onChange={setTableManufacturer}
+                    placeholder="Например: Brunswick"
+                    leadingIcon={<Factory size={16} />}
+                  />
                   <Input label="Размер стола" value={tableSize} onChange={setTableSize} placeholder="Например: 284 x 142 см" leadingIcon={<Ruler size={16} />} />
                   <Input label="Материал стола" value={tableMaterial} onChange={setTableMaterial} placeholder="Например: сланец" leadingIcon={<Factory size={16} />} />
-                  <Input label="Толщина плиты" value={tableSlabThickness} onChange={setTableSlabThickness} placeholder="Например: 25 мм" leadingIcon={<Sofa size={16} />} />
+                  <Input
+                    label="Толщина плиты"
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={tableSlabThickness}
+                    onChange={setTableSlabThickness}
+                    placeholder="Например: 25 (мм)"
+                    leadingIcon={<Sofa size={16} />}
+                  />
+                  <Input
+                    label="Обивка / отделка стола"
+                    value={tableFurnitureType}
+                    onChange={setTableFurnitureType}
+                    placeholder="Например: кожа, лён"
+                    leadingIcon={<Palette size={16} />}
+                  />
                 </>
               )}
 
               {isEquipment && equipmentType === "furniture" && (
-                <Input label="Тип мебели" value={furnitureType} onChange={setFurnitureType} placeholder="Например: стойка для киев" leadingIcon={<Sofa size={16} />} />
+                <Input
+                  label="Вид мебели"
+                  value={furnitureKind}
+                  onChange={setFurnitureKind}
+                  placeholder="Например: стулья, стойки для киев, светильники"
+                  leadingIcon={<Sofa size={16} />}
+                />
               )}
 
               {isEquipment && equipmentType === "cue" && (
                 <>
-                  <SelectDropdown
-                    label="Вид кия"
-                    value={cueView}
-                    options={[
-                      { value: "one-piece", label: "Цельный" },
-                      { value: "two-piece", label: "Сборный" },
-                    ]}
-                    onChange={setCueView}
-                    ariaLabel="Вид кия"
-                    leadingIcon={<Eye size={16} />}
-                  />
-                  <Input label="Отделка кия" value={cueTrimming} onChange={setCueTrimming} placeholder="Например: кожаная оплетка" leadingIcon={<Palette size={16} />} />
+                  <Input label="Запил кия" value={cueCut} onChange={setCueCut} placeholder="Например: венский, плоский" leadingIcon={<Palette size={16} />} />
                   <Input label="Материал кия" value={cueMaterial} onChange={setCueMaterial} placeholder="Например: карбон" leadingIcon={<TreePine size={16} />} />
-                  <Input label="Состав кия" value={cueComposition} onChange={setCueComposition} placeholder="Например: клен + карбон" leadingIcon={<Layers3 size={16} />} />
+                  <SelectDropdown
+                    label="Состав кия"
+                    value={cueComposition}
+                    options={dict.cueCompositionOptions}
+                    onChange={setCueComposition}
+                    ariaLabel="Состав кия"
+                    leadingIcon={<Layers3 size={16} />}
+                  />
+                  <Input
+                    label="Производитель кия"
+                    value={cueManufacturer}
+                    onChange={setCueManufacturer}
+                    placeholder="Например: Predator"
+                    leadingIcon={<Factory size={16} />}
+                  />
                 </>
               )}
 
               {isEquipment && equipmentType === "accessory" && (
-                <Input label="Тип аксессуара" value={accessoryType} onChange={setAccessoryType} placeholder="Например: мел, перчатка, мостик" leadingIcon={<Package size={16} />} />
+                <Input
+                  label="Тип аксессуара"
+                  value={accessoryType}
+                  onChange={setAccessoryType}
+                  placeholder="Например: мостик, треугольник, держатель мела"
+                  leadingIcon={<Package size={16} />}
+                />
               )}
               {isCoach && (
                 <SelectDropdown
-                  label="Уровень обучения"
-                  required
-                  value={equipmentType}
-                  options={dict.coachSubcategoryOptions}
-                  onChange={(value) => setEquipmentType(value as EquipmentType)}
-                  ariaLabel="Уровень обучения"
+                  label="Уровень учеников"
+                  value={studentSkillLevel}
+                  options={ANNOUNCEMENT_STUDENT_SKILL_OPTIONS}
+                  onChange={setStudentSkillLevel}
+                  ariaLabel="Уровень учеников (studentSkillLevel)"
                   leadingIcon={<GraduationCap size={16} />}
-                  invalid={attemptedSubmit && !isEquipmentTypeValid}
-                />)}
-              {isMaster && (
+                />
+              )}
+              {isCoach || isMaster ? (
+                <Input
+                  label="Опыт специалиста"
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={experience}
+                  onChange={setExperience}
+                  placeholder="Лет опыта, например: 7"
+                  leadingIcon={<UserCog size={16} />}
+                />
+              ) : null}
+              {isCoach ? (
+                <Input
+                  label="Квалификация / звание"
+                  value={qualification}
+                  onChange={setQualification}
+                  placeholder="Например: КМС, сертифицированный тренер"
+                  leadingIcon={<Award size={16} />}
+                />
+              ) : null}
+              {isMaster ? (
                 <SelectDropdown
-                  label="Тип работ"
+                  label="Тип работы"
                   required
-                  value={equipmentType}
-                  options={dict.masterSubcategoryOptions}
-                  onChange={(value) => setEquipmentType(value as EquipmentType)}
-                  ariaLabel="Тип работ"
-                  leadingIcon={<Wrench size={16} />}
-                  invalid={attemptedSubmit && !isEquipmentTypeValid}
-                />)}
-              {isCoach || isMaster ? <Input label="Опыт специалиста" value={experience} onChange={setExperience} placeholder="Например: 7 лет" leadingIcon={<UserCog size={16} />} /> : null}
-              {isCoach ? <Input label="Квалификация / звание" value={qualification} onChange={setQualification} placeholder="Например: КМС, сертифицированный тренер" leadingIcon={<Award size={16} />} /> : null}
-              {isMaster ? <SelectDropdown label="Тип услуги" required value={masterActionType} options={dict.masterActionOptions} onChange={setMasterActionType} ariaLabel="Тип услуги мастера" leadingIcon={<Wrench size={16} />} invalid={attemptedSubmit && !isMasterActionValid} /> : null}
+                  value={qualification}
+                  options={ANNOUNCEMENT_MASTER_WORK_TYPE_OPTIONS}
+                  onChange={setQualification}
+                  ariaLabel="Тип работы"
+                  leadingIcon={<Award size={16} />}
+                  invalid={attemptedSubmit && !isMasterWorkTypeValid}
+                />
+              ) : null}
             </div>
             <div className="announcement-form__group">
               <h3 className="announcement-form__subtitle"><Edit size={16} /><span>Описание</span></h3>

@@ -95,8 +95,8 @@ export async function loadMyAnnouncementsLists(): Promise<{
   inactive: ProfileAnnouncementItem[];
 }> {
   const [activeRes, inactiveRes] = await Promise.all([
-    announcementService.getMy("active"),
-    announcementService.getMy("inactive"),
+    announcementService.getMy({ status: "active", page: 1, limit: 100 }),
+    announcementService.getMy({ status: "inactive", page: 1, limit: 100 }),
   ]);
   return {
     active: activeRes.data.filter((d) => d.id > 0).map((d) => normalizeFromDto(d, "active")),

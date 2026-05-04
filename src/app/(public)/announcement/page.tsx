@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Heart, MapPin, Megaphone } from "lucide-react";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import AnnouncementListCard, { type AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
+import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
 import SearchAndFilterBar from "@/components/announcement/SearchAndFilterBar";
 import Pagination from "@/components/page/Pagination";
 import "@/styles/announcement/common.css";
@@ -17,25 +18,36 @@ import {
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
 import { type FilterState } from "@/hooks/useAnnouncementFilters";
+import { announcementFiltersToQueryExtras } from "@/utils/announcementListQuery";
 import { announcementService } from "@/services/announcementService";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import type {
-  AnnouncementCategoryType,
+  AnnouncementApiCategory,
   AnnouncementListItem as AnnouncementListItemDto,
   AnnouncementSortField,
   SortOrder,
 } from "@/types/announcement";
 
-const EQUIPMENT_SUBCATEGORIES = new Set(['balls', 'tables', 'cues', 'accessories', 'chalk', 'cases', 'gloves']);
+const EQUIPMENT_SUBCATEGORIES = new Set([
+  'balls',
+  'tables',
+  'cues',
+  'chalk',
+  'cases',
+  'gloves',
+  'accessories',
+  'furniture',
+]);
 
 const SUBCATEGORY_LABELS: Record<string, string> = {
   balls: "Шары",
   tables: "Столы",
   cues: "Кии",
+  // chalk: "Мел",
+  // cases: "Кейсы",
+  // gloves: "Перчатки",
   accessories: "Аксессуары",
-  chalk: "Мел",
-  cases: "Чехлы",
-  gloves: "Перчатки",
+  furniture: "Мебель",
   coach: "Тренер",
   master: "Мастер",
 };
@@ -59,12 +71,13 @@ function isEquipmentItem(item: AnnouncementListItemDto): boolean {
 
 function formatCategoryLabel(item: AnnouncementListItemDto): string {
   if (isEquipmentItem(item)) {
-    return `Оборудование / ${getSubcategoryLabel(item.subcategory)}`;
+    return `Оборудование / ${getSubcategoryLabel(String(item.subcategory ?? ""))}`;
   }
 
-  if (item.subcategory === "coach") return "Услуги / Тренер";
-  if (item.subcategory === "master") return "Услуги / Мастер";
-  return `Услуги / ${getSubcategoryLabel(item.subcategory)}`;
+  const cat = resolveCategoryStr(item.category);
+  if (cat === "coach" || item.subcategory === "coach") return "Услуги / Тренер";
+  if (cat === "master" || item.subcategory === "master") return "Услуги / Мастер";
+  return `Услуги / ${getSubcategoryLabel(String(item.subcategory ?? ""))}`;
 }
 
 function formatPriceLabel(item: AnnouncementListItemDto): string {
@@ -80,8 +93,9 @@ function getCardCategory(
   item: AnnouncementListItemDto,
 ): AnnouncementItem["category"] {
   if (isEquipmentItem(item)) return "equipment";
-  if (item.subcategory === "coach") return "coach";
-  if (item.subcategory === "master") return "master";
+  const cat = resolveCategoryStr(item.category);
+  if (cat === "coach" || item.subcategory === "coach") return "coach";
+  if (cat === "master" || item.subcategory === "master") return "master";
   return undefined;
 }
 
@@ -116,18 +130,17 @@ function normalizeAnnouncementListItem(raw: AnnouncementListItemDto): Announceme
   };
 }
 
-function getBackendCategory(filters: FilterState): AnnouncementCategoryType | undefined {
+function getBackendCategory(filters: FilterState): AnnouncementApiCategory | undefined {
   if (filters.category === "equipment") return "equipment";
-  if (filters.category === "coach" || filters.category === "master") return "service";
+  if (filters.category === "coach") return "coach";
+  if (filters.category === "master") return "master";
   return undefined;
 }
 
+/** Для equipment — подкатегория; для coach/master в query не передаём (фильтр только category). */
 function getBackendSubcategory(filters: FilterState): string | undefined {
-  if (filters.category === "coach" || filters.category === "master") {
-    return filters.category;
-  }
-
-  return filters.subcategory || undefined;
+  if (filters.category !== "equipment") return undefined;
+  return filters.subcategory.trim() || undefined;
 }
 
 function areFiltersEqual(a: FilterState, b: FilterState): boolean {
@@ -162,7 +175,8 @@ function getBackendSort(sortBy: FilterState["sortBy"]): {
 export default function AnnouncementPage() {
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
-  const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readAnnouncementFavoriteIds());
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [favoritesHydrated, setFavoritesHydrated] = useState(false);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
@@ -184,19 +198,16 @@ export default function AnnouncementPage() {
     diameter: "",
     material: "",
     numbering: "",
-    cueBallColor: "",
-    cueBallDiameter: "",
-    manufacturer: "",
     size: "",
     slabThickness: "",
-    furnitureType: "",
-    view: "",
-    trimming: "",
+    tableFurnitureType: "",
+    cueCut: "",
     composition: "",
     accessoryType: "",
+    furnitureKind: "",
     experience: "",
     qualification: "",
-    actionType: "",
+    studentSkillLevel: "",
   });
 
   useEffect(() => {
@@ -212,6 +223,11 @@ export default function AnnouncementPage() {
   }, []);
 
   useEffect(() => {
+    setFavoriteIds(readAnnouncementFavoriteIds());
+    setFavoritesHydrated(true);
+  }, []);
+
+  useEffect(() => {
     let cancelled = false;
     async function bootstrapAnnouncements() {
       setIsLoading(true);
@@ -219,15 +235,20 @@ export default function AnnouncementPage() {
         const response = await announcementService.getAll({
           page,
           limit: 10,
+          status: "active",
           search: filters.search.trim() || undefined,
           city: filters.city || undefined,
           category: getBackendCategory(filters),
           subcategory: getBackendSubcategory(filters),
-          condition: getConditionFilter(filters.condition),
+          condition:
+            filters.category === "equipment"
+              ? getConditionFilter(filters.condition)
+              : undefined,
           priceType: (filters.priceType as "fixed" | "negotiable" | "hourly") || undefined,
           priceMin: parseOptionalNumber(filters.priceMin),
           priceMax: parseOptionalNumber(filters.priceMax),
           ...getBackendSort(filters.sortBy),
+          ...announcementFiltersToQueryExtras(filters),
         });
 
         if (!cancelled) {
@@ -256,8 +277,9 @@ export default function AnnouncementPage() {
   }, [page, filters]);
 
   useEffect(() => {
+    if (!favoritesHydrated) return;
     writeAnnouncementFavoriteIds(favoriteIds);
-  }, [favoriteIds]);
+  }, [favoriteIds, favoritesHydrated]);
 
   const handleFiltersChange = useCallback((newFilters: FilterState) => {
     setFilters((current) => {
@@ -323,18 +345,45 @@ export default function AnnouncementPage() {
                 </div>
               ) : (
                 <div className="announcement-page__list-view">
-                  {announcements.map((item) => (
+                  {announcements.map((item) => {
+                    const listThumbSrc = toApiAssetUrl(item.imageUrl);
+                    return (
                     <div key={item.id} className="announcement-card-horizontal">
+                      <button
+                        type="button"
+                        className={`announcement-card-horizontal__favorite ${
+                          favoriteIds.includes(item.id) ? "is-favorite" : ""
+                        }`}
+                        aria-label={
+                          favoriteIds.includes(item.id)
+                            ? "Убрать из избранного"
+                            : "Добавить в избранное"
+                        }
+                        onMouseDown={(e) => {
+                          e.preventDefault();
+                        }}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          toggleFavorite(item.id);
+                        }}
+                      >
+                        <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
+                      </button>
                       <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-card-horizontal__content">
                         <div className="announcement-card-horizontal__image-container">
-                          <Image
-                            className="announcement-card-horizontal__image"
-                            src={toApiAssetUrl(item.imageUrl) || `https://picsum.photos/seed/announcement-${item.id}/320/220`}
-                            alt={item.title}
-                            fill
-                            sizes="(max-width: 768px) 100vw, 120px"
-                            unoptimized
-                          />
+                          {listThumbSrc ? (
+                            <Image
+                              className="announcement-card-horizontal__image"
+                              src={listThumbSrc}
+                              alt={item.title}
+                              fill
+                              sizes="(max-width: 768px) 100vw, 120px"
+                              unoptimized
+                            />
+                          ) : (
+                            <AnnouncementImagePlaceholder variant="horizontal" />
+                          )}
                         </div>
                         <div className="announcement-card-horizontal__info">
                           <h3 className="announcement-card-horizontal__title">{item.title}</h3>
@@ -351,32 +400,16 @@ export default function AnnouncementPage() {
                             <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
                           </div>
                         </div>
-                        
-                        {item.condition && (
+
+                        {item.condition ? (
                           <span className="announcement-card-horizontal__status">
                             {item.condition === "used" ? "Б/У" : "Новое"}
                           </span>
-                        )}
-                        
-                        <button
-                          type="button"
-                          className={`announcement-card-horizontal__favorite ${
-                            favoriteIds.includes(item.id) ? "is-favorite" : ""
-                          }`}
-                          onMouseDown={(e) => {
-                            e.preventDefault();
-                          }}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            toggleFavorite(item.id);
-                          }}
-                        >
-                          <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
-                        </button>
+                        ) : null}
                       </Link>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </>

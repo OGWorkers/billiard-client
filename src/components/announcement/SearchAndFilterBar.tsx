@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useCallback, useEffect, useMemo } from "react";
-import { LayoutGrid, List, ChevronDown, MapPin, ArrowDownNarrowWide, ArrowDownWideNarrow, CalendarArrowDown, CalendarArrowUp } from "lucide-react";
+import { LayoutGrid, List, ChevronDown, MapPin, ArrowUpNarrowWide, ArrowDownWideNarrow, CalendarArrowDown, CalendarArrowUp } from "lucide-react";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import ComboboxComponent from "@/components/form/ComboboxComponent";
@@ -9,6 +9,11 @@ import SecondaryButton from "@/components/button/SecondaryButton";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import { useAnnouncementFilters, type FilterState } from "@/hooks/useAnnouncementFilters";
 import "@/styles/components/SearchAndFilterBar.css";
+import {
+  ANNOUNCEMENT_CUE_COMPOSITION_OPTIONS,
+  ANNOUNCEMENT_MASTER_WORK_TYPE_OPTIONS,
+  ANNOUNCEMENT_STUDENT_SKILL_OPTIONS,
+} from "@/constants/announcementCharacteristics";
 
 interface SearchAndFilterBarProps {
   viewMode: "cards" | "list";
@@ -55,13 +60,13 @@ export default function SearchAndFilterBar({
   const handleCategoryChange = useCallback((value: string) => {
     // Reset specific filters when category changes
     const specificFilters: (keyof FilterState)[] = [
-      "subcategory", "diameter", "material", "numbering", "cueBallColor", "cueBallDiameter",
-      "manufacturer", "size", "slabThickness", "furnitureType", "view", "trimming",
-      "composition", "accessoryType", "experience", "qualification", "actionType"
+      "subcategory", "diameter", "material", "numbering",
+      "size", "slabThickness", "tableFurnitureType", "cueCut",
+      "composition", "accessoryType", "furnitureKind", "experience", "qualification", "studentSkillLevel"
     ];
     
-    // Reset condition filter for non-equipment categories
-    if (value === "coach" || value === "master") {
+    // Состояние товара только для оборудования — сбрасываем при любом другом выборе категории
+    if (value !== "equipment") {
       specificFilters.push("condition");
     }
     
@@ -72,9 +77,9 @@ export default function SearchAndFilterBar({
   const handleSubcategoryChange = useCallback((value: string) => {
     // Reset equipment-specific filters when subcategory changes
     const equipmentFilters: (keyof FilterState)[] = [
-      "diameter", "material", "numbering", "cueBallColor", "cueBallDiameter",
-      "manufacturer", "size", "slabThickness", "furnitureType", "view", "trimming",
-      "composition", "accessoryType"
+      "diameter", "material", "numbering",
+      "size", "slabThickness", "tableFurnitureType", "cueCut",
+      "composition", "accessoryType", "furnitureKind"
     ];
     resetSpecificFilters(equipmentFilters);
     updateFilter("subcategory", value);
@@ -97,8 +102,8 @@ export default function SearchAndFilterBar({
     { value: "", label: "Сортировать" },
     { value: "date", label: <span className="sort-option-label"><span>По дате</span><CalendarArrowDown size={20} /></span> },
     { value: "date_desc", label: <span className="sort-option-label"><span>По дате</span><CalendarArrowUp size={20} /></span> },
-    { value: "price_asc", label: <span className="sort-option-label"><span>По цене</span><ArrowDownNarrowWide size={20} /></span> },
-    { value: "price_desc", label: <span className="sort-option-label"><span>По цене</span><ArrowDownWideNarrow size={20} /></span> },
+    { value: "price_asc", label: <span className="sort-option-label"><span>По цене</span><ArrowDownWideNarrow size={20} aria-hidden /></span> },
+    { value: "price_desc", label: <span className="sort-option-label"><span>По цене</span><ArrowUpNarrowWide size={20} aria-hidden /></span> },
   ], []);
 
   // Filter cities based on selected country (simplified logic)
@@ -114,31 +119,6 @@ export default function SearchAndFilterBar({
             value={searchValue}
             onChange={setSearchValue}
             leadingIcon="search"
-          />
-        </div>
-
-        <div className="search-filter-bar__filter">
-          <ComboboxComponent
-            items={options.countries}
-            value={filters.country}
-            placeholder="Страна"
-            getKey={(item) => item.value}
-            getValue={(item) => item.label}
-            onChange={(key, value) => handleCountryChange(key, value)}
-            leadingIcon={<MapPin size={14} />}
-          />
-        </div>
-
-        <div className="search-filter-bar__filter">
-          <ComboboxComponent
-            items={options.cities}
-            value={filters.city}
-            placeholder={filters.country ? "Город" : "Сначала выберите страну"}
-            getKey={(item) => item.value}
-            getValue={(item) => item.label}
-            onChange={(_, value) => updateFilter("city", value)}
-            leadingIcon={<MapPin size={14} />}
-            disabled={!filters.country}
           />
         </div>
 
@@ -191,8 +171,8 @@ export default function SearchAndFilterBar({
             {/* Основные фильтры */}
             <div className="advanced-filters__section">
             <h4 className="advanced-filters__section-title">Основные фильтры</h4>
-            
-            <div className="advanced-filters__row">
+
+            <div className="advanced-filters__row advanced-filters__row--location-category">
               <div className="advanced-filters__field">
                 <SelectDropdown
                   value={filters.category}
@@ -204,6 +184,29 @@ export default function SearchAndFilterBar({
                   ]}
                   onChange={handleCategoryChange}
                   ariaLabel="Выбор категории"
+                />
+              </div>
+              <div className="advanced-filters__field">
+                <ComboboxComponent
+                  items={options.countries}
+                  value={filters.country}
+                  placeholder="Страна"
+                  getKey={(item) => item.value}
+                  getValue={(item) => item.label}
+                  onChange={(key, value) => handleCountryChange(key, value)}
+                  leadingIcon={<MapPin size={14} />}
+                />
+              </div>
+              <div className="advanced-filters__field">
+                <ComboboxComponent
+                  items={options.cities}
+                  value={filters.city}
+                  placeholder={filters.country ? "Город" : "Сначала страна"}
+                  getKey={(item) => item.value}
+                  getValue={(item) => item.label}
+                  onChange={(_, value) => updateFilter("city", value)}
+                  leadingIcon={<MapPin size={14} />}
+                  disabled={!filters.country}
                 />
               </div>
             </div>
@@ -224,7 +227,7 @@ export default function SearchAndFilterBar({
                 />
               </div>
               
-              {filters.category !== "coach" && filters.category !== "master" && (
+              {filters.category === "equipment" && (
                 <div className="advanced-filters__field">
                   <SelectDropdown
                     value={filters.condition}
@@ -283,7 +286,11 @@ export default function SearchAndFilterBar({
                       { value: "balls", label: "Шары" },
                       { value: "tables", label: "Столы" },
                       { value: "cues", label: "Кии" },
+                      // { value: "chalk", label: "Мел" },
+                      // { value: "cases", label: "Кейсы" },
+                      // { value: "gloves", label: "Перчатки" },
                       { value: "accessories", label: "Аксессуары" },
+                      { value: "furniture", label: "Мебель" },
                     ]}
                     onChange={handleSubcategoryChange}
                     ariaLabel="Выбор подкатегории"
@@ -297,21 +304,19 @@ export default function SearchAndFilterBar({
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
                       <Input
-                        placeholder="Диаметр"
+                        type="number"
+                        min={0}
+                        step={1}
+                        placeholder="Диаметр (мм)"
                         value={filters.diameter}
                         onChange={(value) => updateFilter("diameter", value)}
                       />
                     </div>
                     <div className="advanced-filters__field">
-                      <SelectDropdown
+                      <Input
+                        placeholder="Материал"
                         value={filters.material}
-                        options={[
-                          { value: "", label: "Материал" },
-                          { value: "phenolic", label: "Фенол" },
-                          { value: "resin", label: "Смола" },
-                        ]}
                         onChange={(value) => updateFilter("material", value)}
-                        ariaLabel="Выбор материала"
                       />
                     </div>
                   </div>
@@ -322,20 +327,14 @@ export default function SearchAndFilterBar({
                         value={filters.numbering}
                         options={[
                           { value: "", label: "Нумерация" },
-                          { value: "numbered", label: "Нумерованные" },
-                          { value: "plain", label: "Без номеров" },
+                          { value: "true", label: "С нумерацией" },
+                          { value: "false", label: "Без нумерации" },
                         ]}
                         onChange={(value) => updateFilter("numbering", value)}
                         ariaLabel="Выбор нумерации"
                       />
                     </div>
-                    <div className="advanced-filters__field">
-                      <Input
-                        placeholder="Цвет прицельного шара"
-                        value={filters.cueBallColor}
-                        onChange={(value) => updateFilter("cueBallColor", value)}
-                      />
-                    </div>
+
                   </div>
                 </>
               )}
@@ -346,44 +345,32 @@ export default function SearchAndFilterBar({
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
                       <Input
-                        placeholder="Производитель"
-                        value={filters.manufacturer}
-                        onChange={(value) => updateFilter("manufacturer", value)}
-                      />
-                    </div>
-                    <div className="advanced-filters__field">
-                      <SelectDropdown
+                        placeholder="Размер стола"
                         value={filters.size}
-                        options={[
-                          { value: "", label: "Размер" },
-                          { value: "7ft", label: "7 футов" },
-                          { value: "8ft", label: "8 футов" },
-                          { value: "9ft", label: "9 футов" },
-                        ]}
                         onChange={(value) => updateFilter("size", value)}
-                        ariaLabel="Выбор размера"
-                      />
-                    </div>
-                  </div>
-                  
-                  <div className="advanced-filters__row">
-                    <div className="advanced-filters__field">
-                      <SelectDropdown
-                        value={filters.material}
-                        options={[
-                          { value: "", label: "Материал" },
-                          { value: "slate", label: "Сланец" },
-                          { value: "wood", label: "Дерево" },
-                        ]}
-                        onChange={(value) => updateFilter("material", value)}
-                        ariaLabel="Выбор материала"
                       />
                     </div>
                     <div className="advanced-filters__field">
                       <Input
-                        placeholder="Толщина плиты"
+                        placeholder="Материал"
+                        value={filters.material}
+                        onChange={(value) => updateFilter("material", value)}
+                      />
+                    </div>
+                  </div>
+                  <div className="advanced-filters__row">
+                    <div className="advanced-filters__field">
+                      <Input
+                        placeholder="Толщина плиты (мм)"
                         value={filters.slabThickness}
                         onChange={(value) => updateFilter("slabThickness", value)}
+                      />
+                    </div>
+                    <div className="advanced-filters__field">
+                      <Input
+                        placeholder="Обивка / отделка стола"
+                        value={filters.tableFurnitureType}
+                        onChange={(value) => updateFilter("tableFurnitureType", value)}
                       />
                     </div>
                   </div>
@@ -395,27 +382,17 @@ export default function SearchAndFilterBar({
                 <>
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
-                      <SelectDropdown
-                        value={filters.view}
-                        options={[
-                          { value: "", label: "Вид" },
-                          { value: "one-piece", label: "Односоставной" },
-                          { value: "two-piece", label: "Двухсоставной" },
-                        ]}
-                        onChange={(value) => updateFilter("view", value)}
-                        ariaLabel="Выбор вида"
+                      <Input
+                        placeholder="Запил кия"
+                        value={filters.cueCut}
+                        onChange={(value) => updateFilter("cueCut", value)}
                       />
                     </div>
                     <div className="advanced-filters__field">
-                      <SelectDropdown
-                        value={filters.trimming}
-                        options={[
-                          { value: "", label: "Отделка" },
-                          { value: "leather", label: "Кожа" },
-                          { value: "linen", label: "Лен" },
-                        ]}
-                        onChange={(value) => updateFilter("trimming", value)}
-                        ariaLabel="Выбор отделки"
+                      <Input
+                        placeholder="Материал"
+                        value={filters.material}
+                        onChange={(value) => updateFilter("material", value)}
                       />
                     </div>
                   </div>
@@ -423,26 +400,10 @@ export default function SearchAndFilterBar({
                   <div className="advanced-filters__row">
                     <div className="advanced-filters__field">
                       <SelectDropdown
-                        value={filters.material}
-                        options={[
-                          { value: "", label: "Материал" },
-                          { value: "wood", label: "Дерево" },
-                          { value: "carbon", label: "Карбон" },
-                        ]}
-                        onChange={(value) => updateFilter("material", value)}
-                        ariaLabel="Выбор материала"
-                      />
-                    </div>
-                    <div className="advanced-filters__field">
-                      <SelectDropdown
                         value={filters.composition}
-                        options={[
-                          { value: "", label: "Состав" },
-                          { value: "maple", label: "Клен" },
-                          { value: "ash", label: "Ясень" },
-                        ]}
+                        options={ANNOUNCEMENT_CUE_COMPOSITION_OPTIONS}
                         onChange={(value) => updateFilter("composition", value)}
-                        ariaLabel="Выбор состава"
+                        ariaLabel="Выбор состава кия"
                       />
                     </div>
                   </div>
@@ -453,16 +414,22 @@ export default function SearchAndFilterBar({
               {filters.subcategory === "accessories" && (
                 <div className="advanced-filters__row">
                   <div className="advanced-filters__field">
-                    <SelectDropdown
+                    <Input
+                      placeholder="Тип аксессуара"
                       value={filters.accessoryType}
-                      options={[
-                        { value: "", label: "Тип аксессуаров" },
-                        { value: "chalk", label: "Мел" },
-                        { value: "glove", label: "Перчатки" },
-                        { value: "bridge", label: "Мостик" },
-                      ]}
                       onChange={(value) => updateFilter("accessoryType", value)}
-                      ariaLabel="Выбор типа аксессуаров"
+                    />
+                  </div>
+                </div>
+              )}
+
+              {filters.subcategory === "furniture" && (
+                <div className="advanced-filters__row">
+                  <div className="advanced-filters__field">
+                    <Input
+                      placeholder="Вид мебели"
+                      value={filters.furnitureKind}
+                      onChange={(value) => updateFilter("furnitureKind", value)}
                     />
                   </div>
                 </div>
@@ -478,17 +445,24 @@ export default function SearchAndFilterBar({
               <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
                   <SelectDropdown
-                    value={filters.experience}
-                    options={[
-                      { value: "", label: "Опыт" },
-                      { value: "1-3", label: "1-3 года" },
-                      { value: "3-5", label: "3-5 лет" },
-                      { value: "5+", label: "5+ лет" },
-                    ]}
-                    onChange={(value) => updateFilter("experience", value)}
-                    ariaLabel="Выбор опыта"
+                    value={filters.studentSkillLevel}
+                    options={ANNOUNCEMENT_STUDENT_SKILL_OPTIONS}
+                    onChange={(value) => updateFilter("studentSkillLevel", value)}
+                    ariaLabel="Уровень учеников"
                   />
                 </div>
+                <div className="advanced-filters__field">
+                  <Input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Опыт (лет)"
+                    value={filters.experience}
+                    onChange={(value) => updateFilter("experience", value)}
+                  />
+                </div>
+              </div>
+              <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
                   <SelectDropdown
                     value={filters.qualification}
@@ -513,29 +487,21 @@ export default function SearchAndFilterBar({
               
               <div className="advanced-filters__row">
                 <div className="advanced-filters__field">
-                  <SelectDropdown
+                  <Input
+                    type="number"
+                    min={0}
+                    step={1}
+                    placeholder="Опыт (лет)"
                     value={filters.experience}
-                    options={[
-                      { value: "", label: "Опыт" },
-                      { value: "1-3", label: "1-3 года" },
-                      { value: "3-5", label: "3-5 лет" },
-                      { value: "5+", label: "5+ лет" },
-                    ]}
                     onChange={(value) => updateFilter("experience", value)}
-                    ariaLabel="Выбор опыта"
                   />
                 </div>
                 <div className="advanced-filters__field">
                   <SelectDropdown
-                    value={filters.actionType}
-                    options={[
-                      { value: "", label: "Тип работ" },
-                      { value: "repair", label: "Ремонт" },
-                      { value: "maintenance", label: "Обслуживание" },
-                      { value: "custom", label: "На заказ" },
-                    ]}
-                    onChange={(value) => updateFilter("actionType", value)}
-                    ariaLabel="Выбор типа работ"
+                    value={filters.qualification}
+                    options={ANNOUNCEMENT_MASTER_WORK_TYPE_OPTIONS}
+                    onChange={(value) => updateFilter("qualification", value)}
+                    ariaLabel="Тип работы"
                   />
                 </div>
               </div>

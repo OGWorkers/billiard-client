@@ -32,10 +32,11 @@ const EQUIPMENT_SUBCATEGORIES = new Set([
   "balls",
   "tables",
   "cues",
-  "accessories",
   "chalk",
   "cases",
   "gloves",
+  "accessories",
+  "furniture",
 ]);
 
 function resolveCategoryStr(raw: AnnouncementListItemDto["category"]): string {
@@ -49,8 +50,11 @@ function resolveCategoryStr(raw: AnnouncementListItemDto["category"]): string {
 
 function resolveProfileCategory(dto: AnnouncementListItemDto): "equipment" | "coach" | "master" {
   const catStr = resolveCategoryStr(dto.category);
-  if (catStr === "equipment" || EQUIPMENT_SUBCATEGORIES.has(dto.subcategory)) return "equipment";
-  if (dto.subcategory === "coach") return "coach";
+  if (catStr === "equipment" || EQUIPMENT_SUBCATEGORIES.has(String(dto.subcategory ?? ""))) {
+    return "equipment";
+  }
+  if (catStr === "coach" || dto.subcategory === "coach") return "coach";
+  if (catStr === "master" || dto.subcategory === "master") return "master";
   return "master";
 }
 

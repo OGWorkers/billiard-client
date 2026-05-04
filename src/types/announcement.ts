@@ -3,19 +3,26 @@ export type AnnouncementStatus = 'active' | 'inactive'
 export type PriceType = 'fixed' | 'negotiable' | 'hourly'
 export type AnnouncementSortField = 'createdAt' | 'price'
 export type SortOrder = 'asc' | 'desc'
-export type AnnouncementCategoryType = 'equipment' | 'service'
+
+/** В запросах списка и в теле create/update: equipment | coach | master (не service). */
+export type AnnouncementApiCategory = 'equipment' | 'coach' | 'master'
+
 export type AnnouncementCategory =
     | { category: 'equipment'; subcategory: EquipmentSubcategory }
     | { category: 'service'; subcategory: ServiceSubcategory }
+
 export type EquipmentSubcategory =
-    | 'cues'          // кии
-    | 'tables'        // столы
-    | 'balls'         // шары
-    | 'chalk'         // мел
-    | 'cases'         // чехлы
-    | 'gloves'        // перчатки
-    | 'accessories'   // прочие аксессуары
+    | 'cues'
+    | 'tables'
+    | 'balls'
+    | 'chalk'
+    | 'cases'
+    | 'gloves'
+    | 'accessories'
+    | 'furniture'
 export type ServiceSubcategory = 'coach' | 'master'
+
+export type StudentSkillLevel = 'beginner' | 'intermediate' | 'advanced' | 'professional'
 
 export type AnnouncementListItem = {
     id: number
@@ -25,8 +32,9 @@ export type AnnouncementListItem = {
     price: number
     priceType: PriceType
     currency: string
-    category: AnnouncementCategory
-    subcategory: AnnouncementCategory['subcategory']
+    /** Ответ API: equipment | coach | master (или объект категории — нормализуем на клиенте). */
+    category: AnnouncementApiCategory | AnnouncementCategory | string
+    subcategory: AnnouncementCategory['subcategory'] | string
     status: AnnouncementStatus
     countryCode: string
     city: string
@@ -46,22 +54,27 @@ export type AnnouncementSellerDTO = {
 export type AnnouncementCharacteristics = {
     experience?: string
     qualification?: string
-    actionType?: string
+    /** Только coach */
+    studentSkillLevel?: StudentSkillLevel | string
+    /** Только ответ API: coach | master */
+    serviceRole?: string
     ballDiameter?: string
     ballMaterial?: string
     ballNumbering?: string
     cueBallColor?: string
-    cueBallDiameter?: string
     tableManufacturer?: string
     tableSize?: string
     tableMaterial?: string
     tableSlabThickness?: string
-    furnitureType?: string
-    cueView?: string
-    cueTrimming?: string
+    /** Обивка/отделка стола (subcategory tables) */
+    tableFurnitureType?: string
+    /** subcategory furniture */
+    furnitureKind?: string
+    cueCut?: string
     cueMaterial?: string
     cueComposition?: string
     cueManufacturer?: string
+    /** subcategory accessories */
     accessoryType?: string
 }
 
@@ -70,30 +83,45 @@ export interface Announcement extends AnnouncementListItem {
     seller: AnnouncementSellerDTO
     phone: string
     whatsAppPhone?: string
-    characteristics?: AnnouncementCharacteristics
+    characteristics?: AnnouncementCharacteristics | null
 }
 
 export interface GetAnnouncementsParams {
     page: number
     limit: number
-
-    // Фильтры — опциональны
-    category?: AnnouncementCategoryType
+    sellerId?: number
+    category?: AnnouncementApiCategory
     subcategory?: string
     status?: AnnouncementStatus
+    countryCode?: string
     city?: string
     priceMin?: number
     priceMax?: number
     condition?: Announcement['condition']
     search?: string
     priceType?: PriceType
-
-    // Сортировка
     sort?: AnnouncementSortField
     order?: SortOrder
+    studentSkillLevel?: string
+    cueCut?: string
+    accessoryType?: string
+    furnitureKind?: string
+    experience?: string
+    qualification?: string
+    ballDiameter?: string
+    ballMaterial?: string
+    ballNumbering?: string
+    cueBallColor?: string
+    tableManufacturer?: string
+    tableSize?: string
+    tableMaterial?: string
+    tableSlabThickness?: string
+    tableFurnitureType?: string
+    cueMaterial?: string
+    cueComposition?: string
+    cueManufacturer?: string
 }
 
-// Ответ с метаданными пагинации
 export interface PaginatedResponse<T> {
     data: T[]
     meta: {
@@ -112,14 +140,18 @@ export type CreateAnnouncementRequest = {
     price: number
     priceType: PriceType
     currency?: string
-    category: AnnouncementCategoryType
-    subcategory: string
-    countryCode: string;
+    category: AnnouncementApiCategory
+    /** Только для category === equipment */
+    subcategory?: string
+    countryCode: string
     city: string
     phone: string
     whatsAppPhone?: string
-    condition: 'new' | 'used'
+    /** Для equipment обязательно new | used; для coach/master можно не слать */
+    condition?: 'new' | 'used'
     images: string[]
+    /** Корень: бэкенд может разложить в ballMaterial / tableMaterial / cueMaterial */
+    material?: string
     characteristics?: AnnouncementCharacteristics
 }
 

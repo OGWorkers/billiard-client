@@ -12,31 +12,25 @@ export interface FilterState {
   priceMax: string;
   rating: string;
   sortBy: string;
-  // New fields for dynamic filtering
   category: string;
   subcategory: string;
   priceType: string;
   condition: string;
   price: string;
   priceHourly: string;
-  // Equipment specific fields
   diameter: string;
   material: string;
   numbering: string;
-  cueBallColor: string;
-  cueBallDiameter: string;
-  manufacturer: string;
   size: string;
   slabThickness: string;
-  furnitureType: string;
-  view: string;
-  trimming: string;
+  tableFurnitureType: string;
+  cueCut: string;
   composition: string;
   accessoryType: string;
-  // Coach/Master fields
+  furnitureKind: string;
   experience: string;
   qualification: string;
-  actionType: string;
+  studentSkillLevel: string;
 }
 
 export interface FilterOptions {
@@ -55,31 +49,25 @@ const initialState: FilterState = {
   priceMax: "",
   rating: "",
   sortBy: "",
-  // New fields for dynamic filtering
   category: "",
   subcategory: "",
   priceType: "",
   condition: "",
   price: "",
   priceHourly: "",
-  // Equipment specific fields
   diameter: "",
   material: "",
   numbering: "",
-  cueBallColor: "",
-  cueBallDiameter: "",
-  manufacturer: "",
   size: "",
   slabThickness: "",
-  furnitureType: "",
-  view: "",
-  trimming: "",
+  tableFurnitureType: "",
+  cueCut: "",
   composition: "",
   accessoryType: "",
-  // Coach/Master fields
+  furnitureKind: "",
   experience: "",
   qualification: "",
-  actionType: "",
+  studentSkillLevel: "",
 };
 
 export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) {
@@ -90,7 +78,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   const [cities, setCities] = useState<Array<{ value: string; label: string }>>([]);
   const [countryCode, setCountryCode] = useState("");
 
-  // Загрузка стран
   useEffect(() => {
     const loadCountries = async () => {
       try {
@@ -108,7 +95,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     void loadCountries();
   }, []);
 
-  // Загрузка городов при изменении страны
   useEffect(() => {
     if (!countryCode) {
       void Promise.resolve().then(() => setCities([]));
@@ -168,7 +154,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   }, []);
 
   const handlePriceTypeChange = useCallback((value: string) => {
-    // Price type should not write sentinel values into numeric fields.
     updateMultipleFilters({
       priceType: value,
       priceMin: "",
@@ -179,7 +164,6 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
   }, [updateMultipleFilters]);
 
   const handlePriceChange = useCallback((field: "priceMin" | "priceMax", value: string) => {
-    // Auto-detect priceType as "fixed" when user enters price
     if (value && filters.priceType === "") {
       updateFilter("priceType", "fixed");
     }
@@ -190,7 +174,7 @@ export function useAnnouncementFilters(initialOptions?: Partial<FilterOptions>) 
     setCountryCode(key);
     updateMultipleFilters({
       country: value,
-      city: "", // Сбрасываем город при смене страны
+      city: "",
     });
   }, [updateMultipleFilters]);
 

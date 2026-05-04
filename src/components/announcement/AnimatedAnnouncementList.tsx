@@ -4,6 +4,7 @@ import Image from "next/image";
 import { Heart, MapPin } from "lucide-react";
 import type { AnnouncementItem } from "./AnnouncementListCard";
 import { toApiAssetUrl } from "@/lib/apiAsset";
+import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
 
 type AnimatedAnnouncementListProps = {
   announcements: AnnouncementItem[];
@@ -34,9 +35,7 @@ export default function AnimatedAnnouncementList({
       }}
     >
       {announcements.map((item) => {
-        const imageSrc =
-          toApiAssetUrl(item.imageUrl) ||
-          `https://picsum.photos/seed/announcement-${item.id}/320/220`;
+        const imageSrc = toApiAssetUrl(item.imageUrl);
 
         return (
           <div
@@ -52,14 +51,18 @@ export default function AnimatedAnnouncementList({
               <div className="announcement-card__content">
                 <div className="announcement-card__image-container">
                   <div className="announcement-card__image-wrapper">
-                    <Image
-                      src={imageSrc}
-                      alt={item.title}
-                      fill
-                      className="announcement-card__image"
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      unoptimized
-                    />
+                    {imageSrc ? (
+                      <Image
+                        src={imageSrc}
+                        alt={item.title}
+                        fill
+                        className="announcement-card__image"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                        unoptimized
+                      />
+                    ) : (
+                      <AnnouncementImagePlaceholder variant="grid" />
+                    )}
                   </div>
                   <button
                     type="button"
@@ -92,49 +95,15 @@ export default function AnimatedAnnouncementList({
 
             {/* Горизонтальная карточка для list view */}
             {viewMode === "list" && (
-              <a
-                className="announcement-card-horizontal__content"
-                href={`/announcement/${item.slug ?? item.id}`}
-              >
-                <div className="announcement-card-horizontal__image-container">
-                  <Image
-                    src={imageSrc}
-                    alt={item.title}
-                    fill
-                    className="announcement-card-horizontal__image"
-                    sizes="(max-width: 768px) 100vw, 120px"
-                    unoptimized
-                  />
-                </div>
-                <div className="announcement-card-horizontal__info">
-                  <h3 className="announcement-card-horizontal__title">{item.title}</h3>
-                  {item.description ? (
-                    <p className="announcement-card-horizontal__description">{item.description}</p>
-                  ) : null}
-                  <div className="announcement-card-horizontal__meta">
-                    <span className="announcement-card-horizontal__category">{item.categoryLabel}</span>
-                    <span className="announcement-card-horizontal__location">
-                      <MapPin size={12} />
-                      {item.city}
-                    </span>
-                    <span className="announcement-card-horizontal__price">{item.priceLabel}</span>
-                  </div>
-                  <div className="announcement-card-horizontal__footer">
-                    <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
-                  </div>
-                </div>
-
-                {item.condition && (
-                  <span className="announcement-card-horizontal__status">
-                    {item.condition === "used" ? "Б/У" : "Новое"}
-                  </span>
-                )}
-
+              <>
                 <button
                   type="button"
                   className={`announcement-card-horizontal__favorite ${
                     favoriteIds.includes(item.id) ? "is-favorite" : ""
                   }`}
+                  aria-label={
+                    favoriteIds.includes(item.id) ? "Убрать из избранного" : "Добавить в избранное"
+                  }
                   onMouseDown={(e) => {
                     e.preventDefault();
                   }}
@@ -146,7 +115,49 @@ export default function AnimatedAnnouncementList({
                 >
                   <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
                 </button>
-              </a>
+                <a
+                  className="announcement-card-horizontal__content"
+                  href={`/announcement/${item.slug ?? item.id}`}
+                >
+                  <div className="announcement-card-horizontal__image-container">
+                    {imageSrc ? (
+                      <Image
+                        src={imageSrc}
+                        alt={item.title}
+                        fill
+                        className="announcement-card-horizontal__image"
+                        sizes="(max-width: 768px) 100vw, 120px"
+                        unoptimized
+                      />
+                    ) : (
+                      <AnnouncementImagePlaceholder variant="horizontal" />
+                    )}
+                  </div>
+                  <div className="announcement-card-horizontal__info">
+                    <h3 className="announcement-card-horizontal__title">{item.title}</h3>
+                    {item.description ? (
+                      <p className="announcement-card-horizontal__description">{item.description}</p>
+                    ) : null}
+                    <div className="announcement-card-horizontal__meta">
+                      <span className="announcement-card-horizontal__category">{item.categoryLabel}</span>
+                      <span className="announcement-card-horizontal__location">
+                        <MapPin size={12} />
+                        {item.city}
+                      </span>
+                      <span className="announcement-card-horizontal__price">{item.priceLabel}</span>
+                    </div>
+                    <div className="announcement-card-horizontal__footer">
+                      <span className="announcement-card-horizontal__footer-link">Подробнее →</span>
+                    </div>
+                  </div>
+
+                  {item.condition ? (
+                    <span className="announcement-card-horizontal__status">
+                      {item.condition === "used" ? "Б/У" : "Новое"}
+                    </span>
+                  ) : null}
+                </a>
+              </>
             )}
           </div>
         );
