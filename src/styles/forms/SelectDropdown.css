@@ -37,6 +37,11 @@
   z-index: 101;
 }
 
+.app-select__trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 .app-select__trigger--with-leading {
   padding-left: 36px;
 }

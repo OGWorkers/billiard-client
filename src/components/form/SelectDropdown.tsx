@@ -20,6 +20,8 @@ type SelectDropdownProps = {
   required?: boolean;
   /** Ошибка валидации — красная обводка как у `Input` */
   invalid?: boolean;
+  /** Блокировка выбора (состояние формы, загрузка) */
+  disabled?: boolean;
   value: string;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -33,6 +35,7 @@ export default function SelectDropdown({
   label,
   required,
   invalid = false,
+  disabled = false,
   value,
   options,
   onChange,
@@ -63,6 +66,7 @@ export default function SelectDropdown({
   }, []);
 
   const toggleMenu = () => {
+    if (disabled) return;
     if (!open) {
       updatePosition();
     }
@@ -70,8 +74,10 @@ export default function SelectDropdown({
     setOpen(!open);
   };
 
+  const menuVisible = open && !disabled;
+
   useEffect(() => {
-    if (!open) return;
+    if (!menuVisible) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
@@ -98,7 +104,7 @@ export default function SelectDropdown({
       window.removeEventListener("resize", updatePosition);
       window.removeEventListener("scroll", updatePosition, true);
     };
-  }, [open, updatePosition]);
+  }, [menuVisible, updatePosition]);
 
   return (
     <div className={`app-select ${className ?? ""}`.trim()} ref={rootRef}>
@@ -115,6 +121,7 @@ export default function SelectDropdown({
       <button
         ref={triggerRef}
         type="button"
+        disabled={disabled}
         className={[
           "app-select__trigger",
           !value ? "app-select__trigger--placeholder" : "",
@@ -124,18 +131,19 @@ export default function SelectDropdown({
           .filter(Boolean)
           .join(" ")}
         onClick={toggleMenu}
-        aria-expanded={open}
+        aria-expanded={menuVisible}
         aria-haspopup="listbox"
         aria-controls={menuId}
         aria-label={ariaLabel}
+        aria-disabled={disabled ? "true" : "false"}
       >
         {leadingIcon ? <span className="app-select__leading-icon">{leadingIcon}</span> : null}
         <span className="app-select__value">{selected?.label ?? "Выберите..."}</span>
-        <span className={`app-select__icon ${open ? "app-select__icon--open" : ""}`}>
+        <span className={`app-select__icon ${menuVisible ? "app-select__icon--open" : ""}`}>
           <ChevronDown size={18} />
         </span>
       </button>
-      {open &&
+      {menuVisible &&
         menuStyle &&
         createPortal(
           <div
