@@ -254,7 +254,7 @@ function buildListingSpecs(listing: ListingDetailModel): ListingSpec[] {
 
 export default function AnnouncementDetailPageComponent() {
   const router = useRouter();
-  const { user } = useUserAuth();
+  const { user, userId } = useUserAuth();
   const { showToast } = useToast();
   const params = useParams<{ id: string }>();
   const slug = params.id?.trim() ?? "";
@@ -411,14 +411,14 @@ export default function AnnouncementDetailPageComponent() {
   }
 
   useEffect(() => {
-    setFavoriteIds(readAnnouncementFavoriteIds());
+    setFavoriteIds(readAnnouncementFavoriteIds(userId));
     setFavoritesHydrated(true);
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
-    if (!favoritesHydrated) return;
-    writeAnnouncementFavoriteIds(favoriteIds);
-  }, [favoriteIds, favoritesHydrated]);
+    if (!favoritesHydrated || userId == null) return;
+    writeAnnouncementFavoriteIds(userId, favoriteIds);
+  }, [favoriteIds, favoritesHydrated, userId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -549,8 +549,9 @@ export default function AnnouncementDetailPageComponent() {
   }, [slug, listingFallback, router]);
 
   const listingNumericId = listing.id;
-  const canToggleFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0;
-  const isFavorite = canToggleFavorite && favoriteIds.includes(listingNumericId);
+  const canToggleFavorite =
+    Number.isFinite(listingNumericId) && listingNumericId > 0 && userId != null;
+  const isFavorite = Number.isFinite(listingNumericId) && listingNumericId > 0 && favoriteIds.includes(listingNumericId);
   const listingSpecs = useMemo(() => buildListingSpecs(listing), [listing]);
   const detailSecondChipText = useMemo(() => {
     if (listing.category === "coach" || listing.category === "master") {
@@ -571,7 +572,7 @@ export default function AnnouncementDetailPageComponent() {
   }, [listing.title]);
 
   function toggleFavorite() {
-    if (!canToggleFavorite) return;
+    if (!Number.isFinite(listingNumericId) || listingNumericId <= 0 || userId == null) return;
     setFavoriteIds((current) =>
       current.includes(listingNumericId)
         ? current.filter((itemId) => itemId !== listingNumericId)
@@ -656,6 +657,7 @@ export default function AnnouncementDetailPageComponent() {
                       aria-pressed={isFavorite}
                       onClick={toggleFavorite}
                       disabled={!canToggleFavorite}
+                      title={userId == null ? "Войдите, чтобы добавить в избранное" : undefined}
                     >
                       <Heart size={17} />
                     </button>

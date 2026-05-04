@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock3, Heart, MapPin, Tag } from "lucide-react";
+import { Clock3, Heart, MapPin, MoreHorizontal, Pause, Pencil, Play, Tag, Trash2 } from "lucide-react";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
+import "@/styles/announcement/detail.css";
 
 export type AnnouncementItem = {
   id: number;
@@ -47,6 +49,11 @@ type AnnouncementListCardProps = {
   item: AnnouncementItem;
   isFavorite?: boolean;
   onToggleFavorite?: (id: number) => void;
+  actionsMode?: "favorite" | "manage";
+  isActiveAnnouncement?: boolean;
+  onDeleteAnnouncement?: (id: number) => void;
+  onToggleAnnouncementStatus?: (id: number, nextStatus: "active" | "inactive") => void;
+  actionsDisabled?: boolean;
 };
 
 function translateCategory(category: string): string {
@@ -75,8 +82,15 @@ export default function AnnouncementListCard({
   item,
   isFavorite = false,
   onToggleFavorite,
+  actionsMode = "favorite",
+  isActiveAnnouncement = true,
+  onDeleteAnnouncement,
+  onToggleAnnouncementStatus,
+  actionsDisabled = false,
 }: AnnouncementListCardProps) {
   const imageSrc = toApiAssetUrl(item.imageUrl);
+  const [isActionsOpen, setIsActionsOpen] = useState(false);
+  const actionsRef = useRef<HTMLDivElement>(null);
   
   // 1. Логика отображения КАТЕГОРИИ
   // Если нет готового Label, склеиваем категорию и подкатегорию
@@ -102,6 +116,38 @@ export default function AnnouncementListCard({
       : "Недавно"
   );
 
+  useEffect(() => {
+    if (!isActionsOpen) return;
+    function handleOutsideClick(event: MouseEvent) {
+      if (!actionsRef.current?.contains(event.target as Node)) {
+        setIsActionsOpen(false);
+      }
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") setIsActionsOpen(false);
+    }
+    window.addEventListener("mousedown", handleOutsideClick);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("mousedown", handleOutsideClick);
+      window.removeEventListener("keydown", handleEscape);
+    };
+  }, [isActionsOpen]);
+
+  function handleDelete(event: ReactMouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsActionsOpen(false);
+    onDeleteAnnouncement?.(item.id);
+  }
+
+  function handleToggleStatus(event: ReactMouseEvent<HTMLButtonElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    setIsActionsOpen(false);
+    onToggleAnnouncementStatus?.(item.id, isActiveAnnouncement ? "inactive" : "active");
+  }
+
   return (
     <article className="announcement-list-card">
       {/* 🏷 STATUS - Не показываем для тренеров и мастеров */}
@@ -111,18 +157,73 @@ export default function AnnouncementListCard({
         </div>
       )}
 
-      <button
-        type="button"
-        className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
-        aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          onToggleFavorite?.(item.id);
-        }}
-      >
-        <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
-      </button>
+      {actionsMode === "manage" ? (
+        <div className="announcement-detail__actions" ref={actionsRef}>
+          <button
+            type="button"
+            className="announcement-detail__actions-trigger"
+            aria-label="Действия с объявлением"
+            aria-haspopup="menu"
+            aria-expanded={isActionsOpen}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (actionsDisabled) return;
+              setIsActionsOpen((prev) => !prev);
+            }}
+            disabled={actionsDisabled}
+          >
+            <MoreHorizontal size={18} />
+          </button>
+          {isActionsOpen ? (
+            <div className="announcement-detail__actions-menu" role="menu">
+              <Link
+                href={`/announcement/${item.slug ?? item.id}/update`}
+                className="announcement-detail__actions-item"
+                role="menuitem"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setIsActionsOpen(false);
+                }}
+              >
+                <Pencil size={14} />
+                <span>Редактировать</span>
+              </Link>
+              <button
+                type="button"
+                className="announcement-detail__actions-item announcement-detail__actions-item--warning"
+                role="menuitem"
+                onClick={handleToggleStatus}
+              >
+                {isActiveAnnouncement ? <Pause size={14} /> : <Play size={14} />}
+                <span>{isActiveAnnouncement ? "Деактивировать" : "Активировать"}</span>
+              </button>
+              <button
+                type="button"
+                className="announcement-detail__actions-item announcement-detail__actions-item--danger"
+                role="menuitem"
+                onClick={handleDelete}
+              >
+                <Trash2 size={14} />
+                <span>Удалить</span>
+              </button>
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <button
+          type="button"
+          className={`announcement-list-card__favorite ${isFavorite ? "is-active" : ""}`}
+          aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            onToggleFavorite?.(item.id);
+          }}
+        >
+          <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
+        </button>
+      )}
 
       <Link href={`/announcement/${item.slug ?? item.id}`} className="announcement-list-card__link">
         <div className="announcement-list-card__media">

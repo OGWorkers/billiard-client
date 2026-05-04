@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import DataTable from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
@@ -28,6 +28,9 @@ import {
   APPLICATION_DATE_LABEL,
   formatApplicationProfileDate,
 } from "@/utils/formatDate";
+import { announcementService } from "@/services/announcementService";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import "./profile.css";
 import "@/styles/announcement/cards.css";
 import "@/styles/application/cards.css";
@@ -41,7 +44,9 @@ export default function ProfileBody({
   player: User;
   showEditProfileButton?: boolean;
 }) {
+  const { showToast } = useToast();
   const { user: authUser } = useUserAuth();
+  const [announcementActionId, setAnnouncementActionId] = useState<number | null>(null);
   const isOwnProfile = authUser != null && authUser.id === player.id;
   const isJuridicalProfile = player.type === "juridical";
   const showAnnouncementsTab = isJuridicalProfile;
@@ -90,6 +95,7 @@ export default function ProfileBody({
     legalStatusNotifications,
     applicationsTabUnreadCount,
     handleToggleAnnouncementFavorite,
+    refreshMyAnnouncements,
   } = useProfileBodyData({
     playerId: player.id,
     activePageTab,
@@ -123,6 +129,63 @@ export default function ProfileBody({
   const favoriteAnnouncements = useMemo(
     () => announcementCatalog.filter((item) => favoriteAnnouncementIds.includes(item.id)),
     [announcementCatalog, favoriteAnnouncementIds],
+  );
+
+  const handleDeleteMyAnnouncement = useCallback(
+    (id: number) => {
+      const confirmed = window.confirm("Удалить объявление? Это действие нельзя отменить.");
+      if (!confirmed) return;
+      setAnnouncementActionId(id);
+      void (async () => {
+        try {
+          await announcementService.delete(id);
+          await refreshMyAnnouncements();
+          showToast({
+            variant: "success",
+            title: "Объявление удалено",
+            message: "Объявление успешно удалено.",
+          });
+        } catch (error) {
+          showToast({
+            variant: "error",
+            title: "Ошибка удаления",
+            message: getUserErrorMessage(error, "Не удалось удалить объявление."),
+          });
+        } finally {
+          setAnnouncementActionId(null);
+        }
+      })();
+    },
+    [refreshMyAnnouncements, showToast],
+  );
+
+  const handleToggleMyAnnouncementStatus = useCallback(
+    (id: number, nextStatus: "active" | "inactive") => {
+      setAnnouncementActionId(id);
+      void (async () => {
+        try {
+          await announcementService.toggleStatus(id, nextStatus);
+          await refreshMyAnnouncements();
+          showToast({
+            variant: "success",
+            title: nextStatus === "active" ? "Объявление активировано" : "Объявление деактивировано",
+            message:
+              nextStatus === "active"
+                ? "Объявление перемещено в активные."
+                : "Объявление перемещено в неактивные.",
+          });
+        } catch (error) {
+          showToast({
+            variant: "error",
+            title: "Ошибка статуса",
+            message: getUserErrorMessage(error, "Не удалось изменить статус объявления."),
+          });
+        } finally {
+          setAnnouncementActionId(null);
+        }
+      })();
+    },
+    [refreshMyAnnouncements, showToast],
   );
 
   const tournamentFilterTabs = useMemo(
@@ -394,8 +457,11 @@ export default function ProfileBody({
                 <AnnouncementListCard
                   key={item.id}
                   item={item}
-                  isFavorite={favoriteAnnouncementIds.includes(item.id)}
-                  onToggleFavorite={handleToggleAnnouncementFavorite}
+                  actionsMode="manage"
+                  isActiveAnnouncement={item.isActive}
+                  onDeleteAnnouncement={handleDeleteMyAnnouncement}
+                  onToggleAnnouncementStatus={handleToggleMyAnnouncementStatus}
+                  actionsDisabled={announcementActionId === item.id}
                 />
               ))}
             </div>

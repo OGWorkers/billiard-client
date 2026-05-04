@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  ANNOUNCEMENT_FAVORITES_KEY,
+  getAnnouncementFavoritesStorageKey,
   readAnnouncementFavoriteIds,
   toggleAnnouncementFavoriteId,
   writeAnnouncementFavoriteIds,
@@ -16,6 +16,7 @@ import {
 } from "@/services/profileBodyLoaders";
 import type { Tournament, TournamentApplication } from "@/types/tournament";
 import { useApplicationUnread } from "@/hooks/useApplicationUnread";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import type { ProfileAnnouncementItem, ProfileNotificationItem } from "@/services/profileBodyMapper";
 import type { ProfilePageTab, TournamentSubTab } from "@/hooks/useProfileBodyTabs";
 
@@ -42,6 +43,8 @@ export function useProfileBodyData({
   showFavoritesTab,
   showAnnouncementsTab,
 }: Params) {
+  const { userId } = useUserAuth();
+
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [managedTournaments, setManagedTournaments] = useState<Tournament[]>([]);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
@@ -79,15 +82,35 @@ export function useProfileBodyData({
   } = useApplicationUnread(showApplicationsTab);
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
-    setFavoriteAnnouncementIds(readAnnouncementFavoriteIds());
-  }, []);
+    setFavoriteAnnouncementIds(readAnnouncementFavoriteIds(userId));
+  }, [userId]);
 
-  const handleToggleAnnouncementFavorite = useCallback((id: number) => {
-    setFavoriteAnnouncementIds((prev) => {
-      const next = toggleAnnouncementFavoriteId(prev, id);
-      writeAnnouncementFavoriteIds(next);
-      return next;
-    });
+  const handleToggleAnnouncementFavorite = useCallback(
+    (id: number) => {
+      if (userId == null) return;
+      setFavoriteAnnouncementIds((prev) => {
+        const next = toggleAnnouncementFavoriteId(prev, id);
+        writeAnnouncementFavoriteIds(userId, next);
+        return next;
+      });
+    },
+    [userId],
+  );
+
+  const refreshMyAnnouncements = useCallback(async () => {
+    setMyAnnouncementsLoading(true);
+    setMyAnnouncementsError(null);
+    try {
+      const { active, inactive } = await loadMyAnnouncementsLists();
+      setMyActiveAnnouncements(active);
+      setMyInactiveAnnouncements(inactive);
+    } catch {
+      setMyActiveAnnouncements([]);
+      setMyInactiveAnnouncements([]);
+      setMyAnnouncementsError(ERR_MY_ANNOUNCEMENTS);
+    } finally {
+      setMyAnnouncementsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -198,15 +221,16 @@ export function useProfileBodyData({
   }, [activePageTab, refreshFavoriteAnnouncementIds]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || userId == null) return;
+    const key = getAnnouncementFavoritesStorageKey(userId);
     const onStorage = (event: StorageEvent) => {
-      if (event.key === ANNOUNCEMENT_FAVORITES_KEY) {
+      if (event.key === key) {
         refreshFavoriteAnnouncementIds();
       }
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [refreshFavoriteAnnouncementIds]);
+  }, [userId, refreshFavoriteAnnouncementIds]);
 
   useEffect(() => {
     if (activePageTab !== "favorites" || !showFavoritesTab) return;
@@ -242,28 +266,14 @@ export function useProfileBodyData({
     if (activePageTab !== "announcements" || !showAnnouncementsTab) return;
     let cancelled = false;
     const load = async () => {
-      setMyAnnouncementsLoading(true);
-      setMyAnnouncementsError(null);
-      try {
-        const { active, inactive } = await loadMyAnnouncementsLists();
-        if (cancelled) return;
-        setMyActiveAnnouncements(active);
-        setMyInactiveAnnouncements(inactive);
-      } catch {
-        if (!cancelled) {
-          setMyActiveAnnouncements([]);
-          setMyInactiveAnnouncements([]);
-          setMyAnnouncementsError(ERR_MY_ANNOUNCEMENTS);
-        }
-      } finally {
-        if (!cancelled) setMyAnnouncementsLoading(false);
-      }
+      await refreshMyAnnouncements();
+      if (cancelled) return;
     };
     void load();
     return () => {
       cancelled = true;
     };
-  }, [activePageTab, showAnnouncementsTab]);
+  }, [activePageTab, showAnnouncementsTab, refreshMyAnnouncements]);
 
   return {
     playerTournaments,
@@ -288,6 +298,7 @@ export function useProfileBodyData({
     legalStatusNotifications,
     applicationsTabUnreadCount,
     refreshFavoriteAnnouncementIds,
+    refreshMyAnnouncements,
     handleToggleAnnouncementFavorite,
   };
 }

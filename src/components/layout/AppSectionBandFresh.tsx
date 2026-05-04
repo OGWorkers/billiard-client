@@ -189,8 +189,8 @@ export default function AppSectionBandFresh({
             ) : null}
           </div>
 
-          {/* Кнопка "Создать объявление" для объявлений */}
-          {type === "announcement" && hasAnnouncementAction && (
+          {/* Кнопка «Создать объявление» только для юрлиц (как турниры/клубы) */}
+          {type === "announcement" && hasAnnouncementAction && canManagePlatform && (
             <div className="app-section-band__header-action">
               <div className="app-section-band__actions-text">
                 <ChefHat size={13} />

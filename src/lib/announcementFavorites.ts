@@ -1,13 +1,21 @@
 /**
- * Избранные объявления на клиенте: один ключ в localStorage для ленты, карточки и профиля.
+ * Избранные объявления в localStorage: отдельный ключ на каждого пользователя (userId).
  */
 
-export const ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements" as const;
+/** Устаревший глобальный ключ (до привязки к userId) */
+export const LEGACY_ANNOUNCEMENT_FAVORITES_KEY = "billiard_favorite_announcements" as const;
 
-export function readAnnouncementFavoriteIds(): number[] {
+const FAVORITES_KEY_PREFIX = "billiard_favorite_announcements_u" as const;
+
+export function getAnnouncementFavoritesStorageKey(userId: number): string {
+  return `${FAVORITES_KEY_PREFIX}${userId}`;
+}
+
+export function readAnnouncementFavoriteIds(userId: number | null | undefined): number[] {
+  if (userId == null || !Number.isFinite(userId) || userId <= 0) return [];
   if (typeof window === "undefined") return [];
   try {
-    const raw = localStorage.getItem(ANNOUNCEMENT_FAVORITES_KEY);
+    const raw = localStorage.getItem(getAnnouncementFavoritesStorageKey(userId));
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -19,10 +27,11 @@ export function readAnnouncementFavoriteIds(): number[] {
   }
 }
 
-export function writeAnnouncementFavoriteIds(ids: number[]): void {
+export function writeAnnouncementFavoriteIds(userId: number, ids: number[]): void {
+  if (!Number.isFinite(userId) || userId <= 0) return;
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(ANNOUNCEMENT_FAVORITES_KEY, JSON.stringify(ids));
+    localStorage.setItem(getAnnouncementFavoritesStorageKey(userId), JSON.stringify(ids));
   } catch {
     // quota / приватный режим
   }

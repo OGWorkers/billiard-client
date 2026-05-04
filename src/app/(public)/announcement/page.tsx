@@ -17,6 +17,7 @@ import {
   readAnnouncementFavoriteIds,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
+import { useUserAuth } from "@/hooks/useUserAuth";
 import { type FilterState } from "@/hooks/useAnnouncementFilters";
 import { announcementFiltersToQueryExtras } from "@/utils/announcementListQuery";
 import { announcementService } from "@/services/announcementService";
@@ -173,6 +174,7 @@ function getBackendSort(sortBy: FilterState["sortBy"]): {
 }
 
 export default function AnnouncementPage() {
+  const { userId } = useUserAuth();
   const [viewMode, setViewMode] = useState<"cards" | "list">("cards");
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
@@ -223,9 +225,9 @@ export default function AnnouncementPage() {
   }, []);
 
   useEffect(() => {
-    setFavoriteIds(readAnnouncementFavoriteIds());
+    setFavoriteIds(readAnnouncementFavoriteIds(userId));
     setFavoritesHydrated(true);
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -277,9 +279,9 @@ export default function AnnouncementPage() {
   }, [page, filters]);
 
   useEffect(() => {
-    if (!favoritesHydrated) return;
-    writeAnnouncementFavoriteIds(favoriteIds);
-  }, [favoriteIds, favoritesHydrated]);
+    if (!favoritesHydrated || userId == null) return;
+    writeAnnouncementFavoriteIds(userId, favoriteIds);
+  }, [favoriteIds, favoritesHydrated, userId]);
 
   const handleFiltersChange = useCallback((newFilters: FilterState) => {
     setFilters((current) => {
@@ -292,6 +294,7 @@ export default function AnnouncementPage() {
   }, []);
 
   function toggleFavorite(id: number) {
+    if (userId == null) return;
     setFavoriteIds((current) =>
       current.includes(id) ? current.filter((itemId) => itemId !== id) : [...current, id],
     );
