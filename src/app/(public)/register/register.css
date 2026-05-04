@@ -173,14 +173,19 @@ body main.register-layout {
 
 .register-card__title {
   margin: 0;
-  color: var(--color-white);
-  font-size: var(--fs-fluid-display);
+  font-family: var(--font-heading);
+  font-size: var(--fs-5xl);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .register-card__subtitle {
   margin: 8px 0 0;
-  color: var(--color-neutral-400);
-  font-size: var(--fs-lg);
+  max-width: 46rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: 1.45;
 }
 
 .register-steps {
@@ -444,8 +449,9 @@ body main.register-layout {
   display: inline-flex;
   align-items: flex-start;
   gap: 10px;
-  color: var(--color-neutral-350);
-  font-size: var(--fs-md);
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: 1.45;
 }
 
 .register-check [data-slot="checkbox"] {
@@ -465,14 +471,10 @@ body main.register-layout {
   color: hsl(var(--color-status-live-text));
 }
 
-.register-alert {
+.register-card .auth-alert.auth-alert--error {
   margin-top: 10px;
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--alpha-danger-40);
-  background: var(--alpha-danger-10);
-  color: var(--color-danger-300);
-  font-size: var(--fs-base);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .register-submit {
@@ -616,5 +618,9 @@ body main.register-layout {
 
   .register-card__grid {
     grid-template-columns: 1fr;
+  }
+
+  .register-card__title {
+    font-size: var(--fs-fluid-title);
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -40,7 +40,10 @@ type JuridicalKind = "" | "too" | "ip";
 
 export default function RegisterPage() {
   const { login } = useUserAuth();
-  const [error, setError] = useState<string | null>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverErrorAtFingerprint, setServerErrorAtFingerprint] = useState<
+    string | null
+  >(null);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -162,17 +165,15 @@ export default function RegisterPage() {
       phone: isValidContactPhone(form.phone),
       countryCode: form.countryCode.trim().length > 0,
       city: form.city.trim().length > 0,
-      password: userType === "physical" ? form.password.length >= 6 : true,
+      password: form.password.length >= 6,
       confirmPassword:
-        userType === "physical"
-          ? confirmPassword.length > 0 && form.password === confirmPassword
-          : true,
+        confirmPassword.length > 0 && form.password === confirmPassword,
       agreeTerms: userType === "physical" ? agreeTerms : true,
     }),
     [form, confirmPassword, agreeTerms, userType, juridicalKind],
   );
 
-  function getRegisterValidationMessage(): string {
+  const getRegisterValidationMessage = useCallback((): string => {
     if (!fieldOk.firstName) return "Введите имя.";
     if (!fieldOk.lastName) return "Введите фамилию.";
     if (!fieldOk.middleName)
@@ -191,7 +192,42 @@ export default function RegisterPage() {
     if (!fieldOk.confirmPassword) return "Пароли не совпадают.";
     if (!fieldOk.agreeTerms) return "Нужно принять условия использования.";
     return "Проверьте заполнение формы.";
-  }
+  }, [fieldOk]);
+
+  const registerFingerprint = useMemo(
+    () =>
+      JSON.stringify({
+        form,
+        confirmPassword,
+        agreeTerms,
+        userType,
+        juridicalKind,
+        registerStep,
+        selectedClubId,
+      }),
+    [
+      form,
+      confirmPassword,
+      agreeTerms,
+      userType,
+      juridicalKind,
+      registerStep,
+      selectedClubId,
+    ],
+  );
+
+  /** Сообщение по полям обновляется при вводе, не «застревает» после первой отправки */
+  const clientValidationMessage = useMemo(() => {
+    if (!attemptedSubmit) return null;
+    if (Object.values(fieldOk).every((value) => value)) return null;
+    return getRegisterValidationMessage();
+  }, [attemptedSubmit, fieldOk, getRegisterValidationMessage]);
+
+  const serverErrorVisible =
+    serverError !== null && serverErrorAtFingerprint === registerFingerprint;
+
+  const registerAlertMessage =
+    (serverErrorVisible ? serverError : null) ?? clientValidationMessage;
 
   const clubItems = [
     { value: "none", label: "Не являюсь руководителем клуба" },
@@ -203,14 +239,15 @@ export default function RegisterPage() {
   ];
 
   const handleRegister = async () => {
+    let fingerprintAtSubmit = registerFingerprint;
     try {
+      setServerError(null);
+      setServerErrorAtFingerprint(null);
       setAttemptedSubmit(true);
-      setError(null);
 
       // Валидация формы
       if (Object.values(fieldOk).some((value) => !value)) {
         const message = getRegisterValidationMessage();
-        setError(message);
         showToast({
           variant: "error",
           title: "Регистрация не завершена",
@@ -218,6 +255,8 @@ export default function RegisterPage() {
         });
         return;
       }
+
+      fingerprintAtSubmit = registerFingerprint;
 
       // Формирование payload в зависимости от типа пользователя
       const payload: RegisterRequest = {
@@ -272,7 +311,8 @@ export default function RegisterPage() {
         e,
         "Не удалось завершить регистрацию. Проверьте данные и попробуйте снова.",
       );
-      setError(message);
+      setServerError(message);
+      setServerErrorAtFingerprint(fingerprintAtSubmit);
       showToast({ variant: "error", title: "Ошибка регистрации", message });
     }
   };
@@ -591,11 +631,20 @@ export default function RegisterPage() {
                             { value: "too", label: "ТОО" },
                             { value: "ip", label: "ИП" },
                           ]}
-                          onChange={(value) =>
-                            setJuridicalKind(value as JuridicalKind)
-                          }
+                          onChange={(value) => {
+                            const kind = value as JuridicalKind;
+                            setJuridicalKind(kind);
+                            setForm((prev) => ({
+                              ...prev,
+                              organizationType:
+                                kind === "too" || kind === "ip"
+                                  ? kind
+                                  : undefined,
+                            }));
+                          }}
                           ariaLabel="Тип юридического лица"
                           leadingIcon={<Building2 size={14} />}
+                          invalid={attemptedSubmit && !fieldOk.juridicalKind}
                         />
                       </div>
                       {juridicalKind === "too" ? (
@@ -856,9 +905,12 @@ export default function RegisterPage() {
                   </label>
                 ) : null}
 
-                {error ? (
-                  <div className="register-alert" role="alert">
-                    {error}
+                {registerAlertMessage ? (
+                  <div
+                    className="auth-alert auth-alert--error"
+                    role="alert"
+                  >
+                    {registerAlertMessage}
                   </div>
                 ) : null}
 

@@ -26,7 +26,10 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   // const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [serverErrorAtFieldsKey, setServerErrorAtFieldsKey] = useState<
+    string | null
+  >(null);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
 
   const router = useRouter();
@@ -86,15 +89,34 @@ export default function LoginPage() {
 
   const formValid = fieldOk.phone && fieldOk.password;
 
+  const loginFieldsKey = useMemo(
+    () => `${phone}\0${password}`,
+    [phone, password],
+  );
+
+  const clientLoginValidationMessage = useMemo(() => {
+    if (!attemptedSubmit || formValid) return null;
+    return !fieldOk.phone
+      ? "Введите корректный номер телефона."
+      : "Введите пароль.";
+  }, [attemptedSubmit, formValid, fieldOk]);
+
+  const serverErrorVisible =
+    serverError !== "" && serverErrorAtFieldsKey === loginFieldsKey;
+
+  const loginAlertMessage =
+    (serverErrorVisible ? serverError : "") || clientLoginValidationMessage;
+
   const handleLogin = async () => {
+    let fieldsKeyAtSubmit = loginFieldsKey;
     setAttemptedSubmit(true);
     try {
-      setError("");
+      setServerError("");
+      setServerErrorAtFieldsKey(null);
       if (!formValid) {
         const message = !fieldOk.phone
           ? "Введите корректный номер телефона."
           : "Введите пароль.";
-        setError(message);
         showToast({
           variant: "error",
           title: "Вход не выполнен",
@@ -102,6 +124,7 @@ export default function LoginPage() {
         });
         return;
       }
+      fieldsKeyAtSubmit = loginFieldsKey;
       await login(phone, password);
       showToast({
         variant: "success",
@@ -114,7 +137,8 @@ export default function LoginPage() {
         e,
         "Не удалось войти. Проверьте телефон и пароль.",
       );
-      setError(message);
+      setServerError(message);
+      setServerErrorAtFieldsKey(fieldsKeyAtSubmit);
       showToast({
         variant: "error",
         title: "Ошибка входа",
@@ -261,9 +285,9 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            {error ? (
+            {loginAlertMessage ? (
               <div className="auth-alert auth-alert--error" role="alert">
-                {error}
+                {loginAlertMessage}
               </div>
             ) : null}
 

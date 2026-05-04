@@ -140,14 +140,19 @@ body main.auth-layout {
 
 .auth-card__title {
   margin: 0;
-  font-size: var(--fs-fluid-title);
-  color: var(--color-white);
+  font-family: var(--font-heading);
+  font-size: var(--fs-5xl);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .auth-card__subtitle {
   margin: 8px 0 0;
-  color: var(--color-neutral-400);
-  font-size: var(--fs-body);
+  max-width: 46rem;
+  color: var(--color-text-muted);
+  font-size: var(--fs-base);
+  line-height: 1.45;
 }
 
 .auth-card__body {
@@ -219,16 +224,6 @@ body main.auth-layout {
   color: var(--color-neutral-400);
   font-size: var(--fs-base);
 }
-
-.auth-alert {
-  padding: 11px 12px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--alpha-danger-40);
-  background: var(--alpha-danger-10);
-  color: var(--color-danger-300);
-  font-size: var(--fs-base);
-}
-
 
 .auth-card__footer {
   margin: 16px 0 0;
@@ -307,6 +302,10 @@ body main.auth-layout {
 }
 
 @media (max-width: 760px) {
+  .auth-card__title {
+    font-size: var(--fs-fluid-title);
+  }
+
   .auth-showcase {
     padding: 28px 16px 22px;
   }
