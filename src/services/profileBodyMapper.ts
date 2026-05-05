@@ -78,6 +78,7 @@ export function normalizeFromDto(
         : `${dto.price.toLocaleString()} ${dto.currency}`;
   return {
     id: dto.id,
+    slug: dto.slug,
     title: dto.title,
     description: dto.description,
     city: dto.city,
@@ -122,6 +123,7 @@ export function normalizeFromDetail(dto: Announcement): ProfileAnnouncementItem 
 
   return {
     id: dto.id,
+    slug: dto.slug,
     title: dto.title,
     description: dto.description,
     city: dto.city,

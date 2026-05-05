@@ -73,21 +73,37 @@ export async function loadApplicationsTabBundle(): Promise<{
 }
 
 export async function loadFavoriteAnnouncementsByIds(
-  uniqueIds: number[],
-): Promise<ProfileAnnouncementItem[]> {
-  if (uniqueIds.length === 0) return [];
-  const results = await Promise.allSettled(uniqueIds.map((id) => announcementService.getById(id)));
+  refs: Array<{ id: number; key: number | string }>,
+): Promise<{ items: ProfileAnnouncementItem[]; missingIds: number[]; unresolvedIds: number[] }> {
+  if (refs.length === 0) {
+    return { items: [], missingIds: [], unresolvedIds: [] };
+  }
+  const results = await Promise.allSettled(refs.map((ref) => announcementService.getById(ref.key)));
   const byId = new Map<number, ProfileAnnouncementItem>();
-  results.forEach((result) => {
-    if (result.status !== "fulfilled") return;
+  const missingIds: number[] = [];
+  const unresolvedIds: number[] = [];
+  results.forEach((result, index) => {
+    if (result.status !== "fulfilled") {
+      const status = (result.reason as { response?: { status?: number } } | undefined)?.response?.status;
+      if (status === 404) {
+        if (typeof refs[index].key === "string") {
+          missingIds.push(refs[index].id);
+        } else {
+          unresolvedIds.push(refs[index].id);
+        }
+      }
+      return;
+    }
     const normalized = normalizeFromDetail(result.value);
     if (normalized.id > 0) {
       byId.set(normalized.id, normalized);
     }
   });
-  return uniqueIds.map((id) => byId.get(id)).filter((item): item is ProfileAnnouncementItem =>
-    Boolean(item),
-  );
+  return {
+    items: refs.map((ref) => byId.get(ref.id)).filter((item): item is ProfileAnnouncementItem => Boolean(item)),
+    missingIds,
+    unresolvedIds,
+  };
 }
 
 export async function loadMyAnnouncementsLists(): Promise<{

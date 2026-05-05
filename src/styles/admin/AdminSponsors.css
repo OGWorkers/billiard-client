@@ -41,9 +41,18 @@
 
 .admin-sponsors__toolbar {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(140px, 180px));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 10px;
   align-items: end;
+  min-width: 0;
+}
+
+.admin-sponsors__toolbar > * {
+  min-width: 0;
+}
+
+.admin-sponsors__toolbar > :first-child {
+  grid-column: 1 / -1;
 }
 
 .admin-sponsors__meta {
@@ -138,7 +147,11 @@
   }
 
   .admin-sponsors__toolbar {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+
+  .admin-sponsors__toolbar > :first-child {
+    grid-column: auto;
   }
 }
 

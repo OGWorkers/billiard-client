@@ -4,7 +4,10 @@ import { useCallback, useEffect, useState } from "react";
 import {
   getAnnouncementFavoritesStorageKey,
   readAnnouncementFavoriteIds,
+  resolveAnnouncementFavoriteRefs,
+  removeAnnouncementFavoriteSlugs,
   toggleAnnouncementFavoriteId,
+  upsertAnnouncementFavoriteSlugs,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
 import {
@@ -43,7 +46,7 @@ export function useProfileBodyData({
   showFavoritesTab,
   showAnnouncementsTab,
 }: Params) {
-  const { userId } = useUserAuth();
+  const { userId, initialized, hasToken } = useUserAuth();
 
   const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
   const [managedTournaments, setManagedTournaments] = useState<Tournament[]>([]);
@@ -79,7 +82,7 @@ export function useProfileBodyData({
     refresh: refreshApplicationsUnread,
     markMyApplicationsSeen,
     markManagerInvitationsSeen,
-  } = useApplicationUnread(showApplicationsTab);
+  } = useApplicationUnread(showApplicationsTab && initialized && hasToken);
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
     setFavoriteAnnouncementIds(readAnnouncementFavoriteIds(userId));
@@ -102,6 +105,7 @@ export function useProfileBodyData({
     setMyAnnouncementsError(null);
     try {
       const { active, inactive } = await loadMyAnnouncementsLists();
+      upsertAnnouncementFavoriteSlugs(userId, [...active, ...inactive]);
       setMyActiveAnnouncements(active);
       setMyInactiveAnnouncements(inactive);
     } catch {
@@ -245,8 +249,20 @@ export function useProfileBodyData({
       setFavoritesLoading(true);
       setFavoritesError(null);
       try {
-        const ordered = await loadFavoriteAnnouncementsByIds(uniqueIds);
-        if (!cancelled) setAnnouncementCatalog(ordered);
+        const { items, missingIds } = await loadFavoriteAnnouncementsByIds(
+          resolveAnnouncementFavoriteRefs(userId, uniqueIds),
+        );
+        if (cancelled) return;
+
+        if (missingIds.length > 0 && userId != null) {
+          const nextIds = uniqueIds.filter((id) => !missingIds.includes(id));
+          removeAnnouncementFavoriteSlugs(userId, missingIds);
+          writeAnnouncementFavoriteIds(userId, nextIds);
+          setFavoriteAnnouncementIds(nextIds);
+        }
+
+        upsertAnnouncementFavoriteSlugs(userId, items);
+        setAnnouncementCatalog(items);
       } catch {
         if (!cancelled) {
           setAnnouncementCatalog([]);
@@ -260,7 +276,7 @@ export function useProfileBodyData({
     return () => {
       cancelled = true;
     };
-  }, [activePageTab, showFavoritesTab, favoriteAnnouncementIds]);
+  }, [activePageTab, showFavoritesTab, favoriteAnnouncementIds, userId]);
 
   useEffect(() => {
     if (activePageTab !== "announcements" || !showAnnouncementsTab) return;

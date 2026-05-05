@@ -38,7 +38,11 @@ import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import "@/styles/announcement/common.css";
 import "@/styles/announcement/detail.css";
-import { readAnnouncementFavoriteIds, writeAnnouncementFavoriteIds } from "@/lib/announcementFavorites";
+import {
+  readAnnouncementFavoriteIds,
+  upsertAnnouncementFavoriteSlugs,
+  writeAnnouncementFavoriteIds,
+} from "@/lib/announcementFavorites";
 import AnnouncementImagePlaceholder from "@/components/announcement/AnnouncementImagePlaceholder";
 
 type ListingSpec = { label: string; value: string };
@@ -426,6 +430,7 @@ export default function AnnouncementDetailPageComponent() {
       try {
         const data: Announcement = await announcementService.getById(slug);
         if (cancelled) return;
+        upsertAnnouncementFavoriteSlugs(userId, [{ id: data.id, slug: data.slug }]);
         const characteristics = data.characteristics ?? {};
 
         const rawCat = data.category as unknown;
@@ -546,7 +551,7 @@ export default function AnnouncementDetailPageComponent() {
     return () => {
       cancelled = true;
     };
-  }, [slug, listingFallback, router]);
+  }, [slug, listingFallback, router, userId]);
 
   const listingNumericId = listing.id;
   const canToggleFavorite =

@@ -15,6 +15,7 @@ import "@/styles/announcement/animated-list.css";
 import "@/styles/tables/Pagination.css";
 import {
   readAnnouncementFavoriteIds,
+  upsertAnnouncementFavoriteSlugs,
   writeAnnouncementFavoriteIds,
 } from "@/lib/announcementFavorites";
 import { useUserAuth } from "@/hooks/useUserAuth";
@@ -254,11 +255,11 @@ export default function AnnouncementPage() {
         });
 
         if (!cancelled) {
-          setAnnouncements(
-            response.data
-              .map(normalizeAnnouncementListItem)
-              .filter((item) => item.id > 0),
-          );
+          const normalized = response.data
+            .map(normalizeAnnouncementListItem)
+            .filter((item) => item.id > 0);
+          upsertAnnouncementFavoriteSlugs(userId, normalized);
+          setAnnouncements(normalized);
           setTotalPages(Math.max(response.meta.totalPages, 1));
         }
       } catch {
@@ -276,7 +277,7 @@ export default function AnnouncementPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, filters]);
+  }, [page, filters, userId]);
 
   useEffect(() => {
     if (!favoritesHydrated || userId == null) return;
