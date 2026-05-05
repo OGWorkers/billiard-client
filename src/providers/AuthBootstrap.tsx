@@ -6,12 +6,14 @@ import { setupInterceptors } from "@/lib/api/interceptors";
 import { setupRefreshInterceptor } from "@/lib/api/refreshInterceptor";
 import { realtimeClient } from "@/lib/realtime/wsClient";
 
+// Register interceptors at module load, before child effects can fire API calls.
+setupInterceptors();
+setupRefreshInterceptor();
+
 export function AuthBootstrap({ children }: { children: React.ReactNode }) {
   const { init, initialized, isAuthorized } = useUserAuth();
 
   useEffect(() => {
-    setupInterceptors();
-    setupRefreshInterceptor();
     init();
   }, [init]);
 

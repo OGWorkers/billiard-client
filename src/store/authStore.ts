@@ -41,7 +41,7 @@ export const useAuth = create<AuthState>((set) => ({
     set({ loading: true });
 
     try {
-      if (!token) {
+      if (!token || tokenService.isExpired(token)) {
         await authService.refreshAccessToken();
       }
 
