@@ -10,7 +10,7 @@ import { MapPin, Calendar, Users } from "lucide-react";
 import AppImage from "@/components/media/AppImage";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
 import { toApiAssetUrl } from "@/lib/apiAsset";
-import { getBilliardTypeLabel, getTournamentScaleLabel } from "@/utils/tournamentMeta";
+import { getBilliardTypeLabel } from "@/utils/tournamentMeta";
 
 import "@/styles/tournaments/TournamentListCard.css";
 
@@ -84,9 +84,6 @@ export default function TournamentListCard({
                     {getBilliardTypeLabel(t.billiardType)}
                   </span>
 
-                  <span className="tournaments-page__badge tournaments-page__badge--discipline">
-                    {getTournamentScaleLabel(t.scale)}
-                  </span>
                 </div>
               </div>
               <div className="tournaments-page__card-body-subtitle">
