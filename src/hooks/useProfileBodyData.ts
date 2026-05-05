@@ -89,8 +89,9 @@ export function useProfileBodyData({
   }, [userId]);
 
   const handleToggleAnnouncementFavorite = useCallback(
-    (id: number) => {
+    (id: number, slug?: string) => {
       if (userId == null) return;
+      upsertAnnouncementFavoriteSlugs(userId, [{ id, slug }]);
       setFavoriteAnnouncementIds((prev) => {
         const next = toggleAnnouncementFavoriteId(prev, id);
         writeAnnouncementFavoriteIds(userId, next);

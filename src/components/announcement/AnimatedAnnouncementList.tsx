@@ -10,7 +10,7 @@ type AnimatedAnnouncementListProps = {
   announcements: AnnouncementItem[];
   viewMode: "cards" | "list";
   favoriteIds: number[];
-  onToggleFavorite: (id: number) => void;
+  onToggleFavorite: (id: number, slug?: string) => void;
 };
 
 export default function AnimatedAnnouncementList({
@@ -72,7 +72,7 @@ export default function AnimatedAnnouncementList({
                     onMouseDown={(e) => {
                       e.preventDefault();
                     }}
-                    onClick={() => onToggleFavorite(item.id)}
+                    onClick={() => onToggleFavorite(item.id, item.slug)}
                   >
                     <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />
                   </button>
@@ -110,7 +110,7 @@ export default function AnimatedAnnouncementList({
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    onToggleFavorite(item.id);
+                      onToggleFavorite(item.id, item.slug);
                   }}
                 >
                   <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />

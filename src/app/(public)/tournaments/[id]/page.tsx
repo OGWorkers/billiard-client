@@ -248,7 +248,7 @@ function TournamentDetailsSkeleton() {
 
 export default function TournamentDetailsPage() {
   const [open, setOpen] = useState(false);
-  const { user, setUser } = useUserAuth();
+  const { user, setUser, initialized, hasToken } = useUserAuth();
   const { showToast } = useToast();
   const router = useRouter();
   const params = useParams<{ id: string }>();
@@ -287,7 +287,9 @@ export default function TournamentDetailsPage() {
     [user, tournament],
   );
 
-  const applicationUnreadEnabled = Boolean(user && canEditTournament && tournament?.id);
+  const applicationUnreadEnabled = Boolean(
+    initialized && hasToken && user && canEditTournament && tournament?.id,
+  );
   const {
     organizerUnreadFor,
     refresh: refreshApplicationUnread,

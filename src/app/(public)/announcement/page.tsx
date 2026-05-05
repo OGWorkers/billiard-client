@@ -294,8 +294,9 @@ export default function AnnouncementPage() {
     });
   }, []);
 
-  function toggleFavorite(id: number) {
+  function toggleFavorite(id: number, slug?: string) {
     if (userId == null) return;
+    upsertAnnouncementFavoriteSlugs(userId, [{ id, slug }]);
     setFavoriteIds((current) =>
       current.includes(id) ? current.filter((itemId) => itemId !== id) : [...current, id],
     );
@@ -371,7 +372,7 @@ export default function AnnouncementPage() {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            toggleFavorite(item.id);
+                            toggleFavorite(item.id, item.slug);
                           }}
                         >
                           <Heart size={16} fill={favoriteIds.includes(item.id) ? "currentColor" : "none"} />

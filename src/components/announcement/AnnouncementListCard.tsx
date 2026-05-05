@@ -50,7 +50,7 @@ type AnnouncementListCardProps = {
   /** Скрывать кнопку избранного (например для гостей) */
   showFavoriteButton?: boolean;
   isFavorite?: boolean;
-  onToggleFavorite?: (id: number) => void;
+  onToggleFavorite?: (id: number, slug?: string) => void;
   actionsMode?: "favorite" | "manage";
   isActiveAnnouncement?: boolean;
   onDeleteAnnouncement?: (id: number) => void;
@@ -221,7 +221,7 @@ export default function AnnouncementListCard({
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            onToggleFavorite?.(item.id);
+            onToggleFavorite?.(item.id, item.slug);
           }}
         >
           <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />

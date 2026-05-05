@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { applicationUnreadService } from "@/services/applicationUnreadService";
+import { tokenService } from "@/lib/tokenService";
 import type { ApplicationUnreadSummary } from "@/types/applicationUnread";
 
 const empty: ApplicationUnreadSummary = {
@@ -16,11 +17,13 @@ export function useApplicationUnread(enabled: boolean) {
 
   const refresh = useCallback(async () => {
     if (!enabled) return;
+    if (!tokenService.get()) return;
     setSummary(await applicationUnreadService.getSummary());
   }, [enabled]);
 
   useEffect(() => {
     if (!enabled) return;
+    if (!tokenService.get()) return;
     let cancelled = false;
     void applicationUnreadService.getSummary().then((data) => {
       if (!cancelled) setSummary(data);
@@ -33,7 +36,7 @@ export function useApplicationUnread(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     const onVis = () => {
-      if (document.visibilityState === "visible") void refresh();
+      if (document.visibilityState === "visible" && tokenService.get()) void refresh();
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
