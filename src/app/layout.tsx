@@ -6,7 +6,7 @@ import { AuthBootstrap } from "@/providers/AuthBootstrap";
 import { cn } from "@/lib/utils";
 import { ToastProvider } from "@/components/toast/ToastProvider";
 
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -26,10 +26,11 @@ const unbounded = Unbounded({
 
 export const metadata: Metadata = {
   title: {
-    default: "BilliardFlow",
+    default: "BilliardFlow — турниры и объявления по бильярду",
     template: "%s | BilliardFlow",
   },
-  description: "BilliardFlow - платформа для игроков: турниры, рейтинги, клубы и маркет.",
+  description:
+    "Платформа для турниров и объявлений по бильярду: расписание, регистрация на турниры, клубы и рейтинги игроков.",
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",
@@ -46,13 +47,19 @@ export default function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, unbounded.variable, "font-sans", inter.variable)}
+      className={cn(
+        "h-full",
+        "antialiased",
+        geistSans.variable,
+        geistMono.variable,
+        unbounded.variable,
+        "font-sans",
+        inter.variable,
+      )}
     >
       <body className="min-h-full flex flex-col">
         <AuthBootstrap>
-          <ToastProvider>
-            {children}
-          </ToastProvider>
+          <ToastProvider>{children}</ToastProvider>
         </AuthBootstrap>
       </body>
     </html>

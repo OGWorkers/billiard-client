@@ -18,7 +18,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Calendar, Clock4, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
+import { Building2, Clock4, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
