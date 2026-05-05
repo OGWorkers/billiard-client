@@ -18,7 +18,7 @@ import {
   sanitizeRaceToInput,
   useUpdateTournamentForm,
 } from "@/hooks/useUpdateTournamentForm";
-import { Building2, Clock4, Edit, MapPin, Network, Save, Scale, Trophy, X } from "lucide-react";
+import { Building2, Clock4, Edit, Globe, MapPin, Network, Save, Scale, Target, Trophy, X } from "lucide-react";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -34,6 +34,8 @@ export default function UpdateTournamentPage() {
     form,
     clubOptions,
     branchOptions,
+    billiardTypeOptions,
+    scaleOptions,
     branchesLoading,
     saveError,
     loadingError,
@@ -47,6 +49,8 @@ export default function UpdateTournamentPage() {
     handleUpdateTournament,
     handleMatchesRuleChange,
     handleBracketTypeChange,
+    handleBilliardTypeChange,
+    handleScaleChange,
     handleClubIdChange,
   } = useUpdateTournamentForm();
   const isFormBusy = isSaving || isCoverUploading;
@@ -167,7 +171,7 @@ export default function UpdateTournamentPage() {
                     <p className="text-xs text-muted-foreground mt-1">Загрузка списка филиалов…</p>
                   ) : null}
                 </div>
-                <div className="tournament-create-form__field tournament-create-form__field--full">
+                <div className="tournament-create-form__field">
                   <div className="app-input">
                     <span className="app-input__label">
                       Дата начала турнира
@@ -181,7 +185,7 @@ export default function UpdateTournamentPage() {
                     />
                   </div>
                 </div>
-                <div className="tournament-create-form__field tournament-create-form__field--full tournament-update__start-time">
+                <div className="tournament-create-form__field tournament-update__start-time">
                   <Input
                     type="time"
                     label="Время начала турнира"
@@ -191,7 +195,40 @@ export default function UpdateTournamentPage() {
                     leadingIcon={<Clock4 size={14} />}
                   />
                 </div>
-                <div className="tournament-create-form__field tournament-create-form__field--full">
+                <div className="tournament-create-form__field">
+                  <SelectDropdown
+                    label="Вид бильярда"
+                    required
+                    value={form.billiardType}
+                    options={billiardTypeOptions}
+                    onChange={handleBilliardTypeChange}
+                    ariaLabel="Вид бильярда"
+                    leadingIcon={<Trophy size={14} />}
+                  />
+                </div>
+                <div className="tournament-create-form__field">
+                  <SelectDropdown
+                    label="Масштаб турнира"
+                    required
+                    value={form.scale}
+                    options={scaleOptions}
+                    onChange={handleScaleChange}
+                    ariaLabel="Масштаб турнира"
+                    leadingIcon={<Globe size={14} />}
+                  />
+                </div>
+                <div className="tournament-create-form__field">
+                  <SelectDropdown
+                    label="Тип сетки"
+                    value={form.bracketType}
+                    options={BRACKET_TYPE_OPTIONS}
+                    onChange={handleBracketTypeChange}
+                    ariaLabel="Тип сетки"
+                    leadingIcon={<Network size={14}/>}
+                    className="tournament-update__adress"
+                  />
+                </div>
+                <div className="tournament-create-form__field">
                   <SelectDropdown
                     label="Формат матча"
                     value={form.matchesRule}
@@ -210,6 +247,7 @@ export default function UpdateTournamentPage() {
                       options={TARGET_VALUE_BEST_OF_OPTIONS}
                       onChange={(value) => updateField("targetValue", value)}
                       ariaLabel="Целевое значение для формата Best Of"
+                      leadingIcon={<Target size={14} />}
                     />
                   </div>
                 ) : null}
@@ -224,21 +262,11 @@ export default function UpdateTournamentPage() {
                       onChange={(value) => {
                         updateField("targetValue", sanitizeRaceToInput(value));
                       }}
-                      invalid={attemptedSubmit && !(Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10)}                    />
+                      invalid={attemptedSubmit && !(Number(form.targetValue) >= 1 && Number(form.targetValue) <= 10)}
+                      leadingIcon={<Target size={14} />}
+                    />
                   </div>
                 ) : null}
-
-                <div className="tournament-create-form__field tournament-create-form__field--full">
-                  <SelectDropdown
-                    label="Тип сетки"
-                    value={form.bracketType}
-                    options={BRACKET_TYPE_OPTIONS}
-                    onChange={handleBracketTypeChange}
-                    ariaLabel="Тип сетки"
-                    leadingIcon={<Network size={14}/>}
-                    className="tournament-update__adress"
-                  />
-                </div>
 
                 <div className="tournament-create-form__field tournament-create-form__field--full">
                   <label className="flex flex-col gap-1 text-sm">

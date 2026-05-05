@@ -21,6 +21,8 @@ export type Tournament = {
 
   title: string;
   description: string;
+  billiardType: BilliardType;
+  scale: TournamentScale;
   /** URL обложки после загрузки файла на сервер */
   coverUrl?: string | null;
   status: string;
@@ -75,6 +77,8 @@ export type TournamentListItem = {
 
   title: string;
   description: string;
+  billiardType: BilliardType;
+  scale: TournamentScale;
   coverUrl?: string | null;
 
   startDate: string;
@@ -153,6 +157,8 @@ export type CreateTournamentApplicationRequest = {
 export type CreateTournamentRequest = {
   title: string;
   description?: string;
+  billiardType: BilliardType;
+  scale: TournamentScale;
   coverUrl?: string;
 
   managerId?: number;
@@ -168,6 +174,8 @@ export type CreateTournamentRequest = {
 export type UpdateTournamentRequest = {
   title: string;
   description?: string;
+  billiardType?: BilliardType;
+  scale?: TournamentScale;
   coverUrl?: string;
 
   clubId: number;
@@ -185,6 +193,18 @@ export type UpdateBracketRequest = {
   targetValue: number;
   hasThirdPlace: boolean;
 }
+
+export type BilliardType =
+  | "russian_pyramid"
+  | "american_pool"
+  | "snooker"
+  | "carom";
+
+export type TournamentScale =
+  | "open"
+  | "city"
+  | "regional"
+  | "national";
 
 export type TournamentRegisterRequest = {
   tournamentId: number;

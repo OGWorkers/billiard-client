@@ -4,7 +4,7 @@ import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
 import { useEffect, useRef, useState } from "react";
-import { Building2, Calendar, Edit, MapPin, Plus, Trophy, X } from "lucide-react";
+import { Building2, Clock4, Edit, Globe, MapPin, Network, Plus, Scale, Target, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -30,17 +30,28 @@ import {
   sanitizeRaceToInput,
   getBracketTargetValue,
 } from "@/hooks/useUpdateTournamentForm";
-import type { BracketType, MatchRule } from "@/types/tournament";
+import type {
+  BilliardType,
+  BracketType,
+  MatchRule,
+  TournamentScale,
+} from "@/types/tournament";
 import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { clubService } from "@/services/clubService";
 import type { ClubBranch } from "@/types/club";
 import { formatBranchSelectLabel } from "@/utils/branchLabel";
+import {
+  BILLIARD_TYPE_OPTIONS,
+  TOURNAMENT_SCALE_OPTIONS,
+} from "@/utils/tournamentMeta";
 
 export default function CreateTournamentPage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
   const [isCoverUploading, setIsCoverUploading] = useState(false);
+  const [billiardType, setBilliardType] = useState<BilliardType | "">("");
+  const [scale, setScale] = useState<TournamentScale | "">("");
   const [clubId, setClubId] = useState("");
   const [branchId, setBranchId] = useState("");
   const [branches, setBranches] = useState<ClubBranch[]>([]);
@@ -116,6 +127,14 @@ export default function CreateTournamentPage() {
       label: formatBranchSelectLabel(b),
     })),
   ];
+  const billiardTypeOptions: SelectOption[] = [
+    { value: "", label: "Вид бильярда" },
+    ...BILLIARD_TYPE_OPTIONS,
+  ];
+  const scaleOptions: SelectOption[] = [
+    { value: "", label: "Масштаб турнира" },
+    ...TOURNAMENT_SCALE_OPTIONS,
+  ];
 
   function handleMatchesRuleChange(value: string) {
     const normalizedRule = value === "race_to" || value === "best_of" ? value : "";
@@ -148,6 +167,8 @@ export default function CreateTournamentPage() {
     setDescription("");
     setClubId("");
     setBranchId("");
+    setBilliardType("");
+    setScale("");
     setBranches([]);
     setStartDate("");
     setStartTime(DEFAULT_TOURNAMENT_START_TIME);
@@ -165,6 +186,8 @@ export default function CreateTournamentPage() {
   const isBranchValid = Number.isFinite(Number(branchId)) && Number(branchId) > 0;
   const isStartDateValid = startDate.trim().length > 0;
   const isStartTimeValid = startTime.trim().length > 0;
+  const isBilliardTypeValid = billiardType.length > 0;
+  const isScaleValid = scale.length > 0;
   const isBracketTypeValid = bracketType.length > 0;
   const isMatchesRuleValid = matchesRule.length > 0;
   const isTargetValid =
@@ -181,6 +204,8 @@ export default function CreateTournamentPage() {
     if (!isBranchValid) return "Выберите филиал, где пройдёт турнир.";
     if (!isStartDateValid) return "Укажите дату начала турнира.";
     if (!isStartTimeValid) return "Укажите время начала турнира.";
+    if (!isBilliardTypeValid) return "Выберите вид бильярда.";
+    if (!isScaleValid) return "Выберите масштаб турнира.";
     if (!isBracketTypeValid) return "Выберите тип сетки.";
     if (!isMatchesRuleValid) return "Выберите формат матча.";
     if (!isTargetValid) return "Укажите корректный target value для выбранного формата.";
@@ -286,7 +311,7 @@ export default function CreateTournamentPage() {
                 />
               </div>
 
-              <div className="tournament-create-form__field tournament-create-form__field--full">
+              <div className="tournament-create-form__field">
                 <div className="app-input">
                   <span className="app-input__label">
                     Дата начала турнира
@@ -302,7 +327,7 @@ export default function CreateTournamentPage() {
                 </div>
               </div>
 
-              <div className="tournament-create-form__field tournament-create-form__field--full">
+              <div className="tournament-create-form__field">
                 <Input
                   type="time"
                   label="Время начала турнира"
@@ -310,11 +335,49 @@ export default function CreateTournamentPage() {
                   value={startTime}
                   onChange={setStartTime}
                   invalid={attemptedSubmit && !isStartTimeValid}
-                  leadingIcon={<Calendar size={14} />}
+                  leadingIcon={<Clock4 size={14} />}
                 />
               </div>
 
-              <div className="tournament-create-form__field tournament-create-form__field--full">
+              <div className="tournament-create-form__field">
+                <SelectDropdown
+                  label="Вид бильярда"
+                  required
+                  value={billiardType}
+                  options={billiardTypeOptions}
+                  onChange={(value) =>
+                    setBilliardType(
+                      BILLIARD_TYPE_OPTIONS.some((option) => option.value === value)
+                        ? (value as BilliardType)
+                        : "",
+                    )
+                  }
+                  ariaLabel="Вид бильярда"
+                  invalid={attemptedSubmit && !isBilliardTypeValid}
+                  leadingIcon={<Trophy size={14} />}
+                />
+              </div>
+
+              <div className="tournament-create-form__field">
+                <SelectDropdown
+                  label="Масштаб турнира"
+                  required
+                  value={scale}
+                  options={scaleOptions}
+                  onChange={(value) =>
+                    setScale(
+                      TOURNAMENT_SCALE_OPTIONS.some((option) => option.value === value)
+                        ? (value as TournamentScale)
+                        : "",
+                    )
+                  }
+                  ariaLabel="Масштаб турнира"
+                  invalid={attemptedSubmit && !isScaleValid}
+                  leadingIcon={<Globe size={14} />}
+                />
+              </div>
+
+              <div className="tournament-create-form__field">
                 <SelectDropdown
                   label="Тип сетки"
                   required
@@ -323,10 +386,11 @@ export default function CreateTournamentPage() {
                   onChange={handleBracketTypeChange}
                   ariaLabel="Тип сетки"
                   invalid={attemptedSubmit && !isBracketTypeValid}
+                  leadingIcon={<Network size={14} />}
                 />
               </div>
 
-              <div className="tournament-create-form__field tournament-create-form__field--full">
+              <div className="tournament-create-form__field">
                 <SelectDropdown
                   label="Формат матча"
                   required
@@ -335,6 +399,7 @@ export default function CreateTournamentPage() {
                   onChange={handleMatchesRuleChange}
                   ariaLabel="Формат матча"
                   invalid={attemptedSubmit && !isMatchesRuleValid}
+                  leadingIcon={<Scale size={14} />}
                 />
               </div>
 
@@ -348,6 +413,7 @@ export default function CreateTournamentPage() {
                     onChange={setTargetValue}
                     ariaLabel="Target value"
                     invalid={attemptedSubmit && !isTargetValid}
+                    leadingIcon={<Target size={14} />}
                   />
                 </div>
               ) : null}
@@ -362,6 +428,7 @@ export default function CreateTournamentPage() {
                     value={targetValue}
                     onChange={(value) => setTargetValue(sanitizeRaceToInput(value))}
                     invalid={attemptedSubmit && !isTargetValid}
+                    leadingIcon={<Target size={14} />}
                   />
                 </div>
               ) : null}
@@ -425,6 +492,8 @@ export default function CreateTournamentPage() {
                     !isBranchValid ||
                     !isStartDateValid ||
                     !isStartTimeValid ||
+                    !isBilliardTypeValid ||
+                    !isScaleValid ||
                     !isBracketTypeValid ||
                     !isMatchesRuleValid ||
                     !isTargetValid;
@@ -445,6 +514,8 @@ export default function CreateTournamentPage() {
                     await createTournament({
                       title,
                       description,
+                      billiardType: billiardType as BilliardType,
+                      scale: scale as TournamentScale,
                       ...(coverUrl.trim() ? { coverUrl: coverUrl.trim() } : {}),
                       clubId: Number(clubId),
                       branchId: Number(branchId),

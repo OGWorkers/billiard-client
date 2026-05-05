@@ -40,6 +40,7 @@ import {
   getTournamentVenueLocation,
   getTournamentVenuePhone,
 } from "@/utils/tournamentVenue";
+import { getBilliardTypeLabel, getTournamentScaleLabel } from "@/utils/tournamentMeta";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
@@ -776,9 +777,13 @@ export default function TournamentDetailsPage() {
                 {tournamentStatusLabel(tournament.status)}
               </span>
 
-              <span className="badge badge--game">Русский бильярд</span>
+              <span className="badge badge--game">
+                {getBilliardTypeLabel(tournament.billiardType)}
+              </span>
 
-              <span className="badge badge--type">Открытый</span>
+              <span className="badge badge--type">
+                {getTournamentScaleLabel(tournament.scale)}
+              </span>
             </div>
 
             <h1 className="tournament-hero__title">{tournament.title}</h1>

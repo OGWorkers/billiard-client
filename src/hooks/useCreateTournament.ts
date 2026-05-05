@@ -6,7 +6,12 @@ import { clubService } from "@/services/clubService";
 import type { ClubListItem } from "@/types/club";
 import { useRouter } from "next/navigation";
 import { getUserErrorMessage } from "@/utils/userError";
-import type { BracketType, MatchRule } from "@/types/tournament";
+import type {
+  BilliardType,
+  BracketType,
+  MatchRule,
+  TournamentScale,
+} from "@/types/tournament";
 
 export function useCreateTournament(userId?: number) {
   const [clubs, setClubs] = useState<ClubListItem[]>([]);
@@ -32,6 +37,8 @@ export function useCreateTournament(userId?: number) {
   async function createTournament(payload: {
     title: string;
     description: string;
+    billiardType: BilliardType;
+    scale: TournamentScale;
     clubId: number;
     branchId: number;
     startDate?: string;

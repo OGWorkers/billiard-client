@@ -7,18 +7,26 @@ import { tournamentService } from "@/services/tournamentsService";
 import type { ClubBranch, ClubListItem } from "@/types/club";
 import { getUserErrorMessage } from "@/utils/userError";
 import type {
+  BilliardType,
   BracketType,
   MatchRule,
   Tournament,
+  TournamentScale,
   UpdateBracketRequest,
 } from "@/types/tournament";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { formatBranchSelectLabel } from "@/utils/branchLabel";
+import {
+  BILLIARD_TYPE_OPTIONS,
+  TOURNAMENT_SCALE_OPTIONS,
+} from "@/utils/tournamentMeta";
 
 export type TournamentForm = {
   title: string;
   description: string;
+  billiardType: BilliardType | "";
+  scale: TournamentScale | "";
   clubId: string;
   branchId: string;
   startDate: string;
@@ -44,6 +52,8 @@ type BracketApiResponse = {
 const EMPTY_FORM: TournamentForm = {
   title: "",
   description: "",
+  billiardType: "",
+  scale: "",
   clubId: "",
   branchId: "",
   startDate: "",
@@ -155,6 +165,8 @@ function buildFormState(tournamentData: Tournament, bracketData: BracketApiRespo
   return {
     title: tournamentData.title ?? "",
     description: tournamentData.description ?? "",
+    billiardType: tournamentData.billiardType ?? "",
+    scale: tournamentData.scale ?? "",
     clubId: String(tournamentData.clubId ?? ""),
     branchId: resolvedBranchId != null ? String(resolvedBranchId) : "",
     startDate: loadedStartDate,
@@ -173,6 +185,8 @@ function isFormChanged(form: TournamentForm, initialForm: TournamentForm | null)
   return (
     form.title !== initialForm.title ||
     form.description !== initialForm.description ||
+    form.billiardType !== initialForm.billiardType ||
+    form.scale !== initialForm.scale ||
     form.clubId !== initialForm.clubId ||
     form.branchId !== initialForm.branchId ||
     form.startDate !== initialForm.startDate ||
@@ -223,6 +237,16 @@ export function useUpdateTournamentForm() {
       })),
     ],
     [clubs],
+  );
+
+  const billiardTypeOptions = useMemo(
+    () => [{ value: "", label: "Вид бильярда" }, ...BILLIARD_TYPE_OPTIONS],
+    [],
+  );
+
+  const scaleOptions = useMemo(
+    () => [{ value: "", label: "Масштаб турнира" }, ...TOURNAMENT_SCALE_OPTIONS],
+    [],
   );
 
   const branchOptions = useMemo(
@@ -332,6 +356,16 @@ export function useUpdateTournamentForm() {
     updateField("bracketType", "");
   };
 
+  const handleBilliardTypeChange = (value: string) => {
+    const allowed = BILLIARD_TYPE_OPTIONS.some((option) => option.value === value);
+    updateField("billiardType", allowed ? (value as BilliardType) : "");
+  };
+
+  const handleScaleChange = (value: string) => {
+    const allowed = TOURNAMENT_SCALE_OPTIONS.some((option) => option.value === value);
+    updateField("scale", allowed ? (value as TournamentScale) : "");
+  };
+
   const handleCancel = () => {
     if (!parsedId) {
       router.push("/tournaments");
@@ -349,6 +383,8 @@ export function useUpdateTournamentForm() {
     setValidationError(null);
     const isStartDateValid = form.startDate.trim().length > 0;
     const isStartTimeValid = form.startTime.trim().length > 0;
+    const isBilliardTypeValid = form.billiardType.length > 0;
+    const isScaleValid = form.scale.length > 0;
     const isBracketTypeValid = form.bracketType.length > 0;
     const isMatchesRuleValid = form.matchesRule.length > 0;
     const isTargetValid =
@@ -362,6 +398,10 @@ export function useUpdateTournamentForm() {
       ? "Укажите дату начала турнира."
       : !isStartTimeValid
         ? "Укажите время начала турнира."
+        : !isBilliardTypeValid
+          ? "Выберите вид бильярда."
+          : !isScaleValid
+            ? "Выберите масштаб турнира."
         : !isBracketTypeValid
           ? "Выберите тип сетки."
           : !isMatchesRuleValid
@@ -392,6 +432,8 @@ export function useUpdateTournamentForm() {
       await tournamentService.update(parsedId, {
         title: form.title,
         description: form.description,
+        billiardType: form.billiardType as BilliardType,
+        scale: form.scale as TournamentScale,
         coverUrl: form.coverUrl.trim(),
         clubId: Number(form.clubId),
         ...branchPayload,
@@ -434,6 +476,8 @@ export function useUpdateTournamentForm() {
     form,
     clubOptions,
     branchOptions,
+    billiardTypeOptions,
+    scaleOptions,
     branchesLoading,
     saveError,
     loadingError,
@@ -447,6 +491,8 @@ export function useUpdateTournamentForm() {
     handleUpdateTournament,
     handleMatchesRuleChange,
     handleBracketTypeChange,
+    handleBilliardTypeChange,
+    handleScaleChange,
     handleClubIdChange,
   };
 }
