@@ -118,7 +118,7 @@ export function BracketRow({
 }: BracketRowProps) {
   return (
     <div className={`bracket-row ${isLoser ? "bracket-row--loser" : ""}`}>
-      <span className="bracket-name">{formatCellText(player)}</span>
+      <span className="bracket-name">{player ? formatCellText(player) : "-"}</span>
 
       <div
         className={`bracket-score ${
@@ -364,7 +364,7 @@ export default function TournamentBracketTab({
   const players = tournament.players ?? [];
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
-    if (!(target instanceof HTMLElement)) return false;
+    if (!(target instanceof Element)) return false;
     return Boolean(
       target.closest(
         "button, input, textarea, select, a, label, [role='button'], [data-no-pan='true']",
