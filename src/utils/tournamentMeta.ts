@@ -6,9 +6,9 @@ export const BILLIARD_TYPE_OPTIONS: Array<{
   disabled?: boolean;
 }> = [
   { value: "russian_pyramid", label: "Русская пирамида" },
-  { value: "american_pool", label: "Американский пул", disabled: true },
-  { value: "snooker", label: "Снукер", disabled: true },
-  { value: "carom", label: "Карамболь", disabled: true },
+  // { value: "american_pool", label: "Американский пул", disabled: true },
+  // { value: "snooker", label: "Снукер", disabled: true },
+  // { value: "carom", label: "Карамболь", disabled: true },
 ];
 
 export const TOURNAMENT_SCALE_OPTIONS: Array<{
