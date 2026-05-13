@@ -29,6 +29,7 @@ import {
   formatApplicationProfileDate,
 } from "@/utils/formatDate";
 import { announcementService } from "@/services/announcementService";
+import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { useToast } from "@/components/toast/ToastProvider";
 import { getUserErrorMessage } from "@/utils/userError";
 import "./profile.css";
@@ -47,6 +48,8 @@ export default function ProfileBody({
   const { showToast } = useToast();
   const { user: authUser } = useUserAuth();
   const [announcementActionId, setAnnouncementActionId] = useState<number | null>(null);
+  const [deleteAnnouncementId, setDeleteAnnouncementId] = useState<number | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const isOwnProfile = authUser != null && authUser.id === player.id;
   const isJuridicalProfile = player.type === "juridical";
   const showAnnouncementsTab = isJuridicalProfile;
@@ -131,33 +134,40 @@ export default function ProfileBody({
     [announcementCatalog, favoriteAnnouncementIds],
   );
 
-  const handleDeleteMyAnnouncement = useCallback(
-    (id: number) => {
-      const confirmed = window.confirm("Удалить объявление? Это действие нельзя отменить.");
-      if (!confirmed) return;
-      setAnnouncementActionId(id);
-      void (async () => {
-        try {
-          await announcementService.delete(id);
-          await refreshMyAnnouncements();
-          showToast({
-            variant: "success",
-            title: "Объявление удалено",
-            message: "Объявление успешно удалено.",
-          });
-        } catch (error) {
-          showToast({
-            variant: "error",
-            title: "Ошибка удаления",
-            message: getUserErrorMessage(error, "Не удалось удалить объявление."),
-          });
-        } finally {
-          setAnnouncementActionId(null);
-        }
-      })();
-    },
-    [refreshMyAnnouncements, showToast],
-  );
+  const handleDeleteMyAnnouncement = useCallback((id: number) => {
+    setDeleteAnnouncementId(id);
+  }, []);
+
+  const handleDeleteCancel = useCallback(() => {
+    setDeleteAnnouncementId(null);
+  }, []);
+
+  const handleDeleteConfirm = useCallback(() => {
+    if (isDeleting || deleteAnnouncementId == null) return;
+    setIsDeleting(true);
+    setAnnouncementActionId(deleteAnnouncementId);
+    void (async () => {
+      try {
+        await announcementService.delete(deleteAnnouncementId);
+        await refreshMyAnnouncements();
+        showToast({
+          variant: "success",
+          title: "Объявление удалено",
+          message: "Объявление успешно удалено.",
+        });
+        setDeleteAnnouncementId(null);
+      } catch (error) {
+        showToast({
+          variant: "error",
+          title: "Ошибка удаления",
+          message: getUserErrorMessage(error, "Не удалось удалить объявление."),
+        });
+      } finally {
+        setIsDeleting(false);
+        setAnnouncementActionId(null);
+      }
+    })();
+  }, [deleteAnnouncementId, isDeleting, refreshMyAnnouncements, showToast]);
 
   const handleToggleMyAnnouncementStatus = useCallback(
     (id: number, nextStatus: "active" | "inactive") => {
@@ -504,6 +514,16 @@ export default function ProfileBody({
           )}
         </div>
       ) : null}
+
+      <ConfirmDialog
+        isOpen={deleteAnnouncementId != null}
+        title="Удалить объявление?"
+        description="Объявление будет удалено без возможности восстановления."
+        confirmText="Удалить"
+        isConfirming={isDeleting}
+        onCancel={handleDeleteCancel}
+        onConfirm={handleDeleteConfirm}
+      />
     </section>
   );
 }
