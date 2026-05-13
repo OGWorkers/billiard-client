@@ -116,7 +116,7 @@ export function useProfileBodyData({
     } finally {
       setMyAnnouncementsLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     let cancelled = false;

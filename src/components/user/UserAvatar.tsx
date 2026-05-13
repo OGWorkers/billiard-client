@@ -5,7 +5,7 @@ import { CircleUser } from "lucide-react";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 import "./user-avatar.css";
 
-export type UserAvatarVariant = "table" | "header" | "settings" | "clubManager";
+export type UserAvatarVariant = "table" | "header" | "settings" | "clubManager" | "winner";
 
 const HEADER_SIZES = "(max-width: 960px) 100vw, min(240px, 100vw)";
 
@@ -57,6 +57,18 @@ export function UserAvatar({ photoUrl, alt, variant, priority }: Props) {
         />
       );
     }
+    if (variant === "winner") {
+      return (
+        <Image
+          className="winner-card__avatar"
+          src={src}
+          alt={alt}
+          width={72}
+          height={72}
+          unoptimized
+        />
+      );
+    }
     return (
       <Image
         className="profile-update-page__avatar-preview"
@@ -98,6 +110,17 @@ export function UserAvatar({ photoUrl, alt, variant, priority }: Props) {
         aria-hidden
       >
         <CircleUser size={36} strokeWidth={1.5} />
+      </div>
+    );
+  }
+
+  if (variant === "winner") {
+    return (
+      <div
+        className="winner-card__avatar winner-card__avatar--fallback user-avatar-fallback"
+        aria-hidden
+      >
+        <CircleUser size={32} strokeWidth={1.5} />
       </div>
     );
   }

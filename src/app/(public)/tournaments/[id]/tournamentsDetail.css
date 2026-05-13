@@ -448,6 +448,13 @@
   border-radius: 999px;
   object-fit: cover;
   border: 2px solid var(--color-neutral-700);
+  flex-shrink: 0;
+}
+
+.winner-card__avatar.winner-card__avatar--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 /* 1 место — золото */

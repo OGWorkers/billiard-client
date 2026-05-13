@@ -48,6 +48,7 @@ import PlayerTable from "@/components/list/PlayerTable";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 import TournamentParticipationRequestCard from "@/components/application/TournamentParticipationRequestCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import { UserAvatar } from "@/components/user/UserAvatar";
 import {
   Dialog,
   DialogContent,
@@ -965,15 +966,10 @@ export default function TournamentDetailsPage() {
                         })}
                         className={`winner-card__content winner-card__row ${WINNER_PLACE_ROW_CLASS[row.place] ?? WINNER_PLACE_ROW_CLASS[1]}`}
                       >
-                        <AppImage
-                          src={
-                            row.photoUrl ||
-                            `https://picsum.photos/seed/winner-${row.userId}/160/160`
-                          }
+                        <UserAvatar
+                          photoUrl={row.photoUrl}
                           alt={`${row.firstName} ${row.lastName}`}
-                          width={72}
-                          height={72}
-                          className="winner-card__avatar"
+                          variant="winner"
                         />
                         <div className="winner-card__meta">
                           <span className="winner-card__label">
