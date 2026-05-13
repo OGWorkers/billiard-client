@@ -5,8 +5,8 @@
   isolation: isolate;
 }
 
-.app-section-band--announcement {
-  padding: 40px 0 0px 0;
+.app-section-band.app-section-band--announcement {
+  padding: 40px 0 0 0;
 }
 
 .app-section-band__bg {
