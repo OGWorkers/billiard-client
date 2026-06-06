@@ -209,7 +209,7 @@ export const ratingColumns: Array<TableColumn<RatingRow>> = [
   },
   {
     key: "winRate",
-    header: "Винрейд",
+    header: "Винрейт",
     render: (row) => row.winRate,
     className: "player-profile__rating-col--accent",
   },

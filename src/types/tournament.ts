@@ -196,9 +196,11 @@ export type UpdateBracketRequest = {
 
 export type BilliardType =
   | "russian_pyramid"
-  | "american_pool"
-  | "snooker"
-  | "carom";
+  | "highball"
+  // | "american_pool"
+  // | "snooker"
+  // | "carom"
+  ;
 
 export type TournamentScale =
   | "open"
