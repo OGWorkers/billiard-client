@@ -7,7 +7,10 @@ import PrimaryIconArrowButton from "../button/PrimaryIconArrowButton";
 import { useRouter } from "next/navigation";
 import SecondaryArrowButton from "../button/SecondaryArrowButton";
 
-const DISCIPLINES = ["Пирамида"];
+const DISCIPLINES = [
+  "Пирамида",
+  "Хайбол"
+];
 
 export default function HeroSection() {
   const [currentDisc, setCurrentDisc] = useState(0);
