@@ -117,7 +117,7 @@ export default function JuridicalRegisterRequestCard({
         <div className="application-card__identity">
           <span className="application-card__identity-content">
             <p className="application-card__eyebrow">
-              Заявка на статус юридического лица
+              Заявка на подписку
             </p>
             <p className="application-card__name">
               {applicantDisplayName || "Данные не получены"}

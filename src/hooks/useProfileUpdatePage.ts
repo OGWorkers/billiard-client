@@ -450,7 +450,7 @@ export function useProfileUpdatePage() {
     setIsSubmitting(true);
     try {
       if (!canSubmitLegalStatusRequest) {
-        setSaveError("Заполните поля формы для юридического лица корректно.");
+        setSaveError("Заполните поля формы для оформления подписки корректно.");
         return;
       }
       const organizationCode =
@@ -481,12 +481,12 @@ export function useProfileUpdatePage() {
         ...(clubIdParsed !== undefined ? { clubId: clubIdParsed } : {}),
       });
 
-      setStatus("Заявка на изменение статуса отправлена на проверку.");
+      setStatus("Заявка на подписку отправлена на проверку.");
       showToast({
         variant: "success",
         title: "Заявка отправлена",
         message:
-          "Заявка на смену статуса на юридическое лицо передана на проверку.",
+          "Заявка на подписку передана на проверку.",
       });
       setIsLegalStatusRequestMode(false);
     } catch (err: unknown) {

@@ -5,6 +5,7 @@ import type { Bracket, Tournament, TournamentPlayer } from "@/types/tournament";
 import { Edit2Icon, PauseIcon, PlayIcon } from "lucide-react";
 import IconButton from "../button/IconButton";
 import PrimaryButton from "../button/PrimaryButton";
+import SecondaryButton from "../button/SecondaryButton";
 import Input from "../form/InputComponent";
 import { matchService } from "@/services/matchService";
 import { toast } from "sonner";
@@ -38,6 +39,22 @@ type Props = {
 
 function formatCellText(p: TournamentPlayer | null): string {
   return p ? `${p.lastName} ${p.firstName}` : "";
+}
+
+const SEED_VARIANTS: Array<{ value: "strength" | "random" | "split"; label: string; hint: string }> = [
+  { value: "strength", label: "По силе", hint: "Классический посев: сильные разведены по разным частям сетки" },
+  { value: "random", label: "Случайный", hint: "Случайная жеребьёвка" },
+  { value: "split", label: "Развод", hint: "Игроки одного города реже встречаются в начале" },
+];
+
+function bracketHasMatches(bracket: Bracket | null): boolean {
+  if (!bracket) return false;
+  const rounds = bracket.rounds ?? [];
+  const winners = bracket.winnersRounds ?? [];
+  return (
+    rounds.some((round) => round.matches.length > 0) ||
+    winners.some((round) => round.matches.length > 0)
+  );
 }
 
 export function getRoundLabel(roundIndex: number, totalRounds: number): string {
@@ -358,10 +375,90 @@ export default function TournamentBracketTab({
   const scrollTopRef = useRef(0);
   const [isPanning, setIsPanning] = useState(false);
 
-  const rounds = bracket?.rounds ?? [];
-  const thirdPlaceMatches = bracket?.thirdPlace?.matches ?? [];
+  const canManageBracket = canEdit && tournament.status === "upcoming";
+  const [preview, setPreview] = useState<Bracket | null>(null);
+  const [previewSlots, setPreviewSlots] = useState<number[] | null>(null);
+  const [activeVariant, setActiveVariant] = useState<"strength" | "random" | "split" | null>(null);
+  const [busy, setBusy] = useState(false);
+  const dragSlotRef = useRef<number | null>(null);
+
+  const view = preview ?? bracket;
+  const isPreview = preview != null;
+
+  const rounds = view?.rounds ?? [];
+  const thirdPlaceMatches = view?.thirdPlace?.matches ?? [];
 
   const players = tournament.players ?? [];
+
+  const generate = async (variant: "strength" | "random" | "split") => {
+    setBusy(true);
+    try {
+      const res = await tournamentService.previewBracket(tournament.id, { variant });
+      setPreview(res.bracket);
+      setPreviewSlots(res.slots);
+      setActiveVariant(variant);
+    } catch (error) {
+      toast.error(getUserErrorMessage(error, "Не удалось сгенерировать сетку."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const previewBySlots = async (slots: number[]) => {
+    setBusy(true);
+    try {
+      const res = await tournamentService.previewBracket(tournament.id, { slots });
+      setPreview(res.bracket);
+      setPreviewSlots(res.slots);
+    } catch (error) {
+      toast.error(getUserErrorMessage(error, "Не удалось обновить сетку."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSlotDrop = async (targetPos: number) => {
+    const sourcePos = dragSlotRef.current;
+    dragSlotRef.current = null;
+    if (sourcePos == null || sourcePos === targetPos || !previewSlots) {
+      return;
+    }
+    const next = [...previewSlots];
+    [next[sourcePos], next[targetPos]] = [next[targetPos], next[sourcePos]];
+
+    for (let i = 0; i + 1 < next.length; i += 2) {
+      if (next[i] === 0 && next[i + 1] === 0) {
+        toast.error("Нельзя оставить матч без игроков (bye против bye).");
+        return;
+      }
+    }
+
+    await previewBySlots(next);
+  };
+
+  const saveBracket = async () => {
+    if (!previewSlots) return;
+    setBusy(true);
+    try {
+      await tournamentService.saveBracket(tournament.id, previewSlots);
+      const fresh = await tournamentService.getBracket(tournament.id);
+      setBracket(fresh);
+      setPreview(null);
+      setPreviewSlots(null);
+      setActiveVariant(null);
+      toast.success("Сетка сохранена.");
+    } catch (error) {
+      toast.error(getUserErrorMessage(error, "Не удалось сохранить сетку."));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const cancelPreview = () => {
+    setPreview(null);
+    setPreviewSlots(null);
+    setActiveVariant(null);
+  };
 
   const isInteractiveTarget = (target: EventTarget | null): boolean => {
     if (!(target instanceof Element)) return false;
@@ -430,19 +527,29 @@ export default function TournamentBracketTab({
     return players.find((p) => p.userId === id) ?? null;
   };
 
-  if (bracket?.type === "double_elimination") {
-    return (
-      <DoubleEliminationBracket
-        tournament={tournament}
-        bracket={bracket}
-        setBracket={setBracket}
-        canEdit={canEdit}
-      />
-    );
-  }
-
-  if (rounds.length === 0) {
-    return <div className="bracket-empty">Мало участников для сетки</div>;
+  if (!bracketHasMatches(view)) {
+    if (canManageBracket) {
+      return (
+        <div className="bracket-generate">
+          <p className="bracket-generate__title">Сетка ещё не сгенерирована</p>
+          <p className="bracket-generate__hint">
+            Выберите вариант посева — появится превью. Игроков можно поменять
+            местами перетаскиванием, затем сохранить.
+          </p>
+          <div className="bracket-generate__variants">
+            {SEED_VARIANTS.map((v) => (
+              <PrimaryButton
+                key={v.value}
+                text={v.label}
+                onClick={() => void generate(v.value)}
+                disabled={busy}
+              />
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return <div className="bracket-empty">Скоро появится сетка</div>;
   }
 
   const isLoser = (match: Match, playerId: number | null) => {
@@ -450,10 +557,86 @@ export default function TournamentBracketTab({
     return match.winnerId !== playerId;
   };
 
+  const renderSlot = (
+    player: TournamentPlayer | null,
+    score: number,
+    position: "top" | "bottom",
+    loser: boolean,
+    slotPos: number | null,
+  ) => {
+    const row = (
+      <BracketRow player={player} score={score} position={position} isLoser={loser} />
+    );
+    if (slotPos == null) return row;
+    return (
+      <div
+        className={`bracket-drag-slot ${player ? "" : "bracket-drag-slot--empty"}`}
+        data-no-pan="true"
+        draggable={player != null}
+        onDragStart={() => {
+          dragSlotRef.current = slotPos;
+        }}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={() => void handleSlotDrop(slotPos)}
+      >
+        {row}
+      </div>
+    );
+  };
+
+  const toolbar = canManageBracket ? (
+    <div className="bracket-toolbar">
+      <div className="bracket-toolbar__variants">
+        {SEED_VARIANTS.map((v) => (
+          <button
+            key={v.value}
+            type="button"
+            className={`bracket-toolbar__variant ${activeVariant === v.value ? "bracket-toolbar__variant--active" : ""}`}
+            onClick={() => void generate(v.value)}
+            disabled={busy}
+            title={v.hint}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+      {isPreview ? (
+        <div className="bracket-toolbar__actions">
+          <span className="bracket-toolbar__status">Превью — не сохранено</span>
+          <SecondaryButton text="Отмена" onClick={cancelPreview} />
+          <PrimaryButton
+            text={busy ? "Сохранение…" : "Сохранить сетку"}
+            onClick={() => void saveBracket()}
+            disabled={busy}
+          />
+        </div>
+      ) : (
+        <span className="bracket-toolbar__status">
+          Сохранённая сетка. Выберите вариант, чтобы пересоздать.
+        </span>
+      )}
+    </div>
+  ) : null;
+
+  if (view?.type === "double_elimination") {
+    return (
+      <DoubleEliminationBracket
+        tournament={tournament}
+        bracket={view}
+        setBracket={setBracket}
+        canEdit={canEdit}
+        toolbar={toolbar}
+        renderSlot={renderSlot}
+        editableFirstRound={isPreview}
+      />
+    );
+  }
+
   let displayMatchNumber = 1;
 
   return (
     <div className="bracket">
+      {toolbar}
       <div
         ref={bracketContainerRef}
         className={`bracket-container ${isPanning ? "bracket-container--panning" : ""}`}
@@ -504,19 +687,21 @@ export default function TournamentBracketTab({
                         className={`bracket-match bracket-match--${match.status} flex row`}
                       >
                         <div className="flex col w-100 overflow-hidden">
-                          <BracketRow
-                            player={p1}
-                            score={match.score1 ?? 0}
-                            position="top"
-                            isLoser={isLoser(match, p1?.userId ?? null)}
-                          />
+                          {renderSlot(
+                            p1,
+                            match.score1 ?? 0,
+                            "top",
+                            isLoser(match, p1?.userId ?? null),
+                            isPreview && roundIndex === 0 ? matchIndex * 2 : null,
+                          )}
 
-                          <BracketRow
-                            player={p2}
-                            score={match.score2 ?? 0}
-                            position="bottom"
-                            isLoser={isLoser(match, p2?.userId ?? null)}
-                          />
+                          {renderSlot(
+                            p2,
+                            match.score2 ?? 0,
+                            "bottom",
+                            isLoser(match, p2?.userId ?? null),
+                            isPreview && roundIndex === 0 ? matchIndex * 2 + 1 : null,
+                          )}
                           <MatchActions
                             canEdit={canManageMatches}
                             match={match}

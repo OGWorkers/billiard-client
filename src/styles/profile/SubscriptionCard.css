@@ -1,0 +1,74 @@
+.subscription-card__icon {
+  display: inline-block;
+  vertical-align: -2px;
+  margin-right: 4px;
+  color: var(--color-rank-gold-fg, #e8b923);
+}
+
+.subscription-card__badge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.subscription-card__badge--active {
+  border-color: var(--color-status-live);
+  background: hsl(142 51% 42% / 0.25);
+  color: hsl(142 69% 58% / 0.9);
+}
+
+.subscription-card__badge--inactive {
+  border-color: var(--color-status-finished);
+  background: hsl(214 11% 48% / 0.25);
+  color: hsl(215 20% 70% / 0.9);
+}
+
+.subscription-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.subscription-card__org {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--color-white);
+}
+
+.subscription-card__line {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-400);
+}
+
+.subscription-card__days {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-300);
+}
+
+.subscription-card__hint {
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-500);
+}
+
+.subscription-card__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: 0.6rem;
+  background: hsl(var(--rgb-ui-primary) / 0.18);
+  border: 1px solid hsl(var(--rgb-ui-primary) / 0.5);
+  color: var(--color-white);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.subscription-card__cta:hover {
+  background: hsl(var(--rgb-ui-primary) / 0.3);
+  border-color: hsl(var(--rgb-ui-primary) / 0.7);
+}

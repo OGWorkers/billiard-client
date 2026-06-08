@@ -22,7 +22,7 @@ export function formatGenderLabel(gender?: string): string {
 
 export function formatUserTypeLabel(type?: string): string {
   if (!type) return "—";
-  if (type === "juridical") return "Юридическое лицо";
+  if (type === "juridical") return "Подписчик";
   if (type === "physical") return "Физическое лицо";
   return "—";
 }

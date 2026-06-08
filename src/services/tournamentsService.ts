@@ -171,6 +171,25 @@ class TournamentService {
     await api.delete(`/tournaments/${tournamentId}/players`);
   }
 
+  /** Переупорядочивание силы участников: order — userId в порядке силы (1-й = сильнейший). */
+  async updateSeeds(tournamentId: number, order: number[]): Promise<void> {
+    await api.patch(`/tournaments/${tournamentId}/seeds`, { order });
+  }
+
+  /** Превью сетки (не сохраняется): по варианту посева или по явной раскладке слотов (0 = bye). */
+  async previewBracket(
+    tournamentId: number,
+    body: { variant?: string; slots?: number[] },
+  ): Promise<{ slots: number[]; bracket: Bracket }> {
+    const { data } = await api.post(`/tournaments/${tournamentId}/bracket/preview`, body);
+    return data;
+  }
+
+  /** Сохранение сетки на сервере по выбранной раскладке слотов (0 = bye). */
+  async saveBracket(tournamentId: number, slots: number[]): Promise<void> {
+    await api.post(`/tournaments/${tournamentId}/bracket`, { slots });
+  }
+
   async getApplications(tournamentId: number): Promise<TournamentApplication[]> {
     const { data } = await api.get(`/tournaments/${tournamentId}/applications`)
     return data;

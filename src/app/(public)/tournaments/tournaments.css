@@ -62,10 +62,6 @@
   animation: keyframes-skeleton-shimmer 1.2s linear infinite;
 }
 
-.tournaments-page__card-media--skeleton {
-  margin-top: 20px;
-  transform: scale(1.4);
-}
 
 .tournament-detail-skeleton {
   display: flex;

@@ -1,0 +1,146 @@
+.subscription-page__card {
+  background: var(--card-background);
+  border: 1px solid var(--alpha-neutral-700-60);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.subscription-page__benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.subscription-page__benefit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-300);
+}
+
+.subscription-page__benefit svg {
+  color: var(--color-status-live);
+  flex-shrink: 0;
+}
+
+.subscription-page__form-hint {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-500);
+  margin-bottom: 1rem;
+}
+
+.subscription-page__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.subscription-page__notice-icon {
+  color: var(--color-status-live);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.subscription-page__notice-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.subscription-page__notice-text {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-400);
+  margin-top: 4px;
+}
+
+.subscription-page__notice-link {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--color-text-trend-up);
+}
+
+/* --- Скелетон --- */
+.subscription-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.16) 48%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  background-size: 220% 100%;
+  animation: subscription-skeleton-shimmer 1.2s linear infinite;
+}
+
+.subscription-skeleton__benefits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.subscription-skeleton__chip {
+  height: 20px;
+  border-radius: 999px;
+}
+
+.subscription-skeleton__hint {
+  height: 14px;
+  width: 70%;
+  margin-bottom: 1.25rem;
+}
+
+.subscription-skeleton__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.subscription-skeleton__field {
+  height: 46px;
+}
+
+.subscription-skeleton__field:nth-child(7),
+.subscription-skeleton__field:nth-child(8) {
+  grid-column: 1 / -1;
+}
+
+.subscription-skeleton__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-sm, 10px);
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--alpha-white-08, rgba(255, 255, 255, 0.08));
+}
+
+.subscription-skeleton__btn {
+  height: 42px;
+  width: 160px;
+  border-radius: 10px;
+}
+
+@keyframes subscription-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -20% 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .subscription-page__benefits {
+    grid-template-columns: 1fr;
+  }
+  .subscription-skeleton__benefits,
+  .subscription-skeleton__grid {
+    grid-template-columns: 1fr;
+  }
+}

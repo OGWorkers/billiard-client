@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense } from "react";
+import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ProfileEditorForm from "@/components/profile/ProfileEditorForm";
@@ -21,6 +22,7 @@ const ICON_PASSWORD = <KeyRound size={14} />;
 
 function ProfileUpdatePageContent() {
   const vm = useProfileUpdatePage();
+  const router = useRouter();
 
   if (!vm.initialized) {
     return (
@@ -83,11 +85,9 @@ function ProfileUpdatePageContent() {
               </div>
               {user.type === "physical" ? (
                 <PrimaryIconButton
-                  text={
-                    vm.isLegalStatusRequestMode ? "Обычная форма" : "Статус юрлица"
-                  }
+                  text="Оформить подписку"
                   icon={Building2}
-                  onClick={vm.toggleLegalMode}
+                  onClick={() => router.push("/profile/subscription")}
                   className="profile-update-page__hero-action"
                 />
               ) : null}

@@ -7,7 +7,7 @@ export default function AdminRequestsPage() {
       <div className="admin-dashboard__heading">
         <h1 className="admin-dashboard__title">Заявки</h1>
         <p className="admin-dashboard__description">
-          Рассмотрение заявок на статус юридического лица
+          Рассмотрение заявок на подписку
         </p>
       </div>
       <DashboardRequestsSection />

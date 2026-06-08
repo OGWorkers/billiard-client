@@ -15,10 +15,22 @@ export type UserPrivacyPatchRequest = Partial<{
   showPhoneNumber: boolean;
 }>;
 
+export type Subscription = {
+    status: "trialing" | "active" | "expired" | "cancelled";
+    isActive: boolean;
+    trialEndsAt?: string | null;
+    expiresAt?: string | null;
+    daysLeft?: number | null;
+    organizationName?: string;
+    organizationType?: string;
+    organizationCode?: string;
+};
+
 export type User = {
     id: number;
 
     type: "juridical" | "physical";
+    subscription?: Subscription | null;
     firstName: string;
     lastName: string;
     middleName?: string;

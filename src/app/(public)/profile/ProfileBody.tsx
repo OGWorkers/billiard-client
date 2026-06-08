@@ -10,6 +10,7 @@ import AnnouncementListCard from "@/components/announcement/AnnouncementListCard
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import ManagerInvitationsPanel from "@/components/profile/ManagerInvitationsPanel";
+import SubscriptionCard from "@/components/profile/SubscriptionCard";
 import { ClubLogo } from "@/components/club/ClubLogo";
 import type { User } from "@/types/user";
 import ProfileHeaderBlock from "./ProfileHeaderBlock";
@@ -314,6 +315,9 @@ export default function ProfileBody({
           </div>
 
           <div className="player-profile__summary-col">
+            {isOwnProfile ? (
+              <SubscriptionCard subscription={player.subscription} />
+            ) : null}
             <InfoCard
               className="player-profile__rating-card"
               title={
@@ -391,7 +395,7 @@ export default function ProfileBody({
                     >
                       <div className="profile-tournament-application-card__body profile-legal-status-card__stack">
                         <h3 className="manager-invitations-panel__card-title profile-legal-status-card__title">
-                          Смена статуса на юридическое лицо
+                          Оформление подписки
                         </h3>
                         <p className="application-card__text profile-legal-status-card__text">
                           Сообщение от администрации проекта: <br />{" "}

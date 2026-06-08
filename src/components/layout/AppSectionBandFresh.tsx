@@ -31,7 +31,7 @@ type AppSectionBandProps = {
   className?: string;
   greenTitle?: string;
   title: string;
-  type?: "tournaments" | "clubs" | "rating" | "announcement" | "support";
+  type?: "tournaments" | "clubs" | "rating" | "announcement" | "support" | "subscription";
   icon: LucideIcon;
   filters?: boolean;
   showFilters?: boolean;
@@ -180,6 +180,11 @@ export default function AppSectionBandFresh({
                 Мы благодарим всех, кто нам помогает, от всей души желаем вам
                 больших профессиональных успехов и олимпийских достижений!
               </p>
+            ) : type === "subscription" ? (
+              <p>
+                Доступ к созданию клубов, турниров и объявлений. Первые 14 дней —
+                бесплатно, далее помесячно.
+              </p>
             ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
               <p>{tournamentsCount} официально зарегистрированных турнира</p>
@@ -216,6 +221,7 @@ export default function AppSectionBandFresh({
 
           {type !== "announcement" &&
           type !== "support" &&
+          type !== "subscription" &&
           !(hideSearch && type === "tournaments") ? (
             <div className="app-section-band__search">
               <Input

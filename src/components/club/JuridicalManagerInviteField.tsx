@@ -12,7 +12,7 @@ function formatUserLabel(u: ManagerInviteCandidate): string {
 }
 
 function accountTypeLabel(type: ManagerInviteCandidate["accountType"]): string {
-  return type === "juridical" ? "Юридическое лицо" : "Физическое лицо";
+  return type === "juridical" ? "Подписчик" : "Физическое лицо";
 }
 
 type Props = {
@@ -200,7 +200,7 @@ export default function JuridicalManagerInviteField({
         ) : null}
       </div>
       <p className="juridical-invite__input-hint">
-        Можно пригласить физическое или юридическое лицо.
+        Можно пригласить любого пользователя.
       </p>
     </div>
   );

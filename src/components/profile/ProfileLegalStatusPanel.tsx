@@ -15,6 +15,7 @@ import {
   labeledOptionLabel,
   type LabeledOption,
 } from "@/utils/labeledOption";
+import "@/styles/forms/ProfileEditorForm.css";
 
 const ICON_USER = <User size={14} />;
 const ICON_MAP = <MapPin size={14} />;

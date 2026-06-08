@@ -44,7 +44,7 @@ import { getBilliardTypeLabel, getTournamentScaleLabel } from "@/utils/tournamen
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
-import PlayerTable from "@/components/list/PlayerTable";
+import TournamentParticipantsPanel from "@/components/tournament/TournamentParticipantsPanel";
 import TournamentBracketTab from "@/components/tab/TournamentBracketTab";
 import TournamentParticipationRequestCard from "@/components/application/TournamentParticipationRequestCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
@@ -579,6 +579,41 @@ export default function TournamentDetailsPage() {
     return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
   }, [tourBracket]);
 
+  const formatParagraphs = useMemo(() => {
+    const out: string[] = [];
+
+    if (tourBracket?.type === "single_elimination") {
+      out.push(
+        "Single Elimination (на вылет): поражение в матче означает выбывание из турнира.",
+      );
+    } else if (tourBracket?.type === "double_elimination") {
+      out.push(
+        "Double Elimination: чтобы выбыть, нужно проиграть дважды. Проигравшие в верхней сетке продолжают борьбу в нижней.",
+      );
+    }
+
+    const rule = tourBracket?.matchesRule;
+    const target = tourBracket?.targetValue ?? 0;
+    if (rule === "race_to" && target > 0) {
+      out.push(
+        `Race to ${target}: матч идёт до ${target} побед — кто первым выигрывает ${target}, тот побеждает в матче.`,
+      );
+    } else if (rule === "best_of" && target > 0) {
+      const need = Math.floor(target / 2) + 1;
+      out.push(
+        `BO${target} (best of ${target}): серия из ${target} партий, для победы в матче нужно выиграть ${need}.`,
+      );
+    }
+
+    if (tourBracket?.hasThirdPlace) {
+      out.push(
+        "Предусмотрен отдельный матч за 3-е место между проигравшими в полуфиналах.",
+      );
+    }
+
+    return out;
+  }, [tourBracket]);
+
   const handleRegisterTournament = () => {
     const publicSlug = tournament?.slug || routeSlug;
     if (!publicSlug) return;
@@ -708,6 +743,13 @@ export default function TournamentDetailsPage() {
       : `/tournaments/${publicSlug}`;
     router.replace(nextUrl, { scroll: false });
   }
+
+  const handleReorderSeeds = async (order: number[]) => {
+    if (!tournament) return;
+    await tournamentService.updateSeeds(tournament.id, order);
+    const refreshed = await tournamentService.getById(tournament.id);
+    if (refreshed) setTournament(refreshed);
+  };
 
   const handleStartTournament = async () => {
     if (!tournament) return;
@@ -927,23 +969,16 @@ export default function TournamentDetailsPage() {
                 </h3>
                 <div className="card__badge">
                   {bracketTypeLabel} · {matchesRuleLabel}
+                  {tourBracket?.hasThirdPlace ? " · Матч за 3-е место" : ""}
                 </div>
-                {bracketTypeLabel === "Single Elimination" ? (
-                  <p className="card__text">
-                    Single Elimination - это турнирная система, при которой
-                    участник или команда выбывает из соревнований сразу после
-                    первого поражения.
-                  </p>
-                ) : bracketTypeLabel === "Double Elimination" ? (
-                  <p className="card__text">
-                    Double Elimination - это турнирная система, при которой
-                    участник или команда выбывает из соревнований только после
-                    второго поражения.
-                  </p>
+                {formatParagraphs.length > 0 ? (
+                  formatParagraphs.map((text, index) => (
+                    <p key={index} className="card__text">
+                      {text}
+                    </p>
+                  ))
                 ) : (
-                  <p className="card__text">
-                    Формат проведения еще не описан.
-                  </p>
+                  <p className="card__text">Формат проведения еще не описан.</p>
                 )}
               </div>
             </div>
@@ -1035,9 +1070,10 @@ export default function TournamentDetailsPage() {
         )}
         {activeTab === "players" && (
           <div className="tournament-players">
-            <PlayerTable
-              variant="tournament"
+            <TournamentParticipantsPanel
               players={tournament.players ?? []}
+              canEdit={canEditTournament && tournament.status !== "finished"}
+              onReorder={handleReorderSeeds}
             />
           </div>
         )}

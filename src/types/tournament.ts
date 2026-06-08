@@ -38,6 +38,7 @@ export type Bracket = {
   type: BracketType;
   matchesRule: MatchRule;
   targetValue: number;
+  hasThirdPlace?: boolean;
 
   rounds?: Round[]
   thirdPlace?: Round | null
@@ -64,6 +65,7 @@ export type TournamentPlayer = {
   firstName: string;
   lastName: string;
   photoUrl: string;
+  seed: number;
 }
 
 export type TournamentListItem = {
@@ -196,7 +198,7 @@ export type UpdateBracketRequest = {
 
 export type BilliardType =
   | "russian_pyramid"
-  | "highball"
+  | "heyball"
   // | "american_pool"
   // | "snooker"
   // | "carom"

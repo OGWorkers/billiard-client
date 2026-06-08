@@ -1,9 +1,104 @@
 .bracket {
   display: flex;
+  flex-direction: column;
+  gap: 14px;
   background-color: var(--bracket-bg);
   padding: 16px 24px;
   border-radius: 12px;
   overflow: hidden;
+}
+
+.bracket-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bracket-toolbar__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bracket-toolbar__variant {
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: var(--alpha-neutral-800-60);
+  color: var(--color-neutral-300);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.bracket-toolbar__variant:hover:not(:disabled) {
+  border-color: hsl(var(--rgb-ui-primary) / 0.5);
+  color: var(--color-white);
+}
+
+.bracket-toolbar__variant--active {
+  border-color: hsl(var(--rgb-ui-primary) / 0.7);
+  background: hsl(var(--rgb-ui-primary) / 0.18);
+  color: var(--color-white);
+}
+
+.bracket-toolbar__variant:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bracket-toolbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bracket-toolbar__status {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-500);
+}
+
+.bracket-generate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+}
+
+.bracket-generate__title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.bracket-generate__hint {
+  max-width: 32rem;
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-500);
+}
+
+.bracket-generate__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+.bracket-drag-slot {
+  cursor: grab;
+}
+
+.bracket-drag-slot[draggable="true"]:hover {
+  background: hsl(var(--rgb-ui-primary) / 0.12);
+}
+
+.bracket-drag-slot--empty {
+  cursor: default;
 }
 
 .bracket-container {
@@ -52,7 +147,6 @@
   border: 2px solid var(--bracket-match-border);
   border-radius: 8px;
   position: relative;
-  min-height: 74px;
   box-shadow: 0 4px 12px var(--color-bracket-shadow);
 }
 

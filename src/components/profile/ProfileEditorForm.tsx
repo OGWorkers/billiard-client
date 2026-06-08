@@ -269,7 +269,7 @@ export default function ProfileEditorForm({
         <label className="profile-editor-form__field register-field"> {/* Новое поле */}
           <Input
             label="Тип аккаунта"
-            value={userType === "physical" ? "Физическое лицо" : "Юридическое лицо"}
+            value={userType === "physical" ? "Физическое лицо" : "Подписчик"}
             readOnly // Делает поле неизменяемым
             leadingIcon={<User size={14} />}
           />

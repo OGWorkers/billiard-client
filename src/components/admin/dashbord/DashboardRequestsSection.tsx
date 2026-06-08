@@ -44,9 +44,9 @@ export default function DashboardRequestsSection() {
   return (
     <section className="dashboard-notifications">
       <div className="dashboard-section__header">
-        <h2 className="dashboard-section__title">Заявки на юрлицо</h2>
+        <h2 className="dashboard-section__title">Заявки на подписку</h2>
         <p className="dashboard-section__subtitle">
-          Заявки пользователей на статус юридического лица (данные с сервера)
+          Заявки пользователей на оформление подписки (данные с сервера)
         </p>
       </div>
 

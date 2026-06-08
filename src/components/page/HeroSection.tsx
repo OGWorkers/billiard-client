@@ -9,7 +9,7 @@ import SecondaryArrowButton from "../button/SecondaryArrowButton";
 
 const DISCIPLINES = [
   "Пирамида",
-  "Хайбол"
+  "Хейбол"
 ];
 
 export default function HeroSection() {
