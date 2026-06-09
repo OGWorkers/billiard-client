@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { Crown, CheckCircle2 } from "lucide-react";
+import PrimaryButton from "@/components/button/PrimaryButton";
 import ProfileLegalStatusPanel from "@/components/profile/ProfileLegalStatusPanel";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
@@ -70,18 +70,39 @@ export default function SubscriptionPage() {
             </div>
           </div>
         ) : vm.submitted ? (
-          <div className="subscription-page__card subscription-page__notice">
-            <CheckCircle2 size={18} className="subscription-page__notice-icon" />
-            <div>
-              <p className="subscription-page__notice-title">Заявка отправлена</p>
-              <p className="subscription-page__notice-text">
-                Заявка на подписку передана на проверку администратору. После
-                одобрения откроется пробный период на 14 дней.
-              </p>
-              <Link href="/profile" className="subscription-page__notice-link">
-                Вернуться в профиль
-              </Link>
+          <div className="subscription-page__card subscription-page__success">
+            <div className="subscription-page__success-icon" aria-hidden>
+              <CheckCircle2 size={40} />
             </div>
+            <span className="subscription-page__success-badge">На проверке</span>
+            <h2 className="subscription-page__success-title">Заявка отправлена</h2>
+            <p className="subscription-page__success-lead">
+              Данные организации переданы администратору. После одобрения вам
+              откроется пробный период на 14 дней.
+            </p>
+            <ol className="subscription-page__success-steps">
+              <li className="subscription-page__success-step subscription-page__success-step--done">
+                <span className="subscription-page__success-step-num">1</span>
+                <span className="subscription-page__success-step-text">Заявка принята</span>
+              </li>
+              <li className="subscription-page__success-step subscription-page__success-step--current">
+                <span className="subscription-page__success-step-num">2</span>
+                <span className="subscription-page__success-step-text">
+                  Проверка администратором
+                </span>
+              </li>
+              <li className="subscription-page__success-step">
+                <span className="subscription-page__success-step-num">3</span>
+                <span className="subscription-page__success-step-text">
+                  Пробный период 14 дней
+                </span>
+              </li>
+            </ol>
+            <PrimaryButton
+              href="/profile"
+              text="Вернуться в профиль"
+              className="subscription-page__success-btn"
+            />
           </div>
         ) : (
           <div className="subscription-page__card">

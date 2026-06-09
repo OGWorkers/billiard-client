@@ -14,7 +14,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-surface-neutral-900)] text-[var(--color-white)] outline-none transition-[background-color,border-color,box-shadow,color] after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-[var(--alpha-primary-60)] focus-visible:ring-2 focus-visible:ring-[var(--alpha-primary-25)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--alpha-danger-80)] aria-invalid:ring-2 aria-invalid:ring-[var(--alpha-danger-10)] data-[state=checked]:border-[var(--alpha-primary-80)] data-[state=checked]:bg-[rgb(var(--rgb-ui-primary))] data-[state=checked]:text-[var(--color-white)]",
+        "peer relative flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-surface-neutral-900)] text-[var(--color-white)] outline-none transition-[background-color,border-color,box-shadow,color] after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-[var(--alpha-primary-60)] focus-visible:ring-2 focus-visible:ring-[var(--alpha-primary-25)] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-[var(--alpha-danger-80)] aria-invalid:ring-2 aria-invalid:ring-[var(--alpha-danger-10)] data-[state=checked]:border-[#12813B] data-[state=checked]:bg-[#12813B] data-[state=checked]:text-[var(--color-white)]",
         className
       )}
       {...props}

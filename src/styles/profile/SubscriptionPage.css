@@ -64,6 +64,139 @@
   color: var(--color-text-trend-up);
 }
 
+.subscription-page__success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2.5rem);
+  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-success) 8%, var(--card-background)) 0%,
+    var(--card-background) 55%
+  );
+}
+
+.subscription-page__success-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5rem;
+  height: 5rem;
+  border-radius: 999px;
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
+  margin-bottom: 1.25rem;
+}
+
+.subscription-page__success-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-success) 28%, transparent);
+  margin-bottom: 1rem;
+}
+
+.subscription-page__success-title {
+  margin: 0;
+  font-size: var(--fs-fluid-title);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-white);
+}
+
+.subscription-page__success-lead {
+  margin: 0.85rem 0 0;
+  max-width: 34rem;
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+  color: var(--color-neutral-300);
+}
+
+.subscription-page__success-steps {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+  width: min(100%, 28rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.subscription-page__success-step {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
+}
+
+.subscription-page__success-step--done {
+  border-color: color-mix(in srgb, var(--color-success) 30%, transparent);
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
+}
+
+.subscription-page__success-step--current {
+  border-color: color-mix(in srgb, var(--color-success) 45%, transparent);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-success) 10%, transparent);
+}
+
+.subscription-page__success-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--color-neutral-400);
+  background: var(--alpha-neutral-700-60);
+}
+
+.subscription-page__success-step--done .subscription-page__success-step-num,
+.subscription-page__success-step--current .subscription-page__success-step-num {
+  color: var(--color-success);
+  background: color-mix(in srgb, var(--color-success) 18%, transparent);
+}
+
+.subscription-page__success-step-text {
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  color: var(--color-neutral-300);
+}
+
+.subscription-page__success-step--current .subscription-page__success-step-text {
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.subscription-page__success-btn {
+  margin-top: 1.75rem;
+  min-width: min(100%, 16rem);
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 /* --- Скелетон --- */
 .subscription-skeleton {
   display: block;

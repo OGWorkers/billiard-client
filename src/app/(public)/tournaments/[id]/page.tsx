@@ -40,7 +40,13 @@ import {
   getTournamentVenueLocation,
   getTournamentVenuePhone,
 } from "@/utils/tournamentVenue";
-import { getBilliardTypeLabel, getTournamentScaleLabel } from "@/utils/tournamentMeta";
+import {
+  getBilliardTypeLabel,
+  getBracketTypeLabel,
+  getMatchRuleShortLabel,
+  getTournamentFormatParagraphs,
+  getTournamentScaleLabel,
+} from "@/utils/tournamentMeta";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
@@ -562,57 +568,20 @@ export default function TournamentDetailsPage() {
     return rows;
   }, [standings, players, tournament?.status, finalWinnerId, tourBracket]);
 
-  const bracketTypeLabel = useMemo(() => {
-    if (!tourBracket?.type) return "Формат не указан";
-    if (tourBracket.type === "single_elimination") return "Single Elimination";
-    if (tourBracket.type === "double_elimination") return "Double Elimination";
-    return tourBracket.type;
-  }, [tourBracket]);
+  const bracketTypeLabel = useMemo(
+    () => getBracketTypeLabel(tourBracket?.type),
+    [tourBracket?.type],
+  );
 
-  const matchesRuleLabel = useMemo(() => {
-    if (!tourBracket?.matchesRule || !tourBracket.targetValue)
-      return "Правило не указано";
-    if (tourBracket.matchesRule === "best_of")
-      return `BO${tourBracket.targetValue}`;
-    if (tourBracket.matchesRule === "race_to")
-      return `Race to ${tourBracket.targetValue}`;
-    return `${tourBracket.matchesRule} ${tourBracket.targetValue}`;
-  }, [tourBracket]);
+  const matchesRuleLabel = useMemo(
+    () => getMatchRuleShortLabel(tourBracket?.matchesRule, tourBracket?.targetValue),
+    [tourBracket?.matchesRule, tourBracket?.targetValue],
+  );
 
-  const formatParagraphs = useMemo(() => {
-    const out: string[] = [];
-
-    if (tourBracket?.type === "single_elimination") {
-      out.push(
-        "Single Elimination (на вылет): поражение в матче означает выбывание из турнира.",
-      );
-    } else if (tourBracket?.type === "double_elimination") {
-      out.push(
-        "Double Elimination: чтобы выбыть, нужно проиграть дважды. Проигравшие в верхней сетке продолжают борьбу в нижней.",
-      );
-    }
-
-    const rule = tourBracket?.matchesRule;
-    const target = tourBracket?.targetValue ?? 0;
-    if (rule === "race_to" && target > 0) {
-      out.push(
-        `Race to ${target}: матч идёт до ${target} побед — кто первым выигрывает ${target}, тот побеждает в матче.`,
-      );
-    } else if (rule === "best_of" && target > 0) {
-      const need = Math.floor(target / 2) + 1;
-      out.push(
-        `BO${target} (best of ${target}): серия из ${target} партий, для победы в матче нужно выиграть ${need}.`,
-      );
-    }
-
-    if (tourBracket?.hasThirdPlace) {
-      out.push(
-        "Предусмотрен отдельный матч за 3-е место между проигравшими в полуфиналах.",
-      );
-    }
-
-    return out;
-  }, [tourBracket]);
+  const formatParagraphs = useMemo(
+    () => getTournamentFormatParagraphs(tourBracket),
+    [tourBracket],
+  );
 
   const handleRegisterTournament = () => {
     const publicSlug = tournament?.slug || routeSlug;

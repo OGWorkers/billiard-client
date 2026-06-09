@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Crown } from "lucide-react";
+import { CalendarClock, Crown, Infinity } from "lucide-react";
 import InfoCard from "@/components/card/InfoCard";
 import type { Subscription, User } from "@/types/user";
 import { formatDateTime } from "@/utils/formatDate";
@@ -12,6 +12,8 @@ type Props = {
   userType?: User["type"];
 };
 
+const TRIAL_TOTAL_DAYS = 14;
+
 const STATUS_LABEL: Record<Subscription["status"], string> = {
   trialing: "Пробный период",
   active: "Активна",
@@ -19,20 +21,116 @@ const STATUS_LABEL: Record<Subscription["status"], string> = {
   cancelled: "Отменена",
 };
 
-function getSubscriptionDurationLine(subscription?: Subscription | null): string {
-  if (!subscription) return "Статус подписчика активен";
+function pluralDays(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod100 >= 11 && mod100 <= 14) return "дней";
+  if (mod10 === 1) return "день";
+  if (mod10 >= 2 && mod10 <= 4) return "дня";
+  return "дней";
+}
 
+function getSubscriptionEndDate(subscription?: Subscription | null): string | null {
+  if (!subscription) return null;
   if (subscription.status === "trialing") {
-    const trialEnd = subscription.trialEndsAt ?? subscription.expiresAt;
-    if (trialEnd) return `Пробный период до ${formatDateTime(trialEnd)}`;
-    return "Пробный период активен";
+    return subscription.trialEndsAt ?? subscription.expiresAt ?? null;
+  }
+  return subscription.expiresAt ?? null;
+}
+
+function getTrialProgressPercent(daysLeft: number): number {
+  const clamped = Math.min(Math.max(daysLeft, 0), TRIAL_TOTAL_DAYS);
+  return Math.round((clamped / TRIAL_TOTAL_DAYS) * 100);
+}
+
+function SubscriptionDurationPanel({
+  subscription,
+}: {
+  subscription?: Subscription | null;
+}) {
+  const endDate = getSubscriptionEndDate(subscription);
+  const daysLeft = subscription?.daysLeft;
+  const hasCountdown = typeof daysLeft === "number";
+  const isUnlimited = !endDate && subscription?.status === "active";
+
+  if (isUnlimited) {
+    return (
+      <div className="subscription-card__duration subscription-card__duration--unlimited">
+        <div className="subscription-card__duration-icon" aria-hidden>
+          <Infinity size={22} />
+        </div>
+        <div className="subscription-card__duration-content">
+          <span className="subscription-card__duration-label">Бессрочный доступ</span>
+          <span className="subscription-card__duration-caption">
+            Все возможности организатора открыты без ограничения по сроку
+          </span>
+        </div>
+      </div>
+    );
   }
 
-  if (subscription.expiresAt) {
-    return `Подписка действует до ${formatDateTime(subscription.expiresAt)}`;
+  if (hasCountdown) {
+    const progress =
+      subscription?.status === "trialing" ? getTrialProgressPercent(daysLeft) : null;
+
+    return (
+      <div
+        className={`subscription-card__duration${
+          subscription?.status === "trialing"
+            ? " subscription-card__duration--trial"
+            : " subscription-card__duration--active"
+        }`}
+      >
+        <div className="subscription-card__duration-counter">
+          <span className="subscription-card__duration-value">{daysLeft}</span>
+          <span className="subscription-card__duration-unit">
+            {pluralDays(daysLeft)} осталось
+          </span>
+        </div>
+
+        {progress !== null ? (
+          <div
+            className="subscription-card__duration-progress"
+            role="progressbar"
+            aria-valuenow={progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Остаток пробного периода"
+          >
+            <span
+              className="subscription-card__duration-progress-fill"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+        ) : null}
+
+        {endDate ? (
+          <p className="subscription-card__duration-date">
+            <CalendarClock size={14} aria-hidden />
+            <span>до {formatDateTime(endDate)}</span>
+          </p>
+        ) : null}
+      </div>
+    );
   }
 
-  return "Бессрочный доступ организатора";
+  if (endDate) {
+    return (
+      <div className="subscription-card__duration subscription-card__duration--date-only">
+        <p className="subscription-card__duration-date">
+          <CalendarClock size={14} aria-hidden />
+          <span>
+            {subscription?.status === "trialing" ? "Пробный период" : "Подписка"} до{" "}
+            {formatDateTime(endDate)}
+          </span>
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <p className="subscription-card__line">Статус подписчика активен</p>
+  );
 }
 
 function getSubscriberHint(subscription?: Subscription | null): string {
@@ -83,15 +181,7 @@ export default function SubscriptionCard({ subscription, userType }: Props) {
     >
       {isSubscriber ? (
         <div className="subscription-card__body">
-          {subscription?.organizationName ? (
-            <p className="subscription-card__org">{subscription.organizationName}</p>
-          ) : null}
-          <p className="subscription-card__line">{getSubscriptionDurationLine(subscription)}</p>
-          {typeof subscription?.daysLeft === "number" ? (
-            <p className="subscription-card__days">
-              Осталось дней: <strong>{subscription.daysLeft}</strong>
-            </p>
-          ) : null}
+          <SubscriptionDurationPanel subscription={subscription} />
           <p className="subscription-card__hint">{getSubscriberHint(subscription)}</p>
         </div>
       ) : (

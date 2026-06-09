@@ -9,6 +9,7 @@ import { geoService } from "@/services/geoService";
 import { userService } from "@/services/userService";
 import type { ClubListItem } from "@/types/club";
 import type { LegalStatusFormState } from "@/types/profileLegalApplicationForm";
+import type { UserMeSettings } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 import type { LabeledOption } from "@/utils/labeledOption";
@@ -47,6 +48,8 @@ export function useSubscriptionForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
+  const [meSettings, setMeSettings] = useState<UserMeSettings | null>(null);
+  const [meSettingsLoaded, setMeSettingsLoaded] = useState(false);
 
   const [clubs, setClubs] = useState<ClubListItem[]>([]);
   const [clubsLoading, setClubsLoading] = useState(true);
@@ -122,21 +125,39 @@ export function useSubscriptionForm() {
     };
   }, [countryCode]);
 
-  // Префилл из текущего пользователя.
   useEffect(() => {
-    if (prefilled || !user) return;
+    if (!user?.id) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const settings = await userService.getMeSettings();
+        if (!cancelled) setMeSettings(settings);
+      } catch {
+        if (!cancelled) setMeSettings(null);
+      } finally {
+        if (!cancelled) setMeSettingsLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  // Префилл из текущего пользователя (email/телефон — из /users/me/settings).
+  useEffect(() => {
+    if (prefilled || !user || !meSettingsLoaded) return;
     setForm((prev) => ({
       ...prev,
       firstName: user.firstName ?? "",
       lastName: user.lastName ?? "",
       middleName: user.middleName ?? "",
-      email: user.email ?? "",
-      phone: user.phone ?? "",
+      email: meSettings?.email ?? user.email ?? "",
+      phone: meSettings?.phone ?? user.phone ?? "",
       gender: user.gender ?? "",
       city: user.city ?? "",
     }));
     setPrefilled(true);
-  }, [prefilled, user]);
+  }, [prefilled, user, meSettings, meSettingsLoaded]);
 
   // Подобрать код страны по названию из профиля, когда страны загрузились.
   useEffect(() => {
