@@ -316,7 +316,10 @@ export default function ProfileBody({
 
           <div className="player-profile__summary-col">
             {isOwnProfile ? (
-              <SubscriptionCard subscription={player.subscription} />
+              <SubscriptionCard
+                subscription={player.subscription}
+                userType={player.type}
+              />
             ) : null}
             <InfoCard
               className="player-profile__rating-card"

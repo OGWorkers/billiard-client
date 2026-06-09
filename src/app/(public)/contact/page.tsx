@@ -3,6 +3,8 @@
 import { Mail, MapPin, MessageCircle, Phone, ChevronDown } from "lucide-react";
 import "./contact.css";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
+import { useSiteContactInfo } from "@/hooks/useSiteContactInfo";
+import { buildTelHref, displayOrFallback } from "@/services/siteContactService";
 import "@/styles/layout/AppSectionBand.css";
 import "@/styles/buttons/PrimaryButton.css";
 import "@/styles/forms/Input.css";
@@ -47,6 +49,14 @@ const FAQ_ITEMS = [
 ];
 
 export default function ContactPage() {
+  const { settings, loading } = useSiteContactInfo();
+
+  const telegramUrl = settings.telegramUrl?.trim();
+  const whatsappUrl = settings.whatsappUrl?.trim();
+  const phone = settings.phone?.trim();
+  const email = settings.email?.trim();
+  const address = settings.address?.trim();
+
   return (
       <main className="page-shell contact-page">
         <div className="page-shell__wrap max-w w-full">
@@ -83,38 +93,52 @@ export default function ContactPage() {
           </p>
 
           <div className="contact-card__messengers">
-            <a
-              href="https://t.me/billiard_support"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="custom-button primary-button"
-            >
-              <MessageCircle size={20} />
-              Telegram
-            </a>
-            <a
-              href="https://wa.me/77000000000"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="custom-button primary-button"
-            >
-              <MessageCircle size={20} />
-              WhatsApp
-            </a>
+            {telegramUrl ? (
+              <a
+                href={telegramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="custom-button primary-button"
+              >
+                <MessageCircle size={20} />
+                Telegram
+              </a>
+            ) : null}
+            {whatsappUrl ? (
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="custom-button primary-button"
+              >
+                <MessageCircle size={20} />
+                WhatsApp
+              </a>
+            ) : null}
           </div>
 
           <ul className="contact-card__list">
             <li>
               <Phone size={16} aria-hidden />
-              <a href="tel:+77000000000">+7 (700) 000-00-00</a>
+              {phone ? (
+                <a href={`tel:${buildTelHref(phone)}`}>{phone}</a>
+              ) : (
+                <span>{loading ? "Загрузка..." : "Телефон не указан"}</span>
+              )}
             </li>
             <li>
               <Mail size={16} aria-hidden />
-              <a href="mailto:support@billiard.kz">support@billiard.kz</a>
+              {email ? (
+                <a href={`mailto:${email}`}>{email}</a>
+              ) : (
+                <span>{loading ? "Загрузка..." : "Email не указан"}</span>
+              )}
             </li>
             <li>
               <MapPin size={16} aria-hidden />
-              <span>Адрес не указан</span>
+              <span>
+                {loading && !address ? "Загрузка..." : displayOrFallback(address, "Адрес не указан")}
+              </span>
             </li>
           </ul>
         </article>

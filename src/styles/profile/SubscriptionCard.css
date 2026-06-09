@@ -1,7 +1,13 @@
+.subscription-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
 .subscription-card__icon {
-  display: inline-block;
-  vertical-align: -2px;
-  margin-right: 4px;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
   color: var(--color-rank-gold-fg, #e8b923);
 }
 

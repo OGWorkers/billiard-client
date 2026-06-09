@@ -2,7 +2,7 @@
 
 import { ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Trophy, Building2, Users, FileText, HandCoins, Megaphone } from "lucide-react";
+import { LayoutDashboard, Trophy, Building2, Users, FileText, HandCoins, Megaphone, Contact } from "lucide-react";
 import AdminHeader from "@/components/admin/AdminHeader";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 import { tokenService } from "@/lib/tokenService";
@@ -50,6 +50,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     { label: "Дашборд", href: "/admin", roles: ["admin", "organizer"], icon: LayoutDashboard },
     { label: "Спонсоры", href: "/admin/sponsors", roles: ["admin"], icon: HandCoins },
     { label: "Реклама", href: "/admin/advertisements", roles: ["admin"], icon: Megaphone },
+    { label: "Контакты сайта", href: "/admin/site-contact", roles: ["admin"], icon: Contact },
     { label: "Заявки", href: "/admin/requests", roles: ["admin"], icon: FileText },
     {
       label: "Турниры (скоро)",

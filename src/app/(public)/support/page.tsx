@@ -7,6 +7,8 @@ import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import Input from "@/components/form/InputComponent";
 import SelectDropdown from "@/components/form/SelectDropdown";
 import Pagination from "@/components/page/Pagination";
+import { useSiteContactInfo } from "@/hooks/useSiteContactInfo";
+import { displayOrFallback } from "@/services/siteContactService";
 import { sponsorService } from "@/services/sponsorService";
 import type { Sponsor, SponsorCurrency } from "@/types/sponsor";
 import "./SupportPage.css";
@@ -22,7 +24,25 @@ function formatAmount(amount: number, currency: SponsorCurrency) {
   }).format(amount);
 }
 
+function PaymentField({ id, label, value, loading }: { id: string; label: string; value: string | null | undefined; loading: boolean }) {
+  const text = value?.trim();
+  const isEmpty = !text;
+
+  return (
+    <div className="payment-form__group">
+      <label htmlFor={id}>{label}</label>
+      <div
+        id={id}
+        className={`payment-form__field${isEmpty ? " payment-form__field--empty" : ""}`}
+      >
+        {loading && isEmpty ? "Загрузка..." : displayOrFallback(text, "Пока не указано")}
+      </div>
+    </div>
+  );
+}
+
 export default function SupportPage() {
+  const { settings: contactSettings, loading: contactLoading } = useSiteContactInfo();
   const [sponsors, setSponsors] = useState<Sponsor[]>([]);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -163,98 +183,71 @@ export default function SupportPage() {
 
               <div className="payment-form">
                 <div className="payment-form__company">
-                  <div className="payment-form__group">
-                    <label htmlFor="payment-req-company">Компания</label>
-                    <div
-                      id="payment-req-company"
-                      className="payment-form__field payment-form__field--empty"
-                    >
-                      Пока не указано
-                    </div>
-                  </div>
+                  <PaymentField
+                    id="payment-req-company"
+                    label="Компания"
+                    value={contactSettings.company}
+                    loading={contactLoading}
+                  />
                 </div>
 
                 <div className="payment-form__row">
-                  <div className="payment-form__group">
-                    <label htmlFor="payment-req-inn">ИНН</label>
-                    <div
-                      id="payment-req-inn"
-                      className="payment-form__field payment-form__field--empty"
-                    >
-                      Пока не указано
-                    </div>
-                  </div>
-                  <div className="payment-form__group">
-                    <label htmlFor="payment-req-kpp">КПП</label>
-                    <div
-                      id="payment-req-kpp"
-                      className="payment-form__field payment-form__field--empty"
-                    >
-                      Пока не указано
-                    </div>
-                  </div>
+                  <PaymentField
+                    id="payment-req-inn"
+                    label="ИНН"
+                    value={contactSettings.inn}
+                    loading={contactLoading}
+                  />
+                  <PaymentField
+                    id="payment-req-kpp"
+                    label="КПП"
+                    value={contactSettings.kpp}
+                    loading={contactLoading}
+                  />
                 </div>
 
-                <div className="payment-form__group">
-                  <label htmlFor="payment-req-ogrn">ОГРН</label>
-                  <div
-                    id="payment-req-ogrn"
-                    className="payment-form__field payment-form__field--empty"
-                  >
-                    Пока не указано
-                  </div>
-                </div>
+                <PaymentField
+                  id="payment-req-ogrn"
+                  label="ОГРН"
+                  value={contactSettings.ogrn}
+                  loading={contactLoading}
+                />
 
-                <div className="payment-form__group">
-                  <label htmlFor="payment-req-addr">Юридический адрес</label>
-                  <div
-                    id="payment-req-addr"
-                    className="payment-form__field payment-form__field--empty"
-                  >
-                    Пока не указано
-                  </div>
-                </div>
+                <PaymentField
+                  id="payment-req-addr"
+                  label="Юридический адрес"
+                  value={contactSettings.legalAddress}
+                  loading={contactLoading}
+                />
 
-                <div className="payment-form__group">
-                  <label htmlFor="payment-req-bank">Банк</label>
-                  <div
-                    id="payment-req-bank"
-                    className="payment-form__field payment-form__field--empty"
-                  >
-                    Пока не указано
-                  </div>
-                </div>
+                <PaymentField
+                  id="payment-req-bank"
+                  label="Банк"
+                  value={contactSettings.bank}
+                  loading={contactLoading}
+                />
 
                 <div className="payment-form__row">
-                  <div className="payment-form__group">
-                    <label htmlFor="payment-req-bik">БИК</label>
-                    <div
-                      id="payment-req-bik"
-                      className="payment-form__field payment-form__field--empty"
-                    >
-                      Пока не указано
-                    </div>
-                  </div>
-                  <div className="payment-form__group">
-                    <label htmlFor="payment-req-ks">К/с</label>
-                    <div
-                      id="payment-req-ks"
-                      className="payment-form__field payment-form__field--empty"
-                    >
-                      Пока не указано
-                    </div>
-                  </div>
+                  <PaymentField
+                    id="payment-req-bik"
+                    label="БИК"
+                    value={contactSettings.bik}
+                    loading={contactLoading}
+                  />
+                  <PaymentField
+                    id="payment-req-ks"
+                    label="К/с"
+                    value={contactSettings.correspondentAccount}
+                    loading={contactLoading}
+                  />
                 </div>
 
-                <div className="payment-form__group">
-                  <label htmlFor="payment-req-rs">Р/с</label>
-                  <div
-                    id="payment-req-rs"
-                    className="payment-form__field payment-form__field--empty"
-                  >
-                    Пока не указано
-                  </div>
-                </div>
+                <PaymentField
+                  id="payment-req-rs"
+                  label="Р/с"
+                  value={contactSettings.checkingAccount}
+                  loading={contactLoading}
+                />
               </div>
             </div>
           </motion.div>

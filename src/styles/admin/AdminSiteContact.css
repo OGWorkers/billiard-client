@@ -1,0 +1,112 @@
+.admin-site-contact__layout {
+  width: 100%;
+}
+
+.admin-site-contact__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: var(--space-md);
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-site-contact__panel {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+  min-width: 0;
+}
+
+.admin-site-contact__footer {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.admin-site-contact__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.admin-site-contact__section-title {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--fs-base);
+  color: var(--color-white);
+}
+
+.admin-site-contact__section-desc {
+  margin: 0 0 var(--space-sm);
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-300);
+}
+
+.admin-site-contact__form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: var(--space-md);
+}
+
+.admin-site-contact__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+  background: var(--alpha-white-06);
+  color: var(--color-white);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.admin-site-contact__btn:hover:not(:disabled) {
+  background: var(--alpha-white-10);
+}
+
+.admin-site-contact__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-site-contact__btn--primary {
+  background: var(--color-primary, #22c55e);
+  border-color: transparent;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.admin-site-contact__btn--primary:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.admin-site-contact__state {
+  margin: 0;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--alpha-white-06);
+  color: var(--color-neutral-300);
+}
+
+.admin-site-contact__state--error {
+  color: var(--color-danger, #f87171);
+}
+
+.admin-site-contact__updated {
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--color-neutral-400);
+}
+
+@media (max-width: 960px) {
+  .admin-site-contact__form {
+    grid-template-columns: 1fr;
+  }
+}

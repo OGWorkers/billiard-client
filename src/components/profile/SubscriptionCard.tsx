@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { Crown } from "lucide-react";
 import InfoCard from "@/components/card/InfoCard";
-import type { Subscription } from "@/types/user";
+import type { Subscription, User } from "@/types/user";
 import { formatDateTime } from "@/utils/formatDate";
 import "@/styles/profile/SubscriptionCard.css";
 
 type Props = {
   subscription?: Subscription | null;
+  userType?: User["type"];
 };
 
 const STATUS_LABEL: Record<Subscription["status"], string> = {
@@ -18,46 +19,80 @@ const STATUS_LABEL: Record<Subscription["status"], string> = {
   cancelled: "Отменена",
 };
 
-export default function SubscriptionCard({ subscription }: Props) {
+function getSubscriptionDurationLine(subscription?: Subscription | null): string {
+  if (!subscription) return "Статус подписчика активен";
+
+  if (subscription.status === "trialing") {
+    const trialEnd = subscription.trialEndsAt ?? subscription.expiresAt;
+    if (trialEnd) return `Пробный период до ${formatDateTime(trialEnd)}`;
+    return "Пробный период активен";
+  }
+
+  if (subscription.expiresAt) {
+    return `Подписка действует до ${formatDateTime(subscription.expiresAt)}`;
+  }
+
+  return "Бессрочный доступ организатора";
+}
+
+function getSubscriberHint(subscription?: Subscription | null): string {
+  if (subscription?.status === "trialing") {
+    return "В пробном периоде доступны создание клубов, турниров и объявлений.";
+  }
+  return "Доступ к созданию клубов, турниров и объявлений открыт.";
+}
+
+function getBadgeLabel(
+  userType: User["type"] | undefined,
+  status: Subscription["status"] | undefined,
+  isSubscriber: boolean,
+): string | null {
+  if (isSubscriber) {
+    if (userType === "juridical") return "Подписчик";
+    if (status) return STATUS_LABEL[status];
+    return "Активна";
+  }
+  if (status) return STATUS_LABEL[status];
+  return null;
+}
+
+export default function SubscriptionCard({ subscription, userType }: Props) {
   const isActive = subscription?.isActive ?? false;
   const status = subscription?.status;
+  const isSubscriber = userType === "juridical" || isActive;
+  const badgeLabel = getBadgeLabel(userType, status, isSubscriber);
 
   return (
     <InfoCard
       className="subscription-card"
       title={
         <span className="player-profile__summary-head">
-          <span className="player-profile__summary-title">
-            <Crown size={14} className="subscription-card__icon" /> Подписка
+          <span className="player-profile__summary-title subscription-card__title">
+            <Crown className="subscription-card__icon" aria-hidden />
+            Подписка
           </span>
-          {status ? (
+          {badgeLabel ? (
             <span
-              className={`subscription-card__badge subscription-card__badge--${isActive ? "active" : "inactive"}`}
+              className={`subscription-card__badge subscription-card__badge--${isSubscriber ? "active" : "inactive"}`}
             >
-              {STATUS_LABEL[status]}
+              {badgeLabel}
             </span>
           ) : null}
         </span>
       }
     >
-      {isActive ? (
+      {isSubscriber ? (
         <div className="subscription-card__body">
           {subscription?.organizationName ? (
             <p className="subscription-card__org">{subscription.organizationName}</p>
           ) : null}
-          <p className="subscription-card__line">
-            {subscription?.expiresAt
-              ? `Действует до ${formatDateTime(subscription.expiresAt)}`
-              : "Бессрочный доступ"}
-          </p>
-          {typeof subscription?.daysLeft === "number" && subscription.expiresAt ? (
+          <p className="subscription-card__line">{getSubscriptionDurationLine(subscription)}</p>
+          {typeof subscription?.daysLeft === "number" ? (
             <p className="subscription-card__days">
               Осталось дней: <strong>{subscription.daysLeft}</strong>
             </p>
           ) : null}
-          <p className="subscription-card__hint">
-            Открыт доступ к клубам, турнирам и объявлениям.
-          </p>
+          <p className="subscription-card__hint">{getSubscriberHint(subscription)}</p>
         </div>
       ) : (
         <div className="subscription-card__body">

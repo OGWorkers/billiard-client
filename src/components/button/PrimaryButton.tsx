@@ -10,6 +10,7 @@ interface PrimaryButtonProps {
   disabled?: boolean;
   glowEffect?: boolean;
   href?: string;
+  htmlType?: "button" | "submit";
 }
 
 export default function PrimaryButton({
@@ -20,6 +21,7 @@ export default function PrimaryButton({
   disabled = false,
   glowEffect = false,
   href,
+  htmlType,
 }: PrimaryButtonProps) {
   const mergedClassName = `custom-button primary-button ${glowEffect ? "glow" : ""} ${className ?? ""}`.trim();
 
@@ -37,6 +39,7 @@ export default function PrimaryButton({
       onClick={onClick}
       className={className}
       disabled={disabled}
+      htmlType={htmlType}
       variantClassName={`custom-button primary-button ${glowEffect ? "glow" : ""}`.trim()}
     >
       {text}
