@@ -98,7 +98,7 @@ export default function AppSectionBandFresh({
   const isCalendarPlanPage =
     pathname === "/tournaments/calendar" ||
     pathname.startsWith("/tournaments/calendar/");
-  const canManagePlatform = user?.type === "juridical";
+  const canManagePlatform = Boolean(user?.subscription?.isActive);
 
   const Icon = icon;
 

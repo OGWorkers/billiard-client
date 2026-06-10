@@ -5,9 +5,14 @@ import { Check, ChevronDown } from "lucide-react";
 
 import PrimaryButton from "@/components/button/PrimaryButton";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
+import { useToast } from "@/components/toast/ToastProvider";
+import { getUserErrorMessage } from "@/utils/userError";
 import type { JuridicalRegisterRequestData } from "@/types/request";
 import { adminService } from "@/services/admin/adminService";
-import { formatApplicationProfileDateOrDash } from "@/utils/formatDate";
+import {
+  APPLICATION_DATE_LABEL,
+  formatApplicationProfileDateOrDash,
+} from "@/utils/formatDate";
 
 import "@/styles/application/cards.css";
 
@@ -29,6 +34,40 @@ function binOrIinLabel(orgType?: string): string {
   if (orgType === "too") return "БИН";
   if (orgType === "ip") return "ИИН";
   return "БИН / ИИН";
+}
+
+function formatRequestStatus(status?: string): string {
+  switch (status) {
+    case "pending":
+    case "pending_review":
+      return "Проверка данных";
+    case "awaiting_payment":
+      return "Ожидает оплату";
+    case "payment_pending":
+      return "Проверка оплаты";
+    case "payment_rejected":
+      return "Оплата не подтверждена";
+    case "approved":
+      return "Подписка активна";
+    case "rejected":
+      return "Отклонено";
+    case "cancelled":
+      return "Отменено";
+    default:
+      return "Статус неизвестен";
+  }
+}
+
+function statusChipModifier(status?: string): string {
+  if (
+    status === "approved" ||
+    status === "awaiting_payment" ||
+    status === "payment_pending"
+  ) {
+    return status === "approved" ? "approved" : "pending";
+  }
+  if (status === "rejected" || status === "payment_rejected") return "rejected";
+  return "pending";
 }
 
 type JuridicalRegisterRequestCardProps = {
@@ -55,48 +94,43 @@ export default function JuridicalRegisterRequestCard({
   initialAdminMessage = "",
   onSuccess,
 }: JuridicalRegisterRequestCardProps) {
+  const { showToast } = useToast();
   const [expanded, setExpanded] = useState(false);
   const [adminMessage, setAdminMessage] = useState(initialAdminMessage ?? "");
-  const isPending = status === "pending";
+  const [busy, setBusy] = useState(false);
 
-  const handleApprove = async () => {
+  const isDataReview =
+    status === "pending" || status === "pending_review" || !status;
+  const isAwaitingPayment = status === "awaiting_payment";
+  const isPaymentReview = status === "payment_pending";
+  const isFinal = status === "approved" || status === "rejected" || status === "cancelled";
+
+  const runAction = async (
+    action: "approve_data" | "confirm_payment" | "reject_payment" | "reject",
+  ) => {
+    if (requestId === undefined || busy) return;
+    setBusy(true);
     try {
-      if (requestId !== undefined && isPending) {
-        await adminService.updateJuridicalRequestStatus(
-          requestId,
-          "approved",
-          adminMessage.trim(),
-        );
-        onSuccess?.();
-      }
+      await adminService.updateJuridicalApplicationAction(
+        requestId,
+        action,
+        adminMessage.trim(),
+      );
+      onSuccess?.();
+      showToast({ variant: "success", message: "Статус заявки обновлён" });
     } catch (error) {
-      console.error("Error approving request:", error);
+      showToast({
+        variant: "error",
+        title: "Не удалось обновить заявку",
+        message: getUserErrorMessage(
+          error,
+          "Сервер отклонил запрос. Проверьте, что бэкенд поддерживает новые статусы подписки.",
+        ),
+      });
+    } finally {
+      setBusy(false);
     }
   };
-
-  const handleReject = async () => {
-    try {
-      if (requestId !== undefined && isPending) {
-        await adminService.updateJuridicalRequestStatus(
-          requestId,
-          "rejected",
-          adminMessage.trim(),
-        );
-        onSuccess?.();
-      }
-    } catch (error) {
-      console.error("Error rejecting request:", error);
-    }
-  };
-
-  const statusLabel =
-    status === "pending"
-      ? "В ожидании"
-      : status === "approved"
-        ? "Одобрено"
-        : status === "rejected"
-          ? "Отклонено"
-          : "Статус неизвестен";
 
   const applicantDisplayName = [data?.firstName, data?.lastName, data?.middleName]
     .filter((p) => typeof p === "string" && p.trim().length > 0)
@@ -105,6 +139,9 @@ export default function JuridicalRegisterRequestCard({
 
   const orgFormLabel = formatOrgForm(data?.organizationType);
   const genderLabel = formatGender(data?.gender);
+  const receivedAtLabel = createdAt?.trim()
+    ? formatApplicationProfileDateOrDash(createdAt)
+    : "—";
 
   return (
     <article className="application-card">
@@ -116,19 +153,20 @@ export default function JuridicalRegisterRequestCard({
       >
         <div className="application-card__identity">
           <span className="application-card__identity-content">
-            <p className="application-card__eyebrow">
-              Заявка на подписку
-            </p>
+            <p className="application-card__eyebrow">Заявка на подписку</p>
             <p className="application-card__name">
               {applicantDisplayName || "Данные не получены"}
+            </p>
+            <p className="application-card__meta application-card__received-at">
+              {APPLICATION_DATE_LABEL.sent}: {receivedAtLabel}
             </p>
           </span>
         </div>
         <div className="application-card__status">
           <span
-            className={`application-card__status-chip application-card__status-chip--${status || "pending"}`}
+            className={`application-card__status-chip application-card__status-chip--${statusChipModifier(status)}`}
           >
-            {statusLabel}
+            {formatRequestStatus(status)}
           </span>
           <ChevronDown
             size={18}
@@ -146,10 +184,8 @@ export default function JuridicalRegisterRequestCard({
               <span className="application-card__value">{displayOrDash(requestId)}</span>
             </div>
             <div className="application-card__row">
-              <span className="application-card__label">Дата подачи</span>
-              <span className="application-card__value">
-                {createdAt ? formatApplicationProfileDateOrDash(createdAt) : "—"}
-              </span>
+              <span className="application-card__label">Дата и время поступления</span>
+              <span className="application-card__value">{receivedAtLabel}</span>
             </div>
           </div>
         </section>
@@ -240,35 +276,72 @@ export default function JuridicalRegisterRequestCard({
         <section className="application-card__section">
           <h4 className="application-card__section-title">Сообщение админа</h4>
           <label className="application-card__admin-message-wrap">
-            <span className="application-card__label">
-              Комментарий к решению
-            </span>
+            <span className="application-card__label">Комментарий к решению</span>
             <textarea
               className="application-card__admin-message"
-              placeholder="Оставьте комментарий для заявителя"
+              placeholder="Например: Kaspi, 5000 KZT, 10.06.2026"
               value={adminMessage}
               onChange={(event) => setAdminMessage(event.target.value)}
               rows={4}
+              disabled={isFinal}
             />
           </label>
         </section>
 
-        <div className="application-card__actions">
-          <PrimaryButton
-            text="Отклонить"
-            className="application-card__button application-card__button--decline"
-            onClick={handleReject}
-            disabled={!isPending}
-          />
+        {isDataReview ? (
+          <div className="application-card__actions">
+            <PrimaryButton
+              text="Отклонить заявку"
+              className="application-card__button application-card__button--decline"
+              onClick={() => void runAction("reject")}
+              disabled={busy}
+            />
+            <PrimaryIconButton
+              text="Одобрить данные"
+              icon={Check}
+              className="application-card__button application-card__button--approve"
+              onClick={() => void runAction("approve_data")}
+              disabled={busy}
+            />
+          </div>
+        ) : null}
 
-          <PrimaryIconButton
-            text="Подтвердить"
-            icon={Check}
-            className="application-card__button application-card__button--approve"
-            onClick={handleApprove}
-            disabled={!isPending}
-          />
-        </div>
+        {isAwaitingPayment ? (
+          <p className="application-card__meta application-card__meta--hint">
+            Пользователь должен оплатить по QR-коду. После нажатия «Я оплатил» заявка перейдёт в
+            проверку оплаты.
+          </p>
+        ) : null}
+
+        {isPaymentReview ? (
+          <div className="application-card__actions">
+            <PrimaryButton
+              text="Оплата не найдена"
+              className="application-card__button application-card__button--decline"
+              onClick={() => void runAction("reject_payment")}
+              disabled={busy}
+            />
+            <PrimaryIconButton
+              text="Подтвердить оплату"
+              icon={Check}
+              className="application-card__button application-card__button--approve"
+              onClick={() => void runAction("confirm_payment")}
+              disabled={busy}
+            />
+          </div>
+        ) : null}
+
+        {isAwaitingPayment ? (
+          <div className="application-card__actions">
+            <PrimaryIconButton
+              text="Подтвердить оплату вручную"
+              icon={Check}
+              className="application-card__button application-card__button--approve"
+              onClick={() => void runAction("confirm_payment")}
+              disabled={busy}
+            />
+          </div>
+        ) : null}
       </div>
     </article>
   );

@@ -1,27 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
 import AnnouncementCreatePageComponent from "@/components/announcement/AnnouncementCreatePageComponent";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useRequireOrganizerAccess } from "@/hooks/useRequireOrganizerAccess";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 
 export default function AnnouncementCreatePage() {
-  const router = useRouter();
-  const { user, initialized, isAuthorized } = useRequireAuth();
-
-  useEffect(() => {
-    if (!initialized) return;
-    if (user?.type === "physical") {
-      router.replace("/announcement");
-    }
-  }, [initialized, router, user?.type]);
+  const { initialized, isAuthorized, hasAccess } = useRequireOrganizerAccess();
 
   if (!isAuthorized) {
     return <AuthRequiredState initialized={initialized} />;
   }
 
-  if (user?.type === "physical") {
+  if (!hasAccess) {
     return null;
   }
 

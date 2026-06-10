@@ -36,6 +36,11 @@ export const useAuth = create<AuthState>((set) => ({
   },
 
   init: async () => {
+    if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
+      set({ loading: false, initialized: true });
+      return;
+    }
+
     const token = tokenService.get();
 
     set({ loading: true });

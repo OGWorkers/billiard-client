@@ -137,6 +137,20 @@
   color: var(--color-neutral-500);
 }
 
+.application-card__received-at {
+  margin-top: 2px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 540px) {
+  .application-card__received-at {
+    white-space: normal;
+  }
+}
+
 .application-card__result-head {
   display: flex;
   align-items: flex-start;

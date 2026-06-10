@@ -564,7 +564,7 @@ export default function AnnouncementDetailPageComponent() {
     }
     return translateCategory(listing.equipmentType || listing.subcategory || "");
   }, [listing]);
-  const canManageAnnouncement = user?.type === "juridical";
+  const canManageAnnouncement = Boolean(user?.subscription?.isActive);
 
   const announcementBreadcrumbItems = useMemo((): BreadcrumbItem[] => {
     const titleLabel =

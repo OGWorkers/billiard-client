@@ -8,10 +8,20 @@ export type RequestType =
 
 export type RequestStatus =
     | "pending"
+    | "pending_review"
+    | "awaiting_payment"
+    | "payment_pending"
+    | "payment_rejected"
     | "approved"
     | "rejected" // отклонена админом
-    | "cancelled" // отменена пользователем
+    | "cancelled" // отклонена пользователем
     | "processed" // обработана, но не имеет статуса, например для поддержки.
+
+export type JuridicalApplicationAdminAction =
+    | "approve_data"
+    | "confirm_payment"
+    | "reject_payment"
+    | "reject";
 
 export type Request<TData = unknown> = {
     id: number;

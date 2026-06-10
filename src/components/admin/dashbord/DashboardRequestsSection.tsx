@@ -21,10 +21,19 @@ export default function DashboardRequestsSection() {
     try {
       const res = await adminService.getJuridicalRequests("all", 1, 10);
       const sorted = [...res.requests].sort((a, b) => {
-        const pri = (s: string) => (s === "pending" ? 0 : 1);
+        const pri = (s: string) => {
+          if (s === "payment_pending") return 0;
+          if (s === "pending" || s === "pending_review") return 1;
+          if (s === "awaiting_payment" || s === "payment_rejected") return 2;
+          return 3;
+        };
         const p = pri(a.status) - pri(b.status);
         if (p !== 0) return p;
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        const ts = (iso: string) => {
+          const t = new Date(iso).getTime();
+          return Number.isFinite(t) ? t : 0;
+        };
+        return ts(b.createdAt) - ts(a.createdAt);
       });
       setRequests(sorted as Request<JuridicalRegisterRequestData>[]);
     } catch (e) {

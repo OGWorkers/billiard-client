@@ -1,7 +1,9 @@
+import axios from "axios";
 import { api } from "@/lib/api";
 import { tokenService } from "@/lib/tokenService";
 import {
   GetRequestsResponse,
+  JuridicalApplicationAdminAction,
   JuridicalRegisterRequestData,
   Request,
   RequestStatus,
@@ -34,10 +36,35 @@ function pickStr(obj: Record<string, unknown>, keys: string[]): string | undefin
   return undefined;
 }
 
-function pickIsoDate(obj: Record<string, unknown>, keys: string[]): string {
-  const s = pickStr(obj, keys);
-  if (s && s.length > 0) return s;
-  return new Date(0).toISOString();
+const RECEIVED_AT_KEYS = [
+  "createdAt",
+  "CreatedAt",
+  "created_at",
+  "submittedAt",
+  "SubmittedAt",
+  "submitted_at",
+  "receivedAt",
+  "ReceivedAt",
+  "received_at",
+];
+
+const UPDATED_AT_KEYS = [
+  "updatedAt",
+  "UpdatedAt",
+  "updated_at",
+  ...RECEIVED_AT_KEYS,
+];
+
+function resolveIsoDate(
+  keys: string[],
+  ...sources: (Record<string, unknown> | null | undefined)[]
+): string {
+  for (const src of sources) {
+    if (!src) continue;
+    const s = pickStr(src, keys);
+    if (s) return s;
+  }
+  return "";
 }
 
 function pickNumberField(obj: Record<string, unknown>, keys: string[]): number | undefined {
@@ -211,14 +238,19 @@ function firstNonEmptyStr(...values: (string | undefined)[]): string | undefined
 function normalizeStatus(v: unknown): RequestStatus {
   if (typeof v !== "string" || !v) return "pending";
   const s = v.toLowerCase();
-  if (
-    s === "pending" ||
-    s === "approved" ||
-    s === "rejected" ||
-    s === "cancelled" ||
-    s === "processed"
-  ) {
-    return s;
+  const allowed: RequestStatus[] = [
+    "pending",
+    "pending_review",
+    "awaiting_payment",
+    "payment_pending",
+    "payment_rejected",
+    "approved",
+    "rejected",
+    "cancelled",
+    "processed",
+  ];
+  if (allowed.includes(s as RequestStatus)) {
+    return s as RequestStatus;
   }
   return "pending";
 }
@@ -334,15 +366,8 @@ function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalReg
     id: resolvedId,
     type: "register_juridical",
     status: normalizeStatus(flat.status ?? flat.Status),
-    createdAt: pickIsoDate(flat, ["createdAt", "CreatedAt", "created_at"]),
-    updatedAt: pickIsoDate(flat, [
-      "updatedAt",
-      "UpdatedAt",
-      "updated_at",
-      "createdAt",
-      "CreatedAt",
-      "created_at",
-    ]),
+    createdAt: resolveIsoDate(RECEIVED_AT_KEYS, flat, snapshot, dataObj, userObj),
+    updatedAt: resolveIsoDate(UPDATED_AT_KEYS, flat, snapshot, dataObj, userObj),
     userId: pickNum(flat, ["userId", "UserID", "user_id"]),
     data,
     comment: pickStr(flat, ["adminComment", "AdminComment", "admin_comment", "comment"]),
@@ -454,6 +479,50 @@ class AdminService {
       status,
       comment: comment ?? "",
     });
+  }
+
+  async updateJuridicalApplicationAction(
+    id: number,
+    action: JuridicalApplicationAdminAction,
+    comment?: string,
+  ): Promise<void> {
+    const commentText = comment ?? "";
+    const url = `${ADMIN_API}/applications/${id}`;
+
+    const actionToStatus: Record<JuridicalApplicationAdminAction, RequestStatus> = {
+      approve_data: "awaiting_payment",
+      confirm_payment: "approved",
+      reject_payment: "payment_rejected",
+      reject: "rejected",
+    };
+
+    const legacyStatus: Record<JuridicalApplicationAdminAction, "approved" | "rejected"> = {
+      approve_data: "approved",
+      confirm_payment: "approved",
+      reject_payment: "rejected",
+      reject: "rejected",
+    };
+
+    const payloads: Record<string, unknown>[] = [
+      { status: actionToStatus[action], comment: commentText },
+      { action, comment: commentText },
+      { status: legacyStatus[action], comment: commentText },
+    ];
+
+    let lastError: unknown;
+    for (const body of payloads) {
+      try {
+        await api.patch(url, body);
+        return;
+      } catch (error) {
+        lastError = error;
+        if (!axios.isAxiosError(error) || error.response?.status !== 400) {
+          throw error;
+        }
+      }
+    }
+
+    throw lastError;
   }
 
   async updateRequestStatus(

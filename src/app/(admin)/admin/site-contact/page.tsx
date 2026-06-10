@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import Input from "@/components/form/InputComponent";
+import TournamentCoverFormField from "@/components/tournament/TournamentCoverFormField";
 import { useToast } from "@/components/toast/ToastProvider";
 import "@/styles/buttons/PrimaryButton.css";
 import { siteContactService } from "@/services/siteContactService";
+import { subscriptionService } from "@/services/subscriptionService";
 import { formatPhoneNumber } from "@/utils/contactPhone";
 import type { SiteContactSettings } from "@/types/siteContact";
+import type { SubscriptionPaymentInfo } from "@/types/subscription";
 import "@/styles/admin/AdminDashboard.css";
 import "@/styles/admin/AdminSiteContact.css";
 
@@ -26,6 +29,11 @@ type FormState = {
   bik: string;
   correspondentAccount: string;
   checkingAccount: string;
+  subscriptionQrImageUrl: string;
+  subscriptionAmount: string;
+  subscriptionCurrency: string;
+  subscriptionPeriodLabel: string;
+  subscriptionPaymentInstructions: string;
 };
 
 const EMPTY_FORM: FormState = {
@@ -43,10 +51,16 @@ const EMPTY_FORM: FormState = {
   bik: "",
   correspondentAccount: "",
   checkingAccount: "",
+  subscriptionQrImageUrl: "",
+  subscriptionAmount: "",
+  subscriptionCurrency: "KZT",
+  subscriptionPeriodLabel: "1 месяц",
+  subscriptionPaymentInstructions: "",
 };
 
-function toFormState(settings: SiteContactSettings): FormState {
+function contactToFormState(settings: SiteContactSettings): FormState {
   return {
+    ...EMPTY_FORM,
     telegramUrl: settings.telegramUrl ?? "",
     whatsappUrl: settings.whatsappUrl ?? "",
     phone: settings.phone ?? "",
@@ -61,6 +75,23 @@ function toFormState(settings: SiteContactSettings): FormState {
     bik: settings.bik ?? "",
     correspondentAccount: settings.correspondentAccount ?? "",
     checkingAccount: settings.checkingAccount ?? "",
+  };
+}
+
+function paymentToFormState(payment: SubscriptionPaymentInfo): Pick<
+  FormState,
+  | "subscriptionQrImageUrl"
+  | "subscriptionAmount"
+  | "subscriptionCurrency"
+  | "subscriptionPeriodLabel"
+  | "subscriptionPaymentInstructions"
+> {
+  return {
+    subscriptionQrImageUrl: payment.qrImageUrl ?? "",
+    subscriptionAmount: payment.amount != null ? String(payment.amount) : "",
+    subscriptionCurrency: payment.currency ?? "KZT",
+    subscriptionPeriodLabel: payment.periodLabel ?? "1 месяц",
+    subscriptionPaymentInstructions: payment.instructions ?? "",
   };
 }
 
@@ -81,20 +112,37 @@ export default function AdminSiteContactPage() {
   const [updatedAt, setUpdatedAt] = useState<string | undefined>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingQr, setUploadingQr] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [paymentLoadWarning, setPaymentLoadWarning] = useState<string | null>(null);
 
   const loadSettings = useCallback(async () => {
     setLoading(true);
     setError(null);
-    try {
-      const data = await siteContactService.getAdmin();
-      setForm(toFormState(data));
-      setUpdatedAt(data.updatedAt);
-    } catch {
+    setPaymentLoadWarning(null);
+
+    const [contactResult, paymentResult] = await Promise.allSettled([
+      siteContactService.getAdmin(),
+      subscriptionService.getAdminPaymentSettings(),
+    ]);
+
+    if (contactResult.status === "fulfilled") {
+      const nextForm = contactToFormState(contactResult.value);
+      setUpdatedAt(contactResult.value.updatedAt);
+
+      if (paymentResult.status === "fulfilled") {
+        setForm({ ...nextForm, ...paymentToFormState(paymentResult.value) });
+      } else {
+        setForm(nextForm);
+        setPaymentLoadWarning(
+          "Не удалось загрузить настройки оплаты подписки. Контакты доступны, блок подписки можно заполнить заново.",
+        );
+      }
+    } else {
       setError("Не удалось загрузить контактную информацию.");
-    } finally {
-      setLoading(false);
     }
+
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -114,27 +162,64 @@ export default function AdminSiteContactPage() {
       return;
     }
 
+    const qrImageUrl = form.subscriptionQrImageUrl.trim();
+    const amountRaw = form.subscriptionAmount.trim();
+    const amount = Number(amountRaw);
+    const currency = form.subscriptionCurrency.trim();
+    const periodLabel = form.subscriptionPeriodLabel.trim();
+    const instructions = form.subscriptionPaymentInstructions.trim();
+
+    if (!qrImageUrl) {
+      showToast({ variant: "warning", message: "Загрузите QR-код для оплаты подписки" });
+      return;
+    }
+    if (!amountRaw || !Number.isFinite(amount) || amount <= 0) {
+      showToast({ variant: "warning", message: "Укажите корректную сумму подписки" });
+      return;
+    }
+    if (!currency) {
+      showToast({ variant: "warning", message: "Укажите валюту подписки" });
+      return;
+    }
+    if (!periodLabel) {
+      showToast({ variant: "warning", message: "Укажите период подписки" });
+      return;
+    }
+    if (!instructions) {
+      showToast({ variant: "warning", message: "Добавьте инструкцию по оплате" });
+      return;
+    }
+
     setSaving(true);
     try {
-      const saved = await siteContactService.update({
-        telegramUrl: form.telegramUrl.trim() || null,
-        whatsappUrl: form.whatsappUrl.trim() || null,
-        phone: form.phone.trim() || null,
-        email: email || null,
-        address: form.address.trim() || null,
-        company: form.company.trim() || null,
-        inn: form.inn.trim() || null,
-        kpp: form.kpp.trim() || null,
-        ogrn: form.ogrn.trim() || null,
-        legalAddress: form.legalAddress.trim() || null,
-        bank: form.bank.trim() || null,
-        bik: form.bik.trim() || null,
-        correspondentAccount: form.correspondentAccount.trim() || null,
-        checkingAccount: form.checkingAccount.trim() || null,
-      });
-      setForm(toFormState(saved));
-      setUpdatedAt(saved.updatedAt);
-      showToast({ variant: "success", message: "Контактная информация сохранена" });
+      const [savedContact, savedPayment] = await Promise.all([
+        siteContactService.update({
+          telegramUrl: form.telegramUrl.trim() || null,
+          whatsappUrl: form.whatsappUrl.trim() || null,
+          phone: form.phone.trim() || null,
+          email: email || null,
+          address: form.address.trim() || null,
+          company: form.company.trim() || null,
+          inn: form.inn.trim() || null,
+          kpp: form.kpp.trim() || null,
+          ogrn: form.ogrn.trim() || null,
+          legalAddress: form.legalAddress.trim() || null,
+          bank: form.bank.trim() || null,
+          bik: form.bik.trim() || null,
+          correspondentAccount: form.correspondentAccount.trim() || null,
+          checkingAccount: form.checkingAccount.trim() || null,
+        }),
+        subscriptionService.updateAdminPaymentSettings({
+          qrImageUrl,
+          amount,
+          currency,
+          periodLabel,
+          instructions,
+        }),
+      ]);
+      setForm({ ...contactToFormState(savedContact), ...paymentToFormState(savedPayment) });
+      setUpdatedAt(savedContact.updatedAt);
+      showToast({ variant: "success", message: "Настройки сохранены" });
     } catch {
       showToast({ variant: "error", message: "Не удалось сохранить изменения" });
     } finally {
@@ -157,6 +242,12 @@ export default function AdminSiteContactPage() {
         {loading && <p className="admin-site-contact__state">Загрузка...</p>}
         {error && (
           <p className="admin-site-contact__state admin-site-contact__state--error">{error}</p>
+        )}
+
+        {!loading && !error && paymentLoadWarning && (
+          <p className="admin-site-contact__state admin-site-contact__state--error" role="status">
+            {paymentLoadWarning}
+          </p>
         )}
 
         {!loading && !error && (
@@ -266,6 +357,59 @@ export default function AdminSiteContactPage() {
                 </div>
               </section>
 
+              <section className="admin-site-contact__panel admin-site-contact__panel--subscription">
+                <div className="admin-site-contact__section">
+                  <h2 className="admin-site-contact__section-title">Оплата подписки</h2>
+                  <p className="admin-site-contact__section-desc">
+                    QR-код и сумма для страницы подписки организатора
+                  </p>
+
+                  <TournamentCoverFormField
+                    label="QR-код для оплаты"
+                    labelVariant="plain"
+                    placeholderText="QR-код"
+                    alt="QR-код для оплаты подписки"
+                    hint="JPEG, PNG, WebP или GIF. После загрузки изображение будет показано на странице подписки."
+                    coverUrl={form.subscriptionQrImageUrl}
+                    onChange={(value) => setField("subscriptionQrImageUrl", value)}
+                    disabled={saving}
+                    onUploadingChange={setUploadingQr}
+                  />
+                  <Input
+                    label="Сумма подписки"
+                    value={form.subscriptionAmount}
+                    onChange={(value) => setField("subscriptionAmount", value)}
+                    placeholder="5000"
+                  />
+                  <Input
+                    label="Валюта"
+                    value={form.subscriptionCurrency}
+                    onChange={(value) => setField("subscriptionCurrency", value)}
+                    placeholder="KZT"
+                  />
+                  <Input
+                    label="Период"
+                    value={form.subscriptionPeriodLabel}
+                    onChange={(value) => setField("subscriptionPeriodLabel", value)}
+                    placeholder="1 месяц"
+                  />
+                  <label className="admin-site-contact__textarea-wrap">
+                    <span className="admin-site-contact__textarea-label">
+                      Инструкция по оплате
+                    </span>
+                    <textarea
+                      className="admin-site-contact__textarea"
+                      value={form.subscriptionPaymentInstructions}
+                      onChange={(event) =>
+                        setField("subscriptionPaymentInstructions", event.target.value)
+                      }
+                      placeholder="Отсканируйте QR в Kaspi и переведите указанную сумму."
+                      rows={4}
+                    />
+                  </label>
+                </div>
+              </section>
+
               <div className="admin-site-contact__footer">
                 {updatedLabel && (
                   <p className="admin-site-contact__updated">Последнее обновление: {updatedLabel}</p>
@@ -275,7 +419,7 @@ export default function AdminSiteContactPage() {
                   <PrimaryButton
                     text={saving ? "Сохранение..." : "Сохранить"}
                     htmlType="submit"
-                    disabled={saving}
+                    disabled={saving || uploadingQr}
                   />
                 </div>
               </div>

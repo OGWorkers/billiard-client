@@ -16,6 +16,12 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const isLogin = pathname === "/admin/login";
 
+  const hydrated = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+
   const hasToken = useSyncExternalStore(
     tokenService.subscribe,
     () => Boolean(tokenService.get()),
@@ -23,17 +29,17 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    if (isLogin) return;
+    if (!hydrated || isLogin) return;
     if (!hasToken) {
       router.replace("/admin/login");
     }
-  }, [hasToken, isLogin, router]);
+  }, [hydrated, hasToken, isLogin, router]);
 
   if (isLogin) {
     return <>{children}</>;
   }
 
-  if (!hasToken) {
+  if (!hydrated || !hasToken) {
     return (
       <div className="admin-layout__auth-pending" role="status" aria-live="polite">
         Проверка доступа…

@@ -45,6 +45,29 @@
   color: var(--color-neutral-300);
 }
 
+.admin-site-contact__textarea-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-site-contact__textarea-label {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-300);
+}
+
+.admin-site-contact__textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--card-border);
+  background: var(--alpha-white-06);
+  color: var(--color-white);
+  font: inherit;
+  resize: vertical;
+}
+
 .admin-site-contact__form-actions {
   display: flex;
   gap: 8px;

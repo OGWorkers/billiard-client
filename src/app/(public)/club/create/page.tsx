@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
 import ClubForm, { type ClubFormSubmitMeta } from "@/components/club/ClubForm";
 import { clubService } from "@/services/clubService";
 import type { CreateClubRequest } from "@/types/club";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useRequireOrganizerAccess } from "@/hooks/useRequireOrganizerAccess";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import { authService } from "@/services/authService";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
@@ -21,17 +21,10 @@ const CLUB_LIST_PATH = "/club";
 
 export default function CreateClubPage() {
   const router = useRouter();
-  const { user, isAuthorized, initialized } = useRequireAuth();
+  const { isAuthorized, initialized, hasAccess } = useRequireOrganizerAccess();
   const { setUser } = useUserAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
   const { showToast } = useToast();
-
-  useEffect(() => {
-    if (!initialized) return;
-    if (user?.type === "physical") {
-      router.replace(CLUB_LIST_PATH);
-    }
-  }, [initialized, router, user?.type]);
 
   const handleSubmit = useCallback(
     async (payload: CreateClubRequest, meta?: ClubFormSubmitMeta) => {
@@ -91,7 +84,7 @@ export default function CreateClubPage() {
     return <AuthRequiredState initialized={initialized} />;
   }
 
-  if (user?.type === "physical") {
+  if (!hasAccess) {
     return null;
   }
 

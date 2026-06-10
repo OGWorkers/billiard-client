@@ -52,11 +52,11 @@ export default function ProfileBody({
   const [deleteAnnouncementId, setDeleteAnnouncementId] = useState<number | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const isOwnProfile = authUser != null && authUser.id === player.id;
-  const isJuridicalProfile = player.type === "juridical";
-  const showAnnouncementsTab = isJuridicalProfile;
+  const hasOrganizerAccess = Boolean(player.subscription?.isActive);
+  const showAnnouncementsTab = hasOrganizerAccess;
   const showFavoritesTab = showEditProfileButton;
   const showApplicationsTab = showEditProfileButton;
-  const showCreatedTournamentsTab = isJuridicalProfile;
+  const showCreatedTournamentsTab = hasOrganizerAccess;
 
   const {
     activePageTab,

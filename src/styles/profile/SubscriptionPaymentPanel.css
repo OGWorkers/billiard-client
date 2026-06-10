@@ -1,0 +1,126 @@
+.subscription-payment-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  text-align: center;
+}
+
+.subscription-payment-panel__title {
+  margin: 0;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.subscription-payment-panel__lead {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--color-neutral-400);
+}
+
+.subscription-payment-panel__price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: min(100%, 20rem);
+  padding: 0.85rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--alpha-neutral-700-60);
+  background: color-mix(in srgb, var(--color-neutral-900) 45%, transparent);
+}
+
+.subscription-payment-panel__price-label {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-neutral-500);
+}
+
+.subscription-payment-panel__price-value {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: var(--color-white);
+}
+
+.subscription-payment-panel__price-period {
+  font-size: var(--fs-sm);
+  color: var(--color-neutral-400);
+}
+
+.subscription-payment-panel__qr-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.subscription-payment-panel__qr-image {
+  display: block;
+  width: min(100%, 48rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.subscription-payment-panel__qr-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: min(100%, 48rem);
+  min-height: 20rem;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px dashed var(--alpha-neutral-700-60);
+  background: color-mix(in srgb, var(--color-neutral-900) 35%, transparent);
+  color: var(--color-neutral-500);
+  text-align: center;
+}
+
+.subscription-payment-panel__qr-placeholder-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--color-neutral-300);
+}
+
+.subscription-payment-panel__qr-placeholder-text {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-neutral-500);
+}
+
+.subscription-payment-panel__instructions {
+  margin: 0;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 0.75rem;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-neutral-300);
+  background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
+  border: 1px solid var(--alpha-neutral-700-60);
+}
+
+.subscription-payment-panel__note {
+  margin: 0;
+  width: 100%;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--color-neutral-500);
+}
+
+.subscription-payment-panel__cta {
+  align-self: center;
+  min-width: min(100%, 16rem);
+  min-height: 46px;
+}
+
+.subscription-status-steps {
+  margin-top: 0.25rem;
+  margin-bottom: 0.5rem;
+}

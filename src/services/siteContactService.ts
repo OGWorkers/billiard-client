@@ -65,10 +65,12 @@ function toPayload(data: UpdateSiteContactSettingsRequest): UpdateSiteContactSet
   const payload: UpdateSiteContactSettingsRequest = {};
 
   for (const [key, value] of Object.entries(data) as Array<
-    [keyof UpdateSiteContactSettingsRequest, string | null | undefined]
+    [keyof UpdateSiteContactSettingsRequest, string | number | null | undefined]
   >) {
     if (value === undefined) continue;
-    payload[key] = typeof value === "string" ? value.trim() || null : value;
+    if (typeof value === "string") {
+      (payload as Record<string, string | null>)[key] = value.trim() || null;
+    }
   }
 
   return payload;

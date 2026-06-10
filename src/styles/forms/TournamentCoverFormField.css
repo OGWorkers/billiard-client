@@ -17,6 +17,13 @@
   letter-spacing: 0.06em;
 }
 
+.tournament-cover-form__label--plain {
+  color: var(--color-neutral-300);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+}
+
 .tournament-cover-form__photo-upload {
   display: flex;
   align-items: flex-end;
@@ -111,10 +118,36 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   flex: 1;
+  min-width: 0;
   justify-content: flex-end;
 }
 
-.tournament-cover-form__upload-field input[type="file"] {
+.tournament-cover-form__upload-field-title {
+  display: block;
+}
+
+.tournament-cover-form__file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.tournament-cover-form__file-input-label {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+
+.tournament-cover-form__file-name {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--color-text-muted);
+  word-break: break-all;
+}
+
+.tournament-cover-form__file-input-label input[type="file"] {
+  width: 100%;
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface-neutral-900);
@@ -128,19 +161,41 @@
   vertical-align: middle;
 }
 
-.tournament-cover-form__upload-field input[type="file"]:hover {
+.tournament-cover-form__file-input-label input[type="file"]:hover {
   border-color: var(--alpha-primary-60);
 }
 
-.tournament-cover-form__upload-field input[type="file"]:focus {
+.tournament-cover-form__file-input-label input[type="file"]:focus {
   outline: none;
   border-color: var(--alpha-primary-60);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--alpha-primary-60) 40%, transparent);
 }
 
 .tournament-cover-form__remove-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
   height: 42px;
-  font-size: var(--fs-sm) !important;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-neutral-900);
+  color: var(--color-neutral-300);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.tournament-cover-form__remove-photo:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .tournament-cover-form__remove-photo:hover {
@@ -153,10 +208,6 @@
   border-color: color-mix(in srgb, var(--color-fill-meter-high) 45%, transparent);
 }
 
-.tournament-cover-form__remove-photo svg {
-  width: 16px;
-  height: 16px;
-}
 
 .tournament-cover-form__hint {
   font-size: var(--fs-xs);

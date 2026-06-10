@@ -84,7 +84,7 @@ export default function Header2() {
   const profileTab = searchParams.get("tab");
 
   const { user, initialized, logout } = useUserAuth();
-  const isJuridicalUser = user?.type === "juridical";
+  const hasOrganizerAccess = Boolean(user?.subscription?.isActive);
   
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -302,7 +302,7 @@ export default function Header2() {
                     <IconStar />
                     Избранное
                   </Link>
-                  {isJuridicalUser ? (
+                  {hasOrganizerAccess ? (
                     <Link
                       href="/profile?tab=announcements"
                       prefetch={false}

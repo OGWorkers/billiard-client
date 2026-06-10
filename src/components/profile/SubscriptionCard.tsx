@@ -140,25 +140,22 @@ function getSubscriberHint(subscription?: Subscription | null): string {
   return "Доступ к созданию клубов, турниров и объявлений открыт.";
 }
 
-function getBadgeLabel(
-  userType: User["type"] | undefined,
-  status: Subscription["status"] | undefined,
-  isSubscriber: boolean,
-): string | null {
-  if (isSubscriber) {
-    if (userType === "juridical") return "Подписчик";
-    if (status) return STATUS_LABEL[status];
-    return "Активна";
-  }
+function getBadgeLabel(status: Subscription["status"] | undefined, isActive: boolean): string | null {
+  if (isActive && status) return STATUS_LABEL[status];
+  if (isActive) return "Активна";
   if (status) return STATUS_LABEL[status];
   return null;
 }
 
-export default function SubscriptionCard({ subscription, userType }: Props) {
+function getCtaLabel(status: Subscription["status"] | undefined): string {
+  if (status === "expired" || status === "cancelled") return "Продлить подписку";
+  return "Оформить подписку";
+}
+
+export default function SubscriptionCard({ subscription }: Props) {
   const isActive = subscription?.isActive ?? false;
   const status = subscription?.status;
-  const isSubscriber = userType === "juridical" || isActive;
-  const badgeLabel = getBadgeLabel(userType, status, isSubscriber);
+  const badgeLabel = getBadgeLabel(status, isActive);
 
   return (
     <InfoCard
@@ -171,7 +168,7 @@ export default function SubscriptionCard({ subscription, userType }: Props) {
           </span>
           {badgeLabel ? (
             <span
-              className={`subscription-card__badge subscription-card__badge--${isSubscriber ? "active" : "inactive"}`}
+              className={`subscription-card__badge subscription-card__badge--${isActive ? "active" : "inactive"}`}
             >
               {badgeLabel}
             </span>
@@ -179,7 +176,7 @@ export default function SubscriptionCard({ subscription, userType }: Props) {
         </span>
       }
     >
-      {isSubscriber ? (
+      {isActive ? (
         <div className="subscription-card__body">
           <SubscriptionDurationPanel subscription={subscription} />
           <p className="subscription-card__hint">{getSubscriberHint(subscription)}</p>
@@ -192,13 +189,11 @@ export default function SubscriptionCard({ subscription, userType }: Props) {
               : "Подписка не оформлена."}
           </p>
           <p className="subscription-card__hint">
-            Оформите подписку, чтобы создавать клубы, турниры и объявления.
-            Первые 14 дней — бесплатно.
+            Оформите подписку, чтобы создавать клубы, турниры и объявления. После одобрения
+            данных оплата проходит по QR-коду.
           </p>
           <Link href="/profile/subscription" className="subscription-card__cta">
-            {status === "expired" || status === "cancelled"
-              ? "Продлить подписку"
-              : "Оформить подписку"}
+            {getCtaLabel(status)}
           </Link>
         </div>
       )}

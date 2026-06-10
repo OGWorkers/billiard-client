@@ -1,9 +1,10 @@
 .subscription-page__card {
-  background: var(--card-background);
-  border: 1px solid var(--alpha-neutral-700-60);
-  border-radius: 1rem;
   padding: 1.5rem;
   margin-top: 1.25rem;
+}
+
+.subscription-page__card--payment {
+  padding: clamp(1.5rem, 4vw, 2rem);
 }
 
 .subscription-page__benefits {
@@ -36,6 +37,20 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
+}
+
+.subscription-page__notice--inline {
+  margin-bottom: 1rem;
+}
+
+.subscription-page__embedded-card {
+  margin-top: 0.25rem;
+}
+
+.subscription-page__embedded-card .subscription-card {
+  border: none;
+  padding: 0;
+  background: transparent;
 }
 
 .subscription-page__notice-icon {

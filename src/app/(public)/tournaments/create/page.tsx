@@ -3,11 +3,11 @@
 import "../tournaments.css";
 import "@/styles/layout/AppSectionBand.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Building2, Clock4, Edit, Globe, MapPin, Network, Plus, Scale, Target, Trophy, X } from "lucide-react";
 
 import { useCreateTournament } from "@/hooks/useCreateTournament";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+import { useRequireOrganizerAccess } from "@/hooks/useRequireOrganizerAccess";
 
 import { useRouter } from "next/navigation";
 
@@ -68,7 +68,7 @@ export default function CreateTournamentPage() {
   const router = useRouter();
   const { showToast } = useToast();
 
-  const { user, initialized, isAuthorized } = useRequireAuth();
+  const { user, initialized, isAuthorized, hasAccess } = useRequireOrganizerAccess();
   const { clubs, loading, error, createTournament } = useCreateTournament(
     user?.id,
   );
@@ -102,12 +102,6 @@ export default function CreateTournamentPage() {
     }
   }
 
-  useEffect(() => {
-    if (!initialized) return;
-    if (user?.type === "physical") {
-      router.replace("/tournaments");
-    }
-  }, [initialized, router, user?.type]);
 
   const clubOptions: SelectOption[] = [
     { value: "", label: "Выберите клуб" },
@@ -216,7 +210,7 @@ export default function CreateTournamentPage() {
     return <AuthRequiredState initialized={initialized} />;
   }
 
-  if (user?.type === "physical") {
+  if (!hasAccess) {
     return null;
   }
 
