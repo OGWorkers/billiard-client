@@ -59,6 +59,8 @@ type AppSectionBandProps = {
   };
   /** Скрыть поле поиска (например, на странице календарного плана) */
   hideSearch?: boolean;
+  /** Только фильтр по датам без статуса (календарный план) */
+  tournamentFiltersDatesOnly?: boolean;
   /** Явные подписи крошек (без смены URL) */
   breadcrumbItems?: BreadcrumbItem[];
 };
@@ -90,6 +92,7 @@ export default function AppSectionBandFresh({
   onViewModeChange,
   announcementFilters,
   hideSearch = false,
+  tournamentFiltersDatesOnly = false,
   breadcrumbItems,
 }: AppSectionBandProps) {
   const { user } = useUserAuth();
@@ -285,16 +288,20 @@ export default function AppSectionBandFresh({
                 <Filter size={13} />
                 <span>Фильтры:</span>
               </div>
-              <div className="app-section-band__filters-actions tournaments-filters--stretched">
-                <SelectDropdown
-                  value={statusValue}
-                  options={statusOptions}
-                  onChange={(value) =>
-                    onStatusChange?.(value as TournamentStatusFilter)
-                  }
-                  ariaLabel="Все"
-                  leadingIcon={<Filter size={14} />}
-                />
+              <div
+                className={`app-section-band__filters-actions tournaments-filters--stretched${tournamentFiltersDatesOnly ? " tournaments-filters--dates-only" : ""}`}
+              >
+                {!tournamentFiltersDatesOnly ? (
+                  <SelectDropdown
+                    value={statusValue}
+                    options={statusOptions}
+                    onChange={(value) =>
+                      onStatusChange?.(value as TournamentStatusFilter)
+                    }
+                    ariaLabel="Все"
+                    leadingIcon={<Filter size={14} />}
+                  />
+                ) : null}
                 <div className="tournament-band__filters-date-range">
                   <div className="flex row items-center gap-3 flex-nowrap w-full">
                     с

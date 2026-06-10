@@ -2,15 +2,19 @@
 
 import "../tournaments.css";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import DataTable, { type TableColumn } from "@/components/list/DataTable";
 import AppImage from "@/components/media/AppImage";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
+import Pagination from "@/components/page/Pagination";
 import TournamentCoverPlaceholder from "@/components/tournament/TournamentCoverPlaceholder";
-import { tournamentService } from "@/services/tournamentsService";
+import {
+  CALENDAR_PLAN_PAGE_SIZE,
+  useCalendarPlanClient,
+} from "@/hooks/useCalendarPlanClient";
 import type { TournamentListItem } from "@/types/tournament";
 import { toApiAssetUrl } from "@/lib/apiAsset";
 
@@ -36,39 +40,22 @@ function formatPlanDates(startIso: string, endIso: string): string {
   return `${startLabel} — ${dateFmt.format(end)}`;
 }
 
-function isTournamentInYear(t: TournamentListItem, year: number): boolean {
-  if (!t.startDate || t.startDate.startsWith("0001-01-01")) return false;
-  return new Date(t.startDate).getFullYear() === year;
-}
-
 export default function TournamentCalendarPlanPage() {
   const router = useRouter();
-  const [rows, setRows] = useState<TournamentListItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const all = await tournamentService.getAll();
-      const filtered = all
-        .filter((t) => isTournamentInYear(t, PLAN_YEAR))
-        .sort(
-          (a, b) =>
-            new Date(b.startDate).getTime() - new Date(a.startDate).getTime(),
-        );
-      setRows(filtered);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка загрузки");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const {
+    rows,
+    totalCount,
+    loading,
+    error,
+    page,
+    totalPages,
+    setPage,
+    dateFrom,
+    dateTo,
+    setDateFrom,
+    setDateTo,
+    hasActiveDateFilter,
+  } = useCalendarPlanClient(PLAN_YEAR);
 
   const columns: Array<TableColumn<TournamentListItem>> = useMemo(
     () => [
@@ -77,7 +64,7 @@ export default function TournamentCalendarPlanPage() {
         header: "№",
         render: (_row, index) => (
           <span className="player-table__rank-badge player-table__rank-badge--muted">
-            {index + 1}
+            {(page - 1) * CALENDAR_PLAN_PAGE_SIZE + index + 1}
           </span>
         ),
       },
@@ -130,21 +117,41 @@ export default function TournamentCalendarPlanPage() {
         render: (t) => formatPlanDates(t.startDate, t.endDate),
       },
     ],
-    [],
+    [page],
+  );
+
+  const emptyMessage = hasActiveDateFilter ? (
+    <>
+      <strong>Ничего не найдено.</strong>
+      <br />
+      Попробуйте изменить диапазон дат.
+    </>
+  ) : (
+    <>
+      <strong>Нет турниров в календарном плане на {PLAN_YEAR} год.</strong>
+      <br />
+      Турниры с датой начала в этом году появятся в таблице автоматически.
+    </>
   );
 
   return (
     <main className="page-shell">
       <div className="page-shell__wrap max-w w-full">
         <AppSectionBandFresh
+          className="tournament-band"
           greenTitle="Мероприятия"
           title={`Календарный план ${PLAN_YEAR}`}
           type="tournaments"
           icon={CalendarDays}
-          filters={false}
-          tournamentsCount={rows.length}
+          filters
+          tournamentFiltersDatesOnly
+          tournamentsCount={totalCount}
           manager={true}
           hideSearch
+          tournamentDateFrom={dateFrom}
+          onTournamentDateFromChange={setDateFrom}
+          tournamentDateTo={dateTo}
+          onTournamentDateToChange={setDateTo}
         />
 
         <section className="tournaments">
@@ -159,11 +166,7 @@ export default function TournamentCalendarPlanPage() {
                   {error}
                 </p>
               ) : rows.length === 0 ? (
-                <p className="tournaments-board__empty">
-                  <strong>Нет турниров в календарном плане на {PLAN_YEAR} год.</strong>
-                  <br />
-                  Турниры с датой начала в этом году появятся в таблице автоматически.
-                </p>
+                <p className="tournaments-board__empty">{emptyMessage}</p>
               ) : (
                 <div className="calendar-plan-page__stack">
                   <section
@@ -188,6 +191,15 @@ export default function TournamentCalendarPlanPage() {
               )}
             </div>
           </div>
+
+          {!loading && !error && totalPages > 1 ? (
+            <Pagination
+              page={page}
+              totalPages={totalPages}
+              onPageChange={setPage}
+              ariaLabel="Страницы календарного плана"
+            />
+          ) : null}
         </section>
       </div>
     </main>

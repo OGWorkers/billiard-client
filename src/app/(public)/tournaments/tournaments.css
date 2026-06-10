@@ -506,6 +506,15 @@
   border-top: 1px solid var(--bracket-match-divider);
 }
 
+.tournaments-filters--dates-only {
+  width: 100%;
+}
+
+.tournaments-filters--dates-only .tournament-band__filters-date-range {
+  flex: 1;
+  min-width: 0;
+}
+
 .tournament-band__filters-date-range {
   display: flex;
   flex-direction: row;
