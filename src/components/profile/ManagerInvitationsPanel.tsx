@@ -40,7 +40,13 @@ function isInvitationApproved(status: ManagerInvitation["status"]): boolean {
   return s === "accepted" || s === "approved";
 }
 
-export default function ManagerInvitationsPanel() {
+type ManagerInvitationsPanelProps = {
+  onInvitationsChanged?: () => void | Promise<void>;
+};
+
+export default function ManagerInvitationsPanel({
+  onInvitationsChanged,
+}: ManagerInvitationsPanelProps) {
   const { showToast } = useToast();
   const [incoming, setIncoming] = useState<ManagerInvitation[]>([]);
   const [outgoing, setOutgoing] = useState<ManagerInvitation[]>([]);
@@ -108,6 +114,7 @@ export default function ManagerInvitationsPanel() {
             : "Приглашение отклонено.",
       });
       await load();
+      await onInvitationsChanged?.();
       setRespondDialog(null);
     } catch (e) {
       showToast({
@@ -130,6 +137,7 @@ export default function ManagerInvitationsPanel() {
         message: "Приглашение отозвано.",
       });
       await load();
+      await onInvitationsChanged?.();
       setCancelInviteId(null);
     } catch (e) {
       showToast({

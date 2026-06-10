@@ -13,11 +13,11 @@ import {
 import {
   loadApplicationsTabBundle,
   loadFavoriteAnnouncementsByIds,
-  loadManagedTournamentsMerged,
+  loadManagedTournamentsPage,
   loadMyAnnouncementsLists,
-  loadParticipantTournaments,
+  loadParticipantTournamentsPage,
 } from "@/services/profileBodyLoaders";
-import type { Tournament, TournamentApplication } from "@/types/tournament";
+import type { TournamentApplication, TournamentListItem } from "@/types/tournament";
 import { useApplicationUnread } from "@/hooks/useApplicationUnread";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { ProfileAnnouncementItem, ProfileNotificationItem } from "@/services/profileBodyMapper";
@@ -48,11 +48,18 @@ export function useProfileBodyData({
 }: Params) {
   const { userId, initialized, hasToken } = useUserAuth();
 
-  const [playerTournaments, setPlayerTournaments] = useState<Tournament[]>([]);
-  const [managedTournaments, setManagedTournaments] = useState<Tournament[]>([]);
+  const [playerTournaments, setPlayerTournaments] = useState<TournamentListItem[]>([]);
+  const [playerTournamentsPage, setPlayerTournamentsPage] = useState(1);
+  const [playerTournamentsTotal, setPlayerTournamentsTotal] = useState(0);
+  const [playerTournamentsTotalPages, setPlayerTournamentsTotalPages] = useState(1);
   const [tournamentsLoading, setTournamentsLoading] = useState(true);
-  const [managedTournamentsLoading, setManagedTournamentsLoading] = useState(false);
   const [tournamentsError, setTournamentsError] = useState<string | null>(null);
+
+  const [managedTournaments, setManagedTournaments] = useState<TournamentListItem[]>([]);
+  const [managedTournamentsPage, setManagedTournamentsPage] = useState(1);
+  const [managedTournamentsTotal, setManagedTournamentsTotal] = useState(0);
+  const [managedTournamentsTotalPages, setManagedTournamentsTotalPages] = useState(1);
+  const [managedTournamentsLoading, setManagedTournamentsLoading] = useState(false);
   const [managedTournamentsError, setManagedTournamentsError] = useState<string | null>(null);
 
   const [favoriteAnnouncementIds, setFavoriteAnnouncementIds] = useState<number[]>([]);
@@ -67,12 +74,6 @@ export function useProfileBodyData({
   const [myApplications, setMyApplications] = useState<TournamentApplication[]>([]);
   const [applicationsLoading, setApplicationsLoading] = useState(false);
   const [applicationsError, setApplicationsError] = useState<string | null>(null);
-  const [applicationTournamentNames, setApplicationTournamentNames] = useState<Record<number, string>>(
-    {},
-  );
-  const [applicationTournamentSlugs, setApplicationTournamentSlugs] = useState<Record<number, string>>(
-    {},
-  );
   const [legalStatusNotifications, setLegalStatusNotifications] = useState<ProfileNotificationItem[]>(
     [],
   );
@@ -83,6 +84,13 @@ export function useProfileBodyData({
     markMyApplicationsSeen,
     markManagerInvitationsSeen,
   } = useApplicationUnread(showApplicationsTab && initialized && hasToken);
+
+  const acknowledgeApplicationsTabSeen = useCallback(async () => {
+    try {
+      await Promise.all([markMyApplicationsSeen(), markManagerInvitationsSeen()]);
+      await refreshApplicationsUnread();
+    } catch {}
+  }, [markMyApplicationsSeen, markManagerInvitationsSeen, refreshApplicationsUnread]);
 
   const refreshFavoriteAnnouncementIds = useCallback(() => {
     setFavoriteAnnouncementIds(readAnnouncementFavoriteIds(userId));
@@ -119,16 +127,31 @@ export function useProfileBodyData({
   }, [userId]);
 
   useEffect(() => {
+    setPlayerTournamentsPage(1);
+    setManagedTournamentsPage(1);
+  }, [activeTournamentTab, playerId]);
+
+  useEffect(() => {
+    if (activePageTab !== "profile" || activeTournamentTab !== "participating") return;
+
     let cancelled = false;
     const load = async () => {
       setTournamentsLoading(true);
       setTournamentsError(null);
       try {
-        const tournaments = await loadParticipantTournaments(playerId);
-        if (!cancelled) setPlayerTournaments(tournaments);
+        const response = await loadParticipantTournamentsPage(playerId, playerTournamentsPage);
+        if (cancelled) return;
+        setPlayerTournaments(response.data);
+        setPlayerTournamentsTotal(response.meta.total);
+        setPlayerTournamentsTotalPages(Math.max(response.meta.totalPages, 1));
+        if (response.meta.page > response.meta.totalPages && response.meta.totalPages > 0) {
+          setPlayerTournamentsPage(response.meta.totalPages);
+        }
       } catch {
         if (!cancelled) {
           setPlayerTournaments([]);
+          setPlayerTournamentsTotal(0);
+          setPlayerTournamentsTotalPages(1);
           setTournamentsError(ERR_PARTICIPANT_TOURNAMENTS);
         }
       } finally {
@@ -139,20 +162,29 @@ export function useProfileBodyData({
     return () => {
       cancelled = true;
     };
-  }, [playerId]);
+  }, [activePageTab, activeTournamentTab, playerId, playerTournamentsPage]);
 
   useEffect(() => {
-    if (activeTournamentTab !== "mine") return;
+    if (activePageTab !== "profile" || activeTournamentTab !== "mine") return;
+
     let cancelled = false;
     const load = async () => {
       setManagedTournamentsLoading(true);
       setManagedTournamentsError(null);
       try {
-        const merged = await loadManagedTournamentsMerged(playerId);
-        if (!cancelled) setManagedTournaments(merged);
+        const response = await loadManagedTournamentsPage(playerId, managedTournamentsPage);
+        if (cancelled) return;
+        setManagedTournaments(response.data);
+        setManagedTournamentsTotal(response.meta.total);
+        setManagedTournamentsTotalPages(Math.max(response.meta.totalPages, 1));
+        if (response.meta.page > response.meta.totalPages && response.meta.totalPages > 0) {
+          setManagedTournamentsPage(response.meta.totalPages);
+        }
       } catch {
         if (!cancelled) {
           setManagedTournaments([]);
+          setManagedTournamentsTotal(0);
+          setManagedTournamentsTotalPages(1);
           setManagedTournamentsError(ERR_MANAGED_TOURNAMENTS);
         }
       } finally {
@@ -163,7 +195,7 @@ export function useProfileBodyData({
     return () => {
       cancelled = true;
     };
-  }, [activeTournamentTab, playerId]);
+  }, [activePageTab, activeTournamentTab, managedTournamentsPage, playerId]);
 
   useEffect(() => {
     if (activePageTab !== "applications" || !showApplicationsTab) return;
@@ -175,14 +207,10 @@ export function useProfileBodyData({
         const bundle = await loadApplicationsTabBundle();
         if (cancelled) return;
         setMyApplications(bundle.applications);
-        setApplicationTournamentNames(bundle.tournamentNames);
-        setApplicationTournamentSlugs(bundle.tournamentSlugs);
         setLegalStatusNotifications(bundle.legalNotifications);
       } catch {
         if (!cancelled) {
           setMyApplications([]);
-          setApplicationTournamentSlugs({});
-          setApplicationTournamentNames({});
           setLegalStatusNotifications([]);
           setApplicationsError(ERR_APPLICATIONS);
         }
@@ -197,23 +225,8 @@ export function useProfileBodyData({
 
   useEffect(() => {
     if (activePageTab !== "applications" || !showApplicationsTab) return;
-    let cancelled = false;
-    void (async () => {
-      try {
-        await Promise.all([markMyApplicationsSeen(), markManagerInvitationsSeen()]);
-      } catch {}
-      if (!cancelled) await refreshApplicationsUnread();
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    activePageTab,
-    showApplicationsTab,
-    markMyApplicationsSeen,
-    markManagerInvitationsSeen,
-    refreshApplicationsUnread,
-  ]);
+    void acknowledgeApplicationsTabSeen();
+  }, [activePageTab, showApplicationsTab, acknowledgeApplicationsTabSeen]);
 
   useEffect(() => {
     refreshFavoriteAnnouncementIds();
@@ -294,7 +307,15 @@ export function useProfileBodyData({
 
   return {
     playerTournaments,
+    playerTournamentsPage,
+    setPlayerTournamentsPage,
+    playerTournamentsTotal,
+    playerTournamentsTotalPages,
     managedTournaments,
+    managedTournamentsPage,
+    setManagedTournamentsPage,
+    managedTournamentsTotal,
+    managedTournamentsTotalPages,
     tournamentsLoading,
     managedTournamentsLoading,
     tournamentsError,
@@ -310,10 +331,9 @@ export function useProfileBodyData({
     myApplications,
     applicationsLoading,
     applicationsError,
-    applicationTournamentNames,
-    applicationTournamentSlugs,
     legalStatusNotifications,
     applicationsTabUnreadCount,
+    acknowledgeApplicationsTabSeen,
     refreshFavoriteAnnouncementIds,
     refreshMyAnnouncements,
     handleToggleAnnouncementFavorite,

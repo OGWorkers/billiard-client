@@ -41,6 +41,9 @@ class TournamentService {
     if (typeof params.participantId === "number") {
       queryParams.append("participantId", String(params.participantId));
     }
+    if (typeof params.managerId === "number") {
+      queryParams.append("managerId", String(params.managerId));
+    }
     if (params.sort) {
       queryParams.append("sort", params.sort);
     }

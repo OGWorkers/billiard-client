@@ -8,6 +8,16 @@ function isAdminLoginPath(url: string | undefined): boolean {
   return url === "/admin/login" || url.endsWith("/admin/login");
 }
 
+/** Логин/регистрация — 401 не должен запускать refresh и редирект. */
+export function isPublicAuthPath(url: string | undefined): boolean {
+  if (!url) return false;
+  return (
+    url.endsWith("/auth/login") ||
+    url.endsWith("/auth/register") ||
+    isAdminLoginPath(url)
+  );
+}
+
 /** Запросы к админ API (401 обрабатываем отдельно в refresh-интерсепторе). */
 export function isAdminApiPath(url: string | undefined): boolean {
   if (!url) return false;
@@ -15,9 +25,7 @@ export function isAdminApiPath(url: string | undefined): boolean {
 }
 
 function shouldAttachAuth(url: string): boolean {
-  if (isAdminLoginPath(url)) return false;
-  if (url.endsWith("/auth/login") || url.endsWith("/auth/register")) return false;
-  return true;
+  return !isPublicAuthPath(url);
 }
 
 export function setupInterceptors() {

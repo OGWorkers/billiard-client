@@ -99,6 +99,7 @@ export type GetTournamentsParams = {
   dateTo?: string;
   clubId?: number;
   participantId?: number;
+  managerId?: number;
   sort?: "createdAt" | "startDate";
   order?: "asc" | "desc";
 };
@@ -125,6 +126,8 @@ export type TournamentApplicationStatus =
 export type TournamentApplication = {
   id: number;
   tournamentId: number;
+  tournamentTitle?: string;
+  tournamentSlug?: string;
   userId: number;
   firstName: string;
   lastName: string;

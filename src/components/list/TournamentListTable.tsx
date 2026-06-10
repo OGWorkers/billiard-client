@@ -16,7 +16,13 @@ type TournamentListTableProps = {
   title?: string;
   controls?: ReactNode;
   totalLabel?: string;
+  /** Общее число записей с сервера (для пагинации). */
+  totalCount?: number;
+  /** Данные уже отсортированы на сервере (startDate desc). */
+  serverSorted?: boolean;
   loading?: boolean;
+  /** Пагинация или другой футер внутри карточки списка. */
+  footer?: ReactNode;
 };
 
 export default function TournamentListTable({
@@ -24,28 +30,35 @@ export default function TournamentListTable({
   title,
   controls,
   totalLabel = "Принято участий",
+  totalCount,
+  serverSorted = false,
   loading = false,
+  footer,
 }: TournamentListTableProps) {
-  const sortedTournaments = [...tournaments].sort((left, right) => {
-    const leftDate = Date.parse(left.startDate);
-    const rightDate = Date.parse(right.startDate);
+  const displayTournaments = serverSorted
+    ? tournaments
+    : [...tournaments].sort((left, right) => {
+        const leftDate = Date.parse(left.startDate);
+        const rightDate = Date.parse(right.startDate);
 
-    if (Number.isNaN(leftDate) || Number.isNaN(rightDate)) return 0;
-    return rightDate - leftDate;
-  });
+        if (Number.isNaN(leftDate) || Number.isNaN(rightDate)) return 0;
+        return rightDate - leftDate;
+      });
+
+  const displayTotal = totalCount ?? displayTournaments.length;
 
   return (
     <div className="tournament-list-table">
       <div className="tournament-list-table__head">
         <h3 className="tournament-list-table__heading">{title}</h3>
-        <span className="tournament-list-table__total">{totalLabel}: {sortedTournaments.length}</span>
+        <span className="tournament-list-table__total">{totalLabel}: {displayTotal}</span>
       </div>
       {controls ? <div className="tournament-list-table__controls">{controls}</div> : null}
 
       {loading ? (
         <LoadingSkeleton lines={3} />
       ) : (
-        sortedTournaments.map((tournament) => {
+        displayTournaments.map((tournament) => {
         const statusClass = `tournament-list-table__status tournament-list-table__status--${tournament.status.toLowerCase()}`;
         const coverSrc = toApiAssetUrl(tournament.coverUrl?.trim());
         return (
@@ -92,6 +105,8 @@ export default function TournamentListTable({
         );
         })
       )}
+
+      {footer ? <div className="tournament-list-table__footer">{footer}</div> : null}
     </div>
   );
 }

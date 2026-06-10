@@ -36,13 +36,29 @@ function extractFromErrorsArray(errors: unknown): string | null {
   return null;
 }
 
+const KNOWN_API_ERRORS: Record<string, string> = {
+  "invalid credentials": "Неверный логин или пароль.",
+  "invalid token": "Сессия истекла. Войдите снова.",
+};
+
+function localizeApiMessage(message: string, status: number | null): string {
+  const normalized = message.trim().toLowerCase();
+  if (KNOWN_API_ERRORS[normalized]) {
+    return KNOWN_API_ERRORS[normalized];
+  }
+  if (status === 401) {
+    return "Неверный логин или пароль.";
+  }
+  return message;
+}
+
 function mapByStatus(status: number | null, fallback: string): string {
   if (status == null) return fallback;
   if (status === 400 || status === 422) {
     return "Проверьте заполнение полей формы и попробуйте снова.";
   }
   if (status === 401) {
-    return "Неверные учетные данные. Проверьте email и пароль.";
+    return "Неверный логин или пароль.";
   }
   if (status === 403) {
     return "Недостаточно прав для выполнения этого действия.";
@@ -77,7 +93,7 @@ export function getUserErrorMessage(error: unknown, fallback: string): string {
     fromPayload = toStringValue((apiPayload as ApiErrorPayload).code);
   }
 
-  if (fromPayload) return fromPayload;
+  if (fromPayload) return localizeApiMessage(fromPayload, status);
 
   const fromMessage = toStringValue(source.message);
   if (fromMessage) return fromMessage;

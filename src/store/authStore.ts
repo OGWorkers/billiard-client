@@ -20,13 +20,17 @@ export const useAuth = create<AuthState>((set) => ({
 
   login: async (phone, password) => {
     set({ loading: true });
-
-    const loginUser = await authService.login({ phone, password });
     try {
-      const fullUser = await authService.me();
-      set({ user: fullUser, loading: false });
-    } catch {
-      set({ user: loginUser, loading: false });
+      const loginUser = await authService.login({ phone, password });
+      try {
+        const fullUser = await authService.me();
+        set({ user: fullUser, loading: false });
+      } catch {
+        set({ user: loginUser, loading: false });
+      }
+    } catch (error) {
+      set({ loading: false });
+      throw error;
     }
   },
 

@@ -58,6 +58,11 @@ function resolveProfileCategory(dto: AnnouncementListItemDto): "equipment" | "co
   return "master";
 }
 
+export function normalizeFavoriteFromListItem(dto: AnnouncementListItemDto): ProfileAnnouncementItem {
+  const status: "active" | "inactive" = dto.status === "active" ? "active" : "inactive";
+  return normalizeFromDto(dto, status);
+}
+
 export function normalizeFromDto(
   dto: AnnouncementListItemDto,
   status: "active" | "inactive",
@@ -161,14 +166,9 @@ export function normalizeNotification(raw: Record<string, unknown>): ProfileNoti
 
 export function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
   const title = notification.title.toLowerCase();
-  if (title.includes("одобрена")) return "approved";
-  if (title.includes("отклонена")) return "rejected";
+  if (title.includes("отклон") || title.includes("не подтвержден")) return "rejected";
+  if (title.includes("одобр") || title.includes("активирован")) return "approved";
   return "pending";
-}
-
-export function isLegalStatusNotification(notification: ProfileNotificationItem): boolean {
-  const title = notification.title.toLowerCase();
-  return title.includes("заявка одобрена") || title.includes("заявка отклонена");
 }
 
 export function getLegalStatusPresentation(decision: LegalStatusDecision): {

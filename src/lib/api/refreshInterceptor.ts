@@ -1,6 +1,6 @@
 import { api } from "../api";
 import { tokenService } from "../tokenService";
-import { isAdminApiPath } from "./interceptors";
+import { isAdminApiPath, isPublicAuthPath } from "./interceptors";
 import { refreshAccessTokenSingleFlight } from "./refreshSession";
 
 let isSetup = false;
@@ -21,6 +21,9 @@ export function setupRefreshInterceptor() {
 
       if (status === 401 && !original._retry) {
         const reqUrl = typeof original.url === "string" ? original.url : "";
+        if (isPublicAuthPath(reqUrl)) {
+          return Promise.reject(error);
+        }
         if (isAdminApiPath(reqUrl)) {
           tokenService.clear();
           if (typeof window !== "undefined") {

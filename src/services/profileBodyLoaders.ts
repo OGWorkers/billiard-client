@@ -1,10 +1,9 @@
 import { api } from "@/lib/api";
 import { announcementService } from "@/services/announcementService";
-import { clubService } from "@/services/clubService";
 import { tournamentService } from "@/services/tournamentsService";
-import type { Tournament, TournamentApplication } from "@/types/tournament";
+import type { PaginatedTournamentResponse, TournamentApplication, TournamentListItem } from "@/types/tournament";
 import {
-  isLegalStatusNotification,
+  normalizeFavoriteFromListItem,
   normalizeFromDetail,
   normalizeFromDto,
   normalizeNotification,
@@ -12,40 +11,58 @@ import {
   type ProfileNotificationItem,
 } from "./profileBodyMapper";
 
-export async function loadParticipantTournaments(playerId: number): Promise<Tournament[]> {
-  return tournamentService.getByParticipantId(playerId);
+export const PROFILE_TOURNAMENTS_PAGE_SIZE = 15;
+export const CLUB_TOURNAMENTS_PAGE_SIZE = 6;
+
+const TOURNAMENT_LIST_SORT = { sort: "startDate" as const, order: "desc" as const };
+
+export async function loadParticipantTournamentsPage(
+  playerId: number,
+  page: number,
+): Promise<PaginatedTournamentResponse<TournamentListItem>> {
+  return tournamentService.getAllPaginated({
+    page,
+    limit: PROFILE_TOURNAMENTS_PAGE_SIZE,
+    participantId: playerId,
+    ...TOURNAMENT_LIST_SORT,
+  });
 }
 
-export async function loadManagedTournamentsMerged(playerId: number): Promise<Tournament[]> {
-  const managerClubs = await clubService.getAll(playerId);
-  const managerClubIds = managerClubs.map((club) => club.id).filter((id) => Number.isFinite(id));
-  if (managerClubIds.length === 0) return [];
-  const groupedTournaments = await Promise.all(
-    managerClubIds.map((clubId) => tournamentService.getAll(clubId)),
-  );
-  const merged = groupedTournaments.flat();
-  return Array.from(new Map(merged.map((tournament) => [tournament.id, tournament])).values());
+export async function loadManagedTournamentsPage(
+  managerId: number,
+  page: number,
+): Promise<PaginatedTournamentResponse<TournamentListItem>> {
+  return tournamentService.getAllPaginated({
+    page,
+    limit: PROFILE_TOURNAMENTS_PAGE_SIZE,
+    managerId,
+    ...TOURNAMENT_LIST_SORT,
+  });
+}
+
+export async function loadClubTournamentsPage(
+  clubId: number,
+  page: number,
+): Promise<PaginatedTournamentResponse<TournamentListItem>> {
+  return tournamentService.getAllPaginated({
+    page,
+    limit: CLUB_TOURNAMENTS_PAGE_SIZE,
+    clubId,
+    ...TOURNAMENT_LIST_SORT,
+  });
 }
 
 export async function loadApplicationsTabBundle(): Promise<{
   applications: TournamentApplication[];
-  tournamentNames: Record<number, string>;
-  tournamentSlugs: Record<number, string>;
   legalNotifications: ProfileNotificationItem[];
 }> {
   const [data, notificationsRes] = await Promise.all([
     tournamentService.getApplicationsByUser(),
-    api.get<Record<string, unknown> | Record<string, unknown>[]>("/notifications"),
+    api.get<Record<string, unknown> | Record<string, unknown>[]>(
+      "/notifications",
+      { params: { scope: "subscription_application" } },
+    ),
   ]);
-
-  const uniqueIds = [...new Set(data.map((a) => a.tournamentId))];
-  const results = await Promise.all(uniqueIds.map((id) => tournamentService.getById(id)));
-  const tournamentNames: Record<number, string> = {};
-  const tournamentSlugs: Record<number, string> = {};
-  uniqueIds.forEach((id, i) => {
-    if (results[i]?.title) tournamentNames[id] = results[i]!.title;
-    if (results[i]?.slug) tournamentSlugs[id] = results[i]!.slug;
-  });
 
   const notificationsPayload = notificationsRes.data;
   const rows = (Array.isArray(notificationsPayload)
@@ -59,15 +76,12 @@ export async function loadApplicationsTabBundle(): Promise<{
   const legalNotifications = rows
     .map(normalizeNotification)
     .filter((item) => item.id > 0)
-    .filter(isLegalStatusNotification)
     .sort(
       (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
     );
 
   return {
     applications: data,
-    tournamentNames,
-    tournamentSlugs,
     legalNotifications,
   };
 }
@@ -78,27 +92,47 @@ export async function loadFavoriteAnnouncementsByIds(
   if (refs.length === 0) {
     return { items: [], missingIds: [], unresolvedIds: [] };
   }
-  const results = await Promise.allSettled(refs.map((ref) => announcementService.getById(ref.key)));
+
   const byId = new Map<number, ProfileAnnouncementItem>();
+  const numericIds = [...new Set(refs.map((ref) => ref.id).filter((id) => id > 0))];
+
+  if (numericIds.length > 0) {
+    const batchItems = await announcementService.getByIds(numericIds);
+    for (const dto of batchItems) {
+      if (dto.id > 0) {
+        byId.set(dto.id, normalizeFavoriteFromListItem(dto));
+      }
+    }
+  }
+
   const missingIds: number[] = [];
   const unresolvedIds: number[] = [];
-  results.forEach((result, index) => {
-    if (result.status !== "fulfilled") {
-      const status = (result.reason as { response?: { status?: number } } | undefined)?.response?.status;
-      if (status === 404) {
-        if (typeof refs[index].key === "string") {
-          missingIds.push(refs[index].id);
-        } else {
-          unresolvedIds.push(refs[index].id);
+  const fallbackRefs = refs.filter((ref) => !byId.has(ref.id));
+
+  if (fallbackRefs.length > 0) {
+    const results = await Promise.allSettled(
+      fallbackRefs.map((ref) => announcementService.getById(ref.key)),
+    );
+    results.forEach((result, index) => {
+      if (result.status !== "fulfilled") {
+        const status = (result.reason as { response?: { status?: number } } | undefined)?.response
+          ?.status;
+        if (status === 404) {
+          if (typeof fallbackRefs[index].key === "string") {
+            missingIds.push(fallbackRefs[index].id);
+          } else {
+            unresolvedIds.push(fallbackRefs[index].id);
+          }
         }
+        return;
       }
-      return;
-    }
-    const normalized = normalizeFromDetail(result.value);
-    if (normalized.id > 0) {
-      byId.set(normalized.id, normalized);
-    }
-  });
+      const normalized = normalizeFromDetail(result.value);
+      if (normalized.id > 0) {
+        byId.set(normalized.id, normalized);
+      }
+    });
+  }
+
   return {
     items: refs.map((ref) => byId.get(ref.id)).filter((item): item is ProfileAnnouncementItem => Boolean(item)),
     missingIds,

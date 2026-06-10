@@ -5,6 +5,7 @@ import Link from "next/link";
 import DataTable from "@/components/list/DataTable";
 import InfoCard from "@/components/card/InfoCard";
 import TournamentListTable from "@/components/list/TournamentListTable";
+import Pagination from "@/components/page/Pagination";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import AnnouncementListCard from "@/components/announcement/AnnouncementListCard";
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
@@ -38,6 +39,7 @@ import "@/styles/announcement/cards.css";
 import "@/styles/application/cards.css";
 import "@/styles/profile/ManagerInvitationsPanel.css";
 import "@/styles/components/UnreadTabBadge.css";
+import "@/styles/tables/Pagination.css";
 
 export default function ProfileBody({
   player,
@@ -78,7 +80,15 @@ export default function ProfileBody({
 
   const {
     playerTournaments,
+    playerTournamentsPage,
+    setPlayerTournamentsPage,
+    playerTournamentsTotal,
+    playerTournamentsTotalPages,
     managedTournaments,
+    managedTournamentsPage,
+    setManagedTournamentsPage,
+    managedTournamentsTotal,
+    managedTournamentsTotalPages,
     tournamentsLoading,
     managedTournamentsLoading,
     tournamentsError,
@@ -94,10 +104,9 @@ export default function ProfileBody({
     myApplications,
     applicationsLoading,
     applicationsError,
-    applicationTournamentNames,
-    applicationTournamentSlugs,
     legalStatusNotifications,
     applicationsTabUnreadCount,
+    acknowledgeApplicationsTabSeen,
     handleToggleAnnouncementFavorite,
     refreshMyAnnouncements,
   } = useProfileBodyData({
@@ -121,8 +130,8 @@ export default function ProfileBody({
   );
   const ratingsCount = ratingRows.length;
 
-  const hasPlayerTournaments = playerTournaments.length > 0;
-  const hasManagedTournaments = managedTournaments.length > 0;
+  const hasPlayerTournaments = playerTournamentsTotal > 0;
+  const hasManagedTournaments = managedTournamentsTotal > 0;
 
   const visibleAnnouncements = useMemo(
     () =>
@@ -279,9 +288,7 @@ export default function ProfileBody({
           <div className="player-profile__tournaments-col">
             <div className="player-profile__tournaments">
               {activeTournamentTab === "participating" ? (
-                tournamentsLoading ? (
-                  <LoadingSkeleton lines={3} />
-                ) : tournamentsError ? (
+                tournamentsError ? (
                   <p className="profile-page__status profile-page__status--error">{tournamentsError}</p>
                 ) : (
                   <>
@@ -289,8 +296,21 @@ export default function ProfileBody({
                       tournaments={playerTournaments}
                       title="Турниры"
                       controls={tournamentFilterTabs}
+                      totalCount={playerTournamentsTotal}
+                      serverSorted
+                      loading={tournamentsLoading}
+                      footer={
+                        hasPlayerTournaments ? (
+                          <Pagination
+                            page={playerTournamentsPage}
+                            totalPages={playerTournamentsTotalPages}
+                            onPageChange={setPlayerTournamentsPage}
+                            ariaLabel="Страницы турниров с участием"
+                          />
+                        ) : null
+                      }
                     />
-                    {!hasPlayerTournaments ? (
+                    {!tournamentsLoading && !hasPlayerTournaments ? (
                       <p className="profile-page__status">Нет турниров с вашим участием.</p>
                     ) : null}
                   </>
@@ -303,8 +323,20 @@ export default function ProfileBody({
                     tournaments={managedTournaments}
                     title="Турниры"
                     totalLabel="Создано"
+                    totalCount={managedTournamentsTotal}
+                    serverSorted
                     loading={managedTournamentsLoading}
                     controls={tournamentFilterTabs}
+                    footer={
+                      hasManagedTournaments ? (
+                        <Pagination
+                          page={managedTournamentsPage}
+                          totalPages={managedTournamentsTotalPages}
+                          onPageChange={setManagedTournamentsPage}
+                          ariaLabel="Страницы созданных турниров"
+                        />
+                      ) : null
+                    }
                   />
                   {!managedTournamentsLoading && !hasManagedTournaments ? (
                     <p className="profile-page__status">Нет созданных турниров.</p>
@@ -379,7 +411,9 @@ export default function ProfileBody({
         </div>
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
-          {isOwnProfile ? <ManagerInvitationsPanel /> : null}
+          {isOwnProfile ? (
+            <ManagerInvitationsPanel onInvitationsChanged={acknowledgeApplicationsTabSeen} />
+          ) : null}
           <div className="profile-applications-list">
             {applicationsLoading ? (
               <LoadingSkeleton lines={4} />
@@ -422,8 +456,8 @@ export default function ProfileBody({
                   <TournamentApplicationResultCard
                     key={app.id}
                     tournamentId={app.tournamentId}
-                    tournamentSlug={applicationTournamentSlugs[app.tournamentId]}
-                    tournamentName={applicationTournamentNames[app.tournamentId]}
+                    tournamentSlug={app.tournamentSlug}
+                    tournamentName={app.tournamentTitle}
                     status={app.status}
                     createdAt={app.createdAt}
                     updatedAt={app.updatedAt}

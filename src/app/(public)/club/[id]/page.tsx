@@ -13,8 +13,10 @@ import { UserAvatar } from "@/components/user/UserAvatar";
 import type { ClubManagerResponse } from "@/types/user";
 import "../clubs.css";
 import "../../tournaments/tournaments.css";
-import { tournamentService } from "@/services/tournamentsService";
+import "@/styles/tables/Pagination.css";
+import { loadClubTournamentsPage } from "@/services/profileBodyLoaders";
 import TournamentListTable from "@/components/list/TournamentListTable";
+import Pagination from "@/components/page/Pagination";
 import PrimaryIconButton from "@/components/button/PrimaryIconButton";
 import SecondaryIconButton from "@/components/button/SecondaryIconButton";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
@@ -98,6 +100,9 @@ function ClubDetailView({ club }: { club: Club }) {
   const [inviteCandidate, setInviteCandidate] = useState<ManagerInviteCandidate | null>(null);
   const [clubOutgoingInvites, setClubOutgoingInvites] = useState<ManagerInvitation[]>([]);
   const [clubTournaments, setClubTournaments] = useState<TournamentListItem[]>([]);
+  const [clubTournamentsPage, setClubTournamentsPage] = useState(1);
+  const [clubTournamentsTotal, setClubTournamentsTotal] = useState(0);
+  const [clubTournamentsTotalPages, setClubTournamentsTotalPages] = useState(1);
   const [isTournamentsLoading, setIsTournamentsLoading] = useState(true);
   const [isSendingInvite, setIsSendingInvite] = useState(false);
   const [addManagerError, setAddManagerError] = useState<string | null>(null);
@@ -166,20 +171,39 @@ function ClubDetailView({ club }: { club: Club }) {
   }
 
   useEffect(() => {
+    setClubTournamentsPage(1);
+  }, [localClub.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+
     async function loadData() {
       setIsTournamentsLoading(true);
       try {
-        const tournamentsData = await tournamentService.getAll(localClub.id);
-        setClubTournaments(tournamentsData);
+        const response = await loadClubTournamentsPage(localClub.id, clubTournamentsPage);
+        if (cancelled) return;
+        setClubTournaments(response.data);
+        setClubTournamentsTotal(response.meta.total);
+        setClubTournamentsTotalPages(Math.max(response.meta.totalPages, 1));
+        if (response.meta.page > response.meta.totalPages && response.meta.totalPages > 0) {
+          setClubTournamentsPage(response.meta.totalPages);
+        }
       } catch {
-        setClubTournaments([]);
+        if (!cancelled) {
+          setClubTournaments([]);
+          setClubTournamentsTotal(0);
+          setClubTournamentsTotalPages(1);
+        }
       } finally {
-        setIsTournamentsLoading(false);
+        if (!cancelled) setIsTournamentsLoading(false);
       }
     }
 
     void loadData();
-  }, [localClub.id]);
+    return () => {
+      cancelled = true;
+    };
+  }, [localClub.id, clubTournamentsPage]);
 
   const clubBreadcrumbItems = useMemo((): BreadcrumbItem[] => {
     return [
@@ -215,7 +239,7 @@ function ClubDetailView({ club }: { club: Club }) {
                   </span>
                   <span className="club-profile__meta-item">
                     <Trophy size={14} />
-                    {clubTournaments.length} турниров
+                    {clubTournamentsTotal} турниров
                   </span>
                 </div>
               </div>
@@ -253,20 +277,33 @@ function ClubDetailView({ club }: { club: Club }) {
 
           <aside className="club-profile__card club-page__tournaments-aside" aria-labelledby="club-tournaments-heading">
             <div className="club-page__tournaments-board-main">
-              {isTournamentsLoading ? (
-                <LoadingSkeleton lines={4} />
-              ) : clubTournaments.length === 0 ? (
+              {!isTournamentsLoading && clubTournamentsTotal === 0 ? (
                 <p className="tournaments-board__empty">
                   <strong>Пока нет турниров.</strong>
                   <br />
                   Когда клуб появится в турнирах, они отобразятся здесь списком.
                 </p>
               ) : (
-                <TournamentListTable
-                  tournaments={clubTournaments}
-                  title="Турниры клуба"
-                  totalLabel="Организовано"
-                />
+                <>
+                  <TournamentListTable
+                    tournaments={clubTournaments}
+                    title="Турниры клуба"
+                    totalLabel="Организовано"
+                    totalCount={clubTournamentsTotal}
+                    serverSorted
+                    loading={isTournamentsLoading}
+                    footer={
+                      clubTournamentsTotal > 0 ? (
+                        <Pagination
+                          page={clubTournamentsPage}
+                          totalPages={clubTournamentsTotalPages}
+                          onPageChange={setClubTournamentsPage}
+                          ariaLabel="Страницы турниров клуба"
+                        />
+                      ) : null
+                    }
+                  />
+                </>
               )}
             </div>
           </aside>

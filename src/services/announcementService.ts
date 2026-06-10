@@ -83,6 +83,22 @@ class AnnouncementService {
         return (await api.get(`/announcements/${key}`)).data
     }
 
+    /** Batch-выборка карточек по id (GET /announcements?ids=1,2,3). */
+    async getByIds(ids: number[]): Promise<AnnouncementListItem[]> {
+        const unique = [...new Set(ids.filter((id) => Number.isFinite(id) && id > 0))]
+        if (unique.length === 0) return []
+
+        const queryParams = new URLSearchParams()
+        queryParams.set('ids', unique.join(','))
+        queryParams.set('page', '1')
+        queryParams.set('limit', String(Math.min(unique.length, 200)))
+
+        const { data } = await api.get<PaginatedResponse<AnnouncementListItem>>(
+            `/announcements?${queryParams.toString()}`,
+        )
+        return data.data ?? []
+    }
+
     /** Те же query, что у GET /announcements (пагинация и фильтры). */
     async getMy(
         params?: Partial<GetAnnouncementsParams> & { status?: AnnouncementStatus },
