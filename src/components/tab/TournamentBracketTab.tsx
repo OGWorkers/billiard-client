@@ -29,6 +29,7 @@ import {
 } from "../ui/dialog";
 import { DialogContent } from "../ui/dialog";
 import DoubleEliminationBracket from "../tournament/DoubleEliminationBracket";
+import { bracketHasMatches } from "@/utils/bracket";
 
 type Props = {
   tournament: Tournament;
@@ -46,16 +47,6 @@ const SEED_VARIANTS: Array<{ value: "strength" | "random" | "split"; label: stri
   { value: "random", label: "Случайный", hint: "Случайная жеребьёвка" },
   { value: "split", label: "Развод", hint: "Игроки одного города реже встречаются в начале" },
 ];
-
-function bracketHasMatches(bracket: Bracket | null): boolean {
-  if (!bracket) return false;
-  const rounds = bracket.rounds ?? [];
-  const winners = bracket.winnersRounds ?? [];
-  return (
-    rounds.some((round) => round.matches.length > 0) ||
-    winners.some((round) => round.matches.length > 0)
-  );
-}
 
 export function getRoundLabel(roundIndex: number, totalRounds: number): string {
   if (roundIndex === totalRounds - 1) return "ФИНАЛ";

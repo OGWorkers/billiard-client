@@ -47,6 +47,7 @@ import {
   getTournamentFormatParagraphs,
   getTournamentScaleLabel,
 } from "@/utils/tournamentMeta";
+import { bracketHasMatches, getStartTournamentBlockedReason } from "@/utils/bracket";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import TournamentTabs, { Tab } from "@/components/tab/TournamentDetailTabs";
 import { Flag, Info, Pen, Trophy, Play, Scale, MoveRight } from "lucide-react";
@@ -704,7 +705,12 @@ export default function TournamentDetailsPage() {
 
   const isUserRegistered =
     user != null && players.some((player) => player.userId === user.id);
-  const canStartTournament = players.length >= 2;
+  const hasSavedBracket = bracketHasMatches(tourBracket);
+  const canStartTournament = players.length >= 2 && hasSavedBracket;
+  const startTournamentBlockedReason = getStartTournamentBlockedReason(
+    players.length,
+    hasSavedBracket,
+  );
   const shouldShowWinnerCard =
     winnerDisplayRows.length > 0 && tournament.status === "finished";
 
@@ -736,6 +742,13 @@ export default function TournamentDetailsPage() {
 
   const handleStartTournament = async () => {
     if (!tournament) return;
+    if (!canStartTournament) {
+      showToast({
+        variant: "error",
+        message: startTournamentBlockedReason || "Нельзя начать турнир.",
+      });
+      return;
+    }
     await tournamentService.start(tournament.id);
     setOpen(false);
     const refreshed = await tournamentService.getById(tournament.id);
@@ -905,7 +918,7 @@ export default function TournamentDetailsPage() {
                     </DialogContent>
                   </Dialog>
                 ) : (
-                  <Tooltip text="Нужно минимум 2 игрока">
+                  <Tooltip text={startTournamentBlockedReason}>
                     <SecondaryIconButton
                       text="Начать турнир"
                       icon={Play}
