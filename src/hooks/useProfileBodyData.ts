@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   getAnnouncementFavoritesStorageKey,
   readAnnouncementFavoriteIds,
@@ -21,6 +21,7 @@ import type { TournamentApplication, TournamentListItem } from "@/types/tourname
 import { useApplicationUnread } from "@/hooks/useApplicationUnread";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { ProfileAnnouncementItem, ProfileNotificationItem } from "@/services/profileBodyMapper";
+import { buildApplicationProfileFeed } from "@/services/profileBodyMapper";
 import type { ProfilePageTab, TournamentSubTab } from "@/hooks/useProfileBodyTabs";
 
 const ERR_PARTICIPANT_TOURNAMENTS = "Не удалось загрузить турниры игрока.";
@@ -77,6 +78,9 @@ export function useProfileBodyData({
   const [legalStatusNotifications, setLegalStatusNotifications] = useState<ProfileNotificationItem[]>(
     [],
   );
+  const [tournamentStatusNotifications, setTournamentStatusNotifications] = useState<
+    ProfileNotificationItem[]
+  >([]);
 
   const {
     applicationsTabUnreadCount,
@@ -208,10 +212,12 @@ export function useProfileBodyData({
         if (cancelled) return;
         setMyApplications(bundle.applications);
         setLegalStatusNotifications(bundle.legalNotifications);
+        setTournamentStatusNotifications(bundle.tournamentNotifications);
       } catch {
         if (!cancelled) {
           setMyApplications([]);
           setLegalStatusNotifications([]);
+          setTournamentStatusNotifications([]);
           setApplicationsError(ERR_APPLICATIONS);
         }
       } finally {
@@ -222,6 +228,16 @@ export function useProfileBodyData({
       cancelled = true;
     };
   }, [activePageTab, showApplicationsTab]);
+
+  const applicationsFeed = useMemo(
+    () =>
+      buildApplicationProfileFeed(
+        legalStatusNotifications,
+        tournamentStatusNotifications,
+        myApplications,
+      ),
+    [legalStatusNotifications, tournamentStatusNotifications, myApplications],
+  );
 
   useEffect(() => {
     if (activePageTab !== "applications" || !showApplicationsTab) return;
@@ -332,6 +348,8 @@ export function useProfileBodyData({
     applicationsLoading,
     applicationsError,
     legalStatusNotifications,
+    tournamentStatusNotifications,
+    applicationsFeed,
     applicationsTabUnreadCount,
     acknowledgeApplicationsTabSeen,
     refreshFavoriteAnnouncementIds,

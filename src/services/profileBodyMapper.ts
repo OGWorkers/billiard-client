@@ -1,6 +1,7 @@
 import type { AnnouncementItem } from "@/components/announcement/AnnouncementListCard";
 import type { TableColumn } from "@/components/list/DataTable";
 import type { Announcement, AnnouncementListItem as AnnouncementListItemDto } from "@/types/announcement";
+import type { TournamentApplication } from "@/types/tournament";
 import type { User } from "@/types/user";
 import { formatRatingPoints } from "@/utils/formatRating";
 
@@ -27,6 +28,45 @@ export type ProfileNotificationItem = {
   isRead: boolean;
   createdAt: string;
 };
+
+export type ApplicationProfileFeedItem =
+  | { kind: "legal"; createdAt: string; notification: ProfileNotificationItem }
+  | { kind: "tournament_notification"; createdAt: string; notification: ProfileNotificationItem }
+  | { kind: "application"; createdAt: string; application: TournamentApplication };
+
+export function sortByCreatedAtDesc<T extends { createdAt: string }>(items: T[]): T[] {
+  return [...items].sort(
+    (left, right) => new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime(),
+  );
+}
+
+export function buildApplicationProfileFeed(
+  legalNotifications: ProfileNotificationItem[],
+  tournamentNotifications: ProfileNotificationItem[],
+  applications: TournamentApplication[],
+): ApplicationProfileFeedItem[] {
+  const items: ApplicationProfileFeedItem[] = [
+    ...legalNotifications.map((notification) => ({
+      kind: "legal" as const,
+      createdAt: notification.createdAt,
+      notification,
+    })),
+    ...tournamentNotifications.map((notification) => ({
+      kind: "tournament_notification" as const,
+      createdAt: notification.createdAt,
+      notification,
+    })),
+    ...applications.map((application) => ({
+      kind: "application" as const,
+      createdAt: application.createdAt,
+      application,
+    })),
+  ];
+
+  return items.sort(
+    (left, right) => new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime(),
+  );
+}
 
 const EQUIPMENT_SUBCATEGORIES = new Set([
   "balls",
@@ -169,6 +209,12 @@ export function resolveLegalDecision(notification: ProfileNotificationItem): Leg
   if (title.includes("отклон") || title.includes("не подтвержден")) return "rejected";
   if (title.includes("одобр") || title.includes("активирован")) return "approved";
   return "pending";
+}
+
+export function resolveTournamentApplicationDecision(
+  notification: ProfileNotificationItem,
+): LegalStatusDecision {
+  return resolveLegalDecision(notification);
 }
 
 export function getLegalStatusPresentation(decision: LegalStatusDecision): {

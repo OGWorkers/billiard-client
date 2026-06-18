@@ -7,6 +7,7 @@ import {
   normalizeFromDetail,
   normalizeFromDto,
   normalizeNotification,
+  sortByCreatedAtDesc,
   type ProfileAnnouncementItem,
   type ProfileNotificationItem,
 } from "./profileBodyMapper";
@@ -15,6 +16,34 @@ export const PROFILE_TOURNAMENTS_PAGE_SIZE = 15;
 export const CLUB_TOURNAMENTS_PAGE_SIZE = 6;
 
 const TOURNAMENT_LIST_SORT = { sort: "startDate" as const, order: "desc" as const };
+
+function parseNotificationRows(payload: unknown): Record<string, unknown>[] {
+  if (Array.isArray(payload)) {
+    return payload as Record<string, unknown>[];
+  }
+  if (
+    payload &&
+    typeof payload === "object" &&
+    Array.isArray((payload as { items?: Record<string, unknown>[] }).items)
+  ) {
+    return (payload as { items: Record<string, unknown>[] }).items;
+  }
+  return [];
+}
+
+function loadScopedNotifications(scope: string): Promise<ProfileNotificationItem[]> {
+  return api
+    .get<Record<string, unknown> | Record<string, unknown>[]>("/notifications", {
+      params: { scope },
+    })
+    .then((response) =>
+      sortByCreatedAtDesc(
+        parseNotificationRows(response.data)
+          .map(normalizeNotification)
+          .filter((item) => item.id > 0),
+      ),
+    );
+}
 
 export async function loadParticipantTournamentsPage(
   playerId: number,
@@ -55,34 +84,18 @@ export async function loadClubTournamentsPage(
 export async function loadApplicationsTabBundle(): Promise<{
   applications: TournamentApplication[];
   legalNotifications: ProfileNotificationItem[];
+  tournamentNotifications: ProfileNotificationItem[];
 }> {
-  const [data, notificationsRes] = await Promise.all([
+  const [data, legalNotifications, tournamentNotifications] = await Promise.all([
     tournamentService.getApplicationsByUser(),
-    api.get<Record<string, unknown> | Record<string, unknown>[]>(
-      "/notifications",
-      { params: { scope: "subscription_application" } },
-    ),
+    loadScopedNotifications("subscription_application"),
+    loadScopedNotifications("tournament_application"),
   ]);
 
-  const notificationsPayload = notificationsRes.data;
-  const rows = (Array.isArray(notificationsPayload)
-    ? notificationsPayload
-    : Array.isArray(
-          (notificationsPayload as { items?: Record<string, unknown>[] } | null)?.items,
-        )
-      ? (notificationsPayload as { items: Record<string, unknown>[] }).items
-      : []) as Record<string, unknown>[];
-
-  const legalNotifications = rows
-    .map(normalizeNotification)
-    .filter((item) => item.id > 0)
-    .sort(
-      (a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime(),
-    );
-
   return {
-    applications: data,
+    applications: sortByCreatedAtDesc(data),
     legalNotifications,
+    tournamentNotifications,
   };
 }
 

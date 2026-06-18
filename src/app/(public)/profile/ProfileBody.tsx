@@ -25,6 +25,7 @@ import {
   getRatingRowKey,
   ratingColumns,
   resolveLegalDecision,
+  resolveTournamentApplicationDecision,
 } from "@/services/profileBodyMapper";
 import {
   APPLICATION_DATE_LABEL,
@@ -101,10 +102,9 @@ export default function ProfileBody({
     myAnnouncementsError,
     favoritesLoading,
     favoritesError,
-    myApplications,
     applicationsLoading,
     applicationsError,
-    legalStatusNotifications,
+    applicationsFeed,
     applicationsTabUnreadCount,
     acknowledgeApplicationsTabSeen,
     handleToggleAnnouncementFavorite,
@@ -421,50 +421,95 @@ export default function ProfileBody({
               <p className="profile-page__status profile-page__status--error">{applicationsError}</p>
             ) : (
               <>
-                {legalStatusNotifications.map((notification) => {
-                  const decision = resolveLegalDecision(notification);
-                  const { chipClass, label } = getLegalStatusPresentation(decision);
-                  const legalNoticeDate = formatApplicationProfileDate(notification.createdAt);
-                  return (
-                    <article
-                      key={`legal-status-${notification.id}`}
-                      className="application-card profile-legal-status-card profile-tournament-application-card"
-                    >
-                      <div className="profile-tournament-application-card__body profile-legal-status-card__stack">
-                        <h3 className="manager-invitations-panel__card-title profile-legal-status-card__title">
-                          Оформление подписки
-                        </h3>
-                        <p className="application-card__text profile-legal-status-card__text">
-                          Сообщение от администрации проекта: <br />{" "}
-                          {notification.message || "Заявка обработана администратором."}
-                        </p>
-                        <span className={`application-card__status-chip ${chipClass}`}>{label}</span>
-                      </div>
-                      {legalNoticeDate ? (
-                        <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
-                          <span className="profile-tournament-application-card__footer-label">
-                            {APPLICATION_DATE_LABEL.decision}
-                          </span>
-                          <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
+                {applicationsFeed.map((item) => {
+                  if (item.kind === "legal") {
+                    const notification = item.notification;
+                    const decision = resolveLegalDecision(notification);
+                    const { chipClass, label } = getLegalStatusPresentation(decision);
+                    const legalNoticeDate = formatApplicationProfileDate(notification.createdAt);
+                    return (
+                      <article
+                        key={`legal-status-${notification.id}`}
+                        className="application-card profile-legal-status-card profile-tournament-application-card"
+                      >
+                        <div className="profile-tournament-application-card__body">
+                          <div className="manager-invitations-panel__top">
+                            <div className="manager-invitations-panel__main">
+                              <h3 className="manager-invitations-panel__card-title">
+                                Оформление подписки
+                              </h3>
+                            </div>
+                            <div className="manager-invitations-panel__rail">
+                              <span className={`application-card__status-chip ${chipClass}`}>{label}</span>
+                            </div>
+                          </div>
+                          <p className="application-card__text">
+                            Сообщение от администрации проекта: <br />{" "}
+                            {notification.message || "Заявка обработана администратором."}
+                          </p>
                         </div>
-                      ) : null}
-                    </article>
+                        {legalNoticeDate ? (
+                          <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
+                            <span className="profile-tournament-application-card__footer-label">
+                              {APPLICATION_DATE_LABEL.decision}
+                            </span>
+                            <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
+                          </div>
+                        ) : null}
+                      </article>
+                    );
+                  }
+
+                  if (item.kind === "tournament_notification") {
+                    const notification = item.notification;
+                    const decision = resolveTournamentApplicationDecision(notification);
+                    const { chipClass, label } = getLegalStatusPresentation(decision);
+                    const noticeDate = formatApplicationProfileDate(notification.createdAt);
+                    return (
+                      <article
+                        key={`tournament-status-${notification.id}`}
+                        className="application-card profile-legal-status-card profile-tournament-application-card"
+                      >
+                        <div className="profile-tournament-application-card__body">
+                          <div className="manager-invitations-panel__top">
+                            <div className="manager-invitations-panel__main">
+                              <h3 className="manager-invitations-panel__card-title">
+                                {notification.title}
+                              </h3>
+                            </div>
+                            <div className="manager-invitations-panel__rail">
+                              <span className={`application-card__status-chip ${chipClass}`}>{label}</span>
+                            </div>
+                          </div>
+                          <p className="application-card__text">{notification.message}</p>
+                        </div>
+                        {noticeDate ? (
+                          <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
+                            <span className="profile-tournament-application-card__footer-label">
+                              {APPLICATION_DATE_LABEL.decision}
+                            </span>
+                            <time dateTime={notification.createdAt}>{noticeDate}</time>
+                          </div>
+                        ) : null}
+                      </article>
+                    );
+                  }
+
+                  const app = item.application;
+                  return (
+                    <TournamentApplicationResultCard
+                      key={app.id}
+                      tournamentId={app.tournamentId}
+                      tournamentSlug={app.tournamentSlug}
+                      tournamentName={app.tournamentTitle}
+                      status={app.status}
+                      createdAt={app.createdAt}
+                      updatedAt={app.updatedAt}
+                    />
                   );
                 })}
 
-                {myApplications.map((app) => (
-                  <TournamentApplicationResultCard
-                    key={app.id}
-                    tournamentId={app.tournamentId}
-                    tournamentSlug={app.tournamentSlug}
-                    tournamentName={app.tournamentTitle}
-                    status={app.status}
-                    createdAt={app.createdAt}
-                    updatedAt={app.updatedAt}
-                  />
-                ))}
-
-                {myApplications.length === 0 && legalStatusNotifications.length === 0 ? (
+                {applicationsFeed.length === 0 ? (
                   <p className="profile-page__status">Нет заявок на участие в турнирах.</p>
                 ) : null}
               </>

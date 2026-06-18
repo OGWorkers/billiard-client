@@ -53,6 +53,7 @@ export default function TournamentParticipationRequestCard({
   );
   const [loading, setLoading] = useState(false);
   const [revokeDialogOpen, setRevokeDialogOpen] = useState(false);
+  const [approveDialogOpen, setApproveDialogOpen] = useState(false);
 
   useEffect(() => {
     setStatus(application.status);
@@ -111,11 +112,30 @@ export default function TournamentParticipationRequestCard({
     }
   };
 
+  const confirmApproveAfterRejection = async () => {
+    setLoading(true);
+    try {
+      await tournamentService.toggleApplicationStatus(
+        application.id,
+        "approved",
+      );
+      setStatus("approved");
+      onStatusChange?.(application.id, "approved");
+      setApproveDialogOpen(false);
+    } catch (e) {
+      toast.error(getUserErrorMessage(e, "Не удалось изменить статус заявки"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const canRevokeAfterApproval =
     status === "approved" && tournamentStatus === "upcoming";
+  const canApproveAfterRejection =
+    status === "rejected" && tournamentStatus === "upcoming";
   const isFinalWithoutActions =
-    status === "rejected" ||
     status === "cancelled" ||
+    (status === "rejected" && tournamentStatus !== "upcoming") ||
     (status === "approved" && tournamentStatus !== "upcoming");
 
   return (
@@ -279,8 +299,35 @@ export default function TournamentParticipationRequestCard({
               />
             </div>
           ) : null}
+
+          {canApproveAfterRejection ? (
+            <div className="application-card__actions application-card__actions--revoke">
+              <PrimaryIconButton
+                text="Одобрить после отказа"
+                icon={Check}
+                className="application-card__button application-card__button--approve"
+                onClick={() => setApproveDialogOpen(true)}
+                disabled={loading}
+              />
+            </div>
+          ) : null}
         </div>
       </article>
+
+      <ConfirmDialog
+        isOpen={approveDialogOpen}
+        title="Одобрить после отказа?"
+        description="Участник будет добавлен в турнир, заявка получит статус «Одобрено». Сетка пересоберётся, если не залочена."
+        confirmText="Одобрить"
+        cancelText="Закрыть"
+        pendingConfirmText="Одобряем…"
+        isConfirming={loading && approveDialogOpen}
+        onCancel={() => {
+          if (loading) return;
+          setApproveDialogOpen(false);
+        }}
+        onConfirm={() => void confirmApproveAfterRejection()}
+      />
 
       <ConfirmDialog
         isOpen={revokeDialogOpen}
