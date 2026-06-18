@@ -68,6 +68,8 @@ type BracketMatchWrapperProps = {
   matchIndex: number;
   gap: number;
   children: React.ReactNode;
+  straight?: boolean;
+  incoming?: boolean;
 };
 
 export function BracketMatchWrapper({
@@ -75,6 +77,8 @@ export function BracketMatchWrapper({
   matchIndex,
   gap,
   children,
+  straight = false,
+  incoming = false,
 }: BracketMatchWrapperProps) {
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -110,6 +114,8 @@ export function BracketMatchWrapper({
       className={[
         "bracket-match-wrapper",
         hasNextRound ? "bracket-match-wrapper--connect" : "",
+        hasNextRound && straight ? "bracket-match-wrapper--straight" : "",
+        incoming ? "bracket-match-wrapper--incoming" : "",
         isTop ? "bracket-match-wrapper--top" : "bracket-match-wrapper--bottom",
       ]
         .filter(Boolean)

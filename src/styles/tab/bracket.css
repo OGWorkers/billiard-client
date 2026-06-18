@@ -328,6 +328,73 @@
   height: var(--connector-half-vertical);
 }
 
+/* Проходной раунд (1:1, без слияния) — только горизонтальная линия. */
+.bracket-match-wrapper--straight::before {
+  display: none;
+}
+
+/* Входящий стебель: от матча назад к точке слияния предыдущего раунда.
+   Длина = горизонтальный отрезок (до середины зазора) + жёлоб номера. */
+.bracket-match-wrapper--incoming .bracket-match::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc((var(--connector-horizontal) + 32px) * -1);
+  width: calc(var(--connector-horizontal) + 32px);
+  border-top: 2px solid var(--color-bracket-connector);
+}
+
+.bracket-round--mirror .bracket-match-wrapper--incoming .bracket-match::after {
+  left: auto;
+  right: calc((var(--connector-horizontal) + 32px) * -1);
+}
+
+/* Сброс проигравших из «Первого тура» влево в нижнюю сетку: merge-скобка,
+   уходящая через межсеточный зазор (жёлоб 32 + зазор 56 + жёлоб 32 → шина на 60px). */
+.bracket-round--drops .bracket-match::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -60px;
+  width: 60px;
+  border-top: 2px solid var(--color-bracket-connector);
+}
+
+.bracket-round--drops .bracket-match-wrapper--top .bracket-match::before {
+  content: "";
+  position: absolute;
+  left: -60px;
+  top: 50%;
+  height: var(--connector-half-vertical);
+  border-left: 2px solid var(--color-bracket-connector);
+}
+
+.bracket-round--drops .bracket-match-wrapper--bottom .bracket-match::before {
+  content: "";
+  position: absolute;
+  left: -60px;
+  bottom: 50%;
+  height: var(--connector-half-vertical);
+  border-left: 2px solid var(--color-bracket-connector);
+}
+
+/* Подпись места под матчем нижней сетки (Место 13-16 и т. п.).
+   Абсолютная — чтобы не увеличивать высоту блока и не сбивать коннекторы. */
+.bracket-place-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-style: italic;
+  color: var(--color-neutral-500);
+}
+
+.bracket-place-label--drop {
+  color: hsl(var(--rgb-ui-primary) / 0.85);
+}
+
 .bracket-match-number {
   position: absolute;
   left: 0;
@@ -341,6 +408,9 @@
   align-items: center;
   justify-content: center;
   font-weight: 600;
+  background: var(--bracket-bg);
+  border-radius: 4px;
+  z-index: 1;
 }
 
 .bracket-third-place-wrap {
@@ -366,6 +436,43 @@
 .bracket--column {
   flex-direction: column;
   gap: 0;
+}
+
+.de-bracket-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 56px;
+  min-width: max-content;
+}
+
+.de-side {
+  display: flex;
+  gap: 56px;
+}
+
+.de-side--losers {
+  order: -1;
+  flex-direction: row-reverse;
+}
+
+.bracket-round--mirror .bracket-match-wrapper {
+  padding-left: 0;
+  padding-right: 32px;
+}
+
+.bracket-round--mirror .bracket-match-wrapper--connect::after {
+  right: auto;
+  left: calc(var(--connector-horizontal) * -1);
+}
+
+.bracket-round--mirror .bracket-match-wrapper--connect::before {
+  right: auto;
+  left: calc(var(--connector-horizontal) * -1);
+}
+
+.bracket-round--mirror .bracket-match-number {
+  left: auto;
+  right: 0;
 }
 
 .bracket-section-divider {

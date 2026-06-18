@@ -18,9 +18,9 @@ export const TOURNAMENT_SCALE_OPTIONS: Array<{
   disabled?: boolean;
 }> = [
   { value: "open", label: "Открытый" },
-  { value: "city", label: "Городской", disabled: true },
-  { value: "regional", label: "Областной", disabled: true },
-  { value: "national", label: "Национальный", disabled: true },
+  { value: "city", label: "Городской" },
+  { value: "regional", label: "Областной" },
+  { value: "national", label: "Национальный" },
 ];
 
 const BILLIARD_TYPE_LABELS: Record<BilliardType, string> = Object.fromEntries(

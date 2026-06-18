@@ -507,17 +507,22 @@ export default function TournamentDetailsPage() {
   }, [finishResult]);
 
   const winnerDisplayRows = useMemo((): WinnerDisplayRow[] => {
+    // 3-е место показываем только если включён матч за 3-е место.
+    const hasThirdPlace = Boolean(tourBracket?.hasThirdPlace);
+
     if (standings && standings.length > 0) {
-      return standings.map((s) => {
-        const tp = players.find((p) => p.userId === s.player.userId) ?? null;
-        return {
-          place: s.place,
-          userId: s.player.userId,
-          firstName: tp?.firstName ?? s.player.firstName ?? "",
-          lastName: tp?.lastName ?? s.player.lastName ?? "",
-          photoUrl: tp?.photoUrl ?? null,
-        };
-      });
+      return standings
+        .filter((s) => s.place !== 3 || hasThirdPlace)
+        .map((s) => {
+          const tp = players.find((p) => p.userId === s.player.userId) ?? null;
+          return {
+            place: s.place,
+            userId: s.player.userId,
+            firstName: tp?.firstName ?? s.player.firstName ?? "",
+            lastName: tp?.lastName ?? s.player.lastName ?? "",
+            photoUrl: tp?.photoUrl ?? null,
+          };
+        });
     }
 
     const rows: WinnerDisplayRow[] = [];
@@ -551,17 +556,26 @@ export default function TournamentDetailsPage() {
       }
     }
 
-    const thirdMatch = tourBracket?.thirdPlace?.matches?.[0];
-    if (thirdMatch?.winnerId != null) {
-      const third = players.find((p) => p.userId === thirdMatch.winnerId);
-      if (third && !rows.some((r) => r.userId === third.userId)) {
-        rows.push({
-          place: 3,
-          userId: third.userId,
-          firstName: third.firstName,
-          lastName: third.lastName,
-          photoUrl: third.photoUrl,
-        });
+    if (hasThirdPlace) {
+      let thirdId: number | null = null;
+      if (tourBracket?.type === "double_elimination") {
+        // Бронза DE — проигравший в финале нижней сетки (как в /finish на сервере).
+        const lbFinal = tourBracket.losersRounds?.at(-1)?.matches?.at(0) ?? null;
+        thirdId = getOpponentId(lbFinal, lbFinal?.winnerId ?? null);
+      } else {
+        thirdId = tourBracket?.thirdPlace?.matches?.[0]?.winnerId ?? null;
+      }
+      if (thirdId != null) {
+        const third = players.find((p) => p.userId === thirdId);
+        if (third && !rows.some((r) => r.userId === third.userId)) {
+          rows.push({
+            place: 3,
+            userId: third.userId,
+            firstName: third.firstName,
+            lastName: third.lastName,
+            photoUrl: third.photoUrl,
+          });
+        }
       }
     }
 

@@ -11,8 +11,25 @@ function getLosersRoundTitle(index: number): string {
   return `Нижняя сетка, тур ${index + 1}`;
 }
 
-function getWinnersRoundTitle(index: number): string {
-  return `Верхняя сетка, тур ${index + 1}`;
+function getWinnersRoundTitle(index: number, total: number): string {
+  if (index === 0) return "Первый тур";
+  if (index === total - 1) return "Полуфинал";
+  return `Верхняя сетка, тур ${index}`;
+}
+
+// Место, которое получают проигравшие в данном раунде нижней сетки.
+function getLosersPlaceLabel(
+  losersRounds: Array<{ matches: Match[] }>,
+  roundIndex: number,
+  bracketSize: number,
+): string {
+  let eliminatedBefore = 0;
+  for (let i = 0; i < roundIndex; i++) {
+    eliminatedBefore += losersRounds[i].matches.length;
+  }
+  const high = bracketSize - eliminatedBefore;
+  const low = high - losersRounds[roundIndex].matches.length + 1;
+  return low === high ? `${low} место` : `Место ${low}-${high}`;
 }
 
 type RenderSlot = (
@@ -107,6 +124,7 @@ export default function DoubleEliminationBracket({
   const grandFinal = bracket?.grandFinal ?? bracket?.final ?? null;
   const grandFinalReset = bracket?.grandFinalReset ?? null;
   const finalRoundIndex = winnersRounds.length;
+  const bracketSize = (winnersRounds[0]?.matches.length ?? 0) * 2;
   const getRoundSpacing = (
     rounds: Array<{ matches: Match[] }>,
     roundIndex: number,
@@ -133,12 +151,47 @@ export default function DoubleEliminationBracket({
     };
   };
 
+  // Нижняя сетка делится не каждый раунд (структура вида [4,4,2,2,1,1]):
+  // вертикальный шаг удваивается только на слияниях (когда матчей становится меньше).
+  const getLosersRoundSpacing = (
+    rounds: Array<{ matches: Match[] }>,
+    roundIndex: number,
+  ) => {
+    let merges = 0;
+    for (let i = 1; i <= roundIndex; i++) {
+      if (rounds[i].matches.length < rounds[i - 1].matches.length) merges += 1;
+    }
+
+    // +1 к степени: первый раунд нижней сетки по высоте совпадает со вторым
+    // раундом верхней (нижняя растягивается на ту же высоту, что и верхняя).
+    const matchGap =
+      (BASE_MATCH_HEIGHT + BASE_MATCH_GAP) * 2 ** (merges + 1) - BASE_MATCH_HEIGHT;
+
+    return {
+      matchGap,
+      roundOffset: matchGap / 2,
+    };
+  };
+
   const {
     matchGap: finalMatchGap,
     roundOffset: finalRoundOffset,
   } = getRoundSpacing(winnersRounds, finalRoundIndex);
 
-  let displayMatchNumber = 1;
+  const resetShown =
+    !!grandFinalReset &&
+    (grandFinalReset.player1Id != null || grandFinalReset.player2Id != null);
+
+  // Номер матча для отображения и для ссылок «проигравший на #N».
+  // Порядок совпадает с порядком рендера: верхняя сетка → финалы → нижняя.
+  const matchNumberById = new Map<number, number>();
+  {
+    let n = 1;
+    winnersRounds.forEach((r) => r.matches.forEach((m) => matchNumberById.set(m.id, n++)));
+    if (grandFinal) matchNumberById.set(grandFinal.id, n++);
+    if (resetShown) matchNumberById.set(grandFinalReset.id, n++);
+    losersRounds.forEach((r) => r.matches.forEach((m) => matchNumberById.set(m.id, n++)));
+  }
 
   const getPlayer = (id: number | null) => {
     if (!id) return null;
@@ -172,6 +225,10 @@ export default function DoubleEliminationBracket({
     hasNextRound: boolean,
     gap: number = BASE_MATCH_GAP,
     slotBase: number | null = null,
+    straightConnector: boolean = false,
+    incoming: boolean = false,
+    footerLabel: string | null = null,
+    footerDrop: boolean = false,
   ) => {
     const p1 = getPlayer(match.player1Id);
     const p2 = getPlayer(match.player2Id);
@@ -182,8 +239,10 @@ export default function DoubleEliminationBracket({
         hasNextRound={hasNextRound}
         matchIndex={matchIndex}
         gap={gap}
+        straight={straightConnector}
+        incoming={incoming}
       >
-        <span className="bracket-match-number">{displayMatchNumber++}</span>
+        <span className="bracket-match-number">{matchNumberById.get(match.id)}</span>
         <div
           className={`bracket-match bracket-match--${match.status} flex row`}
         >
@@ -208,6 +267,13 @@ export default function DoubleEliminationBracket({
             />
           </div>
         </div>
+        {footerLabel && (
+          <div
+            className={`bracket-place-label ${footerDrop ? "bracket-place-label--drop" : ""}`}
+          >
+            {footerLabel}
+          </div>
+        )}
       </BracketMatchWrapper>
     );
   };
@@ -223,109 +289,19 @@ export default function DoubleEliminationBracket({
         onPointerUp={stopPanning}
         onPointerCancel={stopPanning}
       >
-      {/* Winners bracket */}
-      <div className="bracket-section-divider">
-        <span className="bracket-section-divider__label text-zinc-500">
-          Верхняя сетка
-        </span>
-      </div>
-      <div className="bracket-main">
-        {winnersRounds.map((round, roundIndex) => {
-          const { matchGap, roundOffset } = getRoundSpacing(
-            winnersRounds,
-            roundIndex,
-          );
-          return (
-            <div
-              key={round.round}
-              className="bracket-round"
-              style={{
-                ["--round-match-gap" as string]: `${matchGap}px`,
-                ["--round-offset" as string]: `${roundOffset}px`,
-              }}
-            >
-              <div className="mb-3 text-center">
-                <span className="text-xs font-semibold uppercase text-zinc-500">
-                  {getWinnersRoundTitle(roundIndex)}
-                </span>
-              </div>
-              <div className="bracket-round__matches">
-                {round.matches.map((match, matchIndex) =>
-                  renderMatch(
-                    match,
-                    matchIndex,
-                    roundIndex < winnersRounds.length - 1 &&
-                      !!match.nextMatchId &&
-                      round.matches.length > 1,
-                    matchGap,
-                    editableFirstRound && roundIndex === 0 ? matchIndex * 2 : null,
-                  ),
-                )}
-              </div>
-            </div>
-          );
-        })}
-        {/* Grand final */}
-        {grandFinal && (
-          <div
-            key={grandFinal.id}
-            className="bracket-round"
-            style={{
-              ["--round-match-gap" as string]: `${finalMatchGap}px`,
-              ["--round-offset" as string]: `${finalRoundOffset}px`,
-            }}
-          >
-            <div className="mb-3 text-center">
-              <span className="text-xs font-semibold uppercase text-zinc-500">
-                Финал
-              </span>
-            </div>
-            <div className="bracket-round__matches">
-              {renderMatch(grandFinal, 0, false, finalMatchGap)}
-            </div>
-          </div>
-        )}
-        {/* Решающий матч (bracket reset) — только если он реально понадобился */}
-        {grandFinalReset &&
-          (grandFinalReset.player1Id != null || grandFinalReset.player2Id != null) && (
-          <div
-            key={grandFinalReset.id}
-            className="bracket-round"
-            style={{
-              ["--round-match-gap" as string]: `${finalMatchGap}px`,
-              ["--round-offset" as string]: `${finalRoundOffset}px`,
-            }}
-          >
-            <div className="mb-3 text-center">
-              <span className="text-xs font-semibold uppercase text-zinc-500">
-                Решающий матч
-              </span>
-            </div>
-            <div className="bracket-round__matches">
-              {renderMatch(grandFinalReset, 0, false, finalMatchGap)}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Losers bracket */}
-      {losersRounds.length > 0 && (
-        <>
-          <div className="bracket-section-divider">
-            <span className="bracket-section-divider__label text-zinc-500">
-              Нижняя сетка
-            </span>
-          </div>
-          <div className="bracket-main">
-            {losersRounds.map((round, roundIndex) => {
+        <div className="de-bracket-main">
+          {/* Верхняя сетка: «Первый тур» по центру, дальше вправо до финала.
+              Рендерится первой ради сквозной нумерации матчей. */}
+          <div className="de-side de-side--winners">
+            {winnersRounds.map((round, roundIndex) => {
               const { matchGap, roundOffset } = getRoundSpacing(
-                losersRounds,
+                winnersRounds,
                 roundIndex,
               );
               return (
                 <div
-                  key={round.round}
-                  className="bracket-round"
+                  key={`w-${round.round}`}
+                  className={`bracket-round ${roundIndex === 0 ? "bracket-round--drops" : ""}`}
                   style={{
                     ["--round-match-gap" as string]: `${matchGap}px`,
                     ["--round-offset" as string]: `${roundOffset}px`,
@@ -333,27 +309,131 @@ export default function DoubleEliminationBracket({
                 >
                   <div className="mb-3 text-center">
                     <span className="text-xs font-semibold uppercase text-zinc-500">
-                      {getLosersRoundTitle(roundIndex)}
+                      {getWinnersRoundTitle(roundIndex, winnersRounds.length)}
                     </span>
                   </div>
                   <div className="bracket-round__matches">
-                    {round.matches.map((match, matchIndex) =>
-                      renderMatch(
+                    {round.matches.map((match, matchIndex) => {
+                      const isLastWinners =
+                        roundIndex === winnersRounds.length - 1;
+                      const dropLabel =
+                        roundIndex > 0 && match.nextLoserMatchId
+                          ? `проигравший на #${matchNumberById.get(match.nextLoserMatchId)}`
+                          : null;
+                      return renderMatch(
                         match,
                         matchIndex,
-                        roundIndex < losersRounds.length - 1 &&
-                          !!match.nextMatchId &&
-                          round.matches.length > 1,
+                        isLastWinners
+                          ? !!grandFinal
+                          : !!match.nextMatchId && round.matches.length > 1,
                         matchGap,
-                      ),
-                    )}
+                        editableFirstRound && roundIndex === 0 ? matchIndex * 2 : null,
+                        isLastWinners,
+                        roundIndex > 0,
+                        dropLabel,
+                        true,
+                      );
+                    })}
                   </div>
                 </div>
               );
             })}
+            {grandFinal && (
+              <div
+                key={grandFinal.id}
+                className="bracket-round"
+                style={{
+                  ["--round-match-gap" as string]: `${finalMatchGap}px`,
+                  ["--round-offset" as string]: `${finalRoundOffset}px`,
+                }}
+              >
+                <div className="mb-3 text-center">
+                  <span className="text-xs font-semibold uppercase text-zinc-500">
+                    Финал
+                  </span>
+                </div>
+                <div className="bracket-round__matches">
+                  {renderMatch(grandFinal, 0, false, finalMatchGap, null, false, true)}
+                </div>
+              </div>
+            )}
+            {/* Решающий матч (bracket reset) — только если он реально понадобился */}
+            {grandFinalReset &&
+              (grandFinalReset.player1Id != null || grandFinalReset.player2Id != null) && (
+              <div
+                key={grandFinalReset.id}
+                className="bracket-round"
+                style={{
+                  ["--round-match-gap" as string]: `${finalMatchGap}px`,
+                  ["--round-offset" as string]: `${finalRoundOffset}px`,
+                }}
+              >
+                <div className="mb-3 text-center">
+                  <span className="text-xs font-semibold uppercase text-zinc-500">
+                    Решающий матч
+                  </span>
+                </div>
+                <div className="bracket-round__matches">
+                  {renderMatch(grandFinalReset, 0, false, finalMatchGap, null, false, true)}
+                </div>
+              </div>
+            )}
           </div>
-        </>
-      )}
+
+          {/* Нижняя сетка: уходит влево от центра (CSS order + row-reverse),
+              коннекторы зеркалятся через bracket-round--mirror. */}
+          {losersRounds.length > 0 && (
+            <div className="de-side de-side--losers">
+              {losersRounds.map((round, roundIndex) => {
+                const { matchGap, roundOffset } = getLosersRoundSpacing(
+                  losersRounds,
+                  roundIndex,
+                );
+                const nextRound = losersRounds[roundIndex + 1];
+                const isStraight =
+                  !!nextRound &&
+                  nextRound.matches.length === round.matches.length;
+                const placeLabel = getLosersPlaceLabel(
+                  losersRounds,
+                  roundIndex,
+                  bracketSize,
+                );
+                return (
+                  <div
+                    key={`l-${round.round}`}
+                    className="bracket-round bracket-round--mirror"
+                    style={{
+                      ["--round-match-gap" as string]: `${matchGap}px`,
+                      ["--round-offset" as string]: `${roundOffset}px`,
+                    }}
+                  >
+                    <div className="mb-3 text-center">
+                      <span className="text-xs font-semibold uppercase text-zinc-500">
+                        {getLosersRoundTitle(roundIndex)}
+                      </span>
+                    </div>
+                    <div className="bracket-round__matches">
+                      {round.matches.map((match, matchIndex) =>
+                        renderMatch(
+                          match,
+                          matchIndex,
+                          roundIndex < losersRounds.length - 1 &&
+                            !!match.nextMatchId &&
+                            round.matches.length > 1,
+                          matchGap,
+                          null,
+                          isStraight,
+                          true,
+                          placeLabel,
+                        ),
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
