@@ -154,8 +154,6 @@ type MatchActionsProps = {
   setBracket: Dispatch<SetStateAction<Bracket | null>>;
   matchesRule?: Bracket["matchesRule"];
   targetValue?: number;
-  /** Матч за 3-е: не показывать старт/продолжение (Play), пока нет обоих игроков и матч ещё upcoming */
-  gateThirdPlaceStart?: boolean;
 };
 
 export function MatchActions({
@@ -167,7 +165,6 @@ export function MatchActions({
   setBracket,
   matchesRule,
   targetValue,
-  gateThirdPlaceStart,
 }: MatchActionsProps) {
   const [isScoreModalOpen, setIsScoreModalOpen] = useState(false);
   const [score1, setScore1] = useState(String(match.score1 ?? 0));
@@ -176,13 +173,10 @@ export function MatchActions({
 
   if (!canEdit) return null;
 
+  // Матч можно стартовать/продолжить только когда оба участника определены
+  // (например, второй ещё не пришёл из предыдущего раунда верхней/нижней сетки).
   const bothParticipantsKnown =
     match.player1Id != null && match.player2Id != null;
-  const thirdPlaceStartAllowed =
-    !gateThirdPlaceStart ||
-    bothParticipantsKnown ||
-    match.status === "ongoing" ||
-    match.status === "paused";
 
   const refreshBracket = async () => {
     const updatedBracket = await tournamentService.getBracket(tournamentId);
@@ -265,14 +259,14 @@ export function MatchActions({
   return (
     <>
       <div className="bracket-actions">
-        {match.status === "upcoming" && thirdPlaceStartAllowed && (
+        {match.status === "upcoming" && bothParticipantsKnown && (
           <IconButton
             icon={PlayIcon}
             onClick={handleStart}
             className="action-start-button"
           />
         )}
-        {match.status === "paused" && thirdPlaceStartAllowed && (
+        {match.status === "paused" && bothParticipantsKnown && (
           <IconButton
             icon={PlayIcon}
             onClick={handleResume}
@@ -757,7 +751,6 @@ export default function TournamentBracketTab({
                           setBracket={setBracket}
                           matchesRule={bracket?.matchesRule}
                           targetValue={bracket?.targetValue}
-                          gateThirdPlaceStart
                         />
                       </div>
                     </div>

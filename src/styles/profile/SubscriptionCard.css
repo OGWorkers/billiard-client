@@ -212,6 +212,28 @@
   border-color: hsl(var(--rgb-ui-primary) / 0.7);
 }
 
+.subscription-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+
+.subscription-card__actions .subscription-card__cta {
+  margin-top: 0;
+  flex: 1 1 auto;
+}
+
+.subscription-card__cta--ghost {
+  background: transparent;
+  border-color: hsl(var(--rgb-ui-primary) / 0.35);
+}
+
+.subscription-card__cta--ghost:hover {
+  background: hsl(var(--rgb-ui-primary) / 0.12);
+  border-color: hsl(var(--rgb-ui-primary) / 0.6);
+}
+
 @media (max-width: 420px) {
   .subscription-card .player-profile__summary-head {
     flex-direction: row;

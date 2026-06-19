@@ -42,6 +42,11 @@ type Props = {
   clubsError: string | null;
   selectedClubId: string;
   onClubChange: (id: string) => void;
+  /** Селектор способа оформления показывается только если передан onPlanChange. */
+  plan?: string;
+  onPlanChange?: (value: string) => void;
+  trialAvailable?: boolean;
+  canSubmit?: boolean;
   onSubmit: () => void;
   onCancel: () => void;
   isSubmitting: boolean;
@@ -64,6 +69,10 @@ export default function ProfileLegalStatusPanel({
   clubsError,
   selectedClubId,
   onClubChange,
+  plan = "",
+  onPlanChange,
+  trialAvailable = false,
+  canSubmit,
   onSubmit,
   onCancel,
   isSubmitting,
@@ -82,6 +91,31 @@ export default function ProfileLegalStatusPanel({
       ) : null}
 
       <div className="profile-editor-form__grid register-card__grid">
+        {onPlanChange ? (
+          <div className="profile-editor-form__field profile-editor-form__field--full register-field">
+            <SelectDropdown
+              label="Способ оформления"
+              required
+              value={plan}
+              options={[
+                {
+                  value: "trial",
+                  label: "Пробный период — 14 дней бесплатно",
+                  disabled: !trialAvailable,
+                },
+                { value: "paid", label: "Оплата по QR Kaspi" },
+              ]}
+              onChange={onPlanChange}
+              ariaLabel="Способ оформления подписки"
+              leadingIcon={ICON_BUILDING}
+            />
+            {!trialAvailable ? (
+              <p className="profile-contacts-card__loading">
+                Пробный период доступен только при первом оформлении подписки.
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <label className="profile-editor-form__field register-field">
           <Input
             label="Имя"
@@ -251,11 +285,11 @@ export default function ProfileLegalStatusPanel({
           className="profile-update-page__btn"
         />
         <PrimaryIconButton
-          text={isSubmitting ? "Отправка..." : "Отправить на проверку"}
+          text={isSubmitting ? "Отправка..." : "Отправить заявку"}
           icon={SendHorizontal}
           onClick={onSubmit}
           className="profile-update-page__btn"
-          disabled={isSubmitting}
+          disabled={isSubmitting || canSubmit === false}
         />
       </div>
     </>

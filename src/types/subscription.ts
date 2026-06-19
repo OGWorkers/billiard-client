@@ -17,6 +17,7 @@ export type SubscriptionDetails = {
   status: Subscription["status"] | null;
   isActive: boolean;
   applicationStatus: SubscriptionApplicationStatus | null;
+  applicationPlan: "trial" | "paid" | null;
   trialEndsAt: string | null;
   expiresAt: string | null;
   daysLeft: number | null;

@@ -46,6 +46,7 @@ export default function SubscriptionPage() {
   const { user, initialized, isAuthorized } = useRequireAuth();
   const vm = useSubscriptionForm();
   const pageState = useSubscriptionPageState(user, vm.submitted);
+  const applicationPlan = pageState.details?.applicationPlan ?? (vm.plan || null);
 
   const handleMarkPaid = async () => {
     try {
@@ -99,10 +100,11 @@ export default function SubscriptionPage() {
             <span className="subscription-page__success-badge">На проверке</span>
             <h2 className="subscription-page__success-title">Заявка отправлена</h2>
             <p className="subscription-page__success-lead">
-              Данные организации переданы администратору. После одобрения откроется оплата по
-              QR-коду.
+              {applicationPlan === "trial"
+                ? "Данные организации переданы администратору. После одобрения пробный период активируется автоматически — без оплаты."
+                : "Данные организации переданы администратору. После одобрения откроется оплата по QR-коду."}
             </p>
-            <SubscriptionStatusSteps view={pageState.view} />
+            <SubscriptionStatusSteps view={pageState.view} plan={applicationPlan} />
             <PrimaryButton
               href="/profile"
               text="Вернуться в профиль"
@@ -180,7 +182,7 @@ export default function SubscriptionPage() {
                 "Создание и ведение турниров",
                 "Карточка клуба и филиалы",
                 "Объявления по площадке",
-                "14 дней бесплатно после подтверждения оплаты",
+                "14 дней бесплатно в пробном периоде",
               ].map((item) => (
                 <div key={item} className="subscription-page__benefit">
                   <CheckCircle2 size={14} />
@@ -190,8 +192,12 @@ export default function SubscriptionPage() {
             </div>
 
             <p className="subscription-page__form-hint">
-              Укажите данные организации — заявка уйдёт на проверку администратору. После одобрения
-              данных нужно будет оплатить подписку по QR-коду.
+              Укажите данные организации — заявка уйдёт на проверку администратору.{" "}
+              {vm.plan === "trial"
+                ? "После одобрения пробный период активируется автоматически, без оплаты."
+                : vm.plan === "paid"
+                  ? "После одобрения данных нужно будет оплатить подписку по QR-коду."
+                  : "Выберите способ оформления выше."}
             </p>
 
             <ProfileLegalStatusPanel
@@ -211,6 +217,10 @@ export default function SubscriptionPage() {
               clubsError={vm.clubsError}
               selectedClubId={vm.selectedClubId}
               onClubChange={vm.setSelectedClubId}
+              plan={vm.plan}
+              onPlanChange={(value) => vm.setPlan(value as "trial" | "paid")}
+              trialAvailable={vm.trialAvailable}
+              canSubmit={vm.canSubmit}
               onSubmit={vm.submit}
               onCancel={vm.cancel}
               isSubmitting={vm.isSubmitting}

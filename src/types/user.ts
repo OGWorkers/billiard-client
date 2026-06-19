@@ -126,6 +126,8 @@ export type UserUpdateRequest = {
     city: string;
 };
 
+export type SubscriptionPlan = "trial" | "paid";
+
 export type JuridicalApplicationRequest = {
     organizationName: string;
     organizationCode: string;
@@ -139,6 +141,7 @@ export type JuridicalApplicationRequest = {
     city: string;
     countryCode: string;
     clubId?: number;
+    plan?: SubscriptionPlan;
 };
 
 export type UserShort = {

@@ -53,6 +53,7 @@ function detailsFromUser(user: User | null): SubscriptionDetails {
     status: sub?.status ?? null,
     isActive: sub?.isActive ?? false,
     applicationStatus: null,
+    applicationPlan: null,
     trialEndsAt: sub?.trialEndsAt ?? sub?.expiresAt ?? null,
     expiresAt: sub?.expiresAt ?? null,
     daysLeft: sub?.daysLeft ?? null,
@@ -78,6 +79,9 @@ function normalizeDetails(raw: unknown, user: User | null): SubscriptionDetails 
   const isActive =
     pickBool(source, ["isActive", "IsActive", "is_active"]) ?? fallback.isActive;
 
+  const planRaw = pickStr(source, ["applicationPlan", "ApplicationPlan", "application_plan"]);
+  const applicationPlan = planRaw === "trial" || planRaw === "paid" ? planRaw : null;
+
   const subExpired = status === "expired" || status === "cancelled";
   const canPay =
     pickBool(source, ["canPay", "CanPay", "can_pay"]) ??
@@ -102,6 +106,7 @@ function normalizeDetails(raw: unknown, user: User | null): SubscriptionDetails 
     status: status ?? fallback.status,
     isActive,
     applicationStatus,
+    applicationPlan,
     trialEndsAt:
       pickStr(source, ["trialEndsAt", "TrialEndsAt", "trial_ends_at"]) ??
       fallback.trialEndsAt,

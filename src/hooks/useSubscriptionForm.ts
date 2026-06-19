@@ -9,7 +9,7 @@ import { geoService } from "@/services/geoService";
 import { userService } from "@/services/userService";
 import type { ClubListItem } from "@/types/club";
 import type { LegalStatusFormState } from "@/types/profileLegalApplicationForm";
-import type { UserMeSettings } from "@/types/user";
+import type { SubscriptionPlan, UserMeSettings } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 import type { LabeledOption } from "@/utils/labeledOption";
@@ -45,9 +45,13 @@ export function useSubscriptionForm() {
   const [form, setForm] = useState<LegalStatusFormState>(emptyForm);
   const [countryCode, setCountryCode] = useState("");
   const [selectedClubId, setSelectedClubId] = useState("");
+  const [plan, setPlan] = useState<SubscriptionPlan | "">("");
+  const [planInitialized, setPlanInitialized] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
+
+  const trialAvailable = !user?.subscription;
   const [meSettings, setMeSettings] = useState<UserMeSettings | null>(null);
   const [meSettingsLoaded, setMeSettingsLoaded] = useState(false);
 
@@ -168,6 +172,18 @@ export function useSubscriptionForm() {
     if (matched) setCountryCode(matched.value);
   }, [countryCode, user, countries]);
 
+  // Предвыбор способа оформления из ссылки профиля (?plan=trial|paid).
+  useEffect(() => {
+    if (planInitialized || !user) return;
+    const requested = new URLSearchParams(window.location.search).get("plan");
+    if (requested === "trial" && trialAvailable) {
+      setPlan("trial");
+    } else if (requested === "paid") {
+      setPlan("paid");
+    }
+    setPlanInitialized(true);
+  }, [planInitialized, user, trialAvailable]);
+
   const patchForm = useCallback((patch: Partial<LegalStatusFormState>) => {
     setForm((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -196,6 +212,7 @@ export function useSubscriptionForm() {
 
   const canSubmit = useMemo(
     () =>
+      (plan === "trial" || plan === "paid") &&
       form.firstName.trim().length > 0 &&
       form.lastName.trim().length > 0 &&
       (form.email.trim() === "" || isValidEmail(form.email)) &&
@@ -208,7 +225,7 @@ export function useSubscriptionForm() {
       (form.organizationType === "too"
         ? /^\d{12}$/.test(form.bin)
         : /^\d{12}$/.test(form.iin)),
-    [form, countryCode],
+    [form, countryCode, plan],
   );
 
   const submit = useCallback(async () => {
@@ -245,6 +262,7 @@ export function useSubscriptionForm() {
         gender: form.gender,
         city: form.city.trim(),
         countryCode: countryCode.trim(),
+        plan: plan as SubscriptionPlan,
         ...(clubIdParsed !== undefined ? { clubId: clubIdParsed } : {}),
       });
 
@@ -263,7 +281,7 @@ export function useSubscriptionForm() {
     } finally {
       setIsSubmitting(false);
     }
-  }, [canSubmit, form, selectedClubId, countryCode, showToast]);
+  }, [canSubmit, form, selectedClubId, countryCode, plan, showToast]);
 
   const cancel = useCallback(() => {
     router.push("/profile");
@@ -286,6 +304,9 @@ export function useSubscriptionForm() {
     clubsError,
     selectedClubId,
     setSelectedClubId,
+    plan,
+    setPlan,
+    trialAvailable,
     canSubmit,
     isSubmitting,
     submitted,

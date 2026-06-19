@@ -147,11 +147,6 @@ function getBadgeLabel(status: Subscription["status"] | undefined, isActive: boo
   return null;
 }
 
-function getCtaLabel(status: Subscription["status"] | undefined): string {
-  if (status === "expired" || status === "cancelled") return "Продлить подписку";
-  return "Оформить подписку";
-}
-
 export default function SubscriptionCard({ subscription }: Props) {
   const isActive = subscription?.isActive ?? false;
   const status = subscription?.status;
@@ -184,17 +179,30 @@ export default function SubscriptionCard({ subscription }: Props) {
       ) : (
         <div className="subscription-card__body">
           <p className="subscription-card__line">
-            {status === "expired" || status === "cancelled"
+            {subscription
               ? "Подписка неактивна. Возможности организатора закрыты."
               : "Подписка не оформлена."}
           </p>
           <p className="subscription-card__hint">
-            Оформите подписку, чтобы создавать клубы, турниры и объявления. После одобрения
-            данных оплата проходит по QR-коду.
+            Оформите подписку, чтобы создавать клубы, турниры и объявления.
           </p>
-          <Link href="/profile/subscription" className="subscription-card__cta">
-            {getCtaLabel(status)}
-          </Link>
+          {subscription ? (
+            <Link href="/profile/subscription?plan=paid" className="subscription-card__cta">
+              Продлить подписку
+            </Link>
+          ) : (
+            <div className="subscription-card__actions">
+              <Link href="/profile/subscription?plan=paid" className="subscription-card__cta">
+                Оформить подписку
+              </Link>
+              <Link
+                href="/profile/subscription?plan=trial"
+                className="subscription-card__cta subscription-card__cta--ghost"
+              >
+                Попробовать бесплатно
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </InfoCard>

@@ -4,6 +4,7 @@ import type { SubscriptionPageView } from "@/types/subscription";
 
 type Props = {
   view: SubscriptionPageView;
+  plan?: "trial" | "paid" | null;
 };
 
 const STEPS = [
@@ -50,12 +51,14 @@ function stepState(
   return "upcoming";
 }
 
-export default function SubscriptionStatusSteps({ view }: Props) {
+export default function SubscriptionStatusSteps({ view, plan }: Props) {
   if (view === "application_form" || view === "active") return null;
+
+  const steps = plan === "trial" ? STEPS.filter((step) => step.key !== "payment") : STEPS;
 
   return (
     <ol className="subscription-page__success-steps subscription-status-steps">
-      {STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const state = stepState(step.key, view);
         return (
           <li

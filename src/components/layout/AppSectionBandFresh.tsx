@@ -185,8 +185,8 @@ export default function AppSectionBandFresh({
               </p>
             ) : type === "subscription" ? (
               <p>
-                Доступ к созданию клубов, турниров и объявлений. Первые 14 дней —
-                бесплатно, далее помесячно.
+                Доступ к созданию клубов, турниров и объявлений. Помесячная подписка
+                по QR-коду или 14 дней бесплатно для новых организаторов.
               </p>
             ) : null}
             {type === "tournaments" && tournamentsCount !== undefined ? (
