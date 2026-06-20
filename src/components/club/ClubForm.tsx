@@ -328,7 +328,7 @@ export default function ClubForm(props: ClubFormAllProps) {
             required
             value={address}
             onChange={setAddress}
-            placeholder="ул. Тверская, д. 1"
+            placeholder="Калинина, 153"
             invalid={showValidation && invalid.address}
             leadingIcon={ICON_MAP}
           />
