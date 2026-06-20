@@ -278,6 +278,10 @@ export default function JuridicalRegisterRequestCard({
               <span className="application-card__value">{displayOrDash(data?.organizationName)}</span>
             </div>
             <div className="application-card__row">
+              <span className="application-card__label">ФИО плательщика</span>
+              <span className="application-card__value">{displayOrDash(data?.payerName)}</span>
+            </div>
+            <div className="application-card__row">
               <span className="application-card__label">Клуб в заявке</span>
               <span className="application-card__value">
                 {data?.clubName?.trim()
@@ -338,13 +342,13 @@ export default function JuridicalRegisterRequestCard({
         {isPaymentReview ? (
           <div className="application-card__actions">
             <PrimaryButton
-              text="Оплата не найдена"
+              text="Отклонить"
               className="application-card__button application-card__button--decline"
               onClick={() => void runAction("reject_payment")}
               disabled={busy}
             />
             <PrimaryIconButton
-              text="Подтвердить оплату"
+              text="Одобрить"
               icon={Check}
               className="application-card__button application-card__button--approve"
               onClick={() => void runAction("confirm_payment")}

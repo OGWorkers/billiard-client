@@ -364,6 +364,10 @@ function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalReg
     "subscription_status",
   ]);
 
+  const payerName =
+    pickStr(flat, ["payerName", "PayerName", "payer_name"]) ??
+    pickStr(asRecord(dataObj) ?? {}, ["payerName", "PayerName", "payer_name"]);
+
   const data: JuridicalRegisterRequestData = {
     ...personal,
     organizationName,
@@ -375,6 +379,7 @@ function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalReg
     clubId: clubIdResolved !== undefined ? clubIdResolved : null,
     ...(clubName ? { clubName } : {}),
     ...(plan ? { plan } : {}),
+    ...(payerName ? { payerName } : {}),
     ...(subscriptionStatus ? { subscriptionStatus } : {}),
   };
 

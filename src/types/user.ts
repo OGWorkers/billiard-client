@@ -142,6 +142,7 @@ export type JuridicalApplicationRequest = {
     countryCode: string;
     clubId?: number;
     plan?: SubscriptionPlan;
+    payerName?: string;
 };
 
 export type UserShort = {

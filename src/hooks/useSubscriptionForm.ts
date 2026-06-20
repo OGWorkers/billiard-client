@@ -7,9 +7,10 @@ import { useUserAuth } from "@/hooks/useUserAuth";
 import { clubService } from "@/services/clubService";
 import { geoService } from "@/services/geoService";
 import { userService } from "@/services/userService";
+import { useSubscriptionDraft } from "@/store/subscriptionDraftStore";
 import type { ClubListItem } from "@/types/club";
 import type { LegalStatusFormState } from "@/types/profileLegalApplicationForm";
-import type { SubscriptionPlan, UserMeSettings } from "@/types/user";
+import type { UserMeSettings } from "@/types/user";
 import { isValidContactPhone } from "@/utils/contactPhone";
 import { isValidEmail } from "@/utils/email";
 import type { LabeledOption } from "@/utils/labeledOption";
@@ -41,17 +42,13 @@ export function useSubscriptionForm() {
   const router = useRouter();
   const { showToast } = useToast();
   const { user } = useUserAuth();
+  const setDraft = useSubscriptionDraft((s) => s.setDraft);
 
   const [form, setForm] = useState<LegalStatusFormState>(emptyForm);
   const [countryCode, setCountryCode] = useState("");
   const [selectedClubId, setSelectedClubId] = useState("");
-  const [plan, setPlan] = useState<SubscriptionPlan | "">("");
-  const [planInitialized, setPlanInitialized] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
   const [prefilled, setPrefilled] = useState(false);
 
-  const trialAvailable = !user?.subscription;
   const [meSettings, setMeSettings] = useState<UserMeSettings | null>(null);
   const [meSettingsLoaded, setMeSettingsLoaded] = useState(false);
 
@@ -172,18 +169,6 @@ export function useSubscriptionForm() {
     if (matched) setCountryCode(matched.value);
   }, [countryCode, user, countries]);
 
-  // Предвыбор способа оформления из ссылки профиля (?plan=trial|paid).
-  useEffect(() => {
-    if (planInitialized || !user) return;
-    const requested = new URLSearchParams(window.location.search).get("plan");
-    if (requested === "trial" && trialAvailable) {
-      setPlan("trial");
-    } else if (requested === "paid") {
-      setPlan("paid");
-    }
-    setPlanInitialized(true);
-  }, [planInitialized, user, trialAvailable]);
-
   const patchForm = useCallback((patch: Partial<LegalStatusFormState>) => {
     setForm((prev) => ({ ...prev, ...patch }));
   }, []);
@@ -210,9 +195,8 @@ export function useSubscriptionForm() {
     [clubs],
   );
 
-  const canSubmit = useMemo(
+  const canProceed = useMemo(
     () =>
-      (plan === "trial" || plan === "paid") &&
       form.firstName.trim().length > 0 &&
       form.lastName.trim().length > 0 &&
       (form.email.trim() === "" || isValidEmail(form.email)) &&
@@ -225,63 +209,21 @@ export function useSubscriptionForm() {
       (form.organizationType === "too"
         ? /^\d{12}$/.test(form.bin)
         : /^\d{12}$/.test(form.iin)),
-    [form, countryCode, plan],
+    [form, countryCode],
   );
 
-  const submit = useCallback(async () => {
-    if (!canSubmit) {
+  const proceedToPayment = useCallback(() => {
+    if (!canProceed) {
       showToast({
         variant: "error",
         title: "Проверьте форму",
-        message: "Заполните поля для оформления подписки корректно.",
+        message: "Заполните данные организации корректно.",
       });
       return;
     }
-    setIsSubmitting(true);
-    try {
-      const organizationCode =
-        form.organizationType === "too" ? form.bin.trim() : form.iin.trim();
-
-      const clubIdParsed =
-        selectedClubId &&
-        selectedClubId !== "none" &&
-        selectedClubId !== "not_found" &&
-        /^\d+$/.test(selectedClubId)
-          ? Number(selectedClubId)
-          : undefined;
-
-      await userService.submitJuridicalApplication({
-        organizationName: form.organizationName.trim(),
-        organizationType: form.organizationType as "too" | "ip",
-        organizationCode,
-        firstName: form.firstName.trim(),
-        lastName: form.lastName.trim(),
-        middleName: form.middleName.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        gender: form.gender,
-        city: form.city.trim(),
-        countryCode: countryCode.trim(),
-        plan: plan as SubscriptionPlan,
-        ...(clubIdParsed !== undefined ? { clubId: clubIdParsed } : {}),
-      });
-
-      setSubmitted(true);
-      showToast({
-        variant: "success",
-        title: "Заявка отправлена",
-        message: "Заявка на подписку передана на проверку.",
-      });
-    } catch (err) {
-      showToast({
-        variant: "error",
-        title: "Ошибка",
-        message: getUserErrorMessage(err, "Не удалось отправить заявку на подписку."),
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  }, [canSubmit, form, selectedClubId, countryCode, plan, showToast]);
+    setDraft({ form, countryCode, selectedClubId });
+    router.push("/profile/subscription/payment");
+  }, [canProceed, form, countryCode, selectedClubId, setDraft, router, showToast]);
 
   const cancel = useCallback(() => {
     router.push("/profile");
@@ -304,13 +246,8 @@ export function useSubscriptionForm() {
     clubsError,
     selectedClubId,
     setSelectedClubId,
-    plan,
-    setPlan,
-    trialAvailable,
-    canSubmit,
-    isSubmitting,
-    submitted,
-    submit,
+    canProceed,
+    proceedToPayment,
     cancel,
   };
 }

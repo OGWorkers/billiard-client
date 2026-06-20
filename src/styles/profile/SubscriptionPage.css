@@ -276,6 +276,10 @@
   border-radius: 10px;
 }
 
+.subscription-payment__method {
+  margin-bottom: 1.5rem;
+}
+
 @keyframes subscription-skeleton-shimmer {
   from {
     background-position: 200% 0;

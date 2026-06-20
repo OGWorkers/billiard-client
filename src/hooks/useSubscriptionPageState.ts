@@ -24,10 +24,6 @@ export function useSubscriptionPageState(
     DEFAULT_SUBSCRIPTION_PAYMENT_INFO,
   );
   const [loading, setLoading] = useState(true);
-  const [markingPaid, setMarkingPaid] = useState(false);
-  const [applicationStatusOverride, setApplicationStatusOverride] = useState<
-    SubscriptionDetails["applicationStatus"] | null
-  >(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -54,8 +50,7 @@ export function useSubscriptionPageState(
     void load();
   }, [load]);
 
-  const applicationStatus =
-    applicationStatusOverride ?? details?.applicationStatus ?? null;
+  const applicationStatus = details?.applicationStatus ?? null;
 
   const view = useMemo(
     () =>
@@ -68,25 +63,12 @@ export function useSubscriptionPageState(
     [details, user],
   );
 
-  const markPaid = useCallback(async () => {
-    setMarkingPaid(true);
-    try {
-      await subscriptionService.markPaid();
-      setApplicationStatusOverride("payment_pending");
-      await load();
-    } finally {
-      setMarkingPaid(false);
-    }
-  }, [load]);
-
   return {
     details,
     displaySubscription,
     paymentInfo,
     loading,
     view,
-    markPaid,
-    markingPaid,
     reload: load,
   };
 }

@@ -210,8 +210,8 @@ class SubscriptionService {
     return normalizePaymentInfo(data);
   }
 
-  async markPaid(comment?: string): Promise<void> {
-    await api.post("/users/me/subscription/mark-paid", comment?.trim() ? { comment } : {});
+  async markPaid(payerName: string): Promise<void> {
+    await api.post("/users/me/subscription/mark-paid", { payerName: payerName.trim() });
   }
 }
 

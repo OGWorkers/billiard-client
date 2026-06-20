@@ -47,6 +47,7 @@ type Props = {
   onPlanChange?: (value: string) => void;
   trialAvailable?: boolean;
   canSubmit?: boolean;
+  submitLabel?: string;
   onSubmit: () => void;
   onCancel: () => void;
   isSubmitting: boolean;
@@ -73,6 +74,7 @@ export default function ProfileLegalStatusPanel({
   onPlanChange,
   trialAvailable = false,
   canSubmit,
+  submitLabel = "Отправить заявку",
   onSubmit,
   onCancel,
   isSubmitting,
@@ -285,7 +287,7 @@ export default function ProfileLegalStatusPanel({
           className="profile-update-page__btn"
         />
         <PrimaryIconButton
-          text={isSubmitting ? "Отправка..." : "Отправить заявку"}
+          text={isSubmitting ? "Отправка..." : submitLabel}
           icon={SendHorizontal}
           onClick={onSubmit}
           className="profile-update-page__btn"

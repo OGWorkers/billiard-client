@@ -76,6 +76,8 @@ export type JuridicalRegisterRequestData = {
     clubName?: string;
     /** Способ оформления: trial | paid */
     plan?: "trial" | "paid";
+    /** ФИО плательщика при оплате по QR */
+    payerName?: string;
     /** Статус подписки пользователя (trialing | active | expired | cancelled) */
     subscriptionStatus?: string;
 };

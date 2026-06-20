@@ -2,17 +2,14 @@
 
 import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { Crown, CheckCircle2, Clock3 } from "lucide-react";
+import { Crown, CheckCircle2, Clock3, CreditCard } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ProfileLegalStatusPanel from "@/components/profile/ProfileLegalStatusPanel";
-import SubscriptionPaymentPanel from "@/components/profile/SubscriptionPaymentPanel";
 import SubscriptionStatusSteps from "@/components/profile/SubscriptionStatusSteps";
 import AppSectionBandFresh from "@/components/layout/AppSectionBandFresh";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { useSubscriptionForm } from "@/hooks/useSubscriptionForm";
 import { useSubscriptionPageState } from "@/hooks/useSubscriptionPageState";
-import { useToast } from "@/components/toast/ToastProvider";
-import { getUserErrorMessage } from "@/utils/userError";
 import SubscriptionCard from "@/components/profile/SubscriptionCard";
 
 import "@/app/(public)/profile/profile.css";
@@ -20,6 +17,8 @@ import "@/app/(public)/profile/update/profile-update.css";
 import "@/app/(public)/register/register.css";
 import "@/styles/profile/SubscriptionPage.css";
 import "@/styles/profile/SubscriptionPaymentPanel.css";
+
+const PAYMENT_ROUTE = "/profile/subscription/payment";
 
 function SubscriptionFormSkeleton() {
   return (
@@ -43,6 +42,23 @@ function SubscriptionFormSkeleton() {
   );
 }
 
+function PaymentCta({ title, lead }: { title: string; lead: string }) {
+  return (
+    <div className="subscription-page__card subscription-page__success">
+      <div className="subscription-page__success-icon" aria-hidden>
+        <CreditCard size={40} />
+      </div>
+      <h2 className="subscription-page__success-title">{title}</h2>
+      <p className="subscription-page__success-lead">{lead}</p>
+      <PrimaryButton
+        href={PAYMENT_ROUTE}
+        text="Перейти к оплате"
+        className="subscription-page__success-btn"
+      />
+    </div>
+  );
+}
+
 function SubscriptionPageContent() {
   const searchParams = useSearchParams();
   const requestedPlan = useMemo(() => {
@@ -50,28 +66,10 @@ function SubscriptionPageContent() {
     return plan === "trial" || plan === "paid" ? plan : null;
   }, [searchParams]);
 
-  const { showToast } = useToast();
   const { user, initialized, isAuthorized } = useRequireAuth();
   const vm = useSubscriptionForm();
-  const pageState = useSubscriptionPageState(user, vm.submitted, requestedPlan);
-  const applicationPlan = pageState.details?.applicationPlan ?? (vm.plan || null);
-
-  const handleMarkPaid = async () => {
-    try {
-      await pageState.markPaid();
-      showToast({
-        variant: "success",
-        title: "Заявка отправлена",
-        message: "Оплата передана на проверку администратору.",
-      });
-    } catch (err) {
-      showToast({
-        variant: "error",
-        title: "Ошибка",
-        message: getUserErrorMessage(err, "Не удалось отправить подтверждение оплаты."),
-      });
-    }
-  };
+  const pageState = useSubscriptionPageState(user, false, requestedPlan);
+  const applicationPlan = pageState.details?.applicationPlan ?? null;
 
   const renderContent = () => {
     if (!initialized || pageState.loading) {
@@ -113,7 +111,7 @@ function SubscriptionPageContent() {
             <p className="subscription-page__success-lead">
               {applicationPlan === "trial"
                 ? "Данные организации переданы администратору. После одобрения пробный период активируется автоматически — без оплаты."
-                : "Данные организации переданы администратору. После одобрения откроется оплата по QR-коду."}
+                : "Данные организации переданы администратору. Дождитесь решения по заявке."}
             </p>
             <SubscriptionStatusSteps view={pageState.view} plan={applicationPlan} />
             <PrimaryButton
@@ -124,30 +122,17 @@ function SubscriptionPageContent() {
           </div>
         );
 
-      case "awaiting_payment":
-        return (
-          <div className="subscription-page__card subscription-page__card--payment">
-            <SubscriptionPaymentPanel
-              paymentInfo={pageState.paymentInfo}
-              variant="initial"
-              canMarkPaid={pageState.details?.canMarkPaid ?? true}
-              isSubmitting={pageState.markingPaid}
-              onMarkPaid={() => void handleMarkPaid()}
-            />
-          </div>
-        );
-
       case "payment_pending":
         return (
           <div className="subscription-page__card subscription-page__success">
             <div className="subscription-page__success-icon" aria-hidden>
               <Clock3 size={40} />
             </div>
-            <span className="subscription-page__success-badge">Проверка оплаты</span>
-            <h2 className="subscription-page__success-title">Оплата на проверке</h2>
+            <span className="subscription-page__success-badge">Проверка</span>
+            <h2 className="subscription-page__success-title">Заявка и оплата на проверке</h2>
             <p className="subscription-page__success-lead">
-              Администратор проверит перевод во внешнем сервисе и подтвердит подписку. Обычно это
-              занимает до одного рабочего дня.
+              Администратор проверит данные организации и поступление оплаты, затем подтвердит
+              подписку. Обычно это занимает до одного рабочего дня.
             </p>
             <SubscriptionStatusSteps view={pageState.view} />
             <PrimaryButton
@@ -158,43 +143,36 @@ function SubscriptionPageContent() {
           </div>
         );
 
+      case "awaiting_payment":
+        return (
+          <PaymentCta
+            title="Оплата подписки"
+            lead="Данные одобрены. Перейдите к оплате по QR-коду, чтобы активировать подписку организатора."
+          />
+        );
+
       case "payment_rejected":
         return (
-          <div className="subscription-page__card subscription-page__card--payment">
-            <SubscriptionPaymentPanel
-              paymentInfo={pageState.paymentInfo}
-              variant="rejected"
-              canMarkPaid={pageState.details?.canMarkPaid ?? true}
-              isSubmitting={pageState.markingPaid}
-              onMarkPaid={() => void handleMarkPaid()}
-            />
-          </div>
+          <PaymentCta
+            title="Оплата не подтверждена"
+            lead="Администратор не нашёл оплату. Перейдите к оплате и повторите перевод по QR-коду."
+          />
         );
 
       case "renewal":
         return (
-          <div className="subscription-page__card subscription-page__card--payment">
-            <SubscriptionPaymentPanel
-              paymentInfo={pageState.paymentInfo}
-              variant="renewal"
-              canMarkPaid={pageState.details?.canMarkPaid ?? true}
-              isSubmitting={pageState.markingPaid}
-              onMarkPaid={() => void handleMarkPaid()}
-            />
-          </div>
+          <PaymentCta
+            title="Продление подписки"
+            lead="Подписка истекла. Перейдите к оплате по QR-коду, чтобы продлить доступ организатора."
+          />
         );
 
       case "upgrade":
         return (
-          <div className="subscription-page__card subscription-page__card--payment">
-            <SubscriptionPaymentPanel
-              paymentInfo={pageState.paymentInfo}
-              variant="upgrade"
-              canMarkPaid={pageState.details?.canMarkPaid ?? true}
-              isSubmitting={pageState.markingPaid}
-              onMarkPaid={() => void handleMarkPaid()}
-            />
-          </div>
+          <PaymentCta
+            title="Подключение платной подписки"
+            lead="Перейдите к оплате по QR-коду — оплаченный месяц добавится к оставшемуся пробному периоду."
+          />
         );
 
       case "application_form":
@@ -216,12 +194,8 @@ function SubscriptionPageContent() {
             </div>
 
             <p className="subscription-page__form-hint">
-              Укажите данные организации — заявка уйдёт на проверку администратору.{" "}
-              {vm.plan === "trial"
-                ? "После одобрения пробный период активируется автоматически, без оплаты."
-                : vm.plan === "paid"
-                  ? "После одобрения данных нужно будет оплатить подписку по QR-коду."
-                  : "Выберите способ оформления выше."}
+              Укажите данные организации и перейдите к оплате — там можно выбрать пробный период
+              или оплату по QR-коду.
             </p>
 
             <ProfileLegalStatusPanel
@@ -241,13 +215,11 @@ function SubscriptionPageContent() {
               clubsError={vm.clubsError}
               selectedClubId={vm.selectedClubId}
               onClubChange={vm.setSelectedClubId}
-              plan={vm.plan}
-              onPlanChange={(value) => vm.setPlan(value as "trial" | "paid")}
-              trialAvailable={vm.trialAvailable}
-              canSubmit={vm.canSubmit}
-              onSubmit={vm.submit}
+              canSubmit={vm.canProceed}
+              submitLabel="Перейти к оплате"
+              onSubmit={vm.proceedToPayment}
               onCancel={vm.cancel}
-              isSubmitting={vm.isSubmitting}
+              isSubmitting={false}
             />
           </div>
         );
