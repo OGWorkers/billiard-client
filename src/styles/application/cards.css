@@ -189,6 +189,10 @@
   width: 100%;
 }
 
+.profile-tournament-application-card__action {
+  margin-top: 4px;
+}
+
 .profile-tournament-application-card__footer {
   display: flex;
   flex-wrap: wrap;

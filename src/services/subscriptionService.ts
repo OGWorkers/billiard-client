@@ -83,24 +83,29 @@ function normalizeDetails(raw: unknown, user: User | null): SubscriptionDetails 
   const applicationPlan = planRaw === "trial" || planRaw === "paid" ? planRaw : null;
 
   const subExpired = status === "expired" || status === "cancelled";
-  const canPay =
-    pickBool(source, ["canPay", "CanPay", "can_pay"]) ??
-    (applicationStatus === "awaiting_payment" ||
-      applicationStatus === "payment_rejected" ||
-      subExpired);
-  const canMarkPaid =
-    pickBool(source, ["canMarkPaid", "CanMarkPaid", "can_mark_paid"]) ??
-    (applicationStatus === "awaiting_payment" ||
-      applicationStatus === "payment_rejected" ||
-      (subExpired && applicationStatus !== "payment_pending"));
-
   const paymentFlowRaw = pickStr(source, ["paymentFlow", "PaymentFlow", "payment_flow"]);
   const paymentFlow =
-    paymentFlowRaw === "initial" || paymentFlowRaw === "renewal"
+    paymentFlowRaw === "initial" ||
+    paymentFlowRaw === "renewal" ||
+    paymentFlowRaw === "upgrade"
       ? paymentFlowRaw
       : subExpired
         ? "renewal"
         : null;
+
+  const isTrialing = status === "trialing";
+  const canPay =
+    pickBool(source, ["canPay", "CanPay", "can_pay"]) ??
+    (applicationStatus === "awaiting_payment" ||
+      applicationStatus === "payment_rejected" ||
+      subExpired ||
+      isTrialing);
+  const canMarkPaid =
+    pickBool(source, ["canMarkPaid", "CanMarkPaid", "can_mark_paid"]) ??
+    (applicationStatus === "awaiting_payment" ||
+      applicationStatus === "payment_rejected" ||
+      (subExpired && applicationStatus !== "payment_pending") ||
+      (isTrialing && applicationStatus === "approved"));
 
   return {
     status: status ?? fallback.status,
@@ -142,8 +147,12 @@ function normalizePaymentInfo(raw: unknown): SubscriptionPaymentInfo {
       ]) ?? null,
     currency:
       pickStr(source, ["currency", "Currency", "subscriptionCurrency"]) ?? "KZT",
+    periodMonths:
+      pickNum(source, ["periodMonths", "PeriodMonths", "period_months"]) ??
+      DEFAULT_SUBSCRIPTION_PAYMENT_INFO.periodMonths,
     periodLabel:
-      pickStr(source, ["periodLabel", "PeriodLabel", "period_label"]) ?? "1 месяц",
+      pickStr(source, ["periodLabel", "PeriodLabel", "period_label"]) ??
+      DEFAULT_SUBSCRIPTION_PAYMENT_INFO.periodLabel,
     instructions:
       pickStr(source, [
         "instructions",
@@ -195,7 +204,7 @@ class SubscriptionService {
       qrImageUrl: payload.qrImageUrl.trim(),
       amount: payload.amount,
       currency: payload.currency.trim(),
-      periodLabel: payload.periodLabel.trim(),
+      periodMonths: payload.periodMonths,
       instructions: payload.instructions.trim(),
     });
     return normalizePaymentInfo(data);

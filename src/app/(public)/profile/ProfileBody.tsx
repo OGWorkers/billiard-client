@@ -9,8 +9,12 @@ import Pagination from "@/components/page/Pagination";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
 import AnnouncementListCard from "@/components/announcement/AnnouncementListCard";
 import TournamentApplicationResultCard from "@/components/application/TournamentApplicationResultCard";
+import ClubApplicationPendingCard from "@/components/application/ClubApplicationPendingCard";
+import SubscriptionApplicationPendingCard from "@/components/application/SubscriptionApplicationPendingCard";
+import ApplicationNotificationCard from "@/components/application/ApplicationNotificationCard";
+import ManagerInvitationCard from "@/components/profile/ManagerInvitationCard";
 import { useUserAuth } from "@/hooks/useUserAuth";
-import ManagerInvitationsPanel from "@/components/profile/ManagerInvitationsPanel";
+import { useManagerInvitationActions } from "@/hooks/useManagerInvitationActions";
 import SubscriptionCard from "@/components/profile/SubscriptionCard";
 import { ClubLogo } from "@/components/club/ClubLogo";
 import type { User } from "@/types/user";
@@ -21,16 +25,12 @@ import { useProfileBodyData } from "@/hooks/useProfileBodyData";
 import {
   buildRatingRows,
   formatFullName,
-  getLegalStatusPresentation,
   getRatingRowKey,
   ratingColumns,
   resolveLegalDecision,
-  resolveTournamentApplicationDecision,
+  resolveClubApplicationDecision,
+  getSubscriptionPaymentAction,
 } from "@/services/profileBodyMapper";
-import {
-  APPLICATION_DATE_LABEL,
-  formatApplicationProfileDate,
-} from "@/utils/formatDate";
 import { announcementService } from "@/services/announcementService";
 import ConfirmDialog from "@/components/feedback/ConfirmDialog";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -107,6 +107,7 @@ export default function ProfileBody({
     applicationsFeed,
     applicationsTabUnreadCount,
     acknowledgeApplicationsTabSeen,
+    reloadApplicationsTab,
     handleToggleAnnouncementFavorite,
     refreshMyAnnouncements,
   } = useProfileBodyData({
@@ -117,6 +118,21 @@ export default function ProfileBody({
     showFavoritesTab,
     showAnnouncementsTab,
   });
+
+  const handleInvitationChanged = useCallback(async () => {
+    await reloadApplicationsTab();
+    await acknowledgeApplicationsTabSeen();
+  }, [reloadApplicationsTab, acknowledgeApplicationsTabSeen]);
+
+  const {
+    actingId,
+    respondDialog,
+    setRespondDialog,
+    cancelInviteId,
+    setCancelInviteId,
+    confirmInvitationResponse,
+    confirmCancelOutgoing,
+  } = useManagerInvitationActions(handleInvitationChanged);
 
   const ratingRows = useMemo(() => buildRatingRows(player), [player]);
   const fullName = useMemo(() => formatFullName(player), [player]);
@@ -411,9 +427,6 @@ export default function ProfileBody({
         </div>
       ) : activePageTab === "applications" ? (
         <div className="player-profile__favorites">
-          {isOwnProfile ? (
-            <ManagerInvitationsPanel onInvitationsChanged={acknowledgeApplicationsTabSeen} />
-          ) : null}
           <div className="profile-applications-list">
             {applicationsLoading ? (
               <LoadingSkeleton lines={4} />
@@ -422,99 +435,137 @@ export default function ProfileBody({
             ) : (
               <>
                 {applicationsFeed.map((item) => {
+                  if (item.kind === "manager_invitation") {
+                    return (
+                      <ManagerInvitationCard
+                        key={`manager-invitation-${item.direction}-${item.invitation.id}`}
+                        invitation={item.invitation}
+                        direction={item.direction}
+                        actingId={actingId}
+                        onRespond={(id, action) => setRespondDialog({ id, action })}
+                        onCancel={setCancelInviteId}
+                      />
+                    );
+                  }
+
+                  if (item.kind === "legal_application") {
+                    return (
+                      <SubscriptionApplicationPendingCard
+                        key={`legal-application-${item.application.id}`}
+                        application={item.application}
+                      />
+                    );
+                  }
+
                   if (item.kind === "legal") {
-                    const notification = item.notification;
-                    const decision = resolveLegalDecision(notification);
-                    const { chipClass, label } = getLegalStatusPresentation(decision);
-                    const legalNoticeDate = formatApplicationProfileDate(notification.createdAt);
+                    const paymentAction = getSubscriptionPaymentAction(
+                      item.notification,
+                      hasOrganizerAccess,
+                      player.subscription?.status,
+                    );
                     return (
-                      <article
-                        key={`legal-status-${notification.id}`}
-                        className="application-card profile-legal-status-card profile-tournament-application-card"
-                      >
-                        <div className="profile-tournament-application-card__body">
-                          <div className="manager-invitations-panel__top">
-                            <div className="manager-invitations-panel__main">
-                              <h3 className="manager-invitations-panel__card-title">
-                                Оформление подписки
-                              </h3>
-                            </div>
-                            <div className="manager-invitations-panel__rail">
-                              <span className={`application-card__status-chip ${chipClass}`}>{label}</span>
-                            </div>
-                          </div>
-                          <p className="application-card__text">
-                            Сообщение от администрации проекта: <br />{" "}
-                            {notification.message || "Заявка обработана администратором."}
-                          </p>
-                        </div>
-                        {legalNoticeDate ? (
-                          <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
-                            <span className="profile-tournament-application-card__footer-label">
-                              {APPLICATION_DATE_LABEL.decision}
-                            </span>
-                            <time dateTime={notification.createdAt}>{legalNoticeDate}</time>
-                          </div>
-                        ) : null}
-                      </article>
+                      <ApplicationNotificationCard
+                        key={`legal-status-${item.notification.id}`}
+                        title="Оформление подписки"
+                        notification={item.notification}
+                        decision={resolveLegalDecision(item.notification)}
+                        messagePrefix="Сообщение от администрации проекта:"
+                        actionHref={paymentAction?.href}
+                        actionLabel={paymentAction?.label}
+                      />
                     );
                   }
 
-                  if (item.kind === "tournament_notification") {
-                    const notification = item.notification;
-                    const decision = resolveTournamentApplicationDecision(notification);
-                    const { chipClass, label } = getLegalStatusPresentation(decision);
-                    const noticeDate = formatApplicationProfileDate(notification.createdAt);
+                  if (item.kind === "club_notification") {
                     return (
-                      <article
-                        key={`tournament-status-${notification.id}`}
-                        className="application-card profile-legal-status-card profile-tournament-application-card"
-                      >
-                        <div className="profile-tournament-application-card__body">
-                          <div className="manager-invitations-panel__top">
-                            <div className="manager-invitations-panel__main">
-                              <h3 className="manager-invitations-panel__card-title">
-                                {notification.title}
-                              </h3>
-                            </div>
-                            <div className="manager-invitations-panel__rail">
-                              <span className={`application-card__status-chip ${chipClass}`}>{label}</span>
-                            </div>
-                          </div>
-                          <p className="application-card__text">{notification.message}</p>
-                        </div>
-                        {noticeDate ? (
-                          <div className="profile-legal-status-card__footer profile-tournament-application-card__footer">
-                            <span className="profile-tournament-application-card__footer-label">
-                              {APPLICATION_DATE_LABEL.decision}
-                            </span>
-                            <time dateTime={notification.createdAt}>{noticeDate}</time>
-                          </div>
-                        ) : null}
-                      </article>
+                      <ApplicationNotificationCard
+                        key={`club-status-${item.notification.id}`}
+                        title="Создание клуба"
+                        notification={item.notification}
+                        decision={resolveClubApplicationDecision(item.notification)}
+                      />
                     );
                   }
 
-                  const app = item.application;
-                  return (
-                    <TournamentApplicationResultCard
-                      key={app.id}
-                      tournamentId={app.tournamentId}
-                      tournamentSlug={app.tournamentSlug}
-                      tournamentName={app.tournamentTitle}
-                      status={app.status}
-                      createdAt={app.createdAt}
-                      updatedAt={app.updatedAt}
-                    />
-                  );
+                  if (item.kind === "club_application") {
+                    return (
+                      <ClubApplicationPendingCard
+                        key={`club-application-${item.application.id}`}
+                        application={item.application}
+                      />
+                    );
+                  }
+
+                  if (item.kind === "application") {
+                    const app = item.application;
+                    return (
+                      <TournamentApplicationResultCard
+                        key={app.id}
+                        tournamentId={app.tournamentId}
+                        tournamentSlug={app.tournamentSlug}
+                        tournamentName={app.tournamentTitle}
+                        status={app.status}
+                        createdAt={app.createdAt}
+                        updatedAt={app.updatedAt}
+                      />
+                    );
+                  }
+
+                  return null;
                 })}
 
                 {applicationsFeed.length === 0 ? (
-                  <p className="profile-page__status">Нет заявок на участие в турнирах.</p>
+                  <p className="profile-page__status">Нет заявок.</p>
                 ) : null}
               </>
             )}
           </div>
+
+          {isOwnProfile ? (
+            <>
+              <ConfirmDialog
+                isOpen={respondDialog != null}
+                title={
+                  respondDialog?.action === "approved"
+                    ? "Принять приглашение?"
+                    : "Отклонить приглашение?"
+                }
+                description={
+                  respondDialog?.action === "approved"
+                    ? "Вы станете совместным руководителем этого клуба в приложении."
+                    : "Приглашение будет отклонено. Отправитель увидит статус в исходящих приглашениях."
+                }
+                confirmText={respondDialog?.action === "approved" ? "Принять" : "Отклонить"}
+                cancelText="Закрыть"
+                pendingConfirmText={
+                  respondDialog?.action === "approved" ? "Принимаем…" : "Отклоняем…"
+                }
+                isConfirming={
+                  respondDialog != null && actingId !== null && actingId === respondDialog.id
+                }
+                onCancel={() => {
+                  if (actingId !== null) return;
+                  setRespondDialog(null);
+                }}
+                onConfirm={() => void confirmInvitationResponse()}
+              />
+
+              <ConfirmDialog
+                isOpen={cancelInviteId != null}
+                title="Отозвать приглашение?"
+                description="Получатель больше не увидит это приглашение во входящих."
+                confirmText="Отозвать"
+                cancelText="Закрыть"
+                pendingConfirmText="Отзываем…"
+                isConfirming={actingId !== null && actingId === cancelInviteId}
+                onCancel={() => {
+                  if (actingId !== null) return;
+                  setCancelInviteId(null);
+                }}
+                onConfirm={() => void confirmCancelOutgoing()}
+              />
+            </>
+          ) : null}
         </div>
       ) : activePageTab === "announcements" ? (
         <div className="player-profile__favorites">

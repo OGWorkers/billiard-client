@@ -1,7 +1,13 @@
 import { api } from "@/lib/api";
+import { clubApplicationService } from "@/services/clubApplicationService";
+import { juridicalApplicationService } from "@/services/juridicalApplicationService";
+import type { JuridicalApplication } from "@/types/subscription";
+import { managerInvitationService } from "@/services/managerInvitationService";
+import type { ManagerInvitation } from "@/types/managerInvitation";
 import { announcementService } from "@/services/announcementService";
 import { tournamentService } from "@/services/tournamentsService";
 import type { PaginatedTournamentResponse, TournamentApplication, TournamentListItem } from "@/types/tournament";
+import type { ClubApplication } from "@/types/club";
 import {
   normalizeFavoriteFromListItem,
   normalizeFromDetail,
@@ -84,18 +90,38 @@ export async function loadClubTournamentsPage(
 export async function loadApplicationsTabBundle(): Promise<{
   applications: TournamentApplication[];
   legalNotifications: ProfileNotificationItem[];
-  tournamentNotifications: ProfileNotificationItem[];
+  clubNotifications: ProfileNotificationItem[];
+  clubApplication: ClubApplication | null;
+  juridicalApplication: JuridicalApplication | null;
+  incomingInvitations: ManagerInvitation[];
+  outgoingInvitations: ManagerInvitation[];
 }> {
-  const [data, legalNotifications, tournamentNotifications] = await Promise.all([
+  const [
+    data,
+    legalNotifications,
+    clubNotifications,
+    clubApplication,
+    juridicalApplication,
+    incomingInvitations,
+    outgoingInvitations,
+  ] = await Promise.all([
     tournamentService.getApplicationsByUser(),
     loadScopedNotifications("subscription_application"),
-    loadScopedNotifications("tournament_application"),
+    loadScopedNotifications("club_application"),
+    clubApplicationService.getMy(),
+    juridicalApplicationService.getMy(),
+    managerInvitationService.getIncoming(),
+    managerInvitationService.getOutgoing(),
   ]);
 
   return {
     applications: sortByCreatedAtDesc(data),
     legalNotifications,
-    tournamentNotifications,
+    clubNotifications,
+    clubApplication,
+    juridicalApplication,
+    incomingInvitations,
+    outgoingInvitations,
   };
 }
 

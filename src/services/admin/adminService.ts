@@ -4,7 +4,9 @@ import { tokenService } from "@/lib/tokenService";
 import {
   GetRequestsResponse,
   JuridicalApplicationAdminAction,
+  ClubApplicationAdminAction,
   JuridicalRegisterRequestData,
+  CreateClubRequestData,
   Request,
   RequestStatus,
 } from "@/types/request";
@@ -255,6 +257,13 @@ function normalizeStatus(v: unknown): RequestStatus {
   return "pending";
 }
 
+function normalizePlan(value: unknown): "trial" | "paid" | undefined {
+  if (typeof value !== "string") return undefined;
+  const s = value.toLowerCase();
+  if (s === "trial" || s === "paid") return s;
+  return undefined;
+}
+
 function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalRegisterRequestData> {
   const flat = raw;
   const snapshot = resolveApplicationSnapshot(flat);
@@ -343,6 +352,18 @@ function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalReg
     pickStr(flat, ["clubName", "ClubName", "club_name"]) ??
     pickStr(asRecord(dataObj) ?? {}, ["clubName", "ClubName", "club_name"]);
 
+  const plan =
+    normalizePlan(flat.plan) ??
+    normalizePlan(flat.Plan) ??
+    normalizePlan(dataObj?.plan) ??
+    normalizePlan(dataObj?.Plan);
+
+  const subscriptionStatus = pickStr(flat, [
+    "subscriptionStatus",
+    "SubscriptionStatus",
+    "subscription_status",
+  ]);
+
   const data: JuridicalRegisterRequestData = {
     ...personal,
     organizationName,
@@ -353,6 +374,8 @@ function normalizeApplicationItem(raw: RawApplicationItem): Request<JuridicalReg
     city,
     clubId: clubIdResolved !== undefined ? clubIdResolved : null,
     ...(clubName ? { clubName } : {}),
+    ...(plan ? { plan } : {}),
+    ...(subscriptionStatus ? { subscriptionStatus } : {}),
   };
 
   const resolvedId =
@@ -463,6 +486,69 @@ class AdminService {
       page: pickNumberField(body, ["page", "Page"]) ?? page,
       limit: pickNumberField(body, ["limit", "Limit"]) ?? limit,
     };
+  }
+
+  async getClubApplications(
+    status?: RequestStatus | "all",
+    page = 1,
+    limit = 20,
+  ): Promise<{ requests: Request<CreateClubRequestData>[]; total: number; page: number; limit: number }> {
+    const params: Record<string, string | number> = { page, limit };
+    if (status && status !== "all") {
+      params.status = status;
+    }
+
+    const res = await api.get<Record<string, unknown>>(`${ADMIN_API}/club-applications`, { params });
+    const body = res.data ?? {};
+    const rawList = (body.items ?? body.Items ?? []) as RawApplicationItem[];
+
+    const requests = rawList.map((raw): Request<CreateClubRequestData> => {
+      const user = asRecord(raw.user) ?? asRecord(raw.User);
+      const applicantName = user
+        ? [pickStr(user, ["firstName", "FirstName"]), pickStr(user, ["lastName", "LastName"])]
+            .filter(Boolean)
+            .join(" ")
+            .trim()
+        : "";
+      return {
+        id: pickNum(raw, ["id", "ID"]),
+        type: "create_club",
+        status: normalizeStatus(raw.status ?? raw.Status),
+        createdAt: resolveIsoDate(RECEIVED_AT_KEYS, raw),
+        updatedAt: resolveIsoDate(UPDATED_AT_KEYS, raw),
+        userId: pickNum(raw, ["userId", "UserID", "user_id"]),
+        data: {
+          name: pickStr(raw, ["name", "Name"]) ?? "",
+          description: pickStr(raw, ["description", "Description"]) ?? "",
+          countryCode: pickStr(raw, ["countryCode", "CountryCode", "country_code"]) ?? "",
+          city: pickStr(raw, ["city", "City"]) ?? "",
+          address: pickStr(raw, ["address", "Address"]) ?? "",
+          contactPhone: pickStr(raw, ["contactPhone", "ContactPhone", "contact_phone"]) ?? null,
+          latitude: pickNumberField(raw, ["latitude", "Latitude"]),
+          longitude: pickNumberField(raw, ["longitude", "Longitude"]),
+        },
+        comment: pickStr(raw, ["adminComment", "AdminComment", "admin_comment", "comment"]),
+        ...(applicantName ? { relatedId: applicantName } : {}),
+      };
+    });
+
+    return {
+      requests,
+      total: pickNumberField(body, ["total", "Total"]) ?? requests.length,
+      page: pickNumberField(body, ["page", "Page"]) ?? page,
+      limit: pickNumberField(body, ["limit", "Limit"]) ?? limit,
+    };
+  }
+
+  async updateClubApplicationAction(
+    id: number,
+    action: ClubApplicationAdminAction,
+    comment?: string,
+  ): Promise<void> {
+    await api.patch(`${ADMIN_API}/club-applications/${id}`, {
+      action,
+      comment: comment ?? "",
+    });
   }
 
   async getAdminStats(): Promise<AdminStatsResponse> {

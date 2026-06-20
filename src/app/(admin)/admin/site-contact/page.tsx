@@ -9,6 +9,7 @@ import "@/styles/buttons/PrimaryButton.css";
 import { siteContactService } from "@/services/siteContactService";
 import { subscriptionService } from "@/services/subscriptionService";
 import { formatPhoneNumber } from "@/utils/contactPhone";
+import { getUserErrorMessage } from "@/utils/userError";
 import type { SiteContactSettings } from "@/types/siteContact";
 import type { SubscriptionPaymentInfo } from "@/types/subscription";
 import "@/styles/admin/AdminDashboard.css";
@@ -32,7 +33,7 @@ type FormState = {
   subscriptionQrImageUrl: string;
   subscriptionAmount: string;
   subscriptionCurrency: string;
-  subscriptionPeriodLabel: string;
+  subscriptionPeriodMonths: string;
   subscriptionPaymentInstructions: string;
 };
 
@@ -54,7 +55,7 @@ const EMPTY_FORM: FormState = {
   subscriptionQrImageUrl: "",
   subscriptionAmount: "",
   subscriptionCurrency: "KZT",
-  subscriptionPeriodLabel: "1 месяц",
+  subscriptionPeriodMonths: "1",
   subscriptionPaymentInstructions: "",
 };
 
@@ -83,14 +84,17 @@ function paymentToFormState(payment: SubscriptionPaymentInfo): Pick<
   | "subscriptionQrImageUrl"
   | "subscriptionAmount"
   | "subscriptionCurrency"
-  | "subscriptionPeriodLabel"
+  | "subscriptionPeriodMonths"
   | "subscriptionPaymentInstructions"
 > {
   return {
     subscriptionQrImageUrl: payment.qrImageUrl ?? "",
     subscriptionAmount: payment.amount != null ? String(payment.amount) : "",
     subscriptionCurrency: payment.currency ?? "KZT",
-    subscriptionPeriodLabel: payment.periodLabel ?? "1 месяц",
+    subscriptionPeriodMonths:
+      payment.periodMonths != null && payment.periodMonths > 0
+        ? String(payment.periodMonths)
+        : "1",
     subscriptionPaymentInstructions: payment.instructions ?? "",
   };
 }
@@ -166,7 +170,8 @@ export default function AdminSiteContactPage() {
     const amountRaw = form.subscriptionAmount.trim();
     const amount = Number(amountRaw);
     const currency = form.subscriptionCurrency.trim();
-    const periodLabel = form.subscriptionPeriodLabel.trim();
+    const periodMonthsRaw = form.subscriptionPeriodMonths.trim();
+    const periodMonths = Number(periodMonthsRaw);
     const instructions = form.subscriptionPaymentInstructions.trim();
 
     if (!qrImageUrl) {
@@ -181,8 +186,12 @@ export default function AdminSiteContactPage() {
       showToast({ variant: "warning", message: "Укажите валюту подписки" });
       return;
     }
-    if (!periodLabel) {
-      showToast({ variant: "warning", message: "Укажите период подписки" });
+    if (!periodMonthsRaw || !Number.isFinite(periodMonths) || periodMonths <= 0) {
+      showToast({ variant: "warning", message: "Укажите период подписки — целое число месяцев" });
+      return;
+    }
+    if (!Number.isInteger(periodMonths)) {
+      showToast({ variant: "warning", message: "Период укажите целым числом месяцев" });
       return;
     }
     if (!instructions) {
@@ -213,15 +222,26 @@ export default function AdminSiteContactPage() {
           qrImageUrl,
           amount,
           currency,
-          periodLabel,
+          periodMonths,
           instructions,
         }),
       ]);
       setForm({ ...contactToFormState(savedContact), ...paymentToFormState(savedPayment) });
       setUpdatedAt(savedContact.updatedAt);
+      if (savedPayment.periodMonths !== periodMonths) {
+        showToast({
+          variant: "warning",
+          message:
+            "Контакты сохранены, но период подписки не обновился. Перезапустите сервер с новой версией.",
+        });
+        return;
+      }
       showToast({ variant: "success", message: "Настройки сохранены" });
-    } catch {
-      showToast({ variant: "error", message: "Не удалось сохранить изменения" });
+    } catch (err) {
+      showToast({
+        variant: "error",
+        message: getUserErrorMessage(err, "Не удалось сохранить изменения"),
+      });
     } finally {
       setSaving(false);
     }
@@ -388,11 +408,18 @@ export default function AdminSiteContactPage() {
                     placeholder="KZT"
                   />
                   <Input
-                    label="Период"
-                    value={form.subscriptionPeriodLabel}
-                    onChange={(value) => setField("subscriptionPeriodLabel", value)}
-                    placeholder="1 месяц"
+                    label="Период (месяцев)"
+                    type="number"
+                    value={form.subscriptionPeriodMonths}
+                    onChange={(value) => setField("subscriptionPeriodMonths", value)}
+                    placeholder="1"
+                    min={1}
+                    step={1}
+                    required
                   />
+                  <p className="admin-site-contact__section-desc">
+                    1 месяц = 30 дней. Этот срок добавляется к подписке после подтверждения оплаты.
+                  </p>
                   <label className="admin-site-contact__textarea-wrap">
                     <span className="admin-site-contact__textarea-label">
                       Инструкция по оплате

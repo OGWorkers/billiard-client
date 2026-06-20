@@ -36,7 +36,7 @@ function binOrIinLabel(orgType?: string): string {
   return "БИН / ИИН";
 }
 
-function formatRequestStatus(status?: string): string {
+function formatRequestStatus(status?: string, subscriptionStatus?: string): string {
   switch (status) {
     case "pending":
     case "pending_review":
@@ -48,7 +48,18 @@ function formatRequestStatus(status?: string): string {
     case "payment_rejected":
       return "Оплата не подтверждена";
     case "approved":
-      return "Подписка активна";
+      switch (subscriptionStatus) {
+        case "trialing":
+          return "Пробный период";
+        case "active":
+          return "Подписка активна";
+        case "expired":
+          return "Подписка истекла";
+        case "cancelled":
+          return "Подписка отменена";
+        default:
+          return "Заявка одобрена";
+      }
     case "rejected":
       return "Отклонено";
     case "cancelled":
@@ -56,6 +67,12 @@ function formatRequestStatus(status?: string): string {
     default:
       return "Статус неизвестен";
   }
+}
+
+function formatPlanLabel(plan?: string): string | null {
+  if (plan === "trial") return "Пробный период (14 дней)";
+  if (plan === "paid") return "Оплата по QR";
+  return null;
 }
 
 function statusChipModifier(status?: string): string {
@@ -138,6 +155,7 @@ export default function JuridicalRegisterRequestCard({
     .trim();
 
   const orgFormLabel = formatOrgForm(data?.organizationType);
+  const planLabel = formatPlanLabel(data?.plan);
   const genderLabel = formatGender(data?.gender);
   const receivedAtLabel = createdAt?.trim()
     ? formatApplicationProfileDateOrDash(createdAt)
@@ -166,7 +184,7 @@ export default function JuridicalRegisterRequestCard({
           <span
             className={`application-card__status-chip application-card__status-chip--${statusChipModifier(status)}`}
           >
-            {formatRequestStatus(status)}
+            {formatRequestStatus(status, data?.subscriptionStatus)}
           </span>
           <ChevronDown
             size={18}
@@ -243,6 +261,10 @@ export default function JuridicalRegisterRequestCard({
         <section className="application-card__section">
           <h4 className="application-card__section-title">Организация</h4>
           <div className="application-card__grid">
+            <div className="application-card__row">
+              <span className="application-card__label">Способ оформления</span>
+              <span className="application-card__value">{planLabel ?? "—"}</span>
+            </div>
             <div className="application-card__row">
               <span className="application-card__label">Форма</span>
               <span className="application-card__value">{orgFormLabel ?? "—"}</span>

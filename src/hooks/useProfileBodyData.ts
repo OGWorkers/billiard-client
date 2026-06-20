@@ -18,6 +18,9 @@ import {
   loadParticipantTournamentsPage,
 } from "@/services/profileBodyLoaders";
 import type { TournamentApplication, TournamentListItem } from "@/types/tournament";
+import type { ClubApplication } from "@/types/club";
+import type { JuridicalApplication } from "@/types/subscription";
+import type { ManagerInvitation } from "@/types/managerInvitation";
 import { useApplicationUnread } from "@/hooks/useApplicationUnread";
 import { useUserAuth } from "@/hooks/useUserAuth";
 import type { ProfileAnnouncementItem, ProfileNotificationItem } from "@/services/profileBodyMapper";
@@ -78,9 +81,15 @@ export function useProfileBodyData({
   const [legalStatusNotifications, setLegalStatusNotifications] = useState<ProfileNotificationItem[]>(
     [],
   );
-  const [tournamentStatusNotifications, setTournamentStatusNotifications] = useState<
-    ProfileNotificationItem[]
-  >([]);
+  const [clubStatusNotifications, setClubStatusNotifications] = useState<ProfileNotificationItem[]>(
+    [],
+  );
+  const [clubApplication, setClubApplication] = useState<ClubApplication | null>(null);
+  const [juridicalApplication, setJuridicalApplication] = useState<JuridicalApplication | null>(
+    null,
+  );
+  const [incomingInvitations, setIncomingInvitations] = useState<ManagerInvitation[]>([]);
+  const [outgoingInvitations, setOutgoingInvitations] = useState<ManagerInvitation[]>([]);
 
   const {
     applicationsTabUnreadCount,
@@ -201,6 +210,24 @@ export function useProfileBodyData({
     };
   }, [activePageTab, activeTournamentTab, managedTournamentsPage, playerId]);
 
+  const applyApplicationsBundle = useCallback(
+    (bundle: Awaited<ReturnType<typeof loadApplicationsTabBundle>>) => {
+      setMyApplications(bundle.applications);
+      setLegalStatusNotifications(bundle.legalNotifications);
+      setClubStatusNotifications(bundle.clubNotifications);
+      setClubApplication(bundle.clubApplication);
+      setJuridicalApplication(bundle.juridicalApplication);
+      setIncomingInvitations(bundle.incomingInvitations);
+      setOutgoingInvitations(bundle.outgoingInvitations);
+    },
+    [],
+  );
+
+  const reloadApplicationsTab = useCallback(async () => {
+    const bundle = await loadApplicationsTabBundle();
+    applyApplicationsBundle(bundle);
+  }, [applyApplicationsBundle]);
+
   useEffect(() => {
     if (activePageTab !== "applications" || !showApplicationsTab) return;
     let cancelled = false;
@@ -210,14 +237,15 @@ export function useProfileBodyData({
       try {
         const bundle = await loadApplicationsTabBundle();
         if (cancelled) return;
-        setMyApplications(bundle.applications);
-        setLegalStatusNotifications(bundle.legalNotifications);
-        setTournamentStatusNotifications(bundle.tournamentNotifications);
+        applyApplicationsBundle(bundle);
       } catch {
         if (!cancelled) {
           setMyApplications([]);
           setLegalStatusNotifications([]);
-          setTournamentStatusNotifications([]);
+          setClubStatusNotifications([]);
+          setClubApplication(null);
+          setIncomingInvitations([]);
+          setOutgoingInvitations([]);
           setApplicationsError(ERR_APPLICATIONS);
         }
       } finally {
@@ -227,16 +255,28 @@ export function useProfileBodyData({
     return () => {
       cancelled = true;
     };
-  }, [activePageTab, showApplicationsTab]);
+  }, [activePageTab, showApplicationsTab, applyApplicationsBundle]);
 
   const applicationsFeed = useMemo(
     () =>
       buildApplicationProfileFeed(
         legalStatusNotifications,
-        tournamentStatusNotifications,
+        clubStatusNotifications,
+        clubApplication,
+        juridicalApplication,
         myApplications,
+        incomingInvitations,
+        outgoingInvitations,
       ),
-    [legalStatusNotifications, tournamentStatusNotifications, myApplications],
+    [
+      legalStatusNotifications,
+      clubStatusNotifications,
+      clubApplication,
+      juridicalApplication,
+      myApplications,
+      incomingInvitations,
+      outgoingInvitations,
+    ],
   );
 
   useEffect(() => {
@@ -348,10 +388,10 @@ export function useProfileBodyData({
     applicationsLoading,
     applicationsError,
     legalStatusNotifications,
-    tournamentStatusNotifications,
     applicationsFeed,
     applicationsTabUnreadCount,
     acknowledgeApplicationsTabSeen,
+    reloadApplicationsTab,
     refreshFavoriteAnnouncementIds,
     refreshMyAnnouncements,
     handleToggleAnnouncementFavorite,

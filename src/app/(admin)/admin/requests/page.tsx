@@ -1,16 +1,5 @@
-import DashboardRequestsSection from "@/components/admin/dashbord/DashboardRequestsSection";
-import "@/styles/admin/AdminDashboard.css";
+import { redirect } from "next/navigation";
 
-export default function AdminRequestsPage() {
-  return (
-    <div className="admin-dashboard">
-      <div className="admin-dashboard__heading">
-        <h1 className="admin-dashboard__title">Заявки</h1>
-        <p className="admin-dashboard__description">
-          Рассмотрение заявок на подписку
-        </p>
-      </div>
-      <DashboardRequestsSection />
-    </div>
-  );
+export default function AdminRequestsRedirectPage() {
+  redirect("/admin/subscriptions");
 }

@@ -175,6 +175,11 @@ export default function SubscriptionCard({ subscription }: Props) {
         <div className="subscription-card__body">
           <SubscriptionDurationPanel subscription={subscription} />
           <p className="subscription-card__hint">{getSubscriberHint(subscription)}</p>
+          {subscription?.status === "trialing" ? (
+            <Link href="/profile/subscription?plan=paid" className="subscription-card__cta">
+              Подключить платную подписку
+            </Link>
+          ) : null}
         </div>
       ) : (
         <div className="subscription-card__body">

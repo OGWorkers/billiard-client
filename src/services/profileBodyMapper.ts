@@ -2,7 +2,10 @@ import type { AnnouncementItem } from "@/components/announcement/AnnouncementLis
 import type { TableColumn } from "@/components/list/DataTable";
 import type { Announcement, AnnouncementListItem as AnnouncementListItemDto } from "@/types/announcement";
 import type { TournamentApplication } from "@/types/tournament";
-import type { User } from "@/types/user";
+import type { ClubApplication } from "@/types/club";
+import type { JuridicalApplication } from "@/types/subscription";
+import type { ManagerInvitation } from "@/types/managerInvitation";
+import type { Subscription, User } from "@/types/user";
 import { formatRatingPoints } from "@/utils/formatRating";
 
 export type RatingRow = {
@@ -31,19 +34,97 @@ export type ProfileNotificationItem = {
 
 export type ApplicationProfileFeedItem =
   | { kind: "legal"; createdAt: string; notification: ProfileNotificationItem }
-  | { kind: "tournament_notification"; createdAt: string; notification: ProfileNotificationItem }
-  | { kind: "application"; createdAt: string; application: TournamentApplication };
+  | { kind: "legal_application"; createdAt: string; application: JuridicalApplication }
+  | { kind: "club_notification"; createdAt: string; notification: ProfileNotificationItem }
+  | { kind: "club_application"; createdAt: string; application: ClubApplication }
+  | { kind: "application"; createdAt: string; application: TournamentApplication }
+  | {
+      kind: "manager_invitation";
+      createdAt: string;
+      direction: "incoming" | "outgoing";
+      invitation: ManagerInvitation;
+    };
+
+function managerInvitationSortTime(invitation: ManagerInvitation): number {
+  if (invitation.status === "pending") {
+    return parseFeedSortTime(invitation.createdAt);
+  }
+  return Math.max(
+    parseFeedSortTime(invitation.updatedAt),
+    parseFeedSortTime(invitation.createdAt),
+  );
+}
+
+export function parseFeedSortTime(iso: string | undefined): number {
+  if (!iso?.trim()) return 0;
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+}
+
+function feedItemSortTime(item: ApplicationProfileFeedItem): number {
+  switch (item.kind) {
+    case "application":
+      return Math.max(
+        parseFeedSortTime(item.application.updatedAt),
+        parseFeedSortTime(item.application.createdAt),
+      );
+    case "club_application":
+    case "legal_application":
+      return Math.max(
+        parseFeedSortTime(item.application.updatedAt),
+        parseFeedSortTime(item.application.createdAt),
+      );
+    case "manager_invitation":
+      return managerInvitationSortTime(item.invitation);
+    default:
+      return parseFeedSortTime(item.createdAt);
+  }
+}
 
 export function sortByCreatedAtDesc<T extends { createdAt: string }>(items: T[]): T[] {
   return [...items].sort(
-    (left, right) => new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime(),
+    (left, right) => parseFeedSortTime(right.createdAt) - parseFeedSortTime(left.createdAt),
+  );
+}
+
+export function sortApplicationProfileFeed(items: ApplicationProfileFeedItem[]): ApplicationProfileFeedItem[] {
+  return [...items].sort((left, right) => feedItemSortTime(right) - feedItemSortTime(left));
+}
+
+function mapManagerInvitations(
+  invitations: ManagerInvitation[],
+  direction: "incoming" | "outgoing",
+): ApplicationProfileFeedItem[] {
+  return invitations.map((invitation) => ({
+    kind: "manager_invitation" as const,
+    direction,
+    createdAt:
+      invitation.status === "pending"
+        ? invitation.createdAt
+        : invitation.updatedAt || invitation.createdAt,
+    invitation,
+  }));
+}
+
+export function isJuridicalApplicationPendingInFeed(status: string): boolean {
+  const s = status.toLowerCase();
+  return (
+    s === "pending" ||
+    s === "pending_review" ||
+    s === "awaiting_payment" ||
+    s === "payment_pending" ||
+    s === "payment_rejected"
   );
 }
 
 export function buildApplicationProfileFeed(
   legalNotifications: ProfileNotificationItem[],
-  tournamentNotifications: ProfileNotificationItem[],
+  clubNotifications: ProfileNotificationItem[],
+  clubApplication: ClubApplication | null,
+  juridicalApplication: JuridicalApplication | null,
   applications: TournamentApplication[],
+  incomingInvitations: ManagerInvitation[] = [],
+  outgoingInvitations: ManagerInvitation[] = [],
 ): ApplicationProfileFeedItem[] {
   const items: ApplicationProfileFeedItem[] = [
     ...legalNotifications.map((notification) => ({
@@ -51,21 +132,39 @@ export function buildApplicationProfileFeed(
       createdAt: notification.createdAt,
       notification,
     })),
-    ...tournamentNotifications.map((notification) => ({
-      kind: "tournament_notification" as const,
+    ...(juridicalApplication && isJuridicalApplicationPendingInFeed(juridicalApplication.status)
+      ? [
+          {
+            kind: "legal_application" as const,
+            createdAt: juridicalApplication.updatedAt || juridicalApplication.createdAt,
+            application: juridicalApplication,
+          },
+        ]
+      : []),
+    ...clubNotifications.map((notification) => ({
+      kind: "club_notification" as const,
       createdAt: notification.createdAt,
       notification,
     })),
+    ...(clubApplication?.status === "pending_review"
+      ? [
+          {
+            kind: "club_application" as const,
+            createdAt: clubApplication.updatedAt || clubApplication.createdAt,
+            application: clubApplication,
+          },
+        ]
+      : []),
     ...applications.map((application) => ({
       kind: "application" as const,
-      createdAt: application.createdAt,
+      createdAt: application.updatedAt || application.createdAt,
       application,
     })),
+    ...mapManagerInvitations(incomingInvitations, "incoming"),
+    ...mapManagerInvitations(outgoingInvitations, "outgoing"),
   ];
 
-  return items.sort(
-    (left, right) => new Date(right.createdAt || 0).getTime() - new Date(left.createdAt || 0).getTime(),
-  );
+  return sortApplicationProfileFeed(items);
 }
 
 const EQUIPMENT_SUBCATEGORIES = new Set([
@@ -204,6 +303,15 @@ export function normalizeNotification(raw: Record<string, unknown>): ProfileNoti
   };
 }
 
+export function resolveClubApplicationDecision(
+  notification: ProfileNotificationItem,
+): LegalStatusDecision {
+  const title = notification.title.toLowerCase();
+  if (title.includes("отклон")) return "rejected";
+  if (title.includes("одобр")) return "approved";
+  return "pending";
+}
+
 export function resolveLegalDecision(notification: ProfileNotificationItem): LegalStatusDecision {
   const title = notification.title.toLowerCase();
   if (title.includes("отклон") || title.includes("не подтвержден")) return "rejected";
@@ -211,10 +319,32 @@ export function resolveLegalDecision(notification: ProfileNotificationItem): Leg
   return "pending";
 }
 
-export function resolveTournamentApplicationDecision(
+const SUBSCRIPTION_PAYMENT_PATH = "/profile/subscription?plan=paid";
+
+export function getSubscriptionPaymentAction(
   notification: ProfileNotificationItem,
-): LegalStatusDecision {
-  return resolveLegalDecision(notification);
+  hasActiveSubscription: boolean,
+  subscriptionStatus?: Subscription["status"] | null,
+): { href: string; label: string } | null {
+  const isTrialing = subscriptionStatus === "trialing";
+  if (hasActiveSubscription && !isTrialing) return null;
+
+  const title = notification.title.toLowerCase();
+  const message = notification.message.toLowerCase();
+  const combined = `${title} ${message}`;
+
+  if (title.includes("оплата не подтвержден") || title.includes("не подтверждена")) {
+    return { href: SUBSCRIPTION_PAYMENT_PATH, label: "Повторить оплату по QR-коду" };
+  }
+
+  if (
+    (title.includes("данные одобрен") || combined.includes("оплат")) &&
+    combined.includes("qr")
+  ) {
+    return { href: SUBSCRIPTION_PAYMENT_PATH, label: "Оплатить по QR-коду" };
+  }
+
+  return null;
 }
 
 export function getLegalStatusPresentation(decision: LegalStatusDecision): {

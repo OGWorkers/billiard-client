@@ -23,6 +23,8 @@ export type JuridicalApplicationAdminAction =
     | "reject_payment"
     | "reject";
 
+export type ClubApplicationAdminAction = "approve" | "reject";
+
 export type Request<TData = unknown> = {
     id: number;
     type: RequestType;
@@ -72,6 +74,10 @@ export type JuridicalRegisterRequestData = {
     clubId?: number | null;
     /** Название клуба при привязке в БД (ответ админки GET /admin/applications) */
     clubName?: string;
+    /** Способ оформления: trial | paid */
+    plan?: "trial" | "paid";
+    /** Статус подписки пользователя (trialing | active | expired | cancelled) */
+    subscriptionStatus?: string;
 };
 
 // Заявка на создание клуба

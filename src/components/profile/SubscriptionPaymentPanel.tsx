@@ -10,7 +10,7 @@ import "@/styles/profile/SubscriptionPaymentPanel.css";
 
 type Props = {
   paymentInfo: SubscriptionPaymentInfo;
-  variant: "initial" | "renewal" | "rejected";
+  variant: "initial" | "renewal" | "rejected" | "upgrade";
   canMarkPaid: boolean;
   isSubmitting?: boolean;
   onMarkPaid: () => void;
@@ -30,16 +30,20 @@ export default function SubscriptionPaymentPanel({
   const title =
     variant === "renewal"
       ? "Продление подписки"
-      : variant === "rejected"
-        ? "Оплата не подтверждена"
-        : "Оплата подписки";
+      : variant === "upgrade"
+        ? "Подключение платной подписки"
+        : variant === "rejected"
+          ? "Оплата не подтверждена"
+          : "Оплата подписки";
 
   const lead =
     variant === "renewal"
       ? "Подписка истекла. Оплатите по QR-коду — администратор проверит перевод во внешнем сервисе."
-      : variant === "rejected"
-        ? "Администратор не нашёл оплату. Повторите перевод по QR-коду и нажмите «Я оплатил»."
-        : "Данные одобрены. Оплатите подписку по QR-коду в приложении банка или Kaspi.";
+      : variant === "upgrade"
+        ? "Данные организации уже проверены. Оплатите по QR-коду — оплаченный месяц добавится к оставшемуся пробному периоду."
+        : variant === "rejected"
+          ? "Администратор не нашёл оплату. Повторите перевод по QR-коду и нажмите «Я оплатил»."
+          : "Данные одобрены. Оплатите подписку по QR-коду в приложении банка или Kaspi.";
 
   return (
     <div className="subscription-payment-panel">

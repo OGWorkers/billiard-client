@@ -307,6 +307,9 @@ export function useClubForm({
           payload.longitude = lonN;
         }
         const branchesPayload = buildBranchesPayload(branchDrafts);
+        if (allowBranchesOnCreate && branchesPayload.length > 0) {
+          payload.branches = branchesPayload;
+        }
         await (onSubmit as OnSubmitCreate)(
           payload,
           allowBranchesOnCreate ? { initialBranches: branchesPayload } : undefined,

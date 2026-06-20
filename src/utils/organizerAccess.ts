@@ -1,5 +1,39 @@
-import type { SubscriptionApplicationStatus, SubscriptionPageView } from "@/types/subscription";
-import type { User } from "@/types/user";
+import type {
+  SubscriptionApplicationStatus,
+  SubscriptionDetails,
+  SubscriptionPageView,
+} from "@/types/subscription";
+import type { Subscription, User } from "@/types/user";
+
+export function resolveSubscriptionState(
+  details: SubscriptionDetails | null | undefined,
+  user: User | null,
+): Pick<Subscription, "status" | "isActive"> | null {
+  if (details?.status) {
+    return { status: details.status, isActive: details.isActive };
+  }
+  const sub = user?.subscription;
+  if (!sub) return null;
+  return { status: sub.status, isActive: sub.isActive };
+}
+
+export function mergeSubscriptionForDisplay(
+  details: SubscriptionDetails | null | undefined,
+  user: User | null,
+): Subscription | null | undefined {
+  const fromUser = user?.subscription;
+  if (!details?.status) return fromUser;
+  return {
+    status: details.status,
+    isActive: details.isActive,
+    trialEndsAt: details.trialEndsAt ?? fromUser?.trialEndsAt,
+    expiresAt: details.expiresAt ?? fromUser?.expiresAt,
+    daysLeft: details.daysLeft ?? fromUser?.daysLeft,
+    organizationName: fromUser?.organizationName,
+    organizationType: fromUser?.organizationType,
+    organizationCode: fromUser?.organizationCode,
+  };
+}
 
 export function hasOrganizerAccess(user: User | null | undefined): boolean {
   return Boolean(user?.subscription?.isActive);
@@ -29,15 +63,27 @@ export function resolveSubscriptionPageView(
   user: User | null,
   applicationStatus: SubscriptionApplicationStatus | null,
   localSubmitted = false,
+  details: SubscriptionDetails | null = null,
+  requestedPlan: "trial" | "paid" | null = null,
 ): SubscriptionPageView {
-  const sub = user?.subscription;
+  const sub = resolveSubscriptionState(details, user);
   const app = applicationStatus ?? (localSubmitted ? "pending_review" : null);
 
-  if (sub?.isActive) return "active";
+  if (app === "payment_pending") return "payment_pending";
+  if (app === "payment_rejected") return "payment_rejected";
+
+  if (sub?.isActive) {
+    if (
+      sub.status === "trialing" &&
+      requestedPlan === "paid" &&
+      (details?.canPay ?? true)
+    ) {
+      return "upgrade";
+    }
+    return "active";
+  }
 
   if (sub?.status === "expired" || sub?.status === "cancelled") {
-    if (app === "payment_pending") return "payment_pending";
-    if (app === "payment_rejected") return "payment_rejected";
     return "renewal";
   }
 

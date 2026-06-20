@@ -1,16 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import JuridicalRegisterRequestCard from "@/components/admin/dashbord/JuridicalRegisterRequestCard";
 import LoadingSkeleton from "@/components/feedback/LoadingSkeleton";
-import { Request, JuridicalRegisterRequestData } from "@/types/request";
+import type { JuridicalRegisterRequestData, Request } from "@/types/request";
 import { adminService } from "@/services/admin/adminService";
+import { parseFeedSortTime } from "@/services/profileBodyMapper";
 
 function isUnauthorized(error: unknown): boolean {
   return (error as { response?: { status?: number } })?.response?.status === 401;
 }
 
-export default function DashboardRequestsSection() {
+type DashboardSubscriptionsSectionProps = {
+  limit?: number;
+  compact?: boolean;
+};
+
+export default function DashboardSubscriptionsSection({
+  limit = 50,
+  compact = false,
+}: DashboardSubscriptionsSectionProps) {
   const [requests, setRequests] = useState<Request<JuridicalRegisterRequestData>[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,49 +28,55 @@ export default function DashboardRequestsSection() {
     setLoading(true);
     setError(null);
     try {
-      const res = await adminService.getJuridicalRequests("all", 1, 10);
-      const sorted = [...res.requests].sort((a, b) => {
-        const pri = (s: string) => {
-          if (s === "payment_pending") return 0;
-          if (s === "pending" || s === "pending_review") return 1;
-          if (s === "awaiting_payment" || s === "payment_rejected") return 2;
-          return 3;
-        };
-        const p = pri(a.status) - pri(b.status);
-        if (p !== 0) return p;
-        const ts = (iso: string) => {
-          const t = new Date(iso).getTime();
-          return Number.isFinite(t) ? t : 0;
-        };
-        return ts(b.createdAt) - ts(a.createdAt);
-      });
-      setRequests(sorted as Request<JuridicalRegisterRequestData>[]);
+      const res = await adminService.getJuridicalRequests("all", 1, limit);
+      const sorted = [...res.requests]
+        .sort(
+          (left, right) =>
+            parseFeedSortTime(right.updatedAt || right.createdAt) -
+            parseFeedSortTime(left.updatedAt || left.createdAt),
+        )
+        .map((request) => request as Request<JuridicalRegisterRequestData>);
+      setRequests(sorted);
     } catch (e) {
       if (isUnauthorized(e)) return;
       console.error(e);
-      setError("Не удалось загрузить заявки.");
+      setError("Не удалось загрузить заявки на подписку.");
       setRequests([]);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [limit]);
 
   useEffect(() => {
-    fetchRequests();
+    void fetchRequests();
   }, [fetchRequests]);
+
+  const pendingCount = useMemo(
+    () =>
+      requests.filter(
+        (request) =>
+          request.status === "pending_review" ||
+          request.status === "pending" ||
+          request.status === "payment_pending",
+      ).length,
+    [requests],
+  );
 
   return (
     <section className="dashboard-notifications">
       <div className="dashboard-section__header">
-        <h2 className="dashboard-section__title">Заявки на подписку</h2>
+        <h2 className="dashboard-section__title">Подписки</h2>
         <p className="dashboard-section__subtitle">
-          Заявки пользователей на оформление подписки (данные с сервера)
+          Заявки на оформление подписки — от новых к старым
+          {!compact && requests.length > 0
+            ? ` · всего ${requests.length}, на рассмотрении ${pendingCount}`
+            : ""}
         </p>
       </div>
 
       <div className="dashboard-requests-list dashboard-requests-list--top">
         {loading ? (
-          <div className="dashboard-requests-list__loading" aria-busy="true" aria-label="Загрузка заявок">
+          <div className="dashboard-requests-list__loading" aria-busy="true" aria-label="Загрузка подписок">
             <LoadingSkeleton lines={4} className="dashboard-requests-list__skeleton" />
           </div>
         ) : error ? (
@@ -69,7 +84,7 @@ export default function DashboardRequestsSection() {
             {error}
           </p>
         ) : requests.length === 0 ? (
-          <p className="dashboard-empty-state">Заявок пока нет.</p>
+          <p className="dashboard-empty-state">Заявок на подписку пока нет.</p>
         ) : (
           requests.map((request) => (
             <JuridicalRegisterRequestCard

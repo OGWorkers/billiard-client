@@ -1,5 +1,7 @@
 "use client";
 
+import { useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import { Crown, CheckCircle2, Clock3 } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
 import ProfileLegalStatusPanel from "@/components/profile/ProfileLegalStatusPanel";
@@ -42,10 +44,16 @@ function SubscriptionFormSkeleton() {
 }
 
 export default function SubscriptionPage() {
+  const searchParams = useSearchParams();
+  const requestedPlan = useMemo(() => {
+    const plan = searchParams.get("plan");
+    return plan === "trial" || plan === "paid" ? plan : null;
+  }, [searchParams]);
+
   const { showToast } = useToast();
   const { user, initialized, isAuthorized } = useRequireAuth();
   const vm = useSubscriptionForm();
-  const pageState = useSubscriptionPageState(user, vm.submitted);
+  const pageState = useSubscriptionPageState(user, vm.submitted, requestedPlan);
   const applicationPlan = pageState.details?.applicationPlan ?? (vm.plan || null);
 
   const handleMarkPaid = async () => {
@@ -86,7 +94,10 @@ export default function SubscriptionPage() {
               </div>
             </div>
             <div className="subscription-page__embedded-card">
-              <SubscriptionCard subscription={user.subscription} userType={user.type} />
+              <SubscriptionCard
+                subscription={pageState.displaySubscription}
+                userType={user.type}
+              />
             </div>
           </div>
         );
@@ -166,6 +177,19 @@ export default function SubscriptionPage() {
             <SubscriptionPaymentPanel
               paymentInfo={pageState.paymentInfo}
               variant="renewal"
+              canMarkPaid={pageState.details?.canMarkPaid ?? true}
+              isSubmitting={pageState.markingPaid}
+              onMarkPaid={() => void handleMarkPaid()}
+            />
+          </div>
+        );
+
+      case "upgrade":
+        return (
+          <div className="subscription-page__card subscription-page__card--payment">
+            <SubscriptionPaymentPanel
+              paymentInfo={pageState.paymentInfo}
+              variant="upgrade"
               canMarkPaid={pageState.details?.canMarkPaid ?? true}
               isSubmitting={pageState.markingPaid}
               onMarkPaid={() => void handleMarkPaid()}

@@ -1,15 +1,13 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AppBreadcrumbs from "@/components/layout/AppBreadcrumbs";
 import "@/styles/layout/AppSectionBand.css";
-import ClubForm, { type ClubFormSubmitMeta } from "@/components/club/ClubForm";
-import { clubService } from "@/services/clubService";
-import type { CreateClubRequest } from "@/types/club";
+import ClubForm from "@/components/club/ClubForm";
+import { clubApplicationService } from "@/services/clubApplicationService";
+import type { ClubApplication, CreateClubRequest } from "@/types/club";
 import { useRequireOrganizerAccess } from "@/hooks/useRequireOrganizerAccess";
-import { useUserAuth } from "@/hooks/useUserAuth";
-import { authService } from "@/services/authService";
 import AuthRequiredState from "@/components/feedback/AuthRequiredState";
 import { Building2 } from "lucide-react";
 import { useToast } from "@/components/toast/ToastProvider";
@@ -18,66 +16,64 @@ import "@/app/(public)/tournaments/tournaments.css";
 import "../clubs.css";
 
 const CLUB_LIST_PATH = "/club";
+const PROFILE_APPLICATIONS_PATH = "/profile?tab=applications";
 
 export default function CreateClubPage() {
   const router = useRouter();
   const { isAuthorized, initialized, hasAccess } = useRequireOrganizerAccess();
-  const { setUser } = useUserAuth();
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [pendingApplication, setPendingApplication] = useState<ClubApplication | null>(null);
+  const [loadingApplication, setLoadingApplication] = useState(true);
   const { showToast } = useToast();
 
+  useEffect(() => {
+    if (!hasAccess) {
+      setLoadingApplication(false);
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const app = await clubApplicationService.getMy();
+        if (!cancelled && app?.status === "pending_review") {
+          setPendingApplication(app);
+        }
+      } catch {
+        /* форма доступна при ошибке загрузки статуса */
+      } finally {
+        if (!cancelled) setLoadingApplication(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [hasAccess]);
+
   const handleSubmit = useCallback(
-    async (payload: CreateClubRequest, meta?: ClubFormSubmitMeta) => {
+    async (payload: CreateClubRequest) => {
       setSaveError(null);
       try {
-        const club = await clubService.create(payload);
-        try {
-          const freshUser = await authService.me();
-          setUser(freshUser);
-        } catch {
-          /* список клубов в профиле обновится после следующего запроса /users/me */
-        }
-
-        const branches = meta?.initialBranches ?? [];
-        if (club?.id && branches.length > 0) {
-          try {
-            for (const b of branches) {
-              await clubService.createBranch(club.id, b);
-            }
-          } catch (branchErr) {
-            showToast({
-              variant: "warning",
-              title: "Клуб создан",
-              message: getUserErrorMessage(
-                branchErr,
-                "Клуб создан; филиалы не удалось сохранить — добавьте их позже в карточке клуба.",
-              ),
-            });
-            router.push(CLUB_LIST_PATH);
-            return;
-          }
-        }
-
+        await clubApplicationService.submit(payload);
         showToast({
           variant: "success",
-          title: "Клуб создан",
-          message: "Данные сохранены; клуб появится у вас в профиле среди управляемых площадок.",
+          title: "Заявка отправлена",
+          message: "Администратор проверит данные клуба. Статус — во вкладке «Мои заявки» в профиле.",
         });
-        router.push(CLUB_LIST_PATH);
+        router.push(PROFILE_APPLICATIONS_PATH);
       } catch (err) {
         const message = getUserErrorMessage(
           err,
-          "Не удалось создать клуб. Проверьте поля формы и попробуйте снова.",
+          "Не удалось отправить заявку. Проверьте поля формы и попробуйте снова.",
         );
         setSaveError(message);
         showToast({
           variant: "error",
-          title: "Не удалось создать клуб",
+          title: "Не удалось отправить заявку",
           message,
         });
       }
     },
-    [router, setUser, showToast],
+    [router, showToast],
   );
 
   if (!isAuthorized) {
@@ -113,8 +109,8 @@ export default function CreateClubPage() {
                 </span>
                 <h1 className="club-form-fresh-page__title">Создать клуб</h1>
                 <p className="club-form-fresh-page__lead">
-                  Укажите название, описание и данные главного филиала (страна, город, адрес, телефон). При необходимости
-                  добавьте дополнительные филиалы — они будут созданы сразу после сохранения клуба.
+                  Заполните данные клуба и главного филиала. После отправки заявка уйдёт администратору на
+                  проверку — клуб появится в каталоге только после одобрения.
                 </p>
               </div>
             </div>
@@ -122,30 +118,43 @@ export default function CreateClubPage() {
         </section>
 
         <section className="club-form-fresh-page__content">
-          {saveError ? (
+          {loadingApplication ? (
+            <p className="profile-page__status">Проверяем статус заявки…</p>
+          ) : pendingApplication ? (
             <div className="club-form-page__alerts">
-              <div className="auth-alert auth-alert--error" role="alert">
-                {saveError}
+              <div className="auth-alert auth-alert--info" role="status">
+                Заявка на клуб «{pendingApplication.name}» уже на проверке. Статус — во вкладке{" "}
+                <a href={PROFILE_APPLICATIONS_PATH}>«Мои заявки»</a> в профиле.
               </div>
             </div>
-          ) : null}
-          <div className="club-form-page__panel club-form-fresh-page__panel">
-            <ClubForm
-              onSubmit={handleSubmit}
-              onCancel={() => router.push(CLUB_LIST_PATH)}
-              submitButtonText="Создать клуб"
-              cancelButtonText="Отмена"
-              showPhotoUrlField={false}
-              allowBranchesOnCreate
-              onValidationError={(message) =>
-                showToast({
-                  variant: "error",
-                  title: "Проверьте форму клуба",
-                  message,
-                })
-              }
-            />
-          </div>
+          ) : (
+            <>
+              {saveError ? (
+                <div className="club-form-page__alerts">
+                  <div className="auth-alert auth-alert--error" role="alert">
+                    {saveError}
+                  </div>
+                </div>
+              ) : null}
+              <div className="club-form-page__panel club-form-fresh-page__panel">
+                <ClubForm
+                  onSubmit={handleSubmit}
+                  onCancel={() => router.push(CLUB_LIST_PATH)}
+                  submitButtonText="Отправить заявку"
+                  cancelButtonText="Отмена"
+                  showPhotoUrlField={false}
+                  allowBranchesOnCreate
+                  onValidationError={(message) =>
+                    showToast({
+                      variant: "error",
+                      title: "Проверьте форму клуба",
+                      message,
+                    })
+                  }
+                />
+              </div>
+            </>
+          )}
         </section>
       </div>
     </main>

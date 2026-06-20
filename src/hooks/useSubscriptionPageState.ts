@@ -1,13 +1,24 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { authService } from "@/services/authService";
 import { subscriptionService } from "@/services/subscriptionService";
 import type { SubscriptionDetails, SubscriptionPaymentInfo } from "@/types/subscription";
 import { DEFAULT_SUBSCRIPTION_PAYMENT_INFO } from "@/types/subscription";
-import { resolveSubscriptionPageView } from "@/utils/organizerAccess";
+import { useUserAuth } from "@/hooks/useUserAuth";
+import { useAuth } from "@/store/authStore";
+import {
+  mergeSubscriptionForDisplay,
+  resolveSubscriptionPageView,
+} from "@/utils/organizerAccess";
 import type { User } from "@/types/user";
 
-export function useSubscriptionPageState(user: User | null, localSubmitted: boolean) {
+export function useSubscriptionPageState(
+  user: User | null,
+  localSubmitted: boolean,
+  requestedPlan: "trial" | "paid" | null = null,
+) {
+  const { setUser } = useUserAuth();
   const [details, setDetails] = useState<SubscriptionDetails | null>(null);
   const [paymentInfo, setPaymentInfo] = useState<SubscriptionPaymentInfo>(
     DEFAULT_SUBSCRIPTION_PAYMENT_INFO,
@@ -21,16 +32,23 @@ export function useSubscriptionPageState(user: User | null, localSubmitted: bool
   const load = useCallback(async () => {
     setLoading(true);
     try {
+      const currentUser = useAuth.getState().user;
       const [subscriptionDetails, info] = await Promise.all([
-        subscriptionService.getMeSubscription(user),
+        subscriptionService.getMeSubscription(currentUser),
         subscriptionService.getPaymentInfo(),
       ]);
       setDetails(subscriptionDetails);
       setPaymentInfo(info);
+      try {
+        const freshUser = await authService.me();
+        setUser(freshUser);
+      } catch {
+        // профиль обновится при следующем init
+      }
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [setUser]);
 
   useEffect(() => {
     void load();
@@ -40,8 +58,14 @@ export function useSubscriptionPageState(user: User | null, localSubmitted: bool
     applicationStatusOverride ?? details?.applicationStatus ?? null;
 
   const view = useMemo(
-    () => resolveSubscriptionPageView(user, applicationStatus, localSubmitted),
-    [user, applicationStatus, localSubmitted],
+    () =>
+      resolveSubscriptionPageView(user, applicationStatus, localSubmitted, details, requestedPlan),
+    [user, applicationStatus, localSubmitted, details, requestedPlan],
+  );
+
+  const displaySubscription = useMemo(
+    () => mergeSubscriptionForDisplay(details, user),
+    [details, user],
   );
 
   const markPaid = useCallback(async () => {
@@ -57,6 +81,7 @@ export function useSubscriptionPageState(user: User | null, localSubmitted: bool
 
   return {
     details,
+    displaySubscription,
     paymentInfo,
     loading,
     view,

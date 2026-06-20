@@ -1,6 +1,8 @@
 .subscription-page__card {
   padding: 1.5rem;
   margin-top: 1.25rem;
+  border-radius: var(--radius-md);
+  overflow: hidden;
 }
 
 .subscription-page__card--payment {
@@ -87,7 +89,7 @@
   max-width: 42rem;
   margin-inline: auto;
   padding: clamp(2rem, 5vw, 3rem) clamp(1.25rem, 4vw, 2.5rem);
-  border-color: color-mix(in srgb, var(--color-success) 35%, transparent);
+  border-radius: var(--radius-md);
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--color-success) 8%, var(--card-background)) 0%,

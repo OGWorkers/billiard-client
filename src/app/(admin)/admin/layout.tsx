@@ -54,22 +54,22 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   const navItems = [
     { label: "Дашборд", href: "/admin", roles: ["admin", "organizer"], icon: LayoutDashboard },
+    
     { label: "Спонсоры", href: "/admin/sponsors", roles: ["admin"], icon: HandCoins },
     { label: "Реклама", href: "/admin/advertisements", roles: ["admin"], icon: Megaphone },
     { label: "Контакты сайта", href: "/admin/site-contact", roles: ["admin"], icon: Contact },
-    { label: "Заявки", href: "/admin/requests", roles: ["admin"], icon: FileText },
+    { label: "Подписки", href: "/admin/subscriptions", roles: ["admin"], icon: FileText },
+    {
+      label: "Клубы",
+      href: "/admin/clubs",
+      roles: ["admin"],
+      icon: Building2,
+    },
     {
       label: "Турниры (скоро)",
       href: "/admin/tournaments",
       roles: ["admin", "organizer"],
       icon: Trophy,
-      disabled: true,
-    },
-    {
-      label: "Клубы (скоро)",
-      href: "/admin/clubs",
-      roles: ["admin"],
-      icon: Building2,
       disabled: true,
     },
     {

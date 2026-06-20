@@ -85,6 +85,9 @@ export type CreateClubRequest = {
   longitude?: number;
 
   contactPhone?: string | null;
+
+  /** Дополнительные филиалы при создании (главный — city/address клуба). */
+  branches?: CreateClubBranchRequest[];
 };
 
 /** Частичное обновление; пустое тело даёт ошибку nothing to update на бэке */
@@ -145,4 +148,27 @@ export type UpdateClubBranchRequest = {
   latitude?: number;
   longitude?: number;
   isPrimary?: boolean;
+};
+
+export type ClubApplicationStatus =
+  | "pending_review"
+  | "approved"
+  | "rejected"
+  | "cancelled";
+
+export type ClubApplication = {
+  id: number;
+  status: ClubApplicationStatus;
+  name: string;
+  description: string;
+  countryCode: string;
+  city: string;
+  address: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  contactPhone?: string | null;
+  clubId?: number | null;
+  adminComment?: string;
+  createdAt: string;
+  updatedAt: string;
 };
