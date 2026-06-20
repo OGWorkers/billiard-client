@@ -88,8 +88,6 @@ export function resolveSubscriptionPageView(
   }
 
   if (app === "awaiting_payment") return "awaiting_payment";
-  if (app === "payment_pending") return "payment_pending";
-  if (app === "payment_rejected") return "payment_rejected";
   if (app === "pending" || app === "pending_review") return "pending_review";
   if (localSubmitted) return "pending_review";
 
