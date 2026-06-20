@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { Crown, CheckCircle2, Clock3 } from "lucide-react";
 import PrimaryButton from "@/components/button/PrimaryButton";
@@ -43,7 +43,7 @@ function SubscriptionFormSkeleton() {
   );
 }
 
-export default function SubscriptionPage() {
+function SubscriptionPageContent() {
   const searchParams = useSearchParams();
   const requestedPlan = useMemo(() => {
     const plan = searchParams.get("plan");
@@ -272,5 +272,13 @@ export default function SubscriptionPage() {
         {renderContent()}
       </div>
     </main>
+  );
+}
+
+export default function SubscriptionPage() {
+  return (
+    <Suspense fallback={<SubscriptionFormSkeleton />}>
+      <SubscriptionPageContent />
+    </Suspense>
   );
 }
