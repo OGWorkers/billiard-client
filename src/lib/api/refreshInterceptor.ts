@@ -24,21 +24,11 @@ export function setupRefreshInterceptor() {
         if (isPublicAuthPath(reqUrl)) {
           return Promise.reject(error);
         }
-        if (isAdminApiPath(reqUrl)) {
-          tokenService.clear();
-          if (typeof window !== "undefined") {
-            const p = window.location.pathname;
-            if (p.startsWith("/admin") && p !== "/admin/login") {
-              window.location.href = "/admin/login";
-            }
-          }
+        if (reqUrl.includes("/auth/refresh")) {
           return Promise.reject(error);
         }
 
-        if (typeof original.url === "string" && original.url.includes("/auth/refresh")) {
-          return Promise.reject(error);
-        }
-
+        const isAdmin = isAdminApiPath(reqUrl);
         original._retry = true;
 
         try {
@@ -50,7 +40,9 @@ export function setupRefreshInterceptor() {
           return api(original);
         } catch {
           tokenService.clear();
-          window.location.href = "/login";
+          if (typeof window !== "undefined") {
+            window.location.href = isAdmin ? "/admin/login" : "/login";
+          }
         }
       }
 

@@ -1,9 +1,24 @@
-const ACCESS_TOKEN_KEY = "access_token";
+// Access-токен хранится только в памяти (не в localStorage), чтобы он не
+// переживал перезагрузку и не лежал в персистентном хранилище. Сессия
+// восстанавливается через refresh-cookie (HttpOnly) при загрузке приложения.
+//
+// Состояние держим на globalThis, а не в module-scope: бандлер может создать
+// несколько экземпляров модуля (разные пути импорта / RSC-слои), и тогда
+// обычная переменная у каждого экземпляра была бы своя.
+type TokenStore = {
+  accessToken: string | null;
+  listeners: Set<() => void>;
+};
 
-const canUseLocalStorage = () =>
-  typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+const STORE_KEY = "__billiardTokenStore";
 
-const tokenListeners = new Set<() => void>();
+function getStore(): TokenStore {
+  const g = globalThis as typeof globalThis & { [STORE_KEY]?: TokenStore };
+  if (!g[STORE_KEY]) {
+    g[STORE_KEY] = { accessToken: null, listeners: new Set() };
+  }
+  return g[STORE_KEY];
+}
 
 function parseJwtPayload(token: string): { exp?: number } | null {
   try {
@@ -21,25 +36,19 @@ function parseJwtPayload(token: string): { exp?: number } | null {
 }
 
 function notifyTokenListeners() {
-  if (!canUseLocalStorage()) return;
-  tokenListeners.forEach((listener) => listener());
+  getStore().listeners.forEach((listener) => listener());
 }
 
 export const tokenService = {
-  get: () => {
-    if (!canUseLocalStorage()) return null;
-    return window.localStorage.getItem(ACCESS_TOKEN_KEY);
-  },
+  get: () => getStore().accessToken,
 
   set: (token: string) => {
-    if (!canUseLocalStorage()) return;
-    window.localStorage.setItem(ACCESS_TOKEN_KEY, token);
+    getStore().accessToken = token;
     notifyTokenListeners();
   },
 
   clear: () => {
-    if (!canUseLocalStorage()) return;
-    window.localStorage.removeItem(ACCESS_TOKEN_KEY);
+    getStore().accessToken = null;
     notifyTokenListeners();
   },
 
@@ -54,9 +63,10 @@ export const tokenService = {
 
   /** Для `useSyncExternalStore`: обновление при смене токена в этой же вкладке. */
   subscribe: (listener: () => void) => {
-    tokenListeners.add(listener);
+    const { listeners } = getStore();
+    listeners.add(listener);
     return () => {
-      tokenListeners.delete(listener);
+      listeners.delete(listener);
     };
   },
 };

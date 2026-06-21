@@ -6,6 +6,7 @@ import { MapPin, Phone, MousePointerClick } from "lucide-react";
 import { renderToStaticMarkup } from "react-dom/server";
 import "@/styles/map/GeocodeMap.css";
 import { loadLeafletWithMarkerCluster } from "@/lib/loadLeafletWithMarkerCluster";
+import { escapeHtml } from "@/utils/escapeHtml";
 import type { DivIcon, LeafletEvent, Map as LeafletMap, MarkerClusterGroup } from "leaflet";
 
 type LeafletModule = typeof import("leaflet");
@@ -166,19 +167,23 @@ export default function GeocodeMap({ clubs, onClubClick }: GeocodeMapProps) {
         }
 
         const venueLine = [club.city, club.address].filter(Boolean).join(", ") || "Адрес не указан";
+        const safeName = escapeHtml(club.name);
+        const safeVenue = escapeHtml(venueLine);
+        const safePhone = club.contactPhone ? escapeHtml(club.contactPhone) : "";
+        const safePhoneHref = club.contactPhone ? encodeURIComponent(club.contactPhone) : "";
         const popupHTML = `
                         <div style="font-family: sans-serif; min-width: 160px;">
-                            <b style="font-size: 14px; color: #1e293b; display: block; margin-bottom: 8px;">${club.name}</b>
-                            
+                            <b style="font-size: 14px; color: #1e293b; display: block; margin-bottom: 8px;">${safeName}</b>
+
                             <div style="display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; color: #64748b; font-size: 12px;">
                                 <span style="color: #258e15; flex-shrink: 0;">${PinIconSvg}</span>
-                                <span>${venueLine}</span>
+                                <span>${safeVenue}</span>
                             </div>
 
                             ${club.contactPhone ? `
                             <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px; color: #3b82f6; font-size: 12px;">
                                 <span style="flex-shrink: 0;">${PhoneIconSvg}</span>
-                                <a href="tel:${club.contactPhone}" style="text-decoration: none; color: inherit;">${club.contactPhone}</a>
+                                <a href="tel:${safePhoneHref}" style="text-decoration: none; color: inherit;">${safePhone}</a>
                             </div>` : ""}
 
                             <div style="margin-top: 10px; padding-top: 8px; font-size: 11px; color: #94a3b8; border-top: 1px solid #f1f5f9; display: flex; align-items: center; gap: 4px;">

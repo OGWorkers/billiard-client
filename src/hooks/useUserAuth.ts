@@ -1,5 +1,6 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
 import { tokenService } from "@/lib/tokenService";
 import { useAuth } from "@/store/authStore";
 import type { User } from "@/types/user";
@@ -30,7 +31,13 @@ export function useUserAuth(): UseUserAuthResult {
   const logout = useAuth((s) => s.logout);
   const init = useAuth((s) => s.init);
 
-  const hasToken = Boolean(tokenService.get());
+  // Реактивная подписка на access-токен (он живёт в памяти и ставится асинхронно
+  // при init/refresh/login), иначе isAuthorized ловит устаревшее значение.
+  const hasToken = useSyncExternalStore(
+    tokenService.subscribe,
+    () => Boolean(tokenService.get()),
+    () => false,
+  );
   const isLoggedIn = Boolean(user);
   const isAuthorized = initialized && isLoggedIn && hasToken;
   const isGuest = initialized && !isAuthorized;
